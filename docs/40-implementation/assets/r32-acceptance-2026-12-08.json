@@ -180,7 +180,7 @@
       "id": "J32-27",
       "status": "local_pass",
       "requirement": "接到event后杀Worker，在下载后/confirm后/CAS前后逐切点重启，复用同操作和回执，未确认孤儿按R1封闭清理，已确认文件不误删",
-      "evidence": "真实PG/OSS与五个独立进程中断切点恢复通过；仅一修订/回执，已确认候选不依赖过期临时URL"
+      "evidence": "五个目标operation切点杀进程/PG实际租约失效后恢复通过；含延迟调度反例、目标Run成功和一份修订/回执断言，不将空闲tick当完成"
     },
     {
       "id": "J32-28",
@@ -274,5 +274,6 @@
   "interactionEvidence": "docs/30-design/assets/r32-interaction-closeout-2026-12-08.json",
   "verifiedCiEvidence": "docs/30-design/assets/r32-verified-ci-2026-12-08.json",
   "closeoutLedger": "docs/30-design/assets/r32-closeout-ledger-2026-12-08.json",
-  "navigationEvidence": "docs/30-design/assets/r32-navigation-closeout-2026-12-08.json"
+  "navigationEvidence": "docs/30-design/assets/r32-navigation-closeout-2026-12-08.json",
+  "recoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json"
 }

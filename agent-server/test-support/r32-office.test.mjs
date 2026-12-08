@@ -12,7 +12,7 @@ import {verifyOffice} from '../dist/documents/format.js';
 import {officeFixture,officeBytes} from './r32-office-fixture.mjs';
 import {bytesContent} from '../dist/objects/integrity.js';
 import {scope,scoped} from './database-fixtures.mjs';
-import {settings} from './r21-fixtures.mjs';
+import {settings,until} from './r21-fixtures.mjs';
 const code=c=>e=>e?.code===c;
 test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine)',{timeout:120000},async t=>{
  const env=await r31Environment(),wire=await officeFixture();t.after(async()=>{await wire.close();await env.close();});
@@ -70,18 +70,21 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
    const v=await f.setup();v.files.push(await f.upload(officeBytes(),'process.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId};
    const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,c,'edit','process-'+barrier),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId;
    const event=wire.event(remote,2,officeBytes('durable '+barrier));await workspace.collect(s,e.sessionId);
+   const op=(await workspace.read(s,e.sessionId)).operations[0],runId=(await env.admin.query('SELECT run_id FROM document.document_operations WHERE id=$1',[op.id])).rows[0].run_id;
+   if(barrier==='candidate_downloaded')await env.admin.query("UPDATE execution.dispatch_entries SET next_run_at=clock_timestamp()+interval '1 second',revision=revision+1 WHERE run_id=$1",[runId]);
    const run=async(stop)=>{
     const child=fork(new URL('./r32-office-process.mjs',import.meta.url),[],{stdio:['ignore','ignore','ignore','ipc'],windowsHide:true,execArgv:[]});const exit=once(child,'exit');
-    const result=new Promise((resolve,reject)=>{const timer=setTimeout(()=>{child.kill('SIGKILL');reject(Error('Office process barrier timeout'));},10000);child.on('message',async m=>{
+    let timer;const result=new Promise((resolve,reject)=>{timer=setTimeout(()=>{child.kill('SIGKILL');reject(Error('Office process condition timeout: '+barrier));},20000);child.on('message',async m=>{
      if(m.kind==='read'||m.kind==='put'){const value=await vault[m.kind](...m.args);if(child.connected)child.send({kind:'rpc',id:m.id,value:value??null});}
      else if(m.kind==='barrier'){clearTimeout(timer);child.kill('SIGKILL');resolve(m);}
      else if(m.kind==='done'){clearTimeout(timer);resolve(m);}
-     else if(m.kind==='failed'){clearTimeout(timer);reject(Error(m.code));}
+     else if(m.kind==='failed'){clearTimeout(timer);reject(Error(barrier+': '+m.code));}
     });});
-    child.send({kind:'init',url:f.serviceUrl,binding:f.binding,oss:f.oss.origin,office:wire.origin,barrier:stop});const value=await result;await exit;return value;
+    child.send({kind:'init',url:f.serviceUrl,binding:f.binding,oss:f.oss.origin,office:wire.origin,barrier:stop,operationId:op.id,runId});try{return await result;}finally{clearTimeout(timer);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');await exit;}
    };
-   assert.equal((await run(barrier)).kind,'barrier');const downloads=wire.counts.download;if(barrier==='candidate_confirmed')wire.outputs.delete(new URL(event.saveUrl).pathname);
-   await new Promise(resolve=>setTimeout(resolve,2100));assert.equal((await run(null)).kind,'done');
+   const stopped=await run(barrier);assert.equal(stopped.kind,'barrier',barrier);assert.equal(stopped.operationId,op.id);const downloads=wire.counts.download;if(barrier==='candidate_confirmed')wire.outputs.delete(new URL(event.saveUrl).pathname);
+   await until(()=>env.admin.query('SELECT count(*)::int n FROM execution.leases WHERE run_id=$1 AND lease_until>clock_timestamp()',[runId]),result=>result.rows[0].n===0);
+   const resumed=await run(null);assert.equal(resumed.kind,'done');assert.equal(resumed.runId,runId);assert.equal((await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1',[runId])).rows[0].observed_state,'succeeded');
    const state=await workspace.read(s,e.sessionId);assert.equal(state.status,'closed');assert.equal(state.operations.filter(o=>o.status==='succeeded').length,1);
    assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[e.sessionId,event.eventId])).rows[0].n,1);
    const saved=state.operations.find(o=>o.status==='succeeded');assert.equal(Buffer.from((await docs.content(s,saved.candidate_file_version_id,c)).bytes).compare(officeBytes('durable '+barrier)),0);
