@@ -18,7 +18,7 @@ export interface UploadInput {
 }
 const args = (s: Scope) => [s.tenantId, s.workspaceId, s.productId];
 const actor = (s: Scope) => [s.actor.kind, s.actor.id];
-function validId(id: string): void { if (!isDatabaseUuid(id)) throw new CloudError("CONTRACT_INVALID"); }
+function validId(id: string): void { if (!isDatabaseUuid(id)) {throw new CloudError("CONTRACT_INVALID");} }
 function inputValid(i: UploadInput): void {
   if (!i || !isDatabaseUuid(i.id) || typeof i.name !== "string" || !i.name.trim() || i.name.length > 255 || /[\x00-\x1f\x7f/\\]/.test(i.name)
     || !/^[a-z0-9][a-z0-9.+-]*\/[a-z0-9][a-z0-9.+-]*$/i.test(i.mime) || i.mime.length > 200
@@ -35,7 +35,7 @@ function live(i: Intent): void {
   if (!["prepared", "uploaded"].includes(i.status) || i.expires_at.getTime() <= Date.now()) throw new CloudError("FILE_STATE_INVALID");
 }
 export function createFileService(persistence: PersistencePort, objects: PrivateObjectStore) {
-  const checkKey = (s: Scope, i: Intent) => { if (i.private_object_ref !== objects.key(s, i.id)) throw new CloudError("FILE_STATE_INVALID"); };
+  const checkKey = (s: Scope, i: Intent) => { if (i.private_object_ref !== objects.key(s, i.id)) {throw new CloudError("FILE_STATE_INVALID");} };
   const inspect = (s: Scope, id: string) => persistence.transaction(s, "file.write", tx => lock(tx, id));
   const verify = async (s: Scope, i: Intent) => {
     checkKey(s, i);
@@ -62,7 +62,7 @@ export function createFileService(persistence: PersistencePort, objects: Private
       const bytes = await collectBytes(content, Number(row.size), row.expected_hash);
       // Reusing a PUT after an ambiguous response cannot overwrite a stored object.
       try { await objects.put(scope, id, bytes, row.mime_type); }
-      catch (error) { if (!(error instanceof CloudError) || !["FILE_STATE_INVALID", "OBJECT_FAILED"].includes(error.code)) throw error; await verify(scope, row); }
+      catch (error) { if (!(error instanceof CloudError) || !["FILE_STATE_INVALID", "OBJECT_FAILED"].includes(error.code)) {throw error;} await verify(scope, row); }
       await verify(scope, row);
       return persistence.transaction(scope, "file.write", async tx => {
         const current = await lock(tx, id);
@@ -92,7 +92,7 @@ export function createFileService(persistence: PersistencePort, objects: Private
       assertScope(scope, "file.read"); validId(versionId);
       const row = await persistence.transaction(scope, "file.read", async tx => {
         const r = (await queryStatement<{id: string; display_name: string; sha256: string; size: string; mime_type: string; private_locator: {key?: string}}>(tx, "readConfirmedFile", [...args(scope), versionId])).rows[0];
-        if (!r) throw new CloudError("FILE_NOT_FOUND"); return r;
+        if (!r) {throw new CloudError("FILE_NOT_FOUND");} return r;
       });
       if (row.private_locator.key !== objects.key(scope, versionId)) throw new CloudError("FILE_STATE_INVALID");
       const bytes = await collectBytes(await objects.read(scope, versionId), Number(row.size), row.sha256);

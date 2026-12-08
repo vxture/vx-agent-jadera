@@ -19,8 +19,8 @@ export async function collectBytes(content: AsyncIterable<Uint8Array>, size: num
       if (bytes > size || bytes > MAX_FILE_BYTES) throw new CloudError("FILE_INTEGRITY_FAILED");
       const copy = Buffer.from(chunk); hash.update(copy); chunks.push(copy);
     }
-  } catch (error) { if (error instanceof CloudError) throw error; throw new CloudError("OBJECT_FAILED"); }
-  finally { if (!completed && iterator.return) void Promise.resolve(iterator.return()).catch(() => {}); }
+  } catch (error) { if (error instanceof CloudError) {throw error;} throw new CloudError("OBJECT_FAILED"); }
+  finally { if (!completed && iterator.return) {void Promise.resolve(iterator.return()).catch(() => {});} }
   if (bytes !== size || hash.digest("hex") !== sha256) throw new CloudError("FILE_INTEGRITY_FAILED");
   return Buffer.concat(chunks, bytes);
 }

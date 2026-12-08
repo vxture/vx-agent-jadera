@@ -10,7 +10,7 @@ process.on('message',m=>{
  if(m.kind==='result'||m.kind==='failure'||m.kind==='progress'){
   const p=pending.get(m.id);if(!p)return;
   if(m.kind==='progress'){p.progress(m.progress).then(()=>boundary('receiving')).catch(p.reject);return;}
-  pending.delete(m.id);if(m.kind==='failure')p.reject(Error('Synthetic transport loss'));else p.resolve(m.result);
+  pending.delete(m.id);if(m.kind==='failure'){p.reject(Error('Synthetic transport loss'));}else p.resolve(m.result);
  }
 });
 let config;
@@ -20,7 +20,7 @@ async function boundary(phase){
  if(config.barrier===phase)await new Promise(resolve=>barriers.set(phase,resolve));
 }
 process.once('message',async c=>{
- if(c.kind!=='init')return;config=c;
+ if(c.kind!=='init'){return;}config=c;
  const p=createPostgresPersistence({connectionString:c.url,max:2});
  try{
   const s=await scope(c.binding,{allowedActions:actions,expiresAtMs:Date.now()+600000});

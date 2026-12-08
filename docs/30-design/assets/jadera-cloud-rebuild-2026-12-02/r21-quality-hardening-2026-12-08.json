@@ -1,0 +1,77 @@
+{
+  "schema": "jadera-r21-quality-hardening/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "localBase": "ab44c64f62cf799963ceadd23ece8c7d3a1ceebb",
+  "pullRequest": "https://github.com/vxture/vx-agent-jadera/pull/97",
+  "scope": "R2.1 quality closure; owner acceptance pending",
+  "unitTests": 61,
+  "dataGroups": 30,
+  "fileGroups": 24,
+  "executionGroups": 30,
+  "results": "local checks passed; remote head checks tracked in PR97",
+  "dependencyFixes": {
+    "cross-spawn": {
+      "before": "7.1.0",
+      "after": "7.1.1",
+      "literalArgumentsPassed": true
+    },
+    "dompurify": {
+      "before": "3.4.18",
+      "after": "3.5.0",
+      "browser": "installed Edge headless, isolated fresh context",
+      "maliciousMarkupPassed": true
+    }
+  },
+  "rootLock": "offline frozen lockfile-only validation passed; only two targeted upgrades",
+  "ciShellSyntax": {
+    "yamlParsed": true,
+    "multilineScripts": 6,
+    "linuxContainer": "verify on remote CI"
+  },
+  "runEvidence": [
+    {
+      "suite": "database",
+      "recordedAt": "2026-12-08T01:25:29.516Z",
+      "cases": 30,
+      "sha256": "2ac3d91909507692deebc2675e3abe16e6411b72fa887108c410f0f6c5ac3033"
+    },
+    {
+      "suite": "files",
+      "recordedAt": "2026-12-08T01:25:35.992Z",
+      "cases": 24,
+      "sha256": "3eb8a5451bad091cfef31503bf89d828538a7f1f362cc4e384f6ca0b32723a63"
+    },
+    {
+      "suite": "execution",
+      "recordedAt": "2026-12-08T01:26:09.839Z",
+      "cases": 30,
+      "sha256": "c6a30e19450590629811389ff65c96a3fc84942b5252d9e2afe79fedb147239e"
+    }
+  ],
+  "logs": [
+    {
+      "path": "out/github-submit/quality-verify.log",
+      "sha256": "df3fef93884d9089fe4d03fa19bfae254ab3a3a99d5df7c5cff083e3a789596a"
+    },
+    {
+      "path": "out/github-submit/quality-database.log",
+      "sha256": "b229f84ef85de0067a00531d42ceb7c9d8335087443cdb2bdebbf96391e0152d"
+    },
+    {
+      "path": "out/github-submit/quality-execution.log",
+      "sha256": "15ef2194fdf2938503e6680b692bf6a5f0da3726763e3f950d3f07b2243913e2"
+    },
+    {
+      "path": "out/github-submit/quality-dom-regression.json",
+      "sha256": "17eae442d2818b179f1255a3086ca329e1bae302a18a9de0894a0a1c36ffcc4b"
+    }
+  ],
+  "frozenReports": {
+    "jadera-system-architecture-2026-12-02.html": "70619f9d95d2757944338e1b1d28d2d7e2fb2decaf71793e400c042647d94c6b",
+    "jadera-cloud-rebuild-2026-12-02.html": "cef38f0287defac241ce112da66614cc6d4acec3f53180341b50c86b5b97741f"
+  },
+  "paidCalls": 0,
+  "productionOperations": 0,
+  "release": false
+}

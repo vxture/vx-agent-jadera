@@ -4,7 +4,7 @@ import type { PersistencePort } from "../ports.js";
 import { CloudError } from "../errors.js";
 import { data,digest,canonical,providerResult,validateProgress,type Provider,type ProviderResult,type ProviderRequest,type Progress,type Registry,type State } from "./contracts.js";
 import type { ArtifactStore } from "./artifacts.js";
-import { randomUUID } from "node:crypto";
+import { randomUUID,randomInt } from "node:crypto";
 import { rows,first,insert,locked,authorization,stepState,phase,record,derive,sargs,
   type Run,type Step,type Attempt,type Artifact,type Lease,type Tx } from "./repository.js";
 
@@ -24,7 +24,7 @@ function optionsValid(o:WorkerOptions):void{
   if(o.heartbeatMs*2>=o.leaseMs||o.maxConcurrentPerScope>8)throw new CloudError("CONTRACT_INVALID");
 }
 export function retryDelay(attempt:number,base:number,retryAfter=0):number {
-  return Math.min(3600000,Math.max(retryAfter,base*2**Math.min(attempt-1,6)+Math.floor(base*Math.random()/4)));
+  return Math.min(3600000,Math.max(retryAfter,base*2**Math.min(attempt-1,6)+randomInt(Math.max(1,Math.ceil(base/4)))));
 }
 export function createExecutionWorker(persistence:PersistencePort,provider:Provider,registry:Registry,
   options:WorkerOptions=defaultWorkerOptions,hooks:ExecutionHooks={},artifacts?:ArtifactStore){
@@ -114,7 +114,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
         if(now()-(seen?lastData:started)>(seen?options.idleMs:options.firstDataMs))abort.abort();
       }).catch(()=>{lost=true;abort.abort();});
     },options.heartbeatMs);
-    const boundary=async(name:string)=>{await hooks.boundary?.(name,a.id);if(lost)throw new CloudError("EXECUTION_LEASE_LOST");};
+    const boundary=async(name:string)=>{await hooks.boundary?.(name,a.id);if(lost){throw new CloudError("EXECUTION_LEASE_LOST");}};
     const progress=(p:Progress):Promise<void>=>{
       validateProgress(p);
       const work=progressChain.then(async()=>{
@@ -148,7 +148,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       if(original){
         const all=await tx(scope,t=>rows<Attempt>(t,"exAttempts",[c.run.id]));
         let origin=all.find(x=>x.id===original);const visited=new Set<string>();
-        while(origin?.resumed_from_attempt_id){if(visited.has(origin.id))throw new CloudError("CONTRACT_INVALID");visited.add(origin.id);origin=all.find(x=>x.id===origin!.resumed_from_attempt_id);}
+        while(origin?.resumed_from_attempt_id){if(visited.has(origin.id)){throw new CloudError("CONTRACT_INVALID");}visited.add(origin.id);origin=all.find(x=>x.id===origin!.resumed_from_attempt_id);}
         if(origin)Object.assign(request,{attemptId:origin.id});
       }
       const decisions=await tx(scope,t=>rows(t,"exDecisions",[c.run.id]));
@@ -165,7 +165,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
             await phase(t,a,"dispatch_intent");await record(t,r,"dispatch_intent");
           });
           await boundary("dispatch_intent");
-          await tx(scope,async t=>{const r=await check(t,c);if(r.desired_state!=="running"||signal?.aborted)throw new CloudError("EXECUTION_STATE_INVALID");});
+          await tx(scope,async t=>{const r=await check(t,c);if(r.desired_state!=="running"||signal?.aborted){throw new CloudError("EXECUTION_STATE_INVALID");}});
           try{result=providerResult(await bounded(()=>provider.execute(request,progress,abort.signal)));}
           catch{result={kind:"unknown",code:abort.signal.aborted?"DATA_IDLE":"TRANSPORT_UNKNOWN"};}
         }
@@ -250,7 +250,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
   return Object.freeze({tick,async run(scopes:()=>Promise<readonly Scope[]>,owner:string,signal:AbortSignal){
     while(!signal.aborted){
       const available=await scopes();
-      for(const scope of available){if(signal.aborted)break;await tick(scope,owner,signal);}
+      for(const scope of available){if(signal.aborted){break;}await tick(scope,owner,signal);}
       if(signal.aborted)break;
       await new Promise<void>(resolve=>{const timer=setTimeout(()=>{signal.removeEventListener("abort",done);resolve();},options.pollMs);
         function done(){clearTimeout(timer);resolve();}signal.addEventListener("abort",done,{once:true});});

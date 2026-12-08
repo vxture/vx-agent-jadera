@@ -67,8 +67,13 @@ export function data(value: unknown,limit=65536): Data {
 }
 export function canonical(value: unknown): string {
   const v = detached(value,4194304);
+  // Ordinal ordering is deterministic across locales and preserves existing hashes.
+  const compareKeys = (left:string,right:string):number => {
+    if (left < right) return -1;
+    return Number(left > right);
+  };
   const order = (x: JsonValue): JsonValue => Array.isArray(x) ? x.map(order) : x && typeof x === "object"
-    ? Object.fromEntries(Object.keys(x).sort().map(k => [k,order((x as Data)[k]!)])) : x;
+    ? Object.fromEntries(Object.keys(x).sort(compareKeys).map(k => [k,order((x as Data)[k]!)])) : x;
   return JSON.stringify(order(v));
 }
 export const digest = (value: unknown): string => createHash("sha256").update(canonical(value)).digest("hex");
@@ -125,7 +130,7 @@ export function parsePlan(value: unknown, registry: Registry): Plan {
   const seen=new Set<string>(),visiting=new Set<string>();
   const visit=(key:string):void=>{
     if(visiting.has(key)||!keys.has(key))throw new CloudError("CONTRACT_INVALID");
-    if(seen.has(key))return;visiting.add(key);
+    if(seen.has(key)){return;}visiting.add(key);
     steps.find(s=>s.key===key)!.dependencies.forEach(visit);visiting.delete(key);seen.add(key);
   };
   steps.forEach(s=>visit(s.key));

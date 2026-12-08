@@ -66,7 +66,7 @@ export async function seedAll(client,model,s=A){
   const early=['proposal.projects','proposal.compilation_versions','proposal.sources','document.file_objects','document.file_versions','proposal.source_versions'];
   for(const full of early)await insert(full,rows.get(full));
   await client.query('UPDATE proposal.projects SET current_main_source_version_id=$1,revision=revision+1 WHERE id=$2',[ids.get('proposal.source_versions'),project]);
-  for(const t of model.tables){const full=t.schema+'.'+t.name;if(early.includes(full)||full==='execution.step_dependencies')continue;await insert(full,rows.get(full));}
+  for(const t of model.tables){const full=t.schema+'.'+t.name;if(early.includes(full)||full==='execution.step_dependencies'){continue;}await insert(full,rows.get(full));}
   const dep={...rows.get('execution.steps'),id:randomUUID(),step_no:'999'};await insert('execution.steps',dep);
   const edge=rows.get('execution.step_dependencies');edge.depends_on_step_id=dep.id;await insert('execution.step_dependencies',edge);
  });

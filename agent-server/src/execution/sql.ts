@@ -31,7 +31,7 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
   exLockRun:"SELECT *,revision::text AS rev FROM execution.runs WHERE id=$1 FOR UPDATE",
   exActive:"SELECT *,revision::text AS rev FROM execution.runs WHERE project_id=$1 AND concurrency_key=$2 AND active_slot LIMIT 1",
   exGoal:"SELECT * FROM execution.goals WHERE id=$1",
-  exAuthorization:"SELECT *,expires_at>clock_timestamp() AND revoked_at IS NULL AS live FROM execution.authorizations WHERE id=$1",
+  exReadGrant:"SELECT *,expires_at>clock_timestamp() AND revoked_at IS NULL AS live FROM execution.authorizations WHERE id=$1",
   exSetAuthorization:"UPDATE execution.goals SET authorization_id=$2,revision=revision+1 WHERE id=$1",
   exPlan:"SELECT p.*,m.configuration FROM execution.plan_revisions p JOIN execution.input_manifests m ON m.id=p.input_manifest_id WHERE p.id=$1",
   exSteps:"SELECT *,revision::text AS rev FROM execution.steps WHERE run_id=$1 ORDER BY step_no",
@@ -68,6 +68,6 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
 });
 export function executionAction(key:string): string|undefined {
   if(!Object.hasOwn(executionSql,key))return undefined;
-  return ["exReadRun","exReadRunUnlocked","exPlan","exSteps","exAttempts","exArtifacts","exCheckpoints","exLeases","exHumans","exDecisions","exEvents","exEvent","exAllEvents","exReadProjection","exGoal","exAuthorization"].includes(key) ? "execution.read"
+  return ["exReadRun","exReadRunUnlocked","exPlan","exSteps","exAttempts","exArtifacts","exCheckpoints","exLeases","exHumans","exDecisions","exEvents","exEvent","exAllEvents","exReadProjection","exGoal","exReadGrant"].includes(key) ? "execution.read"
     : key.startsWith("exReceipt")||["exVersion","exLockProject","exActive"].includes(key) ? "execution.control" : "execution.work";
 }

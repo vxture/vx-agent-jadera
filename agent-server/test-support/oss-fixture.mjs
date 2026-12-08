@@ -4,7 +4,8 @@ import {createStoreWithClient} from '../dist/objects/oss.js';
 export async function startOssFixture(){
  const records=new Map(),requests=[],fault={losePut:false,corruptGet:false,failDelete:false,holdGet:null};
  const server=http.createServer(async(req,res)=>{
-  const key=decodeURIComponent(new URL(req.url,'http://fixture').pathname.slice(1));
+  // This parser and the SDK use the same loopback-only synthetic origin.
+  const key=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname.slice(1));
   requests.push({method:req.method,key,forbidOverwrite:req.headers['x-oss-forbid-overwrite'],acl:req.headers['x-oss-object-acl'],v4:(req.headers.authorization??'').startsWith('OSS4-HMAC-SHA256 ')});
   const xml=(status,code)=>{res.writeHead(status,{'content-type':'application/xml','x-oss-request-id':'fixture'});res.end('<Error><Code>'+code+'</Code><Message>synthetic</Message></Error>');};
   if(req.method==='PUT'){

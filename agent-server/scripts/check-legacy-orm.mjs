@@ -49,7 +49,8 @@ export async function inspectLegacyOrm(client,text=fs.readFileSync(path.join(rep
  for(const m of models){
   const full=m.schema+'.'+m.table;
   const cols=(await client.query("SELECT a.attname AS name,format_type(a.atttypid,a.atttypmod) AS type,a.attnotnull AS notnull,pg_get_expr(d.adbin,d.adrelid) AS def FROM pg_catalog.pg_attribute a LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid=$1::regclass AND a.attnum>0 AND NOT a.attisdropped",[full])).rows;
-  assert.deepEqual(cols.map(c=>c.name).sort(),m.columns.map(c=>c.name).sort(),full+' unmapped DDL columns require named review');
+  const compareNames=(left,right)=>left.localeCompare(right,"en");
+  assert.deepEqual(cols.map(c=>c.name).sort(compareNames),m.columns.map(c=>c.name).sort(compareNames),full+' unmapped DDL columns require named review');
   for(const col of m.columns){
    const actual=cols.find(c=>c.name===col.name);assert(actual,full+'.'+col.name+' missing');columnCount++;
    assert.equal(actual.type,col.type,full+'.'+col.name+' type');assert.equal(!actual.notnull,col.nullable,full+'.'+col.name+' nullable');

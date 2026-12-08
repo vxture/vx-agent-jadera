@@ -44,12 +44,12 @@ export function createStoreWithClient(client: Pick<OSS, "put" | "getStream" | "h
     async put(scope, id, bytes, mime) {
       assertScope(scope, "file.write");
       try { await client.put(key(scope, id), Buffer.from(bytes), { mime, headers: { "x-oss-forbid-overwrite": "true", "x-oss-object-acl": "private" } }); }
-      catch (error) { if (status(error) === 409) throw new CloudError("FILE_STATE_INVALID"); throw new CloudError("OBJECT_FAILED"); }
+      catch (error) { if (status(error) === 409) {throw new CloudError("FILE_STATE_INVALID");} throw new CloudError("OBJECT_FAILED"); }
     },
     async read(scope, id) {
       assertScope(scope, "file.read");
       try { const result = await client.getStream(key(scope, id)); return result.stream as AsyncIterable<Uint8Array>; }
-      catch (error) { if (status(error) === 404) throw new CloudError("FILE_NOT_FOUND"); throw new CloudError("OBJECT_FAILED"); }
+      catch (error) { if (status(error) === 404) {throw new CloudError("FILE_NOT_FOUND");} throw new CloudError("OBJECT_FAILED"); }
     },
     async head(scope, id) {
       assertScope(scope, "file.read");
@@ -58,11 +58,11 @@ export function createStoreWithClient(client: Pick<OSS, "put" | "getStream" | "h
         const length = (result.res.headers as Record<string, unknown>)["content-length"];
         if (typeof length !== "string" || !/^(0|[1-9][0-9]*)$/.test(length) || !Number.isSafeInteger(Number(length))) throw new CloudError("OBJECT_FAILED");
         return Object.freeze({ size: Number(length) });
-      } catch (error) { if (status(error) === 404) throw new CloudError("FILE_NOT_FOUND"); throw new CloudError("OBJECT_FAILED"); }
+      } catch (error) { if (status(error) === 404) {throw new CloudError("FILE_NOT_FOUND");} throw new CloudError("OBJECT_FAILED"); }
     },
     async remove(scope, id) {
       assertScope(scope, "file.cleanup");
-      try { await client.delete(key(scope, id)); } catch (error) { if (status(error) !== 404) throw new CloudError("OBJECT_FAILED"); }
+      try { await client.delete(key(scope, id)); } catch (error) { if (status(error) !== 404) {throw new CloudError("OBJECT_FAILED");} }
     },
   });
 }

@@ -93,7 +93,8 @@ export function inspectInstalledGraph(root = candidate) {
     for (const child of Object.keys({ ...value.dependencies, ...value.optionalDependencies })) resolvePackage(child, filename);
   };
   for (const name of Object.keys({ ...manifest.devDependencies, ...manifest.dependencies })) resolvePackage(name, path.join(root, "package.json"));
-  assert.deepEqual([...found.keys()].sort(), [...expected].sort());
+  const compareNames=(left,right)=>left.localeCompare(right,"en");
+  assert.deepEqual([...found.keys()].sort(compareNames), [...expected].sort(compareNames));
   const lock = fs.readFileSync(path.join(root, "pnpm-lock.yaml"));
   assert(!forbiddenNames.test(lock.toString()), "Forbidden package in candidate lock");
   return { installedPackages: Object.fromEntries(found), lockSha256: createHash("sha256").update(lock).digest("hex") };

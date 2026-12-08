@@ -252,18 +252,6 @@ jobs:
     name: test-coverage
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    services:
-      r12-postgres:
-        image: postgres:16.11-alpine
-        env:
-          POSTGRES_USER: r12_admin
-          POSTGRES_PASSWORD: r12-fixture-only
-          POSTGRES_DB: jadera_r12_test_control
-        ports:
-          - 5432/tcp
-        options: >-
-          --health-cmd "pg_isready -U r12_admin -d jadera_r12_test_control"
-          --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -286,11 +274,32 @@ jobs:
       - name: Run tests
         run: pnpm --filter @bidproposal/app test
 
+      - name: Start owned PostgreSQL with an ephemeral credential
+        shell: bash
+        run: |
+          set -euo pipefail
+          POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          export POSTGRES_PASSWORD
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          container="jadera-pg-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker run --detach --rm --name "$container" \
+            --publish 127.0.0.1::5432 \
+            --env POSTGRES_USER=r12_admin --env POSTGRES_PASSWORD \
+            --env POSTGRES_DB=jadera_r12_test_control \
+            --health-cmd 'pg_isready -U r12_admin -d jadera_r12_test_control' \
+            --health-interval 1s --health-timeout 3s --health-retries 30 \
+            postgres:16.11-alpine
+          for attempt in $(seq 1 40); do
+            test "$(docker inspect --format '{{.State.Health.Status}}' "$container")" != healthy || break
+            sleep 1
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' "$container")" = healthy
+          port="$(docker inspect --format '{{(index (index .NetworkSettings.Ports "5432/tcp") 0).HostPort}}' "$container")"
+          echo "R12_TEST_ADMIN_URL=postgresql://r12_admin:${POSTGRES_PASSWORD}@127.0.0.1:${port}/jadera_r12_test_control" >> "$GITHUB_ENV"
+          echo 'R12_TEST_INSTANCE_OWNED=true' >> "$GITHUB_ENV"
+
       - name: Verify cloud candidate and actual PostgreSQL isolation
         working-directory: agent-server
-        env:
-          R12_TEST_ADMIN_URL: postgresql://r12_admin:r12-fixture-only@127.0.0.1:${{ job.services.r12-postgres.ports[5432] }}/jadera_r12_test_control
-          R12_TEST_INSTANCE_OWNED: "true"
         run: pnpm install --frozen-lockfile && pnpm verify:database
 
       - name: Retain PostgreSQL acceptance evidence
@@ -303,6 +312,11 @@ jobs:
             out/r13-evidence
             out/r21-evidence
           retention-days: 7
+
+      - name: Remove owned PostgreSQL container
+        if: always()
+        shell: bash
+        run: docker rm --force "jadera-pg-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >/dev/null 2>&1 || true
 
       - name: Record synthetic AI planning baseline
         working-directory: portals/app

@@ -15,14 +15,14 @@ export async function processHarness(){
  };
  const listen=(child)=>{
   const messages=[],waits=[];
-  child.on('message',m=>{messages.push(m);for(const w of [...waits])if(w.p(m)){waits.splice(waits.indexOf(w),1);clearTimeout(w.timer);w.resolve(m);}});
-  return p=>{const prior=messages.find(p);if(prior)return Promise.resolve(prior);
+  child.on('message',m=>{messages.push(m);for(const w of [...waits]){if(w.p(m)){waits.splice(waits.indexOf(w),1);clearTimeout(w.timer);w.resolve(m);}}});
+  return p=>{const prior=messages.find(message=>p(message));if(prior)return Promise.resolve(prior);
    return new Promise((resolve,reject)=>{const w={p,resolve,timer:setTimeout(()=>{waits.splice(waits.indexOf(w),1);reject(Error('Process barrier timeout'));},10000)};waits.push(w);});};
  };
  const provider=launch('./r21-provider-process.mjs'),providerWait=listen(provider);
  provider.send({kind:'init',ledger});await providerWait(m=>m.kind==='ready');
  let next=0;const route=new Map();
- provider.on('message',m=>{const r=route.get(m.id);if(r&&r.child.connected)r.child.send({...m,id:r.id});});
+ provider.on('message',m=>{const r=route.get(m.id);if(r&&r.child.connected){r.child.send({...m,id:r.id});}});
  const worker=async(f,config={})=>{
   const child=launch('./r21-worker-process.mjs'),wait=listen(child),exit=once(child,'exit');
   child.on('message',m=>{
@@ -35,5 +35,5 @@ export async function processHarness(){
    async kill(){if(child.exitCode===null&&child.signalCode===null){child.kill('SIGKILL');await exit;}}};
  };
  return {worker,evidence,providerPid:provider.pid,ledger:()=>fs.readFileSync(ledger,'utf8').trim().split('\n').filter(Boolean).map(x=>JSON.parse(x)),
-  async close(){for(const c of children)if(c.exitCode===null&&c.signalCode===null){const end=once(c,'exit');c.kill('SIGKILL');await end;}fs.rmSync(dir,{recursive:true,force:true});}};
+  async close(){for(const c of children){if(c.exitCode===null&&c.signalCode===null){const end=once(c,'exit');c.kill('SIGKILL');await end;}}fs.rmSync(dir,{recursive:true,force:true});}};
 }

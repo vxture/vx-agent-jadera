@@ -52,11 +52,11 @@ export async function insert<T extends QueryResultRow>(tx:Tx,table:string,projec
   return result;
 }
 export async function locked(tx:Tx,id:string):Promise<Run>{
-  const r=await first<Run>(tx,"exLockRun",[id]);if(!r)throw new CloudError("EXECUTION_NOT_FOUND");return r;
+  const r=await first<Run>(tx,"exLockRun",[id]);if(!r){throw new CloudError("EXECUTION_NOT_FOUND");}return r;
 }
 export async function authorization(tx:Tx,r:Run,requireActor=false):Promise<Authorization>{
   const goal=await first<Goal>(tx,"exGoal",[r.goal_id]);
-  const auth=goal&&await first<Authorization>(tx,"exAuthorization",[goal.authorization_id]);
+  const auth=goal&&await first<Authorization>(tx,"exReadGrant",[goal.authorization_id]);
   if(!auth?.live || requireActor&&(auth.subject_kind!==tx.scope.actor.kind||auth.subject_ref!==tx.scope.actor.id))
     throw new CloudError("AUTH_EXPIRED");
   return auth;
@@ -71,7 +71,7 @@ export async function phase(tx:Tx,a:Attempt,state:Phase,outcome:Outcome=a.outcom
 export async function snapshot(tx:Tx,r:Run,sequence?:string):Promise<Data>{
   const steps=(await rows<Step>(tx,"exSteps",[r.id])).filter(x=>x.plan_revision_id===r.current_plan_revision_id);
   const attempts=await rows<Attempt>(tx,"exAttempts",[r.id]),leases=await rows<Lease>(tx,"exLeases",[r.id]);
-  const goal=await first<Goal>(tx,"exGoal",[r.goal_id]),auth=goal&&await first<Authorization>(tx,"exAuthorization",[goal.authorization_id]);
+  const goal=await first<Goal>(tx,"exGoal",[r.goal_id]),auth=goal&&await first<Authorization>(tx,"exReadGrant",[goal.authorization_id]);
   // State hints are identical for all projections. They never grant authority.
   const actions=r.observed_state==="cancelled" ? auth?.live?["restart"]:[] :
     isTerminal(r.observed_state) ? r.observed_state==="failed"&&auth?.live?["retrySelected","replan"]:[] :
@@ -91,7 +91,7 @@ export async function snapshot(tx:Tx,r:Run,sequence?:string):Promise<Data>{
 }
 export async function record(tx:Tx,r:Run,kind:string):Promise<Data>{
   const updated=await first<Run>(tx,"exUpdateRun",[r.id,r.current_plan_revision_id,r.desired_state,r.observed_state,r.active_slot,r.control_reason,r.control_actor_ref]);
-  if(!updated)throw new CloudError("PERSISTENCE_FAILED");Object.assign(r,updated);
+  if(!updated){throw new CloudError("PERSISTENCE_FAILED");}Object.assign(r,updated);
   const last=await first(tx,"exAllEvents",[r.id]),seq=(BigInt(String(last?.sequence??"0"))+1n).toString();
   const safe=await snapshot(tx,r,seq);
   const event=await insert<{id:string}>(tx,"event",r.project_id,{run_id:r.id,sequence:seq,job_revision:r.rev,kind,payload_schema:2,safe_payload:safe,observed_at:new Date().toISOString()});
@@ -188,10 +188,10 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
   return Object.freeze({
     control,
     async read(scope:Scope,runId:string){uuid(runId);return persistence.transaction(scope,"execution.read",async tx=>{
-      const r=await first<Run>(tx,"exReadRun",[runId]);if(!r)throw new CloudError("EXECUTION_NOT_FOUND");return snapshot(tx,r);
+      const r=await first<Run>(tx,"exReadRun",[runId]);if(!r){throw new CloudError("EXECUTION_NOT_FOUND");}return snapshot(tx,r);
     });},
     async events(scope:Scope,runId:string,cursor:{runId:string;sequence:string}){
-      uuid(runId);if(cursor.runId!==runId)throw new CloudError("CONTRACT_INVALID");revision(cursor.sequence);
+      uuid(runId);if(cursor.runId!==runId){throw new CloudError("CONTRACT_INVALID");}revision(cursor.sequence);
       return persistence.transaction(scope,"execution.read",async tx=>{
         if(!await first(tx,"exReadRun",[runId]))throw new CloudError("EXECUTION_NOT_FOUND");
         return rows(tx,"exEvents",[runId,cursor.sequence]);
@@ -205,7 +205,7 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
         const event=await persistence.transaction(scope,"execution.read",async tx=>{
           return first(tx,"exEvent",[entry.event_id]);
         });
-        if(!event)throw new CloudError("PERSISTENCE_FAILED");await send(data(event.safe_payload));
+        if(!event){throw new CloudError("PERSISTENCE_FAILED");}await send(data(event.safe_payload));
         await persistence.transaction(scope,"execution.work",async tx=>{
           if(!(await rows(tx,"exOutboxAck",[entry.id,owner,String(entry.revision)])).length)throw new CloudError("EXECUTION_LEASE_LOST");
         });return true;
@@ -215,10 +215,10 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
 }
 async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:Registry):Promise<void>{
   const p=c.payload,scope=tx.scope,goal=(await first<Goal>(tx,"exGoal",[r.goal_id]))!;
-  const auth=await first<Authorization>(tx,"exAuthorization",[goal.authorization_id]);
+  const auth=await first<Authorization>(tx,"exReadGrant",[goal.authorization_id]);
   if(!auth||auth.subject_kind!==scope.actor.kind||auth.subject_ref!==scope.actor.id)throw new CloudError("FORBIDDEN");
   const steps=await rows<Step>(tx,"exSteps",[r.id]),current=steps.filter(s=>s.plan_revision_id===r.current_plan_revision_id);
-  const allowed=()=>{if(isTerminal(r.observed_state))throw new CloudError("EXECUTION_STATE_INVALID");};
+  const allowed=()=>{if(isTerminal(r.observed_state)){throw new CloudError("EXECUTION_STATE_INVALID");}};
   const reacquire=async()=>{
     if(await first<Run>(tx,"exActive",[r.project_id,r.concurrency_key]).then(x=>x&&x.id!==r.id))throw new CloudError("REVISION_CONFLICT");
     r.active_slot=true;
@@ -239,7 +239,7 @@ async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:R
     for(const s of current)if(["paused","authorization_required","unknown_outcome"].includes(s.status)){await stepState(tx,s,"queued");await rows(tx,"exDispatch",[s.id,"ready",null]);}
   }else if(c.operation==="retrySelected"){
     const selected=p.stepIds;if(!Array.isArray(selected)||!selected.length||selected.length>32||new Set(selected).size!==selected.length)throw new CloudError("CONTRACT_INVALID");
-    if(r.desired_state!=="running"||!auth.live)throw new CloudError("EXECUTION_STATE_INVALID");await reacquire();
+    if(r.desired_state!=="running"||!auth.live){throw new CloudError("EXECUTION_STATE_INVALID");}await reacquire();
     for(const id of selected){
       const s=current.find(x=>x.id===uuid(id));if(!s||s.status!=="failed")throw new CloudError("EXECUTION_STATE_INVALID");
       const attempts=(await rows<Attempt>(tx,"exAttempts",[r.id])).filter(a=>a.step_id===s.id);
@@ -255,7 +255,7 @@ async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:R
       desired_state:"running",observed_state:"queued",concurrency_key:r.concurrency_key,active_slot:true,control_reason:"user_restart",control_actor_ref:scope.actor.id});
     next.rev=String(next.revision);await makePlan(tx,next,plan,current,await rows<Artifact>(tx,"exArtifacts",[r.id]));Object.assign(r,next);
   }else if(c.operation==="replan"){
-    if(r.observed_state==="cancelled"||!auth.live)throw new CloudError("EXECUTION_STATE_INVALID");await reacquire();
+    if(r.observed_state==="cancelled"||!auth.live){throw new CloudError("EXECUTION_STATE_INVALID");}await reacquire();
     const plan=parsePlan(p.plan,registry);
     if(plan.projectId!==r.project_id||plan.versionId!==goal.compilation_version_id||plan.target!==goal.target.name||plan.maxUnits!==Number(auth.resources.maxUnits))throw new CloudError("SCOPE_MISMATCH");
     const arts=await rows<Artifact>(tx,"exArtifacts",[r.id]);

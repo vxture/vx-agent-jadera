@@ -22,7 +22,7 @@ export function createExecutionArtifactStore(files:ReturnType<typeof createFileS
       const file=await files.read(scope,id);
       if(file.size>4194304||file.sha256!==hash||file.mime!=="application/json")throw new CloudError("FILE_INTEGRITY_FAILED");
       const chunks:Uint8Array[]=[];let size=0;
-      for await(const c of file.content){size+=c.length;if(size>4194304)throw new CloudError("FILE_INTEGRITY_FAILED");chunks.push(c);}
+      for await(const c of file.content){size+=c.length;if(size>4194304){throw new CloudError("FILE_INTEGRITY_FAILED");}chunks.push(c);}
       const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
       try{return data(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes)),4194304);}
       catch{throw new CloudError("FILE_INTEGRITY_FAILED");}

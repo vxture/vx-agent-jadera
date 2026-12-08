@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {execFileSync} from "node:child_process";
+import {gitCommand} from "./git-command.mjs";
 
 const root=fileURLToPath(new URL("../../",import.meta.url));
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
@@ -38,9 +38,9 @@ for(const file of ["portals/app/package.json","portals/desktop/package.json","po
  }
 }
 if(args.includes("--local")){
- const top=execFileSync("git",["rev-parse","--show-toplevel"],{cwd:root}).toString().trim();
+ const top=gitCommand(["rev-parse","--show-toplevel"],root).toString().trim();
  assert.equal(fs.realpathSync(top),fs.realpathSync(root),"Wrong checkout");
- const remote=execFileSync("git",["remote","get-url","origin"],{cwd:root}).toString().trim();
+ const remote=gitCommand(["remote","get-url","origin"],root).toString().trim();
  assert(["https://github.com/vxture/vx-agent-jadera.git","git@github.com:vxture/vx-agent-jadera.git"].includes(remote),"Wrong product repository origin");
 }
 const result={schema:"jadera-product-boundary-check/1",product:"Jadera",repository:"vxture/vx-agent-jadera",

@@ -52,7 +52,7 @@ Worker将prepared、dispatch_intent、result_durable、verified、applied分开�
 | 大结果 | 超过64KiB合成结果经FileService与本地对象协议fixture保存并读回，SHA256一致 | EX30通过 |
 | 默认装配 | main/lifecycle维持未配置、scheduler=disabled；18个JS模块/36个产物，仅pg和ali-oss两个运行依赖 | 守卫通过 |
 | 真实Atlas/Runos/Office、线上标书、生产DDL/Worker/切换 | 本批范围外 | 未运行 |
-| GitHub远端CI/正式发布 | CI已接入原检查上下文，本批本地交付 | 未运行/未发布 |
+| GitHub远端CI/正式发布 | 草稿PR97首次CI已运行；质量修复继续同一PR | 首次audit/Sonar失败，其余通过；未发布 |
 
 原计划中的独立provider服务采用本地私有IPC，而非临时HTTP端口。provider有自己的进程和追加磁盘账本，Worker退出不会丢失调用结果；不模拟PG，不猜Atlas流协议，也不新增监听服务。HTTP、SSE和真实服务授权属于R2.2。
 EX23的360秒是注入时钟，不是等待360秒的真实模型性能测试。EX29结合R1的初始化/升级/重放、FK逐项探测和catalog变异，不以表数相等代替结构正确。
@@ -77,5 +77,19 @@ EX23的360秒是注入时钟，不是等待360秒的真实模型性能测试。E
 
 ## 7. 用户验收与下一批
 
-R1维持用户验收通过；R2.1 A–F现为本地技术交付完成、等待用户验收。未操作秦岭项目、真实模型、stable OSS配置或生产数据库。没有推送、合并、tag或发布。
+R1维持用户验收通过；R2.1 A–F现为技术交付完成、等待用户验收。已提交[草稿PR97](https://github.com/vxture/vx-agent-jadera/pull/97)供审查。未操作秦岭项目、真实模型、stable OSS配置或生产数据库；未合并、tag或发布。
 下一批仅建议规划R2.2：平台身份/订阅/后台续权与撤权、Atlas流与查询/账单回执、Runos技能工具的信任/授权契约、真实能力适配验证。需R2.1验收与下一批审批后实施。
+
+## 8. PR97质量修复与复验（2026-12-08）
+
+首次远端检查确认根锁文件有cross-spawn7.1.0与DOMPurify3.4.18两项高危漏洞，分别定点升级7.1.1与3.5.0；只调整必要override、直接版本和对应锁记录。隔离目录由pnpm生成完整性值并安装补丁版本，根锁通过离线frozen校验，没有全量重解旧依赖图。
+
+Sonar报告的5项可靠性问题已修正：3处字符串排序缺少比较器（共4条报告）、进程消息find回调误收下标参数。执行指纹继续使用UTF-16序号排序，避免localeCompare改变既有检查点和产物hash。补充非ASCII嵌套对象指纹、退避范围及一小时上限回归。
+
+其余安全项逐项处理：CI测试PG改用随机短期凭据、仅回环随机端口；SELECT登记键改为exReadGrant，SQL仍固定且参数化；退避抖动改用crypto.randomInt；Git守卫使用经过绝对路径与文件名校验的可执行文件；对象协议fixture显式使用回环地址。22条单行控制流可读性报告对应的条件/循环已加明确块，不改变事务顺序与业务行为。
+
+两份原始架构HTML由所有者要求长期原样保留。已审查其内联脚本仅处理固定图示、主题和锚点，无网络请求、业务输入或动态HTML执行；CSP禁止默认网络、base和表单提交。其unsafe-inline不适用于生产页面安全标准，因此在.sonarcloud.properties中只按完整文件名排除这两份历史报告。其余运行代码、测试及活动设计页继续分析；仓库身份守卫把两份LF规范化SHA256固定为70619f9d…d94c6b与cef38f02…7741f，并校验排除列表不能扩展。将来如需修改这两份报告，须重新审查而不能静默扩大例外。
+
+本轮本地复验：61单元、DB01–30、F01–24、EX01–30全部通过；Edge实际执行DOMPurify3.5.0恶意标记过滤，cross-spawn7.1.1保留含空格/特殊字符的字面参数；CI YAML及6段多行shell语法通过。Linux CI负责再确认全量冻结安装、随机PG容器启动和远端审计。当前头部结果以[PR97检查](https://github.com/vxture/vx-agent-jadera/pull/97/checks)为准，不把首次失败或待运行写成通过。
+
+本轮证据独立保存：[质量修复复验](assets/r21-quality-hardening-2026-12-08.json)，原R1/R2.1历史验收JSON和冻结DDL/模型不覆盖。
