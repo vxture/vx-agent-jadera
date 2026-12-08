@@ -7,3 +7,8 @@ closure review; backend calls only the independent agent-server build output.
 No direct SQL in the BFF, production routing or credentials in browser bundles.
 Run pnpm here: this package has an isolated lock and workspace. No production
 OIDC/config/data changes. Normal user login may assist development acceptance.
+
+Owner approved R3.2 A-H on2026-12-08, plan490/design150. Add the same cloud file
+workspace and reviewed pure reader components, independent dependencies only.
+No old shared/workbench graph. Real Office uses platform OBO and signed config;
+never sign Document Server JWTs in the product or expose credentials.

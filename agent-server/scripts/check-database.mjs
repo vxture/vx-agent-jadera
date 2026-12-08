@@ -55,8 +55,9 @@ export async function inspectDatabase(client,model=readModel()){
   const checks=kc.filter(x=>x.kind==='c');same(checks.length,t.checks.length,full+' CHECK count');
   t.checks.forEach((c,i)=>{const name='chk_'+t.name+'_'+i,actual=checks.find(x=>x.name===name);assert(actual?.valid,full+' CHECK '+i);same(actual.definition,expectedChecks.get(full+'.'+name),full+' CHECK semantics '+i);});
   const pp=policies.filter(x=>x.tbl===full);same(pp.length,3,full+' policies');
-  const predicate=model.scopeColumns.map(x=>`${x}=nullif(current_setting('jadera.${x}',true),'')::uuid`).join(' AND ')
+  let predicate=model.scopeColumns.map(x=>`${x}=nullif(current_setting('jadera.${x}',true),'')::uuid`).join(' AND ')
     +(t.actorScoped?" AND actor_kind=nullif(current_setting('jadera.actor_kind',true),'') AND actor_ref=nullif(current_setting('jadera.actor_ref',true),'')":"");
+  if(t.draftActorScoped)predicate+=" AND (draft_id IS NULL OR (actor_kind=nullif(current_setting('jadera.actor_kind',true),'') AND actor_ref=nullif(current_setting('jadera.actor_ref',true),'')))";
   for(const [name,cmd] of [['scope_read','SELECT'],['scope_insert','INSERT'],['scope_update','UPDATE']]){
    const policy=pp.find(x=>x.name===name);assert(policy,full+' missing policy');same(policy.cmd,cmd,full+' policy operation');same(policy.roles,['bidproposal_svc'],full+' policy roles');
    if(cmd!=='INSERT')same(norm(policy.qual),norm(predicate),full+' USING');
@@ -70,17 +71,18 @@ export async function inspectDatabase(client,model=readModel()){
  }
  const main=indexes.find(i=>i.tbl==='proposal.sources'&&i.name==='uidx_sources_one_main');
  assert(main?.valid&&main.unique&&norm(main.predicate)===norm("purpose='main'"),'Single main partial unique');
- if(['jadera-r21-physical-model/1','jadera-r22-physical-model/1','jadera-r31-physical-model/1'].includes(model.schema)){
+ if(['jadera-r21-physical-model/1','jadera-r22-physical-model/1','jadera-r31-physical-model/1','jadera-r32-physical-model/1'].includes(model.schema)){
   const active=indexes.find(i=>i.tbl==='execution.runs'&&i.name==='uidx_runs_active_target');
   assert(active?.valid&&active.unique&&norm(active.predicate)==='active_slot','Single active target');
   same(active.cols,['tenant_id','workspace_id','product_id','project_id','concurrency_key'],'Active target scope');
   assert(triggers.some(t=>t.tbl==='execution.attempts'&&t.name==='protect_attempt'&&t.tgenabled==='O'&&t.tgtype===19&&!t.prosecdef),'Attempt terminal/progress protection');
  }
- if(['jadera-r22-physical-model/1','jadera-r31-physical-model/1'].includes(model.schema))assert(triggers.some(t=>t.tbl==='execution.provider_calls'&&t.name==='protect_provider_call'&&t.tgenabled==='O'&&t.tgtype===19&&!t.prosecdef),'Provider outcome terminal protection');
- if(model.schema==='jadera-r31-physical-model/1'){
+ if(['jadera-r22-physical-model/1','jadera-r31-physical-model/1','jadera-r32-physical-model/1'].includes(model.schema))assert(triggers.some(t=>t.tbl==='execution.provider_calls'&&t.name==='protect_provider_call'&&t.tgenabled==='O'&&t.tgtype===19&&!t.prosecdef),'Provider outcome terminal protection');
+ if(['jadera-r31-physical-model/1','jadera-r32-physical-model/1'].includes(model.schema)){
   for(const table of ['setup_drafts','setup_command_receipts'])assert(triggers.some(t=>t.tbl==='proposal.'+table&&t.name==='protect_setup'&&t.tgenabled==='O'&&t.tgtype===19&&!t.prosecdef),'Setup terminal protection');
   assert(triggers.some(t=>t.tbl==='proposal.source_relations'&&t.name==='protect_source_relation'&&t.tgenabled==='O'&&t.tgtype===7&&!t.prosecdef),'Source relation cycle protection');
  }
+ if(model.schema==='jadera-r32-physical-model/1')for(const table of ['document_operations','office_sessions'])assert(triggers.some(t=>t.tbl==='document.'+table&&t.name==='protect_document_operation'&&t.tgenabled==='O'&&t.tgtype===19&&!t.prosecdef),'Document terminal/identity protection '+table);
  const schemaPriv=(await client.query("SELECT nspname,has_schema_privilege('bidproposal_svc',oid,'CREATE') AS runtime_create,EXISTS(SELECT FROM aclexplode(coalesce(nspacl,acldefault('n',nspowner))) a WHERE a.grantee=0 AND a.privilege_type IN ('CREATE','USAGE')) AS public_access FROM pg_catalog.pg_namespace WHERE nspname=ANY($1::text[])",[schemas])).rows;
  assert(schemaPriv.every(p=>!p.runtime_create&&!p.public_access),'Schema access boundary');
  const functions=(await client.query("SELECT n.nspname,p.proname,p.prosrc,p.prosecdef,p.proconfig,EXISTS(SELECT FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_exec FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=ANY($1::text[])",[schemas])).rows;

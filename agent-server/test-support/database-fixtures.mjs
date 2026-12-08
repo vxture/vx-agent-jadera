@@ -46,6 +46,7 @@ export async function seedAll(client,model,s=A){
    const m=/^(\w+) IN \('([^']+)'/.exec(ck.expression);
    if(m&&row[m[1]]!==null)row[m[1]]=m[2];
   }
+  if(t.actorScoped||t.draftActorScoped){row.actor_kind=s.actor?.kind??'user';row.actor_ref=s.actor?.id??'usr_fixture';}
   if(full==='execution.artifacts'){row.inline_result={fixture:true};row.file_version_id=null;}
   if(full==='execution.manifest_entries'){row.entry_kind='source';row.source_version_id=ids.get('proposal.source_versions');}
   if(full==='execution.leases'){row.fence='1';row.owner_ref='fixture';}

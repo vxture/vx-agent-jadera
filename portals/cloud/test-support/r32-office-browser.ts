@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {chromium,expect,type BrowserContext,type Page} from '@playwright/test';
+import Redis from 'ioredis';
+import {localResp} from './resp';
+import {oidcFixture} from './oidc.mjs';
+import {r31Environment} from '../../../agent-server/test-support/r31-fixtures.mjs';
+import {officeFixture,officeBytes} from '../../../agent-server/test-support/r32-office-fixture.mjs';
+import {pdfBytes} from '../../../agent-server/test-support/r32-pdf-fixture.mjs';
+import {createVault} from '../server/vault';
+
+const evidence=path.resolve('../../out/r32-evidence/office-browser');fs.mkdirSync(evidence,{recursive:true});
+const env=await r31Environment(),fixture=await env.fixture();
+const wire=await officeFixture(),subject='usr_'+randomUUID();
+const auth=await oidcFixture(fixture.binding,{subject,officeOrigin:wire.origin}),resp=process.env.R31_REDIS_URL?null:await localResp();
+const redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl),sessionKey=randomBytes(32);
+const port=await new Promise<number>(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=(s.address() as net.AddressInfo).port;s.close(()=>r(p));});});
+const origin='http://127.0.0.1:'+port,cases:string[]=[],errors:string[]=[];
+const logs=fs.createWriteStream(path.join(evidence,'web-server.log'));
+const standalone=path.resolve('.next/standalone/portals/cloud/server.js');
+// Linux CI launches the deployable artifact, including static assets. Windows
+// checks the same production compilation through next start (no symlink grant).
+if(process.platform!=='win32'){
+ assert(fs.existsSync(standalone));fs.cpSync('.next/static',path.join(path.dirname(standalone),'.next/static'),{recursive:true});fs.cpSync('public',path.join(path.dirname(standalone),'public'),{recursive:true});
+}
+const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{
+ cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',
+ JADERA_CLOUD_OFFICE_DOCUMENT_ORIGIN:wire.origin,JADERA_CLOUD_OFFICE_CALLBACK_ORIGIN:wire.origin,JADERA_CLOUD_OFFICE_WORKER_ENABLED:'true',JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,
+ JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,
+ JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:sessionKey.toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,
+ JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
+child.stdout.pipe(logs);child.stderr.pipe(logs);
+const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'}:{})});
+const context=await browser.newContext({viewport:{width:1655,height:881}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+const vault=createVault(redis,sessionKey,'jadera:cloud:');
+const json=async(resource:string,method='GET',body?:unknown,ctx=context,extra:Record<string,string>={})=>{
+ const response=await ctx.request.fetch(origin+'/api/jadera/'+resource,{method,headers:{origin,...extra},...(body===undefined?{}:{data:body})});return {status:response.status(),body:await response.json()};
+};
+const command=(payload:unknown,expectedRevision='0',key=randomUUID())=>({schemaVersion:1,requestId:randomUUID(),idempotencyKey:key,expectedRevision,payload});
+async function login(ctx:BrowserContext=context,target:Page=page){await target.goto(origin+'/projects');await target.getByRole('link',{name:'登录工作空间',exact:true}).click();await expect(target.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();}
+async function rotate(){const sid=(await context.cookies()).find(c=>c.name==='jadera_cloud_session')!.value;const saved=await vault.read<Record<string,unknown>>('session',sid);await vault.put('session',sid,{...saved,authorityChecked:0},3600);}
+async function screenshot(name:string){await page.screenshot({path:path.join(evidence,name+'.png'),fullPage:true,animations:'disabled'});}
+try{
+ await expect.poll(async()=>{try{return (await fetch(origin+'/projects')).status;}catch{return 0;}},{timeout:60000}).toBe(200);await login();
+ const value=await fixture.setup();value.files.push({...await fixture.upload(officeBytes(),'internal.docx','asset'),purpose:'asset'});const p=await fixture.start(value),fileId=value.files[1].fileVersionId;
+ await page.goto(origin+'/projects/'+p.projectId+'/files/'+fileId+'?versionId='+p.versionId);await expect(page.getByRole('textbox',{name:'Office fixture text'})).toBeVisible();await expect(page.getByRole('textbox',{name:'Office fixture text'})).toHaveAttribute('readonly','');
+ await page.getByRole('button',{name:'编辑内部文件'}).click();await expect(page.getByRole('textbox',{name:'Office fixture text'})).toBeEditable();await page.getByRole('textbox',{name:'Office fixture text'}).fill('Edited in the synthetic DocsAPI fixture');await screenshot('office-fixture-edit');
+ await page.getByRole('button',{name:'结束编辑并保存'}).click();await page.goto(origin+'/projects/'+p.projectId);await expect.poll(async()=> (await env.admin.query("SELECT count(*)::int n FROM document.document_operations WHERE kind='office_save' AND status='succeeded'")).rows[0].n,{timeout:30000}).toBe(1);
+ const result=await env.admin.query("SELECT o.candidate_file_version_id FROM document.document_operations o WHERE o.kind='office_save' AND o.status='succeeded'");assert.equal(result.rowCount,1);const saved=result.rows[0].candidate_file_version_id;
+ const content=await context.request.get(origin+'/api/jadera/files/'+saved+'/content?projectId='+p.projectId);assert.equal(content.status(),200);assert.equal(createHash('sha256').update(await content.body()).digest('hex'),createHash('sha256').update(officeBytes('browser saved bytes')).digest('hex'));assert.equal(errors.length,0,errors.join('\n'));
+ fs.writeFileSync(path.join(evidence,'results.json'),JSON.stringify({status:'passed',realEngine:false,syntheticDocsApi:true,actualNextInstrumentation:true,actualOidc:true,actualPG:true,actualRedis:!!process.env.R31_REDIS_URL,backgroundSave:true,paidCalls:0,errors},null,2)+'\n');console.log(JSON.stringify({status:'passed',realEngine:false,errors}));
+}catch(e){await screenshot('failure').catch(()=>{});console.error(JSON.stringify({path:new URL(page.url()).pathname,counts:auth.counts,cookieNames:(await context.cookies()).map(c=>c.name),errors}));throw e;}
+finally{await browser.close();if(child.exitCode===null){child.kill();await once(child,'exit').catch(()=>{});}logs.end();await redis.quit();await resp?.close();await auth.close();await wire.close();await env.close();}

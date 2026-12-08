@@ -29,3 +29,5 @@ the substantive guidance lives in this decade under `NN-slug.md`.
 - [120-cloud-files-r13.md](120-cloud-files-r13.md) - R1.3 private OSS/file service, current local evidence and explicit real-cloud/R1 exit gate.
 - [130-cloud-foundation-r1-acceptance.md](130-cloud-foundation-r1-acceptance.md) - R1 owner acceptance.
 - [140-cloud-execution-r21.md](140-cloud-execution-r21.md) - Durable execution A-F, real PG/process fault verification and remaining gates.
+
+- [170-cloud-file-workspace-r32.md](170-cloud-file-workspace-r32.md) - Independent file readers, immutable revisions and durable Office saves; real Office/conversion gates remain.

@@ -1,0 +1,172 @@
+# R3.2 统一文件工作台、ONLYOFFICE 与版本保存设计
+
+日期：2026-12-08（Asia/Shanghai）。状态：R3.2已获A–H实施批准，本仓实施与开发验收收口中；真实Office/转换外部关口未关闭。任务见[490](../70-workplan/490-cloud-file-workspace-r32-plan.md)。前述规划阶段保留在Git历史；本次实施新增0009及独立文件工作台，未启用平台或修改生产配置。
+
+## 1. 本批定位与承接
+
+用户已批准并完成 R3.1 A–H 开发验收，最终提交19384ab6、tree325de592，完整CI48017339371、Sonar及Linux standalone/真实Redis通过。本批沿用独立 `portals/cloud` + `agent-server`、可信Scope、PG/私有OSS及R2执行链，接通“点击材料 → 原格式浏览 → 合法内部文件编辑 → 保存新版本 → 重开核对”。原件、编辑副本、版本采用和正式交付各有独立事实。
+
+这仍是云端Jadera；工作副本历史目录名不代表产品。不能引入RUYIN包、Bridge、SQLite或本机Office进程。现有 `office.vxture.com` / ONLYOFFICE 是唯一目标Office引擎。旧LibreOffice只留在尚未切换的历史代码，不进入新候选；Office默认浏览不转PDF。
+
+| 前序已交付 | R3.2增加 | 给后序的稳定出口 |
+| --- | --- | --- |
+| R1不可变fileVersion/hash、上传确认、私有OSS | 同源metadata/content/Range、逻辑内部文件和新版本 | 精确fileVersionId/hash、可读性、受控字节入口 |
+| R2授权/Worker/lease/fence/Call账本/outbox | Office会话、保存取件与恢复；同一Worker处理可恢复步骤 | R3.3引用位置/格式状态，R3.4修订保存，R3.5转换接口及失败语义 |
+| R3.1项目/版本/来源、私有草稿、采用影响与永久主文件锁 | 从来源行/材料行进入同一文件界面；保存内部材料不偷偷改变版本pin | 编辑生成新fileVersion；采用仍走R3.1 preview/commit |
+| R3.1 C1/OBO/受保护Redis会话 | office受众换票、用户与资源双重授权、续租 | 同一订阅和产品ID，禁止复制登录/共享Document Server密钥 |
+
+不在本批实现：真实AI解读/写作、通用知识库/Karda、多人协同合并、图片编辑器、全部旧格式转换、完整业务DOCX组装与正式交付。R3.5负责最终标书DOCX/PDF质量；R3.2提供文件和转换能力基础，不把合成转换测试叫标书交付。
+
+## 2. 已核对事实及外部依赖
+
+本次读取Jadera本地代码与平台GitHub权威源码；未拉取或修改平台检出。平台仓库为 `vxture-platform/vxture-platform`，当前main91bb731c，Office改动PR777已合并f1b67d92。正式接入跟踪[756](https://github.com/vxture-platform/vxture-platform/issues/756)仍开放；其最新记录为代码合并/主干CI通过、未部署或启用真实产品登记。早期“五分钟到期且无续期”已经被新源码取代；issue正文仍有旧说明，不能混用。
+
+| 项目 | 实际证据 | 设计结论 |
+| --- | --- | --- |
+| 新候选文件入口 | R3.1只有授权附件下载；没有统一阅读/编辑UI | 增加单一工作台，保持现有列表/上传入口 |
+| 旧Office路线 | 原 `api/office/[operation]` 返回503；旧helper由产品自签Document Server JWT | 不迁移共享secret原型，不把旧helper计作真实接通 |
+| 可复用视图 | shared/presentation下DocumentPage、PDF/MD/图片/Office组件及纯CSS | 审核后拆取纯视图；不能依赖旧shared包而带入workbench闭包 |
+| 平台创建/读取/续租 | POST sessions、GET sessions/:id、POST :id/renew | 路径和字段按已核定版本，不猜通用SSE或另写平台适配器 |
+| 文档回调 | 平台验原生签名/key/mode/saveUrl后记录events，返回error:0 | 产品以OBO取件并独立完成下载、校验、CAS；收到事件不等于已保存 |
+| Office生产登记 | 756最后确证为未启用；未在本轮读取生产配置 | 作为真实联调前置，不能宣称现已可用；启用须具体配置审批 |
+| force-save / 转换 | 已读session router无force-save/convert端点；本地DocumentPort仅接口 | 实施A核定正式转换协议。缺失则登记平台能力缺口，不绕过平台用fleet key |
+| 取件事件 | eventId=hash(session/status/saveUrl)，最多64事件；无消费确认API | 产品本地持久去重、及时取件；临时URL生命周期和事件上限须实际验证 |
+
+源码指纹在 `assets/r32-plan-sources-2026-12-08.json`。这些是源码/跟踪证据，不是生产启用证明。本次没有向平台或他人发送消息；具体缺口清单供实施A核定和后续授权协调。
+
+## 3. 一个文件入口与显示方式
+
+页面复用R3.1云端Shell、导航/小瑜全局状态及48px单行头部。文件点击进入 `/projects/{projectId}/files/{fileVersionId}`；保留真实href、返回来源、刷新/前后退和精确版本。草稿文件经本人draft上下文打开；不暴露无上下文的任意fileId。版本材料与项目来源共用同一个DocumentWorkspace，不再复制项目专用“源码预览页”。
+
+头部一行：返回、文件名、用途/只读或编辑状态、版本选择、下载/专注。PDF/MD/图片工具条在内容区按格式出现；Office自己的工具栏只在文档区域。展示空间优先，小瑜保留全局开合状态，窄屏用可关闭抽屉。加载、实际进展、错误和恢复必须明确；没有模型调用时不显示“小瑜正在分析”。
+
+| 格式 | 本批浏览与定位 | 编辑政策 / 失败 |
+| --- | --- | --- |
+| DOCX / XLSX / PPTX | ONLYOFFICE官方DocsAPI原格式view；中文、分页/工作表/幻灯片由引擎展示 | 当前内部授权文件可edit；外部依据/历史/归档/正式交付只读 |
+| PDF | PDF.js；页码、缩略图、缩放/适宽、文本选择与搜索、page锚点 | 只读；加密/损坏有状态和原件下载，不依赖浏览器插件猜测可读 |
+| Markdown / UTF-8 TXT | 阅读/源码/对照；GFM表格/代码/标题锚点，TXT按纯文本 | 仅当前内部MD/TXT可CAS保存；外部源码仅查看、禁任意HTML/远端图片追踪 |
+| PNG / JPG / JPEG / WebP / GIF | 适配/原尺寸、缩放、拖动、旋转；GIF播放/暂停 | 只在视图变换，不重写对象；图片尺寸/解码故障有恢复 |
+| SVG/HTML/AVIF/BMP/TIFF/老Office | 默认下载或明确“当前格式尚不支持在线浏览”；AVIF仅验证后启用 | SVG/HTML绝不原样内联；不承诺转换服务未覆盖的格式 |
+| 空文件、伪装后缀、超限、加密、损坏 | 统一原因、重试、下载；保留页面和输入 | 不转圈冒充处理，不静默换成PDF/MD掩盖失败 |
+
+文件meta返回后端计算的 `format/readable/editable/reason`，不是浏览器按扩展名授予权限。大小范围承接R1单文件64MiB和R3.1配置总20MiB，R3.2不自动扩容；查看历史合法文件不被创建表单20MiB限制误拦。MD编辑限2MiB UTF-8、图片解码限50MP、PDF搜索可取消且画布只渲染可见页。PDF大文档和图片内存边界以实测结果锁定，不扫描全页一次生成canvas。
+
+阅读定位使用 `{fileVersionId,sha256,location}`：PDF为1-based page/可选矩形；MD为稳定heading/line；TXT为line。Office页定位仅声明实际支持的能力，不虚构精确坐标。R3.3在此协议上做证据引用，阅读不创建AI Run。
+
+## 4. 数据归属、不可变版本与最小增量
+
+冻结0004–0008和既有模型。拟追加0009及R3.2物理模型，A先核定完整列/FK/索引/状态转移与服务最小权限，再写领域代码。既有57表/851列是入口基线；不能在详细核定前宣称最终表数。
+
+| 既有实体 | 本批用途 / 拟增量 |
+| --- | --- |
+| file_versions / file_objects / upload_intents | 原字节和哈希依旧不可变；Office保存/MD编辑通过同一上传确认建立新fileVersion，不能改原row或旧对象 |
+| assets / asset_versions | 复用逻辑内部模板/企业材料族及其精确fileVersion修订；当前指针CAS，不能把file_versions.revision_no全局identity当文件族版本号 |
+| office_sessions | 补主体、上下文、resource/asset/baseFileVersion、ACL指纹、provider引用、租约/上限/宽限、credentialRef、状态；仅保存引用不存明文OBO/编辑JWT/saveUrl |
+| save_receipts | 复用成功保存回执，按session/providerEvent唯一；payloadHash防同键改内容；将saved_file_version及本地assetVersion绑定完整 |
+| 拟增asset_bindings | 内部asset与draft/project/version关系，复合Scope/project/version FK；draft绑定含私有actor策略；创建项目时原子转为正式绑定 |
+| 拟增document_operations | 保存/转换的持久命令、收件状态、失败/冲突、幂等payload、执行Run/Step引用；不能另建一套调度器 |
+| 拟增file_derivations（仅转换交付需要时） | 输入fileVersion/hash、格式、provider版本、结果fileVersion/hash和操作唯一关系；继承原资源ACL，不伪装成新招标依据 |
+
+projectId/compilationVersionId与draft引用需要明确nullable/XOR约束；不能只把隔离关系塞JSON。内部asset是否项目专属由绑定决定，本批默认每版材料独立可修订，跨项目材料猜ID不能取得编辑权。工作区共享知识库管理不在本批扩大实现。
+
+R3.1现有内部files只有精确fileVersionId：打开时可做幂等“登记为逻辑内部文件”，生成初始assetVersion但不改原字节、不改项目main/Basis。旧来源不能通过更改用途变成internal。新增保存只移动asset当前指针，版本模板/材料pin仍不变；用户选择“本版采用新修订”时走R3.1 preview/commit及精确文件归属/格式影响规则。外部依据不提供“另存后替换原件”捷径，项目主文件规则继续由R3.1唯一控制。
+
+## 5. 授权下载、Range与会话隔离
+
+普通阅读每次先C1/Scope及资源关系鉴权，再访问OSS。content与download使用同一授权函数；HEAD不旁路、不查询其他Scope对象。`ETag`取不可变SHA-256，private/no-store、nosniff；content只对已判定的安全格式使用inline，Office/未知类型保持下载控制。
+
+本批先用R1已确认、完整hash核验的有界字节提供单Range：206及Content-Range；无效/多Range为416；If-Range不匹配返回完整200；HEAD和Range范围仍逐次鉴权。64MiB上限下不因URL Range绕过完整性核验。不先引入OSS匿名直链或跨租户hash缓存；并发/内存实测若不达标，再核定受控spool/分块摘要方案，不能静默改成未核验直传。
+
+Document Server抓取文件不能带用户RP cookie，也不能拿永久OSS链接。产品签发短期、窄用途的opaque fetch grant，只存摘要/密文引用，绑定原Scope、主体、localSession、fileVersion/hash、mode、ACL修订、期限。无文件枚举、任意URL或请求自报租户。该grant只用于Document Server读取既定字节，支持其合法重复/Range请求，不能误设一次性导致加载失败；撤权/关闭/代际变化立即拒绝后续抓取。生命周期按实际抓取和租约核定，URL/query从访问日志及证据中清除。
+
+抓取grant不是另一套长期授权：后端用受保护用户凭据引用重建可信Scope并查session/ACL。产品本地关闭、fence与ACL变动立即生效；平台成员撤权受C1已有最长30秒刷新窗口约束，不能声称瞬时失效。grant缺live身份核验时拒绝读取；没有把浏览器cookie或refresh令牌放进URL的退路。
+
+平台生成的documentKey取决于product/channel/workspace/resourceId/version，未区分view/edit。产品提交的resourceId采用本地会话的opaque隔离别名，后端持久映射真实资源；version仍精确fileVersionId，ACL指纹独立。避免浏览会话命中另一个编辑缓存看见未保存内容。首版采用单asset编辑租约，不做多人共同编辑；并发编辑方明确占用/过期接管，view可并行，旧会话不能在接管后提交。
+
+## 6. ONLYOFFICE 正式协议与保存过程
+
+平台当前代码（待核对实际部署版本）：
+
+| 调用 | 已核定协议 / 产品责任 |
+| --- | --- |
+| POST /platform/office/sessions | customer OBO，aud=office，scope严格tool:office；原产品UUID×渠道登记、client、当前用户/成员/套餐/席位；resourceId/version/title/fileType/mode/downloadUrl/aclRevision |
+| 创建响应 | sessionId/documentServerOrigin/已签editorConfig；admissionExpiresAt/leaseExpiresAt/editDeadline/expiresAt/renewAfterSeconds；authorization=product_asserted_acl |
+| GET /platform/office/sessions/:id | 精确user/tenant/workspace/product/client/channel；返回events、editingLeaseActive、saveState=product_cas_required |
+| POST /platform/office/sessions/:id/renew | 再次核对原resource/version/aclRevision；不能改变资源/模式，过期租约不可复活；profile修订变化拒绝 |
+| POST /platform/office/sessions/:id/callback | 由Document Server调用平台；平台验原生签名、documentKey/mode、可信saveUrl，记录eventId/status/saveUrl/receivedAt，ack为error:0 |
+
+本仓 `createTokenExchange` 目前受众枚举仅atlas/runos/vxture，需要加入精确office并联合原AC用例；禁止拿vxture/Atlas票替代，禁止OBO转service。Document Server密钥留平台，浏览器只拿受限已签配置，RP/OSS秘密不进入配置或前端包。
+
+状态：创建中 → 载入中 → 浏览/编辑中 → 等待保存事件 → 保存字节中 → 核验中 → CAS提交 → 已保存新版本/冲突/授权待恢复/失败。`onDocumentStateChange(false)`只描述编辑器，平台error:0只说明收件；只有PG成功回执且新版本可读才显示“保存成功”。
+
+保存流程：
+
+1. 产品原子建立本地session/编辑锁/幂等意图，C1与内部资源写权限通过后换office OBO；固定平台origin发请求。create无远端幂等/结果查询键时，超时记unknown，不自动重复建可写会话。
+2. DocsAPI只在文档内容区挂载；onReady/dirty/error来自真实引擎。按返回renewAfterSeconds续租，每次重验用户和产品ACL。当前main常量：入场5分钟、lease15分钟、编辑绝对上限8小时、迟到保存宽限15分钟；客户端按返回时间工作，虚拟时间边界需测试。
+3. 保存动作使用正式可用的编辑器关闭/平台保存能力。未核定force-save接口前不提供必然即时保存的承诺。编辑器关闭后继续显示“正在保存”，收件Worker不随页面卸载退出；不因dirty=false销毁唯一恢复线索。
+4. 受保护vault续期原用户OBO，定期GET对应session。每个新event在PG登记，再由R2持久步骤受限下载；进程重启按eventId恢复。授权撤销/凭据失效停止取件/续租并显示恢复，不能用service身份绕过精确caller。会话凭据引用不绑定浏览器内存，也不允许退出后复活RP会话。
+5. 仅status2/6进入保存候选；1为活动、4为无变更关闭、3/7为错误。平台来源、session及URL allowlist复核；无重定向/任意host代理，限制大小/解包比/OOXML类型，hash核验后确认新fileVersion。
+6. 同事务检查asset/baseFileVersion/ACL修订、编辑fence、项目归档/正式交付与session权限，追加assetVersion、成功receipt和事件。旧输入不覆盖，保存失败不移动当前指针；冲突结果作为可恢复副本保留，用户可下载/另存内部新修订。
+7. status6为检查点但编辑器可能仍活动：先保留候选，不移动新基线或错误重开同documentKey；按实际支持的终止/保存协议结束当前编辑，再采纳并以新key重开。若平台协议不足，A登记差异，不能把多次force-save都CAS到初始旧基线。
+8. 成功后重开已保存fileVersion，下载核对内容/字节hash。旧fileVersion、原件、旧项目pin及输出保持。采用变化另走R3.1。
+
+当前events无push/ack，临时saveUrl保留时间、64事件上限、多个status2/6排序与临近宽限取件是必须验证的真实边界。保存候选失败记录是业务状态，不能直接把安全URL写到前端日志。若缺平台协议，保留明确未完成项，不把fixture通过当真实Office通过。
+
+自动续租只在有真实编辑活动/可续租UI且授权仍有效时执行；页面消失不后台续满8小时。保存收件可独立继续到已知保存终态/宽限边界，重试按R2退避和剩余时间调度，不能忙轮询无限挂起。平台事件由HTTPS/OBO读取并依赖平台对Document Server回调的验签，不声称每个GET事件自带独立签名。内部文件编辑是人工操作，相关记录进入统一任务/活动面板，小瑜只解释已保存、待处理或冲突等真实状态。
+
+浏览器BFF与保存Worker引用同一受保护凭据族，跨进程共用刷新锁/CAS，不能各复制一枚refresh令牌自行轮换。Office引用记录不延长用户授权，RP退出/中央会话失效同时停止相关续租和新取件；已有合法落库候选继续可追溯，需用户恢复身份后再处理。R3.1凭据TTL/刷新实现与R2授权端口必须联合测试，不因平台支持8小时编辑就默认产品具备8小时后台授权。
+
+## 7. 本批API、模块和转换边界
+
+以下为拟议产品API，不冒称平台已经提供：
+
+| 产品路径 | 语义 |
+| --- | --- |
+| GET /api/jadera/files/{fileVersionId}/meta | 上下文、名称/格式/大小/hash、只读原因、允许动作和定位能力 |
+| GET/HEAD /api/jadera/files/{fileVersionId}/content | 同源、关系授权、inline安全类型/Range；原download入口继续兼容 |
+| POST /api/jadera/files/{fileVersionId}/editor-sessions | 解析上下文/权限、localSession意图和office OBO创建；模式只能后端核定 |
+| GET /api/jadera/editor-sessions/{id} | 返回安全状态、活动/保存阶段、新版本引用及中文恢复动作，不返saveUrl |
+| POST /api/jadera/editor-sessions/{id}/renew、/close | 精确session CAS；重验权限、续租/结束本地编辑意图；不假装存在平台close端点 |
+| GET/HEAD /api/jadera/editor-content/{grant} | 文档服务抓取精确原件；opaque窄用途grant，逐次状态验证 |
+| POST /api/jadera/assets/{assetId}/revisions | MD/TXT新版本或经确认上传的内部文件；expectedRevision/baseFileVersion/幂等命令 |
+| POST /api/jadera/files/{fileVersionId}/conversions | 若正式平台转换协议具备，创建R2持久转换步骤；固定输出格式，不能传自报URL或脚本 |
+
+新领域放agent-server/src/documents/，固定SQL注册且按document.view/edit/convert/receipt/renew最小action核定。平台Office外部协议放capabilities/office.ts或独立受审适配器，网络仍经platform/http.ts受控origin，不让BFF直接写SQL。云端UI在ui/documents/接DocumentWorkspace，路由共用既有项目Shell。新增依赖限独立锁：PDF.js/React Markdown/GFM及必要安全解析库，冻结版本/worker/cmaps/font/wasm对应；无旧shared包依赖。
+
+R3.2转换验收限1个合成DOCX → PDF原语，结果经FileService保存且可下载。已核定session API不含convert，A必须从权威API/源码找到正式转换入口并核对授权、轮询、结果取回与过期/unknown语义；找不到则形成具体平台补齐清单，继续其他无依赖工作，但不能宣布R3.2整批通过。R3.5负责字体/目录/页码/长表全链与正式交付。
+
+## 8. 实施顺序、开发验收与停止点
+
+A锁协议/复用/数据增量 → B授权内容和资源修订 → C统一PDF/MD/图片 → D Office会话/续租 → E持久保存/CAS/恢复 → F真实受控Office/转换联调 → G前后序联合验收 → H设计/CI/PR/独立备份。A–H属于一个R3.2子批次，不新增八个路线批次。
+
+验收用例J32-01–36见计划490。必须包含实际浏览器、真实PG/Redis、两个进程保存竞争、Worker杀进程重启、状态/保存边界与字节hash；真实Office还要验证脚本资源/WebSocket/Document Server抓取、原格式view/edit/save/read-back、跨用户/租户/工作区/渠道反例。通过代码和fixture不等于现有服务已启用。
+
+实施默认合成小文件、隔离PG与对象HTTPfixture；平台/OSS真实测试只在已批准配置与独立验收资源范围。用户只需在必要时正常登录；新增Office客户端/profile/密钥、临时公网回调、权限扩大或平台发布必须先形成具体可审配置方案再审批，不凭“开始R3.2”擅自启用生产。无需重复要求用户提供协议、密码或S2S票据。
+
+本轮只交详细规划。R3.2实施审批建议覆盖A–H、本仓必要0009、独立UI/依赖、36项联合开发验收；真实服务的既有配置可在受控范围验证，新增平台生产配置/发布仍独立审批。完成后更新详细设计；用户验收统一在R5上线。当前剩余3总批次/8子批次，R3.2开发验收完成后为7；下一项R3.3解读/需求/规划。
+
+
+实施授权登记（2026-12-08）：用户明确批准“R3.2 A–H整体实施”。基线6dfd9ae，分支codex/r32-file-workspace；下方规划前审批措辞仅作历史。已授权本仓实施及开发验收，生产平台新增配置/发版仍依具体方案审批。
+
+
+## 10. A实施锁定（2026-12-08）
+
+0009已核定为60表/922列（入口57/851）；新增asset_bindings、document_operations、file_derivations。既有0004–0008和R31模型不改。绑定使用draft/project XOR及复合Scope/project/version FK；draft仅本人可见。session/operation按actor RLS；升级前无actor的历史Office记录明确标记legacy-unbound，不授予任何登录用户。新操作以幂等payload和PG行锁串行化；成功/冲突终态不可变。
+
+私有草稿MD/TXT可同步CAS保存；Office在草稿内先支持view，edit在项目/版本建立后通过R2持久执行链提供，不能伪造项目/Run。原草稿提交需同事务把已有内部绑定转入首版。读取不会自动创建asset；首次有编辑意图时登记，不创建AI Run。原始外部文件不登记为可编辑asset。历史文件和正式交付始终只读。平台转换契约未补齐前conversion明确不可用，不以fixture伪造能力。
+
+
+A补核：Office actor RLS不能用于跨用户编辑占用判断，因此占用authority在共享asset_bindings上持久保存ownerSession/lease/fence三列。office_sessions增加project/version/draft显式FK，外部只读会话不强行创建内部asset。此为0009最终922列候选。操作ID保留上传ID；candidate_file_version_id只在文件确认之后写入，避免把尚未存在的文件写入FK。ZIP验真限制压缩比、条目数、总展开长度和单条长度；仅允许标准无宏OOXML。
+
+
+## 11. 已实施承接与当前限制
+
+文件API、正文版本与Office会话由独立agent-server实现；云端BFF无SQL，正常Next路由复用原Shell。PDF.js6.5.438及配套worker/cmaps/fonts/wasm独立构建，真实中文PDF文本层/搜索/页码通过；Markdown/GFM安全渲染，PNG/JPEG/WebP/GIF解码及动画控制通过。当前PDF只渲染当前页及最多5个缩略图，不为全文搜索生成画布；图片在返回在线内容前先检查格式及50MP尺寸。
+
+Office使用正式create/read/renew协议，原用户OBO、同凭据族refresh锁/CAS、actor会话RLS、共享asset编辑租约与fence。新增可选Next instrumentation宿主只唤醒Redis中的密文凭据引用，任务状态/事件/竞争仍在R2 PG。默认不开启，不在构建期间启动。生产启用要与正式Office配置和独立候选运行环境一起审批。保存操作ID同时作为不可变上传ID；结果确认后才写candidate FK，进程重启使用同一ID。
+
+R2与C1的一个实际承接问题已处理：C1可信Scope很短，不能直接假定它授权8小时后台任务。Office Worker每次由同一受保护用户凭据重验C1，追加同主体/同actions/resources/maxUnits的新委托并移动Goal授权指针；不扩大额度，不续被撤销的委托，不复制refresh token或降级service。lease/接管fence、PG提交时Worker fence和版本CAS同时核对。
+
+草稿内部MD/TXT可先保存新修订，提交项目时资产绑定同事务转入首版；版本配置pin仍指原修订，显式采用走R3.1 preview/commit。项目内已保存的新assetVersion加入原R3.1文件归属核验，其他合法成员可显式采用，不能因上传actor不同而误拒。
+
+正式开发证据见[实施170](../40-implementation/170-cloud-file-workspace-r32.md)，外部启用/缺失转换合同见[联调审批500](../70-workplan/500-cloud-office-r32-integration-approval.md)。Fixture及杀进程恢复测试不等于实际ONLYOFFICE已上线；尚未执行真实Officeview/edit/save/read-back、真实8小时边界或DOCX→PDF。0009未在生产执行，默认云端候选未切换线上。

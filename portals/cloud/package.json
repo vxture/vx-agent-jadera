@@ -11,25 +11,32 @@
     "type-check": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
     "test:browser": "node --import tsx test-support/browser.ts",
-    "check:boundary": "node scripts/check-boundary.mjs"
+    "check:boundary": "node scripts/check-boundary.mjs",
+    "prebuild": "node scripts/prepare-readers.mjs",
+    "predev": "node scripts/prepare-readers.mjs",
+    "test:documents": "node --import tsx test-support/r32-browser.ts",
+    "test:office": "node --import tsx test-support/r32-office-browser.ts"
   },
   "dependencies": {
     "@vxture/design-system": "15.11.0",
     "ali-oss": "6.23.0",
     "ioredis": "5.8.2",
     "next": "15.5.29",
+    "pdfjs-dist": "6.5.438",
     "react": "19.2.7",
-    "react-dom": "19.2.7"
+    "react-dom": "19.2.7",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.58.2",
     "@tailwindcss/postcss": "4.3.3",
-    "tailwindcss": "4.3.3",
-    "@types/node": "22.19.1",
     "@types/ali-oss": "6.23.5",
+    "@types/node": "22.19.1",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@playwright/test": "1.58.2",
-    "typescript": "5.9.3",
-    "tsx": "4.19.4"
+    "tailwindcss": "4.3.3",
+    "tsx": "4.19.4",
+    "typescript": "5.9.3"
   }
 }

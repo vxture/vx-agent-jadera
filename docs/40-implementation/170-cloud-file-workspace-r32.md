@@ -1,0 +1,53 @@
+# R3.2 文件工作台与 Office 保存实施记录
+
+日期：2026-12-08（Asia/Shanghai）。状态：本仓A–E已实施，G/H开发验证与归档收口；F真实Office及转换未通过，不宣布整批完成。用户批准R3.2 A–H整体实施，分支`codex/r32-file-workspace`，计划基线6dfd9aea。承接R3.1最终完整CI48017339371/PR97。
+
+## 1. 交付内容与前序承接
+
+| 工作包 | 本仓实现 | 状态 |
+| --- | --- | --- |
+| A | 0009及R32物理模型，60表/922列；冻结0004–0008和既有模型 | 已实施，真实PG空库/升级/重放及catalog回归通过 |
+| B | 同一资源授权的meta/content/HEAD/Range/download；内部asset与新修订CAS、幂等/冲突副本；草稿提交转绑定 | 已实施，实际PG/官方OSS SDK协议fixture通过 |
+| C | 同一Shell/48px文件头，PDF.js中文/文本层/搜索/页码/缩略图，安全GFM阅读/源码/对照，UTF8 TXT、PNG/JPEG/WebP/GIF | 已实施，真实浏览器和字节断言通过；不支持格式保留下载 |
+| D | office精确OBO、平台create/read/renew、受保护fetch grant、actor RLS、资源别名、共享asset租约/fence | 已实施，正式协议fixture验证；实际平台接入未启用 |
+| E | 平台事件去重、status6检查点、status2字节核验和CAS、R2 Worker/lease/fence、同凭据族恢复、杀进程恢复、Next后台收件 | 已实施，真实PG/OSS与独立进程故障验证；真实Office引擎仍待验 |
+| F | 原格式真实view/edit/save/read-back、受控Office登记、DOCX→PDF | 外部待验；平台未部署/启用，转换正式契约缺失 |
+| G | R1/R2/R3.1回归、新文档测试、浏览器、独立锁审计、闭包、CI/Sonar | 本地已执行项如下；远端结果在最终交付指纹补记 |
+| H | 设计150/计划490/三页HTML/审批500、实施与证据、PR/独立备份 | 按最终指纹持续补齐；外部待验如实保留 |
+
+默认进程不自动跑DDL，不向生产旧Web写业务数据。只有明确配置Office origin并开启Worker开关才宿主唤醒；R2数据库保存任务/竞争/事件/恢复，Redis仅索引原加密凭据引用。原件全量hash核验后才切Range，64MiB上限保持。
+
+## 2. 实际发现及修复
+
+新增Office actor RLS不能借本人的session可见性判断另一个用户是否编辑，因此租约/fence持久放在共享asset binding；会话明细仍本人私有。升级前无actor旧记录归legacy-unbound，默认不可访问。
+
+操作创建前不存在候选fileVersion，不能提前写FK；使用operation UUID作为上传幂等ID，字节确认后再写candidate关系。普通上传不能冒充Office候选：server candidate事实不存在时，必须从正式事件取件并用prepare比较内容hash。两进程争抢、确认后杀进程、CAS后响应丢失都复用相同操作/文件/回执。
+
+R2短授权与长编辑承接通过同一原用户凭据族重验C1并追加同范围委托解决；不修改旧授权事实，不续撤销委托，不扩大额度。退出/中央撤权拒绝新抓取与续租；本人重新登录可恢复原会话凭据引用，其他actor不能接管。浏览器dirty=false仅是编辑器信号，页面仍等待PG成功回执。
+
+R3.1采用配置pin保留旧fileVersion。新asset修订可通过原preview/commit显式采用，文件归属查询增加assetVersion关系，避免把同项目合法成员保存的材料误判为未授权。外部依据仍不能用内部修订接口修改。
+
+宿主联合测试另发现Next instrumentation与API可能在不同服务端bundle：把运行时闭包放globalThis会跨Scope/Error类身份边界，导致未登录错误被误报503。改为模块内实例，跨bundle仍由同Redis锁/CAS保持凭据族一致。实际Next+OIDC+PG+协议DocsAPI+后台Runner测试已通过；合成DocsAPI明确不称作真实Office引擎。CSP改为运行时中间件，精确Office origin不冻结在构建时。
+
+## 3. 开发验证与证据界限
+
+本地执行过：后端unit76项、R1实际PG/OSS56项、R2执行32项、R2能力18项、R3.1领域25项；新增文档/Office19项与三组生产构建浏览器结果见[验收矩阵](assets/r32-acceptance-2026-12-08.json)。生产模型/工具调用0、生产DDL0、生产业务写入0。
+
+真实浏览器基于生产构建、隔离PostgreSQL和实际HTTP/JWKS/OIDC，614/1046/1655px通过。PDF使用实际三页中文CID文本、匹配CMaps/字体/worker，画布渲染、文本层、搜索定位通过；4种小图片真实解码，GIF暂停/播放，MD脚本/危险链接/远端图片反例通过。Windows使用Next start；Linux standalone/真实Redis结果由CI单列，不把本机RESP fixture称为真实Redis。
+
+两份独立生产依赖审计均为0漏洞；原5项必需检查与Sonar维持。默认无RUYIN/Bridge/SQLite/LibreOffice闭包，旧桌面和原始架构保留。协议fixture没有真实Office引擎，不证明WebSocket或实际分页、编辑保存；J32-17/24/29/30/35保持外部未验。精确每项状态和未覆盖的64事件/临时URL边界在矩阵列明。
+
+## 4. 运行配置与批准关口
+
+继续使用R3.1的`JADERA_CLOUD_*`数据库/身份/私有OSS/加密Redis配置。Office新增`JADERA_CLOUD_OFFICE_DOCUMENT_ORIGIN`、`JADERA_CLOUD_OFFICE_CALLBACK_ORIGIN`、受控验收用`JADERA_CLOUD_OFFICE_FETCH_BASE`及可选`JADERA_CLOUD_OFFICE_WORKER_ENABLED=true`。CSP只允许配置的精确文档服务origin/WS；Document Server JWT只能由平台签发，代码没有产品自签或共享fleet key。
+
+实际平台main/issue756仍确认未部署/启用，正式转换合同不存在。具体管理面登记、合成验收、临时限定入口与回退见[500联调审批](../70-workplan/500-cloud-office-r32-integration-approval.md)。未批准前不改平台repo、client/profile、安全配置或公开路由，不合并/打tag/上线。
+
+## 5. 路线与交付指纹
+
+R0/R1完成（R1用户已验收）；R2开发/CI通过，AC05真实用户撤权/目录和AC19技能信任保留；R3.1通过。当前R3.2在本仓验证、真实Office/转换待验；R4/R5待推进。仍剩3个总批次/8个子批次：R3.2–R3.5、R4.1–4.2、R5.1–5.2，D桌面端独立。
+
+最终提交、PR/CI、源码/设计/证据独立备份及SHA256清单在交付后补记。本记录不把实现代码存在等同于用户上线验收。
+
+
+本地最终回归：后端76 + 数据库/OSS56 + 执行32 + 能力18 + 项目25 + 文件/Office19 = 226项，全部通过；三组浏览器（原R3.1、R3.2阅读/文本修订、合成DocsAPI后台保存）通过，consoleErrors=0。Office宿主测试在关闭编辑后离开文件页，由Next后台Runner完成新字节保存；此证据仍标记realOfficeEngine=false。本机真实PG、官方OSS SDK经HTTPfixture，Windows生产编译启动；CI负责Linux standalone/真实Redis。完整CI仍待远端本次提交结果。

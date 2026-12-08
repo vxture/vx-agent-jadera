@@ -1,3 +1,11 @@
+Current R3.2 planning2026-12-08: [plan490](490-cloud-file-workspace-r32-plan.md)
+and [design150](../30-design/150-cloud-file-workspace-r32.md) are delivered for
+A-H implementation approval. Read-only platform main91bb731c confirms the merged
+Office create/read/renew/callback contract; production enrollment and conversion
+remain explicit integration gates. No runtime code/DDL/config or paid calls.
+R3.1 finalCI48017339371 passed. Remaining3 overall/8 sub-batches; no planning
+count deduction. Earlier checkpoints below preserve historical approval states.
+
 Current R3.1 development acceptance2026-12-08: owner approved A-H; independent
 cloud project/version/source implementation, PG/browser and Linux standalone
 acceptance, full CI48015588673 and Sonar passed. See [delivery160](../40-implementation/160-cloud-project-version-source-r31.md).
@@ -68,7 +76,7 @@ Readable multipage plan:
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
 | R2 | Durable execution and AI service integration | R2.1/R2.2 development/CI passed; owner acceptance at launch; two retained validations listed below |
-| R3 | Six-stage business and file delivery | R3.1 development-accepted; 4 sub-batches unfinished |
+| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 plan delivered, approval pending; 4 sub-batches unfinished |
 | R4 | Migration compatibility and recovery | Not started; approval required |
 | R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
 | D | Future Jadera desktop adaptation | Independently archived; separately planned |
@@ -100,8 +108,7 @@ reason and update this remaining count explicitly.
 ## 3. Ordered sub-batches
 
 R1.0–R1.3 is implemented and owner-accepted. R2.1/R2.2 development and CI
-are verified; owner acceptance is at launch. R3 and later implementation
-rows remain proposed and unapproved. Approval of
+are verified; owner acceptance is at launch. R3.1 is development-accepted; R3.2 and later rows remain proposed and unapproved. Approval of
 one row does not approve the subsequent rows. The order can change only through an explicit
 record of dependencies and scope; do not silently start a later row.
 

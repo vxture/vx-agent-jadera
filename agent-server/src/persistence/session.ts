@@ -4,6 +4,7 @@ import { CloudError } from "../errors.js";
 import { assertScope } from "../scope.js";
 import { executionSql, executionAction } from "../execution/sql.js";
 import { proposalSql,proposalAction } from "../proposals/sql.js";
+import {documentSql,documentAction} from '../documents/sql.js';
 
 // Backend-only SQL registry. No statement or driver is accepted from a request.
 const statements = {
@@ -41,15 +42,16 @@ export async function queryStatement<T extends QueryResultRow>(context: Transact
   if (!session?.active) throw new CloudError("TRANSACTION_INVALID");
   const exAction=executionAction(key);
   const prAction=proposalAction(key);
-  if (!Object.hasOwn(statements, key) && !exAction && !prAction) throw new CloudError("CONTRACT_INVALID");
-  const action = prAction ?? exAction ?? (key === "readProject" ? "project.read" : key === "readConfirmedFile" ? "file.read"
+  const docAction=documentAction(key);
+  if (!Object.hasOwn(statements, key) && !exAction && !prAction && !docAction) throw new CloudError("CONTRACT_INVALID");
+  const action = docAction ?? prAction ?? exAction ?? (key === "readProject" ? "project.read" : key === "readConfirmedFile" ? "file.read"
     : key === "cleanupLock" || key === "cleanupSeal" ? "file.cleanup"
     : ["prepareUpload", "lockUpload", "markUploaded", "confirmUpload", "insertObject", "insertFileVersion"].includes(key) ? "file.write" : "project.write");
   assertScope(context.scope, exAction ? session.action : action);
   // Execution commands/work use a single short transaction but may read their own
   // rows. Control may mutate only execution SQL, never project/file statements.
-  if (session.action !== action && !(prAction==="project.read"&&["project.write","execution.work"].includes(session.action)) && !(exAction && session.action==="project.write"&&proposalInvalidationKeys.has(key)) && !(exAction && ["execution.control","execution.work"].includes(session.action)
+  if (session.action !== action && !(docAction==='document.view'&&session.action==='document.edit') && !(key==='docDraftTransfer'&&session.action==='project.write') && !(prAction==="project.read"&&["project.write","execution.work","document.view","document.edit"].includes(session.action)) && !(exAction && session.action==="project.write"&&proposalInvalidationKeys.has(key)) && !(exAction && ["execution.control","execution.work"].includes(session.action)
     && (action==="execution.read" || session.action==="execution.control"&&action==="execution.work")))
     throw new CloudError("FORBIDDEN");
-  return session.client.query<T>(prAction?proposalSql[key]!:exAction ? executionSql[key]! : statements[key as keyof typeof statements], [...values]);
+  return session.client.query<T>(docAction?documentSql[key]!:prAction?proposalSql[key]!:exAction ? executionSql[key]! : statements[key as keyof typeof statements], [...values]);
 }

@@ -1,0 +1,107 @@
+import {fork} from 'node:child_process';
+import {once} from 'node:events';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID,createHash} from 'node:crypto';
+import {r31Environment,actions} from './r31-fixtures.mjs';
+import {createHttpPort} from '../dist/platform/http.js';
+import {createOfficeClient} from '../dist/capabilities/office.js';
+import {createOfficeWorkspace} from '../dist/documents/office.js';
+import {createDocumentService} from '../dist/documents/service.js';
+import {verifyOffice} from '../dist/documents/format.js';
+import {officeFixture,officeBytes} from './r32-office-fixture.mjs';
+import {bytesContent} from '../dist/objects/integrity.js';
+import {scope,scoped} from './database-fixtures.mjs';
+import {settings} from './r21-fixtures.mjs';
+const code=c=>e=>e?.code===c;
+test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine)',{timeout:120000},async t=>{
+ const env=await r31Environment(),wire=await officeFixture();t.after(async()=>{await wire.close();await env.close();});
+ const f=await env.fixture(),s=f.scope,docs=createDocumentService(f.persistence,f.files),http=createHttpPort(wire.origin,{loopbackTest:true}),office=createOfficeClient(http,http,{documentOrigin:wire.origin,callbackOrigin:wire.origin,now:()=>wire.now.value});
+ const storage=new Map(),vault={async put(k,id,v){storage.set(k+':'+id,structuredClone(v));},async read(k,id){return storage.get(k+':'+id)??null;}};
+ let valid=true,grantLifetimeMs=600000;const authority=async ref=>{if(!valid||ref!=='fixture-credential')throw Object.assign(Error('revoked'),{code:'AUTH_EXPIRED'});return {scope:await scope(f.binding,{allowedActions:actions,expiresAtMs:Date.now()+grantLifetimeMs}),token:async()=> 'office-fixture'};};
+ const opts={persistence:f.persistence,files:f.files,office,vault,origin:'https://synthetic.jadera.invalid',authority,worker:{...settings,retryBaseMs:1},now:()=>wire.now.value,observeFailure:code=>console.log('fixture office failure code',code)},workspace=createOfficeWorkspace(opts);
+ const value=await f.setup();value.files.push(await f.upload(officeBytes(),'internal.docx','asset'));const p=await f.start(value),ctx={projectId:p.projectId,versionId:p.versionId},fileId=value.files[1].fileVersionId;
+ await t.test('OOXML rejects encryption, mismatched type and ZIP corruption',()=>{
+  verifyOffice(officeBytes(),'docx');verifyOffice(officeBytes('sheet','xlsx'),'xlsx');verifyOffice(officeBytes('slides','pptx'),'pptx');assert.throws(()=>verifyOffice(officeBytes(),'xlsx'));
+  const bad=Buffer.from(officeBytes());bad.writeUInt16LE(1,6);bad.writeUInt16LE(1,bad.indexOf(Buffer.from([0x50,0x4b,0x01,0x02]))+8);assert.throws(()=>verifyOffice(bad,'docx'));assert.throws(()=>verifyOffice(Buffer.from('not office'),'docx'));
+ });
+ const view=await workspace.create(s,'fixture-credential',fileId,ctx,'view','view-one');
+ const edit=await workspace.create(s,'fixture-credential',fileId,ctx,'edit','edit-one');
+ await t.test('per-session resource cache isolation, replay and shared editor lease',async()=>{
+  assert.notEqual(view.editorConfig.document.key,edit.editorConfig.document.key);assert.equal(view.editorConfig.editorConfig.mode,'view');assert.equal(edit.editorConfig.editorConfig.mode,'edit');
+  assert.equal((await workspace.create(s,'fixture-credential',fileId,ctx,'edit','edit-one')).sessionId,edit.sessionId);assert.equal(wire.counts.create,2);
+  await assert.rejects(workspace.create(s,'fixture-credential',fileId,ctx,'edit','edit-two'),code('DOCUMENT_SESSION_BUSY'));
+  const url=edit.editorConfig.document.url,grant=new URL(url).pathname.split('/').at(-1);assert.equal(Buffer.from((await workspace.content(grant)).bytes).compare(officeBytes()),0);assert.equal(Buffer.from((await workspace.content(grant)).bytes).compare(officeBytes()),0);
+  await assert.rejects(workspace.read(await f.other(),edit.sessionId),code('FILE_NOT_FOUND'));
+  const now=wire.now.value;wire.now.value+=360000;await workspace.renew(s,edit.sessionId);assert(wire.counts.renew>0);wire.now.value=now+8*3600000;await assert.rejects(workspace.renew(s,edit.sessionId),code('AUTH_EXPIRED'));assert.equal((await workspace.read(s,edit.sessionId)).editorConfig,null);wire.now.value=now;
+ });
+ const remote=([...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+edit.sessionId)).sessionId;
+ await t.test('status 1 is activity; status 6 stores checkpoint without moving the base',async()=>{
+  wire.event(remote,1);await workspace.collect(s,edit.sessionId);assert.equal((await workspace.read(s,edit.sessionId)).operations.length,0);
+  wire.event(remote,6,officeBytes('checkpoint'));await workspace.collect(s,edit.sessionId);assert.equal((await workspace.read(s,edit.sessionId)).operations.length,1);
+  await workspace.tick('fixture-credential','office-test');const state=await workspace.read(s,edit.sessionId);assert.equal(state.operations[0].status,'candidate',JSON.stringify((await env.admin.query('SELECT dispatch_state,outcome,error_code,error_kind FROM execution.attempts')).rows));assert.equal((await docs.meta(s,fileId,ctx)).currentFileVersionId,fileId);
+  const row=await vault.read('office-session',edit.sessionId);assert(!JSON.stringify(state).includes('saveUrl'));assert(!JSON.stringify(state.operations).includes('office-fixture'));assert(row.remote);
+ });
+ await t.test('terminal event is durable; competing Workers create one immutable revision and receipt',async()=>{
+  const bytes=officeBytes('final saved'),event=wire.event(remote,2,bytes);await workspace.close(s,edit.sessionId);await workspace.collect(s,edit.sessionId);
+  const recovered=createOfficeWorkspace(opts);for(let i=0;i<5;i++)await Promise.all([workspace.tick('fixture-credential','worker-a'),recovered.tick('fixture-credential','worker-b')]);
+  const state=await recovered.read(s,edit.sessionId),saved=state.operations.find(o=>o.status==='succeeded');assert(saved,JSON.stringify(state));assert.equal(state.status,'closed');
+  const file=await docs.content(s,saved.candidate_file_version_id,ctx);assert.equal(createHash('sha256').update(file.bytes).digest('hex'),createHash('sha256').update(bytes).digest('hex'));
+  assert.equal((await f.service.overview(s,p.projectId)).versions[0].configuration.files[1].fileVersionId,fileId);
+  const receipts=await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[edit.sessionId,event.eventId]);assert.equal(receipts.rows[0].n,1);
+  await assert.rejects(workspace.content(new URL(edit.editorConfig.document.url).pathname.split('/').at(-1)),code('FILE_NOT_FOUND'));
+ });
+ await t.test('ambiguous create is never resent; revocation blocks fetch/renew; no service fallback',async()=>{
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'other.docx','asset'));const project=await f.start(v),context={projectId:project.projectId,versionId:project.versionId};
+  wire.flags.dropCreate=true;const before=wire.counts.create;await assert.rejects(workspace.create(s,'fixture-credential',v.files[1].fileVersionId,context,'view','ambiguous'),code('DOCUMENT_SESSION_UNKNOWN'));wire.flags.dropCreate=false;
+  const state=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,context,'view','ambiguous');assert.equal(state.phase,'unknown');assert.equal(wire.counts.create,before+1);
+  valid=false;await assert.rejects(workspace.renew(s,view.sessionId));await assert.rejects(workspace.content(new URL(view.editorConfig.document.url).pathname.split('/').at(-1)));valid=true;
+ });
+ await t.test('expired short execution grant is reasserted from the same live user without broadening budget',async()=>{
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'long-session.docx','asset'));const project=await f.start(v),context={projectId:project.projectId,versionId:project.versionId};
+  const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,context,'edit','renew-grant'),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId;
+  wire.event(remote,2,officeBytes('renewed grant save'));grantLifetimeMs=500;await workspace.collect(s,e.sessionId);grantLifetimeMs=600000;
+  await new Promise(resolve=>setTimeout(resolve,600));
+  await workspace.tick('fixture-credential','renewal-worker');assert.equal((await workspace.read(s,e.sessionId)).status,'closed');
+  assert((await env.admin.query('SELECT count(*)::int n FROM execution.authorizations WHERE project_id=$1',[project.projectId])).rows[0].n>=2);
+ });
+ await t.test('killed Office Worker after candidate confirmation and after CAS resumes in a new process',async()=>{
+  for(const barrier of ['candidate_confirmed','adoption_committed']){
+   const v=await f.setup();v.files.push(await f.upload(officeBytes(),'process.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId};
+   const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,c,'edit','process-'+barrier),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId;
+   const event=wire.event(remote,2,officeBytes('durable '+barrier));await workspace.collect(s,e.sessionId);
+   const run=async(stop)=>{
+    const child=fork(new URL('./r32-office-process.mjs',import.meta.url),[],{stdio:['ignore','ignore','ignore','ipc'],windowsHide:true,execArgv:[]});const exit=once(child,'exit');
+    const result=new Promise((resolve,reject)=>{const timer=setTimeout(()=>{child.kill('SIGKILL');reject(Error('Office process barrier timeout'));},10000);child.on('message',async m=>{
+     if(m.kind==='read'||m.kind==='put'){const value=await vault[m.kind](...m.args);if(child.connected)child.send({kind:'rpc',id:m.id,value:value??null});}
+     else if(m.kind==='barrier'){clearTimeout(timer);child.kill('SIGKILL');resolve(m);}
+     else if(m.kind==='done'){clearTimeout(timer);resolve(m);}
+     else if(m.kind==='failed'){clearTimeout(timer);reject(Error(m.code));}
+    });});
+    child.send({kind:'init',url:f.serviceUrl,binding:f.binding,oss:f.oss.origin,office:wire.origin,barrier:stop});const value=await result;await exit;return value;
+   };
+   assert.equal((await run(barrier)).kind,'barrier');await new Promise(resolve=>setTimeout(resolve,2100));assert.equal((await run(null)).kind,'done');
+   const state=await workspace.read(s,e.sessionId);assert.equal(state.status,'closed');assert.equal(state.operations.filter(o=>o.status==='succeeded').length,1);
+   assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[e.sessionId,event.eventId])).rows[0].n,1);
+  }
+ });
+ await t.test('a caller upload at the operation UUID cannot impersonate an Office save',async()=>{
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'reserved.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId};
+  const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,c,'edit','reserved-candidate'),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId;
+  wire.event(remote,2,officeBytes('authoritative bytes'));await workspace.collect(s,e.sessionId);const op=(await workspace.read(s,e.sessionId)).operations[0],bytes=officeBytes('caller substitution');
+  await f.files.prepare(s,{id:op.id,name:'reserved.docx',mime:'text/markdown',sha256:createHash('sha256').update(bytes).digest('hex'),size:bytes.length,purpose:'asset',origin:'internal'});await f.files.upload(s,op.id,bytesContent(bytes));await f.files.confirm(s,op.id);
+  for(let i=0;i<8;i++)await workspace.tick('fixture-credential','reserved-worker');const state=await workspace.read(s,e.sessionId);assert.equal(state.operations[0].status,'failed');assert.equal((await docs.meta(s,v.files[1].fileVersionId,c)).currentFileVersionId,v.files[1].fileVersionId);
+ });
+ await t.test('same actor can restore a closed browser credential family; other actors cannot',async()=>{
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'resume.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId};
+  const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,c,'view','resume');
+  await assert.rejects(workspace.resume(await f.other(),e.sessionId,'fixture-credential'),code('FILE_NOT_FOUND'));
+  assert.equal((await workspace.resume(s,e.sessionId,'fixture-credential')).sessionId,e.sessionId);
+ });
+ await t.test('strict remote binding, mode, timestamp and save origin reject',async()=>{
+  const input={resourceId:'synthetic',version:randomUUID(),title:'example.docx',fileType:'docx',mode:'view',downloadUrl:'https://synthetic.invalid/file',aclRevision:'1'};
+  wire.flags.badBinding=true;await assert.rejects(office.create('office-fixture',input),code('CAPABILITY_PROTOCOL'));wire.flags.badBinding=false;
+  wire.flags.modeWrong=true;await assert.rejects(office.create('office-fixture',input),code('CAPABILITY_PROTOCOL'));wire.flags.modeWrong=false;
+  for(const url of ['https://untrusted.invalid/cache/files/result','file:///cache/files/result',wire.origin+'/oidc/token',wire.origin+'/cache/files/%2fsecret'])await assert.rejects(office.fetchCandidate(url,new AbortController().signal),code('CAPABILITY_PROTOCOL'));
+ });
+});

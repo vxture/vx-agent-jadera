@@ -48,3 +48,10 @@ independent project/version/source domain, necessary0008, private actor drafts,
 cloud UI/C1 composition and30joint cases. Agent performs development acceptance;
 owner acceptance is at launch, normal login assistance when needed. Keep prior
 models/DDL and desktop baselines. No productionDDL/cutover or added paid calls.
+
+Owner approved R3.2 A-H implementation on2026-12-08. Follow plan490/design150.
+Use independent cloud/agent-server, minimal0009 and J32-01..36. Preserve prior
+DDL/models/desktop. Implement documents/Office OBO/immutable saves and shared
+readers. No paid AI. Existing authorized services may be verified read-only;
+new platform client/profile/security configuration or production release requires
+a concrete reviewable approval proposal. Do not edit the platform repo.

@@ -11,11 +11,15 @@ import {CloudError} from '../../../agent-server/dist/errors.js';
 import {createPostgresPersistence} from '../../../agent-server/dist/persistence/postgres.js';
 import {createOssStore,createStoreWithClient,type OssOptions} from '../../../agent-server/dist/objects/oss.js';
 import {createFileService} from '../../../agent-server/dist/files/service.js';
+import {createDocumentService} from '../../../agent-server/dist/documents/service.js';
+import {createOfficeWorkspace} from '../../../agent-server/dist/documents/office.js';
+import {createOfficeClient} from '../../../agent-server/dist/capabilities/office.js';
+import {createTokenExchange} from '../../../agent-server/dist/platform/identity.js';
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
 import {createVault} from './vault';
 
 const productCode='bidproposal';
-const actions=['project.read','project.write','file.read','file.write'];
+const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control'];
 export const sessionCookie='jadera_cloud_session',stateCookie='jadera_cloud_login';
 type Session={accessToken:string;refreshToken?:string;subject:string;name:string;expires:number;authorityChecked:number};
 type AuthState={verifier:string;nonce:string;returnTo:string};
@@ -46,7 +50,7 @@ function createRuntime(){
   const response=await identityHttp.send('/oidc/token',{method:'POST',headers:{authorization:basic,'content-type':'application/x-www-form-urlencoded'},body:form.toString()});
   if(response.status>=500)throw new CloudError('DEPENDENCY_UNAVAILABLE');if(response.status!==200)throw new CloudError('AUTH_EXPIRED');return readJson(response);
  };
- return {
+ const api={
   vault,files,
   async login(returnTo:string){
    const state=randomBytes(32).toString('base64url'),verifier=randomBytes(48).toString('base64url'),nonce=randomBytes(32).toString('base64url');
@@ -67,6 +71,9 @@ function createRuntime(){
   },
   async resolve(request:Request){
    const sid=(await cookies()).get(sessionCookie)?.value;if(!sid)throw new CloudError('AUTH_EXPIRED');
+   return api.resolveReference(sid,request);
+  },
+  async resolveReference(sid:string,request:Request=new Request(appOrigin())){
    let session=await vault.read<Session>('session',sid);if(!session)throw new CloudError('AUTH_EXPIRED');
    if(session.expires<Date.now()+30000||session.authorityChecked<Date.now()-30000){
     session=await vault.locked(sid,async()=>{
@@ -89,17 +96,46 @@ function createRuntime(){
     if(bound.sub!==verified.sub||bound.mode!=='obo'||(bound.act as {sub?:string})?.sub!==productCode||bound.workspace_id!==verified.active_workspace||(bound.org_id??null)!==(verified.active_org??null)||!scopes.includes('tool:vxture')||scopes.some(s=>s.startsWith('mgmt:')))throw new CloudError('SCOPE_MISMATCH');
     await readEntitlement(platformHttp,ticket.access_token,String(bound.workspace_id),productCode);
     const roles=Array.isArray(verified.roles)?verified.roles:[],member=roles.some(r=>['workspace:owner','workspace:manager','workspace:member','workspace:readonly'].includes(String(r)));
-    const allowed=roles.includes('workspace:readonly')&&!roles.some(r=>['workspace:owner','workspace:manager','workspace:member'].includes(String(r)))?['project.read','file.read']:actions;
+    const allowed=roles.includes('workspace:readonly')&&!roles.some(r=>['workspace:owner','workspace:manager','workspace:member'].includes(String(r)))?['project.read','file.read','document.view']:actions;
     return {tenantId:String(bound.tenant_id),workspaceId:String(bound.workspace_id),productId,orgId:typeof bound.org_id==='string'?bound.org_id:null,memberActive:member,accountActive:verified.account_status==='active',authzRevision:1,actions:allowed,validUntil:Math.min(Date.now()+30000,Number(bound.exp)*1000)};
    });
    const identity=createPlatformIdentity(verify,clientId,policy);
    const getScope=()=>authorizeScope(identity,{value:currentSession.accessToken},{workspaceId:String(claims.active_workspace),productId,action:'project.read'});
    const scope=await getScope();
    const directory=async(s:Scope)=>{if(s.actor.id!==currentSession.subject)throw new CloudError('SCOPE_MISMATCH');return [{id:s.actor.id,name:currentSession.name,active:true}];};
-   return {scope,getScope,files,service:createProposalService(persistence,files,directory),profile:{id:scope.actor.id,name:currentSession.name,workspaceId:scope.workspaceId},request};
+   return {scope,getScope,files,credentialRef:sid,officeToken:async()=>{
+    const exchange=createTokenExchange(identityHttp,{clientId,clientSecret,productCode},verify);
+    return (await exchange('office',{mode:'obo',scope,subjectToken:currentSession.accessToken})).value;
+   },documents:createDocumentService(persistence,files),service:createProposalService(persistence,files,directory),profile:{id:scope.actor.id,name:currentSession.name,workspaceId:scope.workspaceId},request};
   },
  };
+ const officeOrigin=process.env.JADERA_CLOUD_OFFICE_DOCUMENT_ORIGIN,callbackOrigin=process.env.JADERA_CLOUD_OFFICE_CALLBACK_ORIGIN;
+ const fetchBase=process.env.JADERA_CLOUD_OFFICE_FETCH_BASE??appOrigin(),fetchUrl=new URL(fetchBase);
+ if(fetchUrl.username||fetchUrl.password||fetchUrl.search||fetchUrl.hash||!['/','/r32-acceptance'].includes(fetchUrl.pathname)||fetchUrl.protocol!=='https:'&&!loopback(fetchBase))throw new CloudError('CONTRACT_INVALID');
+ const office=officeOrigin&&callbackOrigin?createOfficeWorkspace({persistence,files,vault,origin:fetchBase.replace(/\/$/,''),office:createOfficeClient(platformHttp,createHttpPort(officeOrigin,{loopbackTest:loopback(officeOrigin)&&loopback(appOrigin())}),{documentOrigin:officeOrigin,callbackOrigin}),authority:async ref=>{const resolved=await api.resolveReference(ref);return {scope:resolved.scope,token:resolved.officeToken};}}):null;
+ const wakeKey='jadera:cloud:office-wake';
+ const wake=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('office-wake',key,{reference},9*3600);await redis.sadd(wakeKey,key);};
+ return {...api,office:office?{...office,async create(...args:Parameters<typeof office.create>){
+  const reference=args[1];
+  // Only a protected reference is indexed. Tokens remain in the existing vault;
+  // the PG dispatch/lease remains the authority for every save operation.
+  await wake(reference);
+  return office.create(...args);
+ },async resume(...args:Parameters<typeof office.resume>){const result=await office.resume(...args);await wake(args[2]);return result;}}:null,
+ async officeWork(owner:string,cursor='0'){
+  if(!office)return {cursor:'0',processed:0};const [next,keys]=await redis.sscan(wakeKey,cursor,'COUNT',32);let processed=0;
+  for(const key of keys){const saved=await vault.read<{reference:string}>('office-wake',key);if(!saved){await redis.srem(wakeKey,key);continue;}
+   try{await office.sweep(saved.reference);await office.tick(saved.reference,owner);processed++;}
+   catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){
+    // Keep the encrypted task reference for user restoration. No background
+    // service identity or copied refresh token may replace the original user.
+   }else throw error;}
+  }return {cursor:next,processed};
+ }};
 }
 type Runtime=ReturnType<typeof createRuntime>;
-const state=globalThis as typeof globalThis&{jaderaCloudRuntime?:Runtime};
-export function runtime():Runtime{if(!state.jaderaCloudRuntime)state.jaderaCloudRuntime=createRuntime();return state.jaderaCloudRuntime;}
+// Next instrumentation can load a separate server bundle. Sharing closures on
+// globalThis would cross that bundle's Scope/Error class identity boundary.
+// Redis already provides the cross-bundle/process credential family lock/CAS.
+let state:Runtime|undefined;
+export function runtime():Runtime{state??=createRuntime();return state;}

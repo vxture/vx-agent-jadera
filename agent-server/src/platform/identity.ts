@@ -56,19 +56,22 @@ export function createUserRenewal(http:HttpPort,client:{id:string;secret:string}
 }
 /** No cache: each mint re-evaluates coverage; no 401 retry or OBO-to-service fallback. */
 export function createTokenExchange(http:HttpPort,config:{clientId:string;clientSecret:string;productCode:string},verify:(token:string,audience:string)=>Promise<Record<string,unknown>>){
-  return async(audience:"atlas"|"runos"|"vxture",binding:TokenBinding,signal?:AbortSignal):Promise<AccessTicket>=>{
+  return async(audience:"atlas"|"runos"|"vxture"|"office",binding:TokenBinding,signal?:AbortSignal):Promise<AccessTicket>=>{
+    if(!['atlas','runos','vxture','office'].includes(audience))throw new CloudError('CONTRACT_INVALID');
     const {scope}=binding;
-    assertScope(scope,"capability.invoke");
+    assertScope(scope,audience==='office'?'document.view':"capability.invoke");
+    if(audience==='office'&&(binding.mode!=='obo'||scope.actor.kind!=='user'||!isDatabaseUuid(scope.actor.id.slice(4))||!scope.actor.id.startsWith('usr_')))throw new CloudError('SCOPE_INVALID');
     if(binding.mode!==scope.mode||(binding.mode==="obo"&&!binding.subjectToken)||(binding.mode==="service"&&binding.subjectToken))throw new CloudError("SCOPE_INVALID");
-    const form=new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:token-exchange",client_id:config.clientId,client_secret:config.clientSecret,audience});
+    const form=new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:token-exchange",client_id:config.clientId,audience});
     if(binding.mode==="obo")form.set("subject_token",binding.subjectToken!);
     else {form.set("workspace_id",scope.workspaceId);if(scope.orgId){form.set("org_id",scope.orgId);}}
-    const response=await http.send("/oidc/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded",accept:"application/json"},body:form.toString(),...(signal?{signal}:{})});
+    const response=await http.send("/oidc/token",{method:"POST",headers:{authorization:'Basic '+Buffer.from(encodeURIComponent(config.clientId)+':'+encodeURIComponent(config.clientSecret)).toString('base64'),"content-type":"application/x-www-form-urlencoded",accept:"application/json"},body:form.toString(),...(signal?{signal}:{})});
     if(response.status!==200)throw new CloudError("AUTH_EXPIRED");
     const body=await readJson(response);
     if(typeof body.access_token!=="string")throw new CloudError("SCOPE_INVALID");
     const claims=await verify(body.access_token,audience),act=object(claims.act);
     const scopes=typeof claims.scope==="string"?claims.scope.split(/\s+/):[];
+    if(audience==='office'&&(claims.aud!=='office'||claims.scope!=='tool:office'||claims.client_id!==config.clientId||!['stable','beta','canary'].includes(String(claims.release_channel))||claims.realm!==undefined&&claims.realm!=='customer'||claims.userType==='operator'||claims.delegated!==undefined&&claims.delegated!==false))throw new CloudError('SCOPE_MISMATCH');
     if(act.sub!==config.productCode||claims.mode!==binding.mode||claims.tenant_id!==scope.tenantId||claims.workspace_id!==scope.workspaceId
       ||(claims.org_id??null)!==(scope.orgId??null)||!scopes.includes("tool:"+audience)||scopes.some(s=>s.startsWith("mgmt:"))
       ||(binding.mode==="obo"?claims.sub!==scope.actor.id:claims.sub!==undefined))throw new CloudError("SCOPE_MISMATCH");

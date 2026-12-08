@@ -2,11 +2,11 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R3.1 A-H development accepted; full CI48015588673/Linux standalone/Sonar passed; owner acceptance at launch; remaining3/8",
+  "status": "R3.2 local implementation/verification; real Office/conversion gates remain; remaining3/8",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
-  "localHtmlLinksVerified": 1381,
+  "localHtmlLinksVerified": 1886,
   "files": [
     {
       "path": "cloud-ai-execution-2026-12-06.sources.json",
@@ -35,8 +35,8 @@
     },
     {
       "path": "design/acceptance-r31.html",
-      "bytes": 20657,
-      "sha256": "ad1d48732589db104e9bb5a6320d5d7a9c5a04d6cfda0fc3d2a30f5d7bea0b64"
+      "bytes": 21418,
+      "sha256": "3bb205f572df16a16646c86e1d7818118cd9bef41b5c16b5207697e7d718913e"
     },
     {
       "path": "design/ai-collaboration.html",
@@ -125,8 +125,8 @@
     },
     {
       "path": "design/files.html",
-      "bytes": 14199,
-      "sha256": "061e273552fcf2f5b74b7e6035d46d62cf5dfba94bbce02d16a78d157cd717a1"
+      "bytes": 14819,
+      "sha256": "bebcb80e88e92372218ce7900947c723e788c63378ec260f5499761fb29a5c03"
     },
     {
       "path": "design/identity-r22.html",
@@ -135,13 +135,13 @@
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 10971,
-      "sha256": "019e4ab77e99ed54b3727543bf02eaea4494d1927235b512a607dfb9c70052e1"
+      "bytes": 11732,
+      "sha256": "d645c3fcf0975e3ad00b5fab80b71e9cef951c049d77123ac9ece78a77da99f3"
     },
     {
       "path": "design/index.html",
-      "bytes": 12852,
-      "sha256": "9b0afbae3698dfe6e5c2f61e677d8d134b56c7a056fa6ca1ea1e42e6fd7a744a"
+      "bytes": 13613,
+      "sha256": "9f8bc81ac6d919029bd00170da74b751b40babafa902a71b238ac2e445d37c5b"
     },
     {
       "path": "design/migration.html",
@@ -160,8 +160,8 @@
     },
     {
       "path": "design/projects-r31.html",
-      "bytes": 21323,
-      "sha256": "4ea257739931a093804863b2dbd1fb6584cb160910d553daecdd62f48320bfcd"
+      "bytes": 22084,
+      "sha256": "420a4fa0640de62b76e53a33360434a5740b6ce8e1f9672a8f0dddbf1858e5f8"
     },
     {
       "path": "design/recovery-r21.html",
@@ -190,8 +190,8 @@
     },
     {
       "path": "design/sources-r31.html",
-      "bytes": 16744,
-      "sha256": "c6b10fc3865dac3c7e005a3aa0094cd1a967ec9ebcb5b715f84ee6df56c12f56"
+      "bytes": 17505,
+      "sha256": "cbf8f383c92ec346dfa6e898c65ce685eec60a2f63c045bab4059ab7678a5ee6"
     },
     {
       "path": "design/styles.css",
@@ -437,6 +437,31 @@
       "path": "repository-rename-2026-12-08.json",
       "bytes": 19014,
       "sha256": "ec272ae934c4347939d03dc347839325c1cb435342db6a40db26e1a275cb48b5"
+    },
+    {
+      "path": "design/files-r32.html",
+      "bytes": 18719,
+      "sha256": "c0137d20303f4b96069797bbf3336132074fb449d82655283f64d2d9e4ed3578"
+    },
+    {
+      "path": "design/office-r32.html",
+      "bytes": 23981,
+      "sha256": "63b398873e7d36fd39e80e527657c7ca7626707dba8512e6b3677dcdcccc9e8e"
+    },
+    {
+      "path": "design/acceptance-r32.html",
+      "bytes": 16749,
+      "sha256": "d69d40199b42979d4f3519802959188285a20ae08be99584d05bc68b0ec107bc"
+    },
+    {
+      "path": "r32-plan-sources-2026-12-08.json",
+      "bytes": 6857,
+      "sha256": "c28f492a145c8dd2379e414db183002a4893145f191a223b6fba338914dcb686"
+    },
+    {
+      "path": "r32-plan-validation-2026-12-08.json",
+      "bytes": 4620,
+      "sha256": "30450202591cb6a85fb7e51fdd126f9f78d92439e516f46ac619c9343407edaf"
     }
   ],
   "latestBatch": "R2.2",
@@ -444,16 +469,16 @@
   "lastDesignUpdate": "2026-12-08",
   "latestDesign": "140-cloud-project-version-source-r31.md",
   "latestAcceptance": "docs/40-implementation/130-cloud-foundation-r1-acceptance.md",
-  "latestImplementation": "docs/40-implementation/150-cloud-capability-r22.md",
+  "latestImplementation": "docs/40-implementation/170-cloud-file-workspace-r32.md",
   "hashMode": "Git canonical text bytes with LF line endings",
   "updatedAt": "2026-12-08",
   "repository": "vxture/vx-agent-jadera",
   "primaryCheckout": "D:/MyWebSite/vxtureagents/vx-agent-jadera",
   "productBoundary": "Jadera and RUYIN are separate products, projects and repositories",
   "jaderaMainRulesetId": 28979274,
-  "reportingRequirement": "every round: overall states, 3 remaining overall batches/9 sub-batches, retained validations, next gate",
-  "latestPlanning": "docs/70-workplan/480-cloud-project-version-source-r31-plan.md",
-  "currentPlanningBatch": "R3.1",
+  "reportingRequirement": "every round: overall states, 3 remaining overall batches/8 sub-batches, retained validations, next gate",
+  "latestPlanning": "docs/70-workplan/500-cloud-office-r32-integration-approval.md",
+  "currentPlanningBatch": "R3.2",
   "ownerAcceptancePolicy": "consolidated at launch; agent executes per-batch development acceptance",
   "updated": "2026-12-08"
 }

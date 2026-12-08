@@ -1,4 +1,8 @@
 export const ERROR_DEFINITIONS = {
+  DOCUMENT_READ_ONLY:{status:409,message:'此文件为外部依据、历史修订或已封存成果，仅可浏览。',retryable:false},
+  DOCUMENT_FORMAT_INVALID:{status:422,message:'文件格式损坏、不受支持或超出在线处理范围，请下载原件核对。',retryable:false},
+  DOCUMENT_SESSION_BUSY:{status:409,message:'文件已有编辑会话，请结束该会话后再编辑。',retryable:false},
+  DOCUMENT_SESSION_UNKNOWN:{status:409,message:'编辑服务的创建结果尚不可确认，已保留记录，请核对后恢复。',retryable:false},
   CONTRACT_INVALID: { status: 400, message: "命令格式或协议版本无效。", retryable: false },
   SCOPE_INVALID: { status: 401, message: "未取得有效的身份与租户范围。", retryable: false },
   AUTH_EXPIRED: { status: 401, message: "授权已到期，需要重新核验。", retryable: false },

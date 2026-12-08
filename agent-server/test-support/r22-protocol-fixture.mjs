@@ -24,7 +24,7 @@ export async function protocolFixture(binding){
    counts.tokens++;const f=new URLSearchParams(raw);
    if(f.get('grant_type')==='refresh_token')return json({access_token:jwt(),refresh_token:randomUUID(),expires_in:3600});
    const aud=f.get('audience'),mode=f.has('subject_token')?'obo':'service';
-   return json({access_token:jwt({sub:mode==='obo'?'usr_fixture':undefined,mode,act:{sub:'bidproposal'},tenant_id:binding.tenantId,workspace_id:binding.workspaceId,org_id:null,scope:'tool:'+aud},aud),expires_in:300});
+   return json({access_token:jwt({sub:mode==='obo'?'usr_fixture':undefined,mode,act:{sub:'bidproposal'},tenant_id:binding.tenantId,workspace_id:binding.workspaceId,org_id:null,scope:'tool:'+aud,...flags.tokenClaims},aud),expires_in:300});
   }
   if(req.url==='/v1/chat'){
    counts.atlas++;const body=JSON.parse(raw);requests.push({path:req.url,body});

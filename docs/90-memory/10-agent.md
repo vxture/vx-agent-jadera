@@ -1,3 +1,14 @@
+CURRENT R3.2 PLANNING2026-12-08: owner asks continued R3.2 planning only.
+Plan490/design150 deliver A-H and J32-01..36; implementation unapproved.
+Platform repo is vxture-platform/vxture-platform, not vxture/vxture-platform.
+Read main91bb731c Office create/read/renew/callback; PR777 merged, issue756 says
+production enrollment not enabled. Admission5min, lease15min, edit8h, save grace15min;
+use returned times. Session router has no verified convert/force-save endpoint.
+Do not guess endpoints, share DS secret, use old native helper or claim live readiness.
+Keep Jadera cloud independent and same historical checkout. R3.1 finalCI48017339371
+passed; remaining3 overall/8 sub-batches unchanged. Next owner approves R3.2 A-H.
+No runtime code, DDL, credentials, production config or paid calls in planning.
+
 CURRENT R3.1 DEVELOPMENT ACCEPTANCE2026-12-08: owner approved A-H; implementation
 and local/CI/Linux standalone/browser acceptance passed (CI48015588673/Sonar).
 Read delivery160. Final handoff record and supplemental tests follow PR97 checks.

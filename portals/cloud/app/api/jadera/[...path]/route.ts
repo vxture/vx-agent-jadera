@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {runtime,sameOrigin} from '../../../../server/runtime';
 import {errorEnvelope,CloudError} from '../../../../../../agent-server/dist/errors.js';
+import {byteResponse} from '../../../../../../agent-server/dist/documents/content.js';
 import {data} from '../../../../../../agent-server/dist/execution/contracts.js';
 import type {Command,Changes} from '../../../../../../agent-server/dist/proposals/service.js';
 export const dynamic='force-dynamic';
@@ -8,17 +9,27 @@ type Context={params:Promise<{path:string[]}>};
 async function handle(request:Request,context:Context){
  const requestId=crypto.randomUUID();
  try{
-  if(!['GET','POST','PUT','PATCH'].includes(request.method))throw new CloudError('CONTRACT_INVALID');
-  if(request.method!=='GET')sameOrigin(request);
-  const session=await runtime().resolve(request),{scope,service,files}=session,{path}=await context.params,u=new URL(request.url),resource=path.join('/');
+  if(!['GET','HEAD','POST','PUT','PATCH'].includes(request.method))throw new CloudError('CONTRACT_INVALID');
+  if(!['GET','HEAD'].includes(request.method))sameOrigin(request);
+  const {path}=await context.params,u=new URL(request.url),resource=path.join('/'),host=runtime();
+  if(['GET','HEAD'].includes(request.method)&&path[0]==='editor-content'&&path.length===2){
+   if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');const file=await host.office.content(path[1]!);const r=byteResponse(file.bytes,file.headers,{range:request.headers.get('range'),ifRange:request.headers.get('if-range'),head:request.method==='HEAD'});return new Response(r.body as BodyInit|null,{status:r.status,headers:r.headers});
+  }
+  const session=await host.resolve(request),{scope,service,files,documents}=session;
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
-  if(request.method==='GET'){
+  const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})};
+  if(['GET','HEAD'].includes(request.method)){
+   if(path[0]==='editor-sessions'&&path.length===2){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.read(scope,path[1]!));}
    if(resource==='bootstrap')return json({profile:session.profile,members:await service.members(scope),canWrite:scope.allowedActions.includes('project.write')});
    if(resource==='setup-draft')return json(await service.draft(scope,u.searchParams.get('key')??'creation'));
    if(resource==='projects')return json(await service.list(scope,Number(u.searchParams.get('limit')??50),Number(u.searchParams.get('offset')??0)));
    if(path[0]==='projects'&&path[2]==='overview'&&path.length===3)return json(await service.overview(scope,path[1]!));
+   if(path[0]==='files'&&path[2]==='meta'&&path.length===3)return json(await documents.meta(scope,path[1]!,fileContext));
+   if(path[0]==='files'&&path[2]==='content'&&path.length===3){
+    const file=await documents.content(scope,path[1]!,fileContext);const r=byteResponse(file.bytes,file.headers,{range:request.headers.get('range'),ifRange:request.headers.get('if-range'),head:request.method==='HEAD'});return new Response(r.body as BodyInit|null,{status:r.status,headers:r.headers});
+   }
    if(path[0]==='files'&&path.length===2){
-    const file=await service.readFile(scope,path[1]!,{...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})});
+    const file=await documents.download(scope,path[1]!,fileContext);
     const iterator=file.content[Symbol.asyncIterator]();const stream=new ReadableStream({async pull(controller){try{const next=await iterator.next();if(next.done)controller.close();else controller.enqueue(next.value);}catch(e){controller.error(e);}},async cancel(){await iterator.return?.();}});
     return new Response(stream,{headers:file.headers});
    }
@@ -30,11 +41,21 @@ async function handle(request:Request,context:Context){
    return json(await files.upload(scope,path[1]!,content()));
   }
   const reader=request.body?.getReader();if(!reader)throw new CloudError('CONTRACT_INVALID');const chunks:Uint8Array[]=[];let length=0;
-  try{for(;;){const next=await reader.read();if(next.done)break;length+=next.value.length;if(length>65536){await reader.cancel();throw new CloudError('CONTRACT_INVALID');}chunks.push(next.value);}}finally{reader.releaseLock();}
+  try{for(;;){const next=await reader.read();if(next.done)break;length+=next.value.length;if(length>(path[0]==='assets'?3*1024*1024:65536)){await reader.cancel();throw new CloudError('CONTRACT_INVALID');}chunks.push(next.value);}}finally{reader.releaseLock();}
   const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
-  let raw;try{raw=data(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));}catch{throw new CloudError('CONTRACT_INVALID');}
+  let raw;try{raw=data(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),path[0]==='assets'?3*1024*1024:65536);}catch{throw new CloudError('CONTRACT_INVALID');}
   if(resource==='setup-draft'&&request.method==='PUT')return json(await service.saveDraft(scope,raw.value,String(raw.expectedRevision),String(raw.key??'creation')));
   if(request.method!=='POST')throw new CloudError('CONTRACT_INVALID');
+  if(path[0]==='files'&&path[2]==='editor-sessions'&&path.length===3){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.create(scope,session.credentialRef,path[1]!,fileContext,String(raw.mode) as 'view'|'edit',String(raw.idempotencyKey)));}
+  if(path[0]==='editor-sessions'&&path.length===3){
+   if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');
+   if(path[2]==='renew')return json(await host.office.renew(scope,path[1]!));
+   if(path[2]==='close')return json(await host.office.close(scope,path[1]!));
+   if(path[2]==='collect')return json(await host.office.collect(scope,path[1]!));
+   if(path[2]==='resume')return json(await host.office.resume(scope,path[1]!,session.credentialRef));
+  }
+  if(path[0]==='files'&&path[2]==='register'&&path.length===3)return json(await documents.register(scope,path[1]!,fileContext));
+  if(path[0]==='assets'&&path[2]==='revisions'&&path.length===3)return json(await documents.saveText(scope,path[1]!,fileContext,raw as unknown as Parameters<typeof documents.saveText>[3]));
   if(resource==='setup-draft/abandon')return json(await service.abandonDraft(scope,String(raw.expectedRevision),String(raw.key??'creation')));
   if(resource==='uploads'&&request.method==='POST')return json(await files.prepare(scope,raw as unknown as Parameters<typeof files.prepare>[1]));
   if(path[0]==='uploads'&&path[2]==='confirm'&&path.length===3)return json(await files.confirm(scope,path[1]!));
@@ -48,4 +69,4 @@ async function handle(request:Request,context:Context){
   throw new CloudError('PROJECT_NOT_FOUND');
  }catch(error){const status=error instanceof CloudError?error.status:503;return NextResponse.json(errorEnvelope(error,requestId),{status,headers:{'cache-control':'private, no-store'}});}
 }
-export const GET=handle,POST=handle,PUT=handle,PATCH=handle;
+export const GET=handle,HEAD=handle,POST=handle,PUT=handle,PATCH=handle;

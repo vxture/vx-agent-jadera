@@ -121,3 +121,17 @@ test('AC07/09 protected-vault renewal serializes rotation and never switches OBO
  assert.equal((await f.verify(a,'bidproposal')).mode,undefined);
  value={subject:'usr_fixture',accessToken:f.jwt({exp:0}),expiresAtMs:0};await assert.rejects(renew('vault:fixture'),e=>e.code==='AUTH_EXPIRED');assert.equal(f.counts.tokens,1);
 });
+
+
+test('J32-13 Office exchange keeps exact customer OBO/client/channel without affecting other audiences',async t=>{
+ const f=await fixture(t),actor='usr_'+randomUUID();
+ const grant={...f.context,expiresAtMs:Date.now()+60000,allowedActions:['document.view'],actor:{kind:'user',id:actor},mode:'obo'};
+ const scope=await authorizeScope({configured:true,async authenticate(){return grant;}},{value:'synthetic'},{workspaceId:binding.workspaceId,productId:binding.productId,action:'document.view'});
+ const mint=createTokenExchange(f.http,{clientId:'bidproposal',clientSecret:f.secret,productCode:'bidproposal'},f.verify);
+ f.flags.tokenClaims={sub:actor,client_id:'bidproposal',release_channel:'stable',realm:'customer'};
+ assert.equal((await mint('office',{mode:'obo',scope,subjectToken:f.jwt({sub:actor})})).claims.aud,'office');
+ for(const override of [{scope:'tool:office tool:atlas'},{realm:'operator'},{delegated:true},{userType:'operator'},{client_id:'other'},{release_channel:'unknown'},{mode:'service'},{workspace_id:randomUUID()}]){
+  f.flags.tokenClaims={sub:actor,client_id:'bidproposal',release_channel:'stable',realm:'customer',...override};await assert.rejects(mint('office',{mode:'obo',scope,subjectToken:f.jwt({sub:actor})}),e=>e.code==='SCOPE_MISMATCH');
+ }
+ await assert.rejects(mint('office',{mode:'service',scope}),e=>e.code==='SCOPE_INVALID');
+});

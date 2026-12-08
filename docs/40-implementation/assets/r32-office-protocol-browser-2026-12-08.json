@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "realEngine": false,
+  "syntheticDocsApi": true,
+  "actualNextInstrumentation": true,
+  "actualOidc": true,
+  "actualPG": true,
+  "actualRedis": false,
+  "backgroundSave": true,
+  "paidCalls": 0,
+  "errors": [],
+  "date": "2026-12-08",
+  "realOfficeEngine": false
+}

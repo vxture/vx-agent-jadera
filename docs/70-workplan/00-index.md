@@ -1,5 +1,10 @@
 # 70-workplan - Build plan and batch tracker
 
+Current2026-12-08 R3.2 plan: [490 A-H/J32-01..36](490-cloud-file-workspace-r32-plan.md)
+and [design150](../30-design/150-cloud-file-workspace-r32.md) are delivered.
+Only planning authorized; Office production enrollment/conversion gates remain
+explicit. R3.1 finalCI48017339371 passed; remaining3 overall/8 sub-batches.
+
 Current workflow2026-12-08: agent performs development acceptance, owner acceptance
 is at launch; user can log in when needed. R2 is not blocked on separate owner
 acceptance. [R3.1 detailed plan480](480-cloud-project-version-source-r31-plan.md)
@@ -10,7 +15,7 @@ Cloud MVP remaining count is3 overall/8 sub-batches; next R3.2 planning.
 Earlier checkpoints below preserve their original authorization/acceptance state.
 
 Reporting/roadmap2026-12-08: every round shows overall states and remaining count.
-Cloud MVP has R3-R5 remaining:3 overall/9 sub-batches; R2.1/R2.2 finalCI passed,
+Cloud MVP has R3-R5 remaining:3 overall/8 sub-batches; R2.1/R2.2 finalCI passed,
 owner acceptance at launch and AC05/AC19 retained. D is separate. The current
 authoritative list and reporting format are [program400](400-cloud-rebuild-program.md#2-overall-batches).
 
@@ -361,3 +366,5 @@ platform-side rows in `docs/50-deployment/10-platform-registration-checklist.md`
 and is batch 3.
 
 Current OSS console review: existing private Beijing bucket is usable. Dedicated test identity/policy addition requires owner approval; see [450](450-cloud-oss-access-approval.md). No cloud additions or configuration changes executed.
+
+- [500-cloud-office-r32-integration-approval.md](500-cloud-office-r32-integration-approval.md) - Concrete Office enrollment, bounded acceptance routing and missing conversion contract.

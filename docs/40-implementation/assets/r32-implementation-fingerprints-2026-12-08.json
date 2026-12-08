@@ -1,0 +1,34 @@
+{
+  "schema": "jadera-r32-implementation-fingerprints/1",
+  "date": "2026-12-08",
+  "baseline": "6dfd9aea17f15f56481a3e147bac85f3295b38c7",
+  "product": "Jadera",
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "files": [
+    {
+      "path": "agent-server/src/documents/service.ts",
+      "normalizedLfSha256": "cc0b53322bc0434b8b692af8bc97c4814443cc5970d32c21c03f9bbc27e9ba08"
+    },
+    {
+      "path": "agent-server/src/documents/office.ts",
+      "normalizedLfSha256": "1cdbb2b334feb13d4559307ef5c6385706138dded450a6c8d172162260aaab36"
+    },
+    {
+      "path": "agent-server/src/capabilities/office.ts",
+      "normalizedLfSha256": "4ea5804f378bfe2cc97718bbfe8161d66ed960955fb68d13b0f48f678d705730"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0009_jadera_document_workspace.sql",
+      "normalizedLfSha256": "0aedc0a0d498ffb735ed92b1cad9b8e0b7c0395d955a28adb520f5ea16be2416"
+    },
+    {
+      "path": "docs/30-design/assets/r32-physical-model-2026-12-08.json",
+      "normalizedLfSha256": "eedec3d5ea2808f28d4986c5e3b0b93f19905bfbe9be31a999207fad22fff7bf"
+    },
+    {
+      "path": "portals/cloud/pnpm-lock.yaml",
+      "normalizedLfSha256": "0a8ed25861a9248157ac103369a3d9515307502c1eef6ce3d2782df6c80b73a4"
+    }
+  ]
+}

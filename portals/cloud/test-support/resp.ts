@@ -42,6 +42,7 @@ export async function localResp() {
       const set = entry.value as Set<string>, size = set.size;
       args.slice(1).forEach(v => set.add(v)); return set.size - size;
     }
+    if (name === "SSCAN") return ["0",[...((get(key)?.value as Set<string>) || [])]];
     if (name === "SMEMBERS") return [...((get(key)?.value as Set<string>) || [])];
     if (name === "SREM") return args.slice(1).reduce((n, v) => n + Number((get(key)?.value as Set<string>)?.delete(v)), 0);
     throw Error("Unsupported local RESP command: " + name);

@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import ts from "typescript";
 
 const candidate = fileURLToPath(new URL("../", import.meta.url));
-const allowedBuiltins = new Set(["node:process", "node:url", "node:path", "node:async_hooks", "node:crypto", "node:http", "node:https"]);
+const allowedBuiltins = new Set(["node:process", "node:url", "node:path", "node:async_hooks", "node:crypto", "node:http", "node:https", "node:zlib"]);
 const forbiddenCalls = new Set(["fetch", "WebSocket", "XMLHttpRequest", "eval", "Function", "require", "createRequire", "Worker"]);
 const forbiddenNames = /ruyin|sqlite|libreoffice/i;
 function files(dir) {
@@ -36,10 +36,11 @@ export function inspectArtifact(root = candidate) {
         assert(ts.isStringLiteral(node.moduleSpecifier));
         const specifier = node.moduleSpecifier.text;
         const relativeModule = path.relative(dist, name).replaceAll(path.sep, "/");
+        assert(specifier!=="node:zlib"||relativeModule==="documents/format.js","ZIP builtin escaped document verifier");
         const adapterPg = specifier === "pg" && relativeModule === "persistence/postgres.js";
         const adapterOss = specifier === "ali-oss" && relativeModule === "objects/oss.js";
         assert(!["node:http","node:https"].includes(specifier)||relativeModule==="platform/http.js","Network builtin escaped transport adapter");
-        assert(!["node:async_hooks", "node:crypto"].includes(specifier) || relativeModule.startsWith("persistence/") || relativeModule === "objects/integrity.js" || specifier==="node:crypto"&&(relativeModule==="integration.js"||["execution/","platform/","capabilities/","proposals/"].some(prefix=>relativeModule.startsWith(prefix))), "Backend-only builtin escaped adapter");
+        assert(!["node:async_hooks", "node:crypto"].includes(specifier) || relativeModule.startsWith("persistence/") || relativeModule === "objects/integrity.js" || specifier==="node:crypto"&&(relativeModule==="integration.js"||["execution/","platform/","capabilities/","proposals/","documents/"].some(prefix=>relativeModule.startsWith(prefix))), "Backend-only builtin escaped adapter");
         if (!allowedBuiltins.has(specifier) && !adapterPg && !adapterOss) {
           assert(specifier.startsWith("./") || specifier.startsWith("../"), "External runtime dependency");
           const resolved = path.resolve(path.dirname(name), specifier);

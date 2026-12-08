@@ -193,6 +193,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
      await admin.query('DELETE FROM r12_probe.foreign_key_probe');
      fk.columns.forEach((column,i)=>{row[column]=target[fk.targetColumns[i]]??row[column]??randomUUID();});
      row[leaf]=randomUUID();
+     if(full==='document.asset_bindings'&&leaf==='draft_id'){row.project_id=null;row.compilation_version_id=null;}
      if(full==='execution.artifacts'&&leaf==='file_version_id')row.inline_result=null;
      if(full==='execution.manifest_entries'&&leaf!=='project_id'&&leaf!=='input_manifest_id'){
       for(const n of ['source_version_id','requirement_revision_id','outline_revision_id','chapter_revision_id','asset_version_id','external_resource_ref'])if(n!==leaf)row[n]=null;

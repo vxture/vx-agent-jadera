@@ -41,6 +41,11 @@ Linux standalone/browser and Sonar passed. Final handoff follows PR97 checks. Re
 business cutover remains pending. See
 docs/40-implementation/140-cloud-execution-r21.md and
 docs/40-implementation/150-cloud-capability-r22.md for evidence and limits.
+R3.2 A-H implementation is owner-approved; authority plan490/design150.
+The independent file workspace is under development; real Office and conversion
+remain unclosed gates. Read delivery170 for current evidence and limits.
+Its Office create/read/renew/callback contract is verified against platform source;
+production enrollment and conversion remain explicit external gates.
 Do not infer a production version from old release notes or mix a historical
 RUYIN integration agreement with current cloud implementation authority.
 

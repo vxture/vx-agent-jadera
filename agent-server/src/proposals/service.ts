@@ -1,3 +1,4 @@
+import {documentContextHash} from '../documents/service.js';
 import {randomUUID} from "node:crypto";
 import type {QueryResultRow} from "pg";
 import {CloudError} from "../errors.js";
@@ -178,6 +179,7 @@ export function createProposalService(persistence:PersistencePort,files:ReturnTy
     const main=requireRow(created.find((_,i)=>value.files.filter(f=>["main","attachment","clarification"].includes(f.purpose))[i]?.purpose==="main"));
     await rows(t,"prProjectMain",[p.id,main.id]);const current=await project(t,p.id,true);
     await saveVersion(t,current,v,value);await basis(t,current,v,main.id,created.map(s=>s.id));
+    await rows(t,"docDraftTransfer",[d.id,p.id,v.id,documentContextHash(p.id,v.id)]);
     await rows(t,"prDraftFinish",[d.id,"submitted",p.id]);await audit(t,p.id,v.id,"project_created",data({mainSourceVersionId:main.id}));
     return data({projectId:p.id,versionId:v.id});
    });

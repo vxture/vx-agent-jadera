@@ -1,0 +1,43 @@
+// Closed SQL registry. Relations are concrete columns, never caller supplied SQL.
+const definitions={
+ asset:['assets','id,tenant_id,workspace_id,product_id,org_id,kind,status'],
+ version:['asset_versions','id,tenant_id,workspace_id,product_id,org_id,asset_id,file_version_id,metadata'],
+ binding:['asset_bindings','id,tenant_id,workspace_id,product_id,org_id,asset_id,initial_file_version_id,context_hash,project_id,compilation_version_id,draft_id,actor_kind,actor_ref'],
+ operation:['document_operations','id,tenant_id,workspace_id,product_id,org_id,binding_id,office_session_id,kind,idempotency_key,request_hash,base_file_version_id,expected_revision,candidate_file_version_id,actor_kind,actor_ref'],
+ session:['office_sessions','id,tenant_id,workspace_id,product_id,org_id,file_version_id,mode,provider_session_ref,expires_at,expected_revision,status,actor_kind,actor_ref,project_id,compilation_version_id,draft_id,binding_id,credential_ref,acl_hash,fetch_digest,editor_config_ref,edit_fence'],
+ receipt:['save_receipts','id,tenant_id,workspace_id,product_id,org_id,office_session_id,provider_receipt_ref,payload_hash,saved_file_version_id'],
+} as const;
+export const documentSql:Readonly<Record<string,string>>=Object.freeze({
+ ...Object.fromEntries(Object.entries(definitions).map(([key,[table,fields]])=>['docInsert_'+key,'INSERT INTO document.'+table+'('+fields+') SELECT '+fields+' FROM jsonb_populate_record(NULL::document.'+table+',$1::jsonb) RETURNING *,revision::text AS rev'.replace(',revision::text AS rev',['asset_versions','save_receipts'].includes(table)?'':',revision::text AS rev')])),
+ docContextLock:'SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
+ docBindingRead:'SELECT b.*,a.revision::text AS asset_revision,a.status AS asset_status,v.file_version_id AS current_file_id FROM document.asset_bindings b JOIN document.assets a ON a.id=b.asset_id LEFT JOIN document.asset_versions v ON v.id=a.current_version_id WHERE b.context_hash=$1 AND (b.initial_file_version_id=$2 OR EXISTS(SELECT FROM document.asset_versions h WHERE h.asset_id=a.id AND h.file_version_id=$2) OR EXISTS(SELECT FROM document.document_operations o WHERE o.binding_id=b.id AND o.candidate_file_version_id=$2))',
+ docBindingId:'SELECT b.*,a.revision::text AS asset_revision,a.status AS asset_status,v.file_version_id AS current_file_id FROM document.asset_bindings b JOIN document.assets a ON a.id=b.asset_id LEFT JOIN document.asset_versions v ON v.id=a.current_version_id WHERE b.asset_id=$1 FOR UPDATE OF a',
+ docProjectBinding:'SELECT b.*,a.revision::text AS asset_revision,a.status AS asset_status,v.file_version_id AS current_file_id FROM document.asset_bindings b JOIN document.assets a ON a.id=b.asset_id LEFT JOIN document.asset_versions v ON v.id=a.current_version_id WHERE b.project_id=$1 AND ($2::uuid IS NULL OR b.compilation_version_id=$2) AND (b.initial_file_version_id=$3 OR EXISTS(SELECT FROM document.asset_versions h WHERE h.asset_id=a.id AND h.file_version_id=$3) OR EXISTS(SELECT FROM document.document_operations o WHERE o.binding_id=b.id AND o.candidate_file_version_id=$3)) ORDER BY b.created_at LIMIT 1',
+ docAssetCurrent:'UPDATE document.assets SET current_version_id=$2,revision=revision+1,updated_at=now() WHERE id=$1 AND revision=$3::bigint RETURNING revision::text AS rev',
+ docVersionsRead:'SELECT v.id,v.file_version_id,f.display_name,v.created_at,o.sha256 FROM document.asset_versions v JOIN document.file_versions f ON f.id=v.file_version_id JOIN document.file_objects o ON o.id=f.file_object_id WHERE v.asset_id=$1 ORDER BY v.revision_no DESC',
+ docOperationRead:'SELECT *,revision::text AS rev FROM document.document_operations WHERE kind=$1 AND idempotency_key=$2 FOR UPDATE',
+ docOperationCandidate:'UPDATE document.document_operations SET status=$2,error_code=$3,asset_version_id=$4,candidate_file_version_id=$1,revision=revision+1,updated_at=now() WHERE id=$1 RETURNING *',
+ docDraftTransfer:'UPDATE document.asset_bindings SET project_id=$2,compilation_version_id=$3,draft_id=NULL,context_hash=$4,revision=revision+1 WHERE draft_id=$1',
+ docSessionRead:'SELECT *,revision::text AS rev FROM document.office_sessions WHERE id=$1 FOR UPDATE',
+ docSessionIntent:'SELECT *,revision::text AS rev FROM document.office_sessions WHERE provider_session_ref=$1 FOR UPDATE',
+ docSessionReady:'UPDATE document.office_sessions SET remote_session_id=$2,lease_expires_at=$3,edit_deadline=$4,provider_expires_at=$5,revision=revision+1 WHERE id=$1 AND remote_session_id IS NULL RETURNING *',
+ docSessionLease:'UPDATE document.office_sessions SET lease_expires_at=$2,revision=revision+1 WHERE id=$1 AND status=\'open\' AND closing_at IS NULL',
+ docSessionCredential:'UPDATE document.office_sessions SET credential_ref=$2,revision=revision+1 WHERE id=$1 AND status=\'open\'',
+ docSessionClose:'UPDATE document.office_sessions SET closing_at=coalesce(closing_at,now()),revision=revision+1 WHERE id=$1 AND status=\'open\'',
+ docSessionFinish:'UPDATE document.office_sessions SET status=$2,revision=revision+1 WHERE id=$1 AND status=\'open\'',
+ docEditAcquire:'UPDATE document.asset_bindings SET edit_owner_session_id=$2,edit_lease_expires_at=$3,edit_fence=edit_fence+1,revision=revision+1 WHERE id=$1 AND (edit_owner_session_id IS NULL OR edit_lease_expires_at<=now()) RETURNING edit_fence::text',
+ docEditRenew:'UPDATE document.asset_bindings SET edit_lease_expires_at=$3,revision=revision+1 WHERE id=$1 AND edit_owner_session_id=$2 AND edit_fence=$4::bigint AND edit_lease_expires_at>now() RETURNING id',
+ docEditRelease:'UPDATE document.asset_bindings SET edit_owner_session_id=NULL,edit_lease_expires_at=NULL,revision=revision+1 WHERE id=$1 AND edit_owner_session_id=$2 AND edit_fence=$3::bigint',
+ docSessionOperations:'SELECT id,kind,status,error_code,candidate_file_version_id,asset_version_id,updated_at FROM document.document_operations WHERE office_session_id=$1 ORDER BY created_at,id',
+ docPendingSessions:'SELECT id FROM document.office_sessions WHERE mode=\'edit\' AND status=\'open\' AND remote_session_id IS NOT NULL AND provider_expires_at>now() ORDER BY updated_at,id LIMIT 100',
+ docSessionRuns:'SELECT r.id FROM execution.runs r JOIN execution.steps st ON st.run_id=r.id AND st.plan_revision_id=r.current_plan_revision_id JOIN execution.authorizations a ON a.goal_id=r.goal_id WHERE a.subject_kind=current_setting(\'jadera.actor_kind\') AND a.subject_ref=current_setting(\'jadera.actor_ref\') AND st.kind IN (\'office_collect\',\'office_poll\') AND ((st.artifact_contract->\'input\'->>\'sessionId\')=$1::text OR (st.artifact_contract->\'input\'->>\'pollSessionId\')=$1::text) GROUP BY r.id',
+ docOperationRun:'UPDATE document.document_operations SET run_id=$2,revision=revision+1 WHERE id=$1 AND run_id IS NULL',
+ docOperationId:'SELECT * FROM document.document_operations WHERE id=$1 FOR UPDATE',
+ docOfficeOperations:'SELECT * FROM document.document_operations WHERE office_session_id=$1 ORDER BY created_at,id',
+ docOfficeCandidate:'UPDATE document.document_operations SET candidate_file_version_id=$2,status=\'candidate\',revision=revision+1 WHERE id=$1 AND status IN (\'queued\',\'receiving\',\'candidate\')',
+ docOperationFailure:'UPDATE document.document_operations SET status=\'failed\',error_code=$2,revision=revision+1 WHERE id=$1 AND status NOT IN (\'succeeded\',\'conflict\')',
+ docReceiptRead:'SELECT * FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',
+ docWorkerFence:'SELECT l.id FROM execution.leases l JOIN execution.steps s ON s.id=l.step_id JOIN execution.runs r ON r.id=l.run_id WHERE l.run_id=$1 AND l.step_id=$2 AND s.current_attempt_id=$3 AND l.fence=$4::bigint AND l.lease_until>clock_timestamp() AND r.desired_state=\'running\' FOR UPDATE OF l,r',
+});
+const readKeys=new Set(['docBindingRead','docVersionsRead','docProjectBinding','docSessionRead','docSessionIntent','docSessionOperations','docReceiptRead','docInsert_session','docSessionReady','docSessionLease','docSessionClose','docSessionFinish','docPendingSessions','docSessionCredential','docSessionRuns']);
+export function documentAction(key:string){return Object.hasOwn(documentSql,key)?key==='docDraftTransfer'?'project.write':readKeys.has(key)?'document.view':'document.edit':undefined;}

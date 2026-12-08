@@ -1,0 +1,42 @@
+# R3.2 真实 Office 接入审批与平台能力缺口
+
+日期：2026-12-08（Asia/Shanghai）。状态：具体联调方案，尚未执行平台发布、登记或路由变更。承接[设计150](../30-design/150-cloud-file-workspace-r32.md)、[计划490](490-cloud-file-workspace-r32-plan.md)、[实施170](../40-implementation/170-cloud-file-workspace-r32.md)。
+
+## 1. 已查明事实
+
+平台仓库`vxture-platform/vxture-platform`的main为91bb731c041f6faa17662a94d96146d13e65c941。2026-12-08再次读取[issue756](https://github.com/vxture-platform/vxture-platform/issues/756)最新评论，确认PR777已合并、主干CI通过，但未部署、未启用真实产品登记。session router只有create/read/renew/callback，未找到正式转换或force-save接口。无本轮付费模型调用。
+
+本仓已完成会话协议适配、Office OBO、共享编辑租约、平台事件取件、OOXML核验、R2 Worker恢复和文件CAS。故障fixture与真正ONLYOFFICE分别计证；尚未把任何真实Office用例标记通过。
+
+## 2. 建议批准的变更包
+
+以下顺序不能颠倒。登记使用管理面，不在Jadera里自签原生JWT，不复制Document Server密钥。
+
+| 顺序 | 精确目标与操作 | 校验与回退 |
+| --- | --- | --- |
+| 1 | 平台按issue756既有审批链发布包含PR777的版本，应用其正式Office迁移/基础设施配置 | 由平台流程验数据库/签名密钥/回调/服务连接，记录实际部署SHA。此文不授权编辑平台仓或自行选择生产tag |
+| 2 | 在Opera已有产品目录定位商业代码`bidproposal`对应的原产品UUID；使用现有customer confidential client`bidproposal`、渠道`stable`，不新建另一个Jadera商业身份 | GET `/api/products/{原UUID}/office/stable`记录原revision与registeredDomain；主体验证仍为`usr_<uuid>` customer OBO，aud=office，scope严格tool:office |
+| 3 | 用户批准后通过带step-up的PUT同路径登记`enabled=true`，`downloadDomain`严格采用上述已登记域名；当前Jadera公开地址为`jadera.ruyin.work`，以管理面实际返回为准 | 请求带读取到的revision，CAS防覆盖。回退PUT enabled=false并使用新revision；不删除审计，不改产品UUID、套餐或席位 |
+| 4 | 按端口登记表在已有批准节点启动独立云端验收候选与隔离PG/Redis，只使用合成文件；不接旧Web业务库 | 使用本批0009空库/升级测试过的DDL。生产0009、旧数据迁移和业务切流仍归R4/R5，不能在本关口偷做 |
+| 5 | 需要Document Server从公网抓取合成文件时，在同一已登记域名下增加限定路径`/r32-acceptance/api/jadera/editor-content/`到候选同名入口的临时受控转发（仅移除`/r32-acceptance`前缀） | 候选`JADERA_CLOUD_OFFICE_FETCH_BASE=https://jadera.ruyin.work/r32-acceptance`，按管理面实际域名替换；仅窄用途opaque grant，不放开其他文件API，不转发RP cookie，不改变现有业务首页/项目路由；日志清除grant路径，验收后撤回。具体节点/端口从现有注册表读取，未批准前不占用、不改路由 |
+| 6 | 候选配置平台Document Server实际origin及平台callback origin，开启`JADERA_CLOUD_OFFICE_WORKER_ENABLED=true` | public origin只入CSP；凭据留原加密vault，DS key仅在平台。首次可不开Worker，先只读view；随后开启收件测试。关闭开关停止宿主唤醒，PG任务事实保留 |
+
+需要平台正式部署与产品profile启用，不需要用户提供API协议、AccessKey或密码。用户只在需要时通过正常登录/step-up协助。原产品UUID、registeredDomain和部署版本必须先从受控管理面读取入证；若与当前记录不符，停止该项，更新具体差异后再实施。
+
+## 3. 有界真实验收
+
+合成小DOCX/XLSX/PPTX各浏览一次；DOCX中文/表格编辑一次，结束编辑后等平台status2，下载字节→OOXML/hash→新fileVersion/assetVersion→重新打开；旧原件和旧采用pin不变。复用同一会话越过旧5分钟入场期，按返回lease/deadline续租；虚拟时钟覆盖8小时边界，真实长编辑仅确认续租，不空耗8小时。
+
+Document Server无RP cookie实际抓取、WebSocket/TLS、view/edit缓存隔离、错误主体/跨Scope、退出/撤权后的新抓取与续租、两个Worker竞争及杀进程重启都留证。仅原生引擎成功加载和实际新字节保存才通过J32-17/24/35。status6只保存检查点，不移动编辑基线；不支持的保存行为明确报告。
+
+## 4. 转换契约补齐请求（待授权协调）
+
+需要平台提供经过管理面登记与原用户OBO授权的DOCX→PDF能力，包括：精确入口/输入枚举、不可变输入版本与hash、固定来源抓取、幂等请求、执行/查询状态、超时未知结果、受信下载域/路径和临时URL保留期、输出hash/引擎版本、费用及审计语义。当前session API没有该合同；不能直接使用Document Server fleet key、借旧LibreOffice或猜一个`/convert`路径。
+
+还需核定status2/6事件的临时URL实际保留时间、64事件上限/排序及是否需要消费确认。以上为书面可审需求，本轮未给平台发送issue/comment或其他消息。没有补齐前J32-29/30保持未通过，`file_derivations`只是已建数据承接，不宣称转换功能已可用。
+
+## 5. 本次审批边界与总路线
+
+建议批准“平台既有发布流程完成后，按本方案启用原产品stable Office登记，并进行限定合成文件联调”。临时路径/节点/端口在执行前由现有注册事实补齐；不批准通用匿名下载、密钥下发、真实项目写入或云端业务切流。平台转换补齐涉及另一个产品仓库，需要单独授权协调。
+
+R0/R1完成、R1用户已验收；R2开发/CI通过，AC05真实用户撤权/团队目录、AC19技能信任仍保留；R3.1通过。R3.2本仓开发验证收口，真实Office/转换待上述关口。当前仍为3个总批次/8个子批次：R3.2–R3.5、R4.1–4.2、R5.1–5.2。未完成F不减少计数，D桌面端独立保留。

@@ -20,6 +20,9 @@ export interface ExecutionHooks {
   now?():number;
   refreshScope?(previous:Scope):Promise<Scope>;
   validateInput?(transaction:Tx,input:import("./contracts.js").Data):Promise<void>;
+  /** Trusted host reasserts the same bounded delegation from fresh identity.
+   * Never supplied by an execution command or a model. */
+  renewAuthorization?(transaction:Tx,runId:string):Promise<void>;
 }
 function optionsValid(o:WorkerOptions):void{
   for(const v of Object.values(o))if(!Number.isInteger(v)||v<1||v>3600000)throw new CloudError("CONTRACT_INVALID");
@@ -42,13 +45,14 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
     const l=leases.find(x=>x.step_id===c.step.id);
     if(!l?.live||l.owner_ref!==c.owner||l.fence!==c.fence)throw new CloudError("EXECUTION_LEASE_LOST");
     if(r.current_plan_revision_id!==c.step.plan_revision_id)throw new CloudError("EXECUTION_LEASE_LOST");
-    await authorization(t,r);return r;
+    await hooks.renewAuthorization?.(t,r.id);await authorization(t,r);return r;
   };
   const claim=async(scope:Scope,owner:string):Promise<Claim|undefined>=>tx(scope,async t=>{
     if(!(await first(t,"exScopeLock"))?.acquired)return undefined;
     if(Number((await first(t,"exLiveLeases"))?.count)>=options.maxConcurrentPerScope)return undefined;
     const r=await first<Run>(t,"exClaimRun");if(!r)return undefined;
     try{
+      await hooks.renewAuthorization?.(t,r.id);
       const auth=await authorization(t,r);
       const actor=scope.actor;
       if(auth.subject_kind!==actor.kind||auth.subject_ref!==actor.id){

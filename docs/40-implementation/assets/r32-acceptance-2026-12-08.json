@@ -1,0 +1,249 @@
+{
+  "schema": "jadera-r32-development-acceptance/1",
+  "date": "2026-12-08",
+  "status": "local_implementation_external_gates_open",
+  "schemaTables": 60,
+  "schemaColumns": 922,
+  "paidCalls": 0,
+  "productionDdl": 0,
+  "productionBusinessWrites": 0,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "checks": {
+    "unit": 76,
+    "databaseAndOss": 56,
+    "execution": 32,
+    "capabilities": 18,
+    "projects": 25,
+    "documentsAndOffice": 19,
+    "productionDependencyVulnerabilities": 0
+  },
+  "cases": [
+    {
+      "id": "J32-01",
+      "status": "local_pass",
+      "requirement": "原R3.1产物/模型/DDL/下载入口保持；新source/lock/standalone闭包无RUYIN/SQLite/LibreOffice；旧桌面与第一份架构指纹未变",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-02",
+      "status": "local_pass",
+      "requirement": "meta/content/HEAD/Range/download/Office会话跨tenant/workspace/product/actor/private draft猜ID均拒绝，先鉴权再OSS；不存在与不可访问不泄露",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-03",
+      "status": "local_pass",
+      "requirement": "R3.1主文件/外部附件/澄清、历史/归档/正式交付文件view正确；客户端改mode或通用新版本API均不能将其改成editable",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-04",
+      "status": "partial",
+      "requirement": "实际下载原字节/hash；200/206/416、Content-Range/If-Range/HEAD/ETag、单Range/多Range及大文件有界内存；OSS中断/损坏不返回伪成功",
+      "evidence": "Range/HEAD/hash通过；64MiB并发峰值内存未专测"
+    },
+    {
+      "id": "J32-05",
+      "status": "local_pass",
+      "requirement": "同一点击路径打开项目来源/版本材料/本人draft，刷新/后退/返回正确；GET不创建AI Run、不改变Basis/项目主文件",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-06",
+      "status": "partial",
+      "requirement": "PDF中文/分页/适宽缩放/缩略图/文本选择/搜索/page锚点真实工作；匹配worker/cmaps/font/wasm；损坏/加密/取消有状态",
+      "evidence": "中文实际渲染/文本层/搜索/页码通过；加密PDF专项样例未执行"
+    },
+    {
+      "id": "J32-07",
+      "status": "local_pass",
+      "requirement": "MD阅读/源码/对照、GFM/代码/标题/line定位；TXT纯文本；HTML/script/危险链接/远端图片不执行、不静默联网",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-08",
+      "status": "local_pass",
+      "requirement": "PNG/JPEG/WebP/GIF实际解码、缩放拖动旋转/动画控制；伪装扩展名/损坏/超大像素拒绝，原图字节不变",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-09",
+      "status": "partial",
+      "requirement": "未支持/空/超限/Office加密文件给明确中文原因及重试/原件下载；不无限loading、不默默转换PDF",
+      "evidence": "损坏/未支持格式和空输入状态已实现；加密Office真实引擎待验"
+    },
+    {
+      "id": "J32-10",
+      "status": "local_pass",
+      "requirement": "DocumentWorkspace与列表共用壳；48px单行header、正确内容滚动、专注和小瑜/导航持续；614/1046/1655px、键盘/focus、重要链接无下划线",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-11",
+      "status": "local_pass",
+      "requirement": "编辑当前内部asset生成新fileVersion/assetVersion，旧字节/hash不变；R3.1版本pin不变，显式采用触发正确格式/依据影响且不归零其他版",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-12",
+      "status": "local_pass",
+      "requirement": "MD/TXT并发CAS/幂等：两进程同键同payload只存一次，同键改payload拒绝，旧base冲突保留输入；失败回滚/未确认文件不成为当前版本",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-13",
+      "status": "local_pass",
+      "requirement": "Office OBO严格aud=office/scope=tool:office、客户user、原产品UUID/client/channel及Scope/org；无权限/套餐/席位拒绝，错误受众与service降级均拒绝",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-14",
+      "status": "local_pass",
+      "requirement": "create响应核验绑定/已签配置origin/mode/期限；不输出RP/refresh/OSS/DS secret，DS key只留平台；create回包丢失记录unknown且不重复建可写会话",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-15",
+      "status": "local_pass",
+      "requirement": "同原fileVersion的view/edit/不同会话/产品/channel key隔离；内部单asset编辑锁，第二编辑方占用；到期接管fence阻止旧会话提交",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-16",
+      "status": "local_pass",
+      "requirement": "Document Server实际无cookie抓取；窄用途grant重复/Range合法，过期/撤销/换资源/错session拒绝；URL不进入日志，不变成任意文件代理",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-17",
+      "status": "external_pending",
+      "requirement": "DocsAPI原格式DOCX/XLSX/PPTX真实加载及view；脚本资源、WebSocket/TLS、中文和布局可见；不能以session HTTP200替代",
+      "evidence": "真实ONLYOFFICE脚本、WebSocket/TLS与原格式页面尚未验收"
+    },
+    {
+      "id": "J32-18",
+      "status": "partial",
+      "requirement": "超过旧5分钟仍合法编辑，返回时间驱动续租；lease过期/8小时绝对上限/profile修订变更不可复活；保存宽限不是新编辑授权",
+      "evidence": "虚拟时钟超过5分钟/8小时边界通过；实际引擎长编辑续租待F"
+    },
+    {
+      "id": "J32-19",
+      "status": "partial",
+      "requirement": "用户撤权/退出/席位或ACL变化停止续租和新取件；503保留服务故障不伪注销，授权失效不自切service；真实撤权若未获配置仍保留AC05",
+      "evidence": "本地退出/撤权和凭据族恢复通过；真实中央撤权/AC05仍保留"
+    },
+    {
+      "id": "J32-20",
+      "status": "local_pass",
+      "requirement": "平台status1/4不创建版本；3/7明确错误；2/6才进入候选。编辑器dirty=false、平台error:0或events出现都不显示“保存成功”",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-21",
+      "status": "partial",
+      "requirement": "callback由平台验原生签名/key/mode/URL；产品只读受信平台events，篡改/跨会话/重放/未知status/过期事件拒绝；原件view会话不能写回",
+      "evidence": "产品验证事件ID/绑定/URL及平台源码合同；实际回调原生验签待F"
+    },
+    {
+      "id": "J32-22",
+      "status": "local_pass",
+      "requirement": "两个Worker竞争同event，实际只下载/确认一份成功版本；响应丢失重放同ID；同event不同payloadHash拒绝，不复制费用或对象",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-23",
+      "status": "partial",
+      "requirement": "saveUrl只接受配置Document Server origin/合法下载协议，无重定向/SSRF/超限/zip炸弹；取回字节及格式/hash核验后才确认文件",
+      "evidence": "固定origin/路径/无重定向/64MiB和ZIP校验通过；平台真实saveURL保留期待核定"
+    },
+    {
+      "id": "J32-24",
+      "status": "external_pending",
+      "requirement": "真实DOCX编辑→关闭/保存事件→产品新版本→重新打开/下载实际内容；旧文件保留，成功receipt与hash一致",
+      "evidence": "真实Office修改/保存/重开尚未验收；协议fixture与字节CAS通过"
+    },
+    {
+      "id": "J32-25",
+      "status": "local_pass",
+      "requirement": "保存时baseFileVersion/assetRevision/ACL/正式交付/编辑fence变更，拒绝旧输入覆盖；候选冲突文件可恢复下载，不冒称已采用",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-26",
+      "status": "partial",
+      "requirement": "多次status6/重复status2、事件乱序/64上限/临时URL到期准确处理；检查点与终态候选不混淆；必要协议缺口阻止错误提交",
+      "evidence": "status6检查点/终态分离通过；实际64事件上限、乱序/临时URL边界未完成"
+    },
+    {
+      "id": "J32-27",
+      "status": "partial",
+      "requirement": "接到event后杀Worker，在下载后/confirm后/CAS前后逐切点重启，复用同操作和回执，未确认孤儿按R1封闭清理，已确认文件不误删",
+      "evidence": "确认后/CAS后杀Worker重启通过；下载中/确认前切点复用R1，未新增逐点杀进程"
+    },
+    {
+      "id": "J32-28",
+      "status": "partial",
+      "requirement": "切页/关页/网络断开仍有受控保存取件；重新登录恢复原主体任务，不从内存重建；未保存离开/切模式给真实提示、dirty内容保留",
+      "evidence": "本地原主体凭据恢复、独立进程恢复及Next宿主实际后台收件通过；真实Office断网/关闭页待F"
+    },
+    {
+      "id": "J32-29",
+      "status": "external_pending",
+      "requirement": "当前平台真实合同若支持转换，合成DOCX→PDF经同一引擎、R2操作/receipt/输出hash验证；未具备正式接口时此项未通过，不用LibreOffice顶替",
+      "evidence": "平台没有正式DOCX→PDF转换合同"
+    },
+    {
+      "id": "J32-30",
+      "status": "external_pending",
+      "requirement": "转换超时/未知/重复响应/临时URL丢失不盲目重复；转换结果继承原Scope/ACL，原Office不变，PDF非正式交付",
+      "evidence": "转换合同缺失，未实现实际转换或未知结果查询"
+    },
+    {
+      "id": "J32-31",
+      "status": "local_pass",
+      "requirement": "私有draft内部asset登记及提交转绑定原子；本人/他人/同workspace共享边界正确；旧R3.1未关联内部文件可幂等升级不改字节",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-32",
+      "status": "local_pass",
+      "requirement": "0008→0009、空库初始化、重复重放/catalog全核；删RLS/actor/版本唯一/FK/fence/终态保护的变异能被发现，池复用不串号",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-33",
+      "status": "local_pass",
+      "requirement": "R1 DB30/F24、EX30、R2全部能力故障、R3.1 J31/浏览器回归保留原语义；无新增付费AI，旧Web偶发F3竞争单列复验记录",
+      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+    },
+    {
+      "id": "J32-34",
+      "status": "partial",
+      "requirement": "新独立锁审计/密钥扫描/命名空间/Sonar/五必需检查、Linux standalone真实Redis浏览器；不扩大扫描排除、不跳过失败项",
+      "evidence": "独立构建/依赖审计/闭包本地通过；最终远端CI/Sonar/Linux standalone在收口"
+    },
+    {
+      "id": "J32-35",
+      "status": "external_pending",
+      "requirement": "真实Office配置/平台发布版本、原产品×渠道profile/download_domain、Origin/WS/抓取/保存证据及安全审批记录齐全；默认不改生产/授权",
+      "evidence": "平台main未部署/启用；登记和限定联调需要500审批"
+    },
+    {
+      "id": "J32-36",
+      "status": "partial",
+      "requirement": "代理开发走查完成，问题/复测/清理/指纹/PR/独立备份与三页设计同步；外部未验和用户上线验收如实标注，剩余路线更新",
+      "evidence": "设计/实施/矩阵已同步；最终PR/CI/备份指纹在收口"
+    }
+  ],
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  },
+  "localStatus": "passed_with_explicit_partial_and_external_cases",
+  "browserSuites": 3,
+  "localEvidence": [
+    "r32-reader-browser-2026-12-08.json",
+    "r32-office-protocol-browser-2026-12-08.json"
+  ]
+}

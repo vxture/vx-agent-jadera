@@ -118,6 +118,9 @@ jobs:
       - name: Reviewed R3.1 project configuration increment
         run: python3 agent-server/scripts/generate-project-ddl.py --check
 
+      - name: Reviewed R3.2 document workspace increment
+        run: python3 agent-server/scripts/generate-document-ddl.py --check
+
       - name: Reviewed durable execution increment matches final manifest
         run: python3 agent-server/scripts/generate-execution-ddl.py --check
 
@@ -329,6 +332,8 @@ jobs:
           pnpm exec playwright install --with-deps chromium
           pnpm test
           pnpm test:browser
+          pnpm test:documents
+          pnpm test:office
 
       - name: Retain PostgreSQL acceptance evidence
         if: always()
@@ -341,6 +346,7 @@ jobs:
             out/r21-evidence
             out/r22-evidence
             out/r31-evidence
+            out/r32-evidence
           retention-days: 7
 
       - name: Remove owned PostgreSQL container

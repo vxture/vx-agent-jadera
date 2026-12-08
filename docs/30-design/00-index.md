@@ -3,6 +3,12 @@
 Design documents for this repo: architecture, architecture decision records
 (`decisions/`), domain design, and database schema docs.
 
+Current2026-12-08 R3.2 detailed planning: [150 unified files/Office](150-cloud-file-workspace-r32.md)
+and [490 tasks/J32-01..36](../70-workplan/490-cloud-file-workspace-r32-plan.md)
+continue accepted R3.1. Office create/read/renew/callback was checked at platform
+main91bb731c; production enablement and conversion are not inferred. Planning
+only, no code/DDL/config. Remaining3 overall/8 sub-batches; A-H approval next.
+
 Current2026-12-08 R3.1 implementation: [140 project/version/source design](140-cloud-project-version-source-r31.md)
 and [480 task/development acceptance plan](../70-workplan/480-cloud-project-version-source-r31-plan.md)
 continue R1/R2. Owner approved A-H; development acceptance passed with CI48015588673, Linux standalone and Sonar.
