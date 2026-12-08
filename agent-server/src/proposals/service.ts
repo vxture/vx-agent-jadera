@@ -26,7 +26,7 @@ function writable(p:Row){if(p.status==="archived"||p.deleted_at)throw new CloudE
 function cas(p:Row,expected:string){if(p.rev!==expected)throw new CloudError("REVISION_CONFLICT");}
 function command(v:Command):Command{
  const c=data(v);
- if(Object.keys(c).sort().join()!=="expectedRevision,idempotencyKey,payload,requestId,schemaVersion"||c.schemaVersion!==1||![c.idempotencyKey,c.requestId].every(x=>typeof x==="string"&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(x)))throw new CloudError("CONTRACT_INVALID");
+ if(Object.keys(c).sort((a,b)=>a.localeCompare(b,"en")).join()!=="expectedRevision,idempotencyKey,payload,requestId,schemaVersion"||c.schemaVersion!==1||![c.idempotencyKey,c.requestId].every(x=>typeof x==="string"&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(x)))throw new CloudError("CONTRACT_INVALID");
  return {schemaVersion:1,requestId:String(c.requestId),idempotencyKey:String(c.idempotencyKey),expectedRevision:revision(c.expectedRevision),payload:data(c.payload)};
 }
 function scopeOf(v:SetupConfiguration){return {mode:v.version.scopeMode,lot:v.version.lot};}

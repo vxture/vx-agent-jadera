@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('../',import.meta.url)),repository=path.resolve(root,'../..');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
-const allowed=['@vxture/design-system','ali-oss','ioredis','next','react','react-dom'];assert.deepEqual(Object.keys(manifest.dependencies).sort(),allowed.sort());
+const allowed=['@vxture/design-system','ali-oss','ioredis','next','react','react-dom'];assert.deepEqual(Object.keys(manifest.dependencies).sort((a,b)=>a.localeCompare(b,"en")),allowed.sort((a,b)=>a.localeCompare(b,"en")));
 const lock=fs.readFileSync(path.join(root,'pnpm-lock.yaml'),'utf8');assert(!/ruyin|sqlite|@bidproposal|link:|workspace:/.test(lock));
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
 const sources=['app','server','ui'].flatMap(dir=>walk(path.join(root,dir))).filter(p=>/\.(ts|tsx)$/.test(p));

@@ -256,7 +256,7 @@ jobs:
   # -- Test coverage (required check): run the app unit tests (node:test + tsx).
   test-coverage:
     name: test-coverage
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       redis:

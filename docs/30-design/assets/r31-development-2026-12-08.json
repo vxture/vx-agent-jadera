@@ -176,7 +176,7 @@
     },
     {
       "path": "agent-server/src/proposals/service.ts",
-      "lfSha256": "de9ab30e27045b1dd0437fc237d9ee55787a5c261ca7f6ab8ff6b9b1a64489a3"
+      "lfSha256": "acb463912f046dddabc9b2d7dea91d052a5305729447683c30402ed3555c614e"
     },
     {
       "path": "agent-server/src/proposals/sql.ts",
@@ -205,7 +205,9 @@
     "resolved": [
       "PostCSS 8.4.31 indirect advisories: pin8.5.34",
       "mutable design archive fingerprints refreshed; original architecture unchanged",
-      "CSS tokens use existing commercial product namespace; original DS test passed"
+      "CSS tokens use existing commercial product namespace; original DS test passed",
+      "Explicit locale compare in command/closure validation",
+      "Linux test runner pinned ubuntu24.04 to match Playwright support"
     ]
   }
 }

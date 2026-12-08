@@ -69,6 +69,7 @@ RP 会话只给浏览器随机 HttpOnly/SameSite cookie。访问和刷新令牌�
 | 回跳 origin、草稿 revision、采用选中回显、重复live播报 | 配置公共origin，直接使用保存回执revision，刷新采用状态，保留唯一live播报；浏览器复测 |
 | 新样式token未沿用产品命名空间 | 使用现有商用代码的 --bidproposal-cloud-* 命名空间，通过原DS防碰撞守卫；不改变身份/订阅产品代码 |
 | 新候选单独锁解析出旧 PostCSS / 设计归档指纹未同步 | 在独立锁固定安全 PostCSS8.5.34；更新可变设计页归档manifest，冻结原架构hash保持不变 |
+| ubuntu-latest升级导致旧版Playwright不能安装 | 与已验证浏览器任务一致固定ubuntu24.04，未跳过浏览器或降级测试 |
 | 小屏截图捕捉导航过渡中间帧 | 完成CSS过渡后量测真实几何，分别保存小瑜展开和正文视图；序号/选择复合控件与整行focus |
 
 ## 6. 发布边界与剩余路线
