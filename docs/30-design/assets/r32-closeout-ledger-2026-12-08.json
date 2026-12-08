@@ -164,7 +164,7 @@
     "conversion-contract"
   ],
   "rule": "F and J32-29/J32-35 must pass before declaring R3.2 complete; docs/fixtures/HTTP200 alone are insufficient",
-  "currentRuntimeEvidence": "docs/30-design/assets/r32-navigation-closeout-2026-12-08.json",
-  "currentChange": "Office navigation protection locally passed; CI exposed process-test early done; deterministic deferred-dispatch regression and five cuts now locally pass; current-head full CI pending",
+  "currentRuntimeEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json",
+  "currentChange": "Text save snapshot/input lock and stale success/error isolation locally browser-verified; prior process recovery full CI48060364528 passed; current-head CI pending",
   "processRecoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json"
 }

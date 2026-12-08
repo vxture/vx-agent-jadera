@@ -1,0 +1,87 @@
+{
+  "schema": "jadera-r32-text-save-closeout/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "local_browser_verified_current_ci_pending",
+  "implementationBase": "a03403e46f61052507946cccfe4b00d535dbffc6",
+  "previousVerifiedHead": "6dbdc4c093e1fd7a101e135261c5c7f21f0c032a",
+  "previousVerifiedRun": 48060364528,
+  "reproduced": [
+    "text remains editable while an actual save response is delayed",
+    "late successful response navigates back after confirmed revision switch"
+  ],
+  "fix": [
+    "save click snapshots text and idempotency key",
+    "saving text input is read-only",
+    "each async boundary checks the current file generation",
+    "late success/failure cannot navigate or mutate the selected file",
+    "new file load clears its own saving state"
+  ],
+  "browser": {
+    "status": "passed",
+    "cases": [
+      "J32-02",
+      "J32-04",
+      "J32-05",
+      "J32-06",
+      "J32-07",
+      "J32-08",
+      "J32-09",
+      "J32-10",
+      "J32-11",
+      "J32-12"
+    ],
+    "viewports": [
+      614,
+      1046,
+      1655
+    ],
+    "productionBuild": true,
+    "saveLocksText": true,
+    "oldSaveDoesNotNavigate": true,
+    "oldSaveErrorDoesNotLeak": true,
+    "delayedSaveBytesRetained": true,
+    "consoleErrors": [],
+    "paidCalls": 0
+  },
+  "officeRegression": {
+    "status": "passed",
+    "realEngine": false,
+    "syntheticDocsApi": true,
+    "actualNextInstrumentation": true,
+    "actualOidc": true,
+    "actualPG": true,
+    "actualRedis": false,
+    "backgroundSave": true,
+    "noChangeClose": true,
+    "refreshPreservesEditor": true,
+    "authorizationRecoveryPreservesEditor": true,
+    "failedCandidateDownload": true,
+    "cancelledRevisionKeepsEditor": true,
+    "cancelledBackKeepsEditor": true,
+    "paidCalls": 0,
+    "errors": []
+  },
+  "backendRelatedBaseline": 236,
+  "newBackendTests": 0,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "ownerDecision": "production configuration deferred",
+  "remaining": [
+    3,
+    8
+  ],
+  "sourceFiles": [
+    {
+      "path": "portals/cloud/ui/documents/workspace.tsx",
+      "normalizedLfSha256": "8c9fec11ea6697bab216483d58ae8d661ab3112a6152dbaa7b8f6384037a8b78"
+    },
+    {
+      "path": "portals/cloud/test-support/r32-browser.ts",
+      "normalizedLfSha256": "f96c4ca497768cad6d2416bda14aab65d2452fb35ef3b868ad4a1c1b795014ee"
+    }
+  ],
+  "currentHeadChecks": "https://github.com/vxture/vx-agent-jadera/pull/97/checks"
+}

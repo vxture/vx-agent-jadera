@@ -90,7 +90,7 @@
       "id": "J32-12",
       "status": "local_pass",
       "requirement": "MD/TXT并发CAS/幂等：两进程同键同payload只存一次，同键改payload拒绝，旧base冲突保留输入；失败回滚/未确认文件不成为当前版本",
-      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+      "evidence": "后端CAS/幂等/冲突保留通过；实际浏览器延迟保存验证内容快照/只读输入、迟到成功不回跳、迟到错误不污染新页面，字节与采用pin正确"
     },
     {
       "id": "J32-13",
@@ -275,5 +275,6 @@
   "verifiedCiEvidence": "docs/30-design/assets/r32-verified-ci-2026-12-08.json",
   "closeoutLedger": "docs/30-design/assets/r32-closeout-ledger-2026-12-08.json",
   "navigationEvidence": "docs/30-design/assets/r32-navigation-closeout-2026-12-08.json",
-  "recoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json"
+  "recoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json",
+  "textSaveEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json"
 }
