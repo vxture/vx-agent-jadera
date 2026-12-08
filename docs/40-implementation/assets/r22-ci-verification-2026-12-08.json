@@ -1,0 +1,59 @@
+{
+  "schema": "jadera-r22-ci-verification/1",
+  "date": "2026-12-08",
+  "status": "passed",
+  "runId": 47980591847,
+  "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980591847",
+  "remoteImplementationHead": "110e0d67bd5a1555d128f2c2936b476aa039de3d",
+  "localImplementationHead": "65cd02ff59f6794073866c44d67d986c791a692f",
+  "matchingTree": "49700bf19d9f7bd4957ca20dbb9589ffeb740d94",
+  "checks": [
+    {
+      "name": "SonarCloud Code Analysis",
+      "conclusion": "success",
+      "url": "https://sonarcloud.io/dashboard?id=vxture_vx-agent-bid&pullRequest=97"
+    },
+    {
+      "name": "quality-gate",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980591847/job/147188840338"
+    },
+    {
+      "name": "build",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980591847/job/147188678501"
+    },
+    {
+      "name": "browser-delivery",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980591847/job/147188678456"
+    },
+    {
+      "name": "static-checks",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980591847/job/147188678379"
+    },
+    {
+      "name": "audit",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980591847/job/147188678351"
+    },
+    {
+      "name": "test-coverage",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980591847/job/147188677985"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980591230/job/147188676109"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47980582672/job/147188650160"
+    }
+  ],
+  "userAcceptance": "pending",
+  "productionBusinessCutover": false
+}

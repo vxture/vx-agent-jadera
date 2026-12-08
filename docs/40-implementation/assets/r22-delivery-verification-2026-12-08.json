@@ -2,7 +2,7 @@
   "schema": "jadera-r22-delivery/1",
   "date": "2026-12-08",
   "authorization": "owner approved R2.2 A-H, then prod synthetic acceptance and MVP priority",
-  "state": "implementation and local/real capability acceptance; remote CI pending; owner acceptance pending",
+  "state": "implementation, local/real capability acceptance and implementation-head remote CI passed; owner acceptance pending",
   "unitTests": 73,
   "dataGroups": 30,
   "fileGroups": 24,
@@ -144,7 +144,17 @@
   "liveAcceptanceScope": "prod identity/entitlements/Atlas/Runos, synthetic source, isolated local PG+official OSS SDK fixture",
   "externalSkills": "disabled pending Runos145",
   "realUserRevocationRehearsal": false,
-  "remoteResultsFile": "PR97 head checks",
+  "remoteResultsFile": "r22-ci-verification-2026-12-08.json",
   "productionPublication": false,
-  "limitedRetry": "only formal pre-execution RATE_LIMITED may retry a tool up to 3 times; durable model output reused"
+  "limitedRetry": "only formal pre-execution RATE_LIMITED may retry a tool up to 3 times; durable model output reused",
+  "remoteImplementationHead": "110e0d67bd5a1555d128f2c2936b476aa039de3d",
+  "htmlVerification": {
+    "status": "passed",
+    "htmlPages": 33,
+    "localLinksVerified": 1522,
+    "changedMarkdownLinksVerified": 107,
+    "sourceFingerprints": 30,
+    "originalArchitectureUnchanged": true
+  },
+  "browserDesignVerification": "3 pages; 1440/614 px; real light/dark toggle; HTTP evidence links passed"
 }

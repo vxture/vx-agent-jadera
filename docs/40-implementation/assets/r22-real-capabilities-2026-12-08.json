@@ -101,8 +101,9 @@
   "usage": {
     "inputTokens": 1017,
     "outputTokens": 125,
-    "upstreamCostCny": 0.003034,
-    "pricing": "DeepSeek Flash live price rule; upstream cost, not a platform invoice"
+    "upstreamCostCny": 0.00228136,
+    "pricing": "actual Atlas server reqlog upstream cost, including cached input; not a platform invoice",
+    "preCachePriceEstimateCny": 0.003034
   },
   "cleanup": "passed"
 }

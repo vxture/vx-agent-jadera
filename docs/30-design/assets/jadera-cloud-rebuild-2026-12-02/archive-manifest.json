@@ -6,7 +6,7 @@
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
-  "localHtmlLinksVerified": 1519,
+  "localHtmlLinksVerified": 1522,
   "files": [
     {
       "path": "cloud-ai-execution-2026-12-06.sources.json",
@@ -30,8 +30,8 @@
     },
     {
       "path": "design/acceptance-r22.html",
-      "bytes": 23592,
-      "sha256": "5da44edf7e9a1b885725aa9dacfdb6d8d8b2c1b556b19ea8668eb1b81a60d9dc"
+      "bytes": 25124,
+      "sha256": "a18810648ccc1742cb982449bd12b67866952ea39a67cee52329fe52a5efad52"
     },
     {
       "path": "design/ai-collaboration.html",
@@ -126,7 +126,7 @@
     {
       "path": "design/identity-r22.html",
       "bytes": 15801,
-      "sha256": "6449db510a771c7e9c2ba91d62ab11e34d8c989724f877a1c02d03031a457887"
+      "sha256": "c394189a016d276a673a35b6220d5b1db80ce0293b24d3dec0928c3046caf1aa"
     },
     {
       "path": "design/implementation-plan.html",
@@ -354,14 +354,24 @@
       "sha256": "756389b074f5dd82d261ab753b0e5a74e7160ac32e94a57dc3a11a24f3b7a810"
     },
     {
+      "path": "r22-ci-verification-2026-12-08.json",
+      "bytes": 2031,
+      "sha256": "87acc5e7195b5d9fa5a390c7d32a47e67eace71dd1d652a7f49ebd534ae46a1f"
+    },
+    {
       "path": "r22-delivery-verification-2026-12-08.json",
-      "bytes": 5857,
-      "sha256": "f578518d58077b222eea51de6832991c591df92c454c13dc290357ef711b6ae3"
+      "bytes": 6295,
+      "sha256": "04c22b5fedd328d4239142fd4fffdc46917572bc18882885f7431dcc25e2afe4"
     },
     {
       "path": "r22-integration-2026-12-08.json",
       "bytes": 2017,
       "sha256": "7de55d8d818c61f4db37e35ad6c280b923c254ca1da92474dfd2b3a8a14a913e"
+    },
+    {
+      "path": "r22-linux-acceptance-2026-12-08.json",
+      "bytes": 41108,
+      "sha256": "773458ecf1a6e6514a4c69a88864bedaf4c19694515946fc20b14b04948a1778"
     },
     {
       "path": "r22-physical-model-2026-12-08.json",
@@ -380,8 +390,8 @@
     },
     {
       "path": "r22-real-capabilities-2026-12-08.json",
-      "bytes": 3317,
-      "sha256": "e174320052f42f02252b58bb533b1d933475748e33b9e5b01d03b7d146d148c7"
+      "bytes": 3380,
+      "sha256": "941ca99449e1b73e27d865002d254097c30183ad351a56dc20de16173185569c"
     },
     {
       "path": "r22-server-receipts-2026-12-08.json",

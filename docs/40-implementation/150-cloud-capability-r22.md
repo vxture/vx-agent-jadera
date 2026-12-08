@@ -84,3 +84,11 @@ agent-server目录：pnpm verify；配置隔离R12_PG_BIN后pnpm test:database�
 远端CI继续使用同一基础审查PR97，覆盖最终模型、协议/联合测试和原五门禁；生产发布流程保持受保护tag链。设计和证据长期保留，另存本地Git bundle、源码/设计ZIP及逐文件摘要。
 
 MVP下一条完整业务路径是R3.1项目/版本/依据 → R3.2文件工作台 → R3.3解读/需求/规划 → R3.4编写/审核 → R3.5真实DOCX/PDF，再按具体R4/R5候选做生产接线和上线。复用本批能力入口，不重写身份、文件或调度底座。
+
+## 8. 最终实现头部CI与设计归档
+
+实现头部110e0d67（本地65cd02f，同树49700bf）在[CI47980591847](https://github.com/vxture/vx-agent-jadera/actions/runs/47980591847)全部通过：quality-gate、build、test-coverage、audit、gitleaks、static-checks、browser-delivery和Sonar。浏览器重启/下载验收已通过，不以初次ECONNRESET失败冒充成功；[CI逐项证据](assets/r22-ci-verification-2026-12-08.json)与[Linux数据库/文件/执行/能力原始验收](assets/r22-linux-acceptance-2026-12-08.json)长期保留。
+
+本地最终全量verify:database已通过73单元、DB30/F24/EX30和14项R2.2联合用例；Linux再次独立复验。多页档案33页、1,522条HTML本地链接及锚点通过；当前修改的Markdown链接107条通过。3个R2.2页面均以1440px/614px实际切换深浅主题验证，无页面横向溢出，证据下载HTTP200；原第一份架构报告摘要不变。
+
+上述CI固定到实际实现头部，随后设计/证据归档提交的最终头部仍须检查PR97，不能把前一个头部的通过算给后一个。交付备份使用独立新目录保存Git全refs bundle（verify通过）、源码/设计ZIP、安全证据和SHA256清单，不覆盖前序备份。当前未合并、打tag或发布；R2.1/R2.2用户验收、外部技能信任及生产业务MVP切换保持独立状态。

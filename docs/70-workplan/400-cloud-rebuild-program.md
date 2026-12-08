@@ -8,7 +8,7 @@ external-skill trust boundary. This is a new current record; earlier approval
 states below remain historical. Production business cutover is not completed.
 
 Recorded: 2026-12-02 (Asia/Shanghai).
-Current authorization (2026-12-08): R1 is owner-accepted; R2.1 A-F implementation
+Earlier authorization checkpoint (2026-12-08): R1 is owner-accepted; R2.1 A-F implementation
 and local verification have completed under explicit owner approval, awaiting
 owner acceptance. R2.2 and later implementation remain unapproved.
 [Delivery140](../40-implementation/140-cloud-execution-r21.md) records actual
@@ -17,7 +17,7 @@ while reaffirming that Jadera and RUYIN are separate products/projects/repos;
 [boundary120](../30-design/120-product-repository-boundaries.md) records that scope.
 This does not start AI integration, business migration or publication.
 
-Current planning checkpoint (2026-12-08): R2.1 technical closure and all PR97
+Earlier planning checkpoint (2026-12-08): R2.1 technical closure and all PR97
 checks passed; owner acceptance remains a separate pending fact. Owner requests
 R2.2 planning, with explicit continuity across batches. [Plan470](470-cloud-capability-r22-plan.md)
 and [design130](../30-design/130-cloud-capability-integration-r22.md) define A-H,
