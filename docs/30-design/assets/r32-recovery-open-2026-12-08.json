@@ -38,5 +38,12 @@
   "remaining": [
     3,
     8
-  ]
+  ],
+  "additionalUnchangedOfficeProbes": {
+    "runs": 6,
+    "checksPerRun": 16,
+    "failedChecks": 0,
+    "rootCauseEstablished": false
+  },
+  "separateDownloadInterruptionFix": "docs/30-design/assets/r32-download-interruption-2026-12-08.json"
 }

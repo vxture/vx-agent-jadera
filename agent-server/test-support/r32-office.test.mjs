@@ -97,6 +97,21 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
    if(barrier==='candidate_confirmed')assert.equal(wire.counts.download,downloads);
   }
  });
+ await t.test('interrupted candidate response stays recoverable and saves one exact revision on the same Run',async()=>{
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'interrupted.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
+  const e=await workspace.create(s,'fixture-credential',fileId,c,'edit','interrupted-body'),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId;
+  const bytes=officeBytes('complete after interrupted body'),event=wire.event(remote,2,bytes);await workspace.collect(s,e.sessionId);
+  const op=(await workspace.read(s,e.sessionId)).operations[0],runId=(await env.admin.query('SELECT run_id FROM document.document_operations WHERE id=$1',[op.id])).rows[0].run_id,downloads=wire.counts.download;
+  wire.interruptedDownloads.add(new URL(event.saveUrl).pathname);await workspace.tick('fixture-credential','interrupted-worker');
+  const failedRead=await workspace.read(s,e.sessionId);assert.equal(failedRead.status,'open');assert.equal(failedRead.operations[0].status,'queued');assert.equal(failedRead.operations[0].candidate_file_version_id,null);
+  assert.equal((await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1',[runId])).rows[0].observed_state,'waiting_retry');
+  assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,fileId);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,0);
+  const save=await until(async()=>{await workspace.tick('fixture-credential','interrupted-recovery');return workspace.read(s,e.sessionId);},state=>state.status==='closed');
+  assert.equal(save.operations.length,1);assert.equal(save.operations[0].id,op.id);assert.equal((await env.admin.query('SELECT run_id FROM document.document_operations WHERE id=$1',[op.id])).rows[0].run_id,runId);assert.equal(save.operations[0].status,'succeeded');assert.equal(wire.counts.download,downloads+2);
+  assert.equal((await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1',[runId])).rows[0].observed_state,'succeeded');
+  assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[op.id])).rows[0].n,1);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[e.sessionId,event.eventId])).rows[0].n,1);
+  assert.equal(Buffer.from((await docs.content(s,op.id,c)).bytes).compare(bytes),0);assert.equal((await f.service.overview(s,p.projectId)).versions[0].configuration.files[1].fileVersionId,fileId);
+ });
  await t.test('reordered checkpoints and exact terminal replays create one final revision',async()=>{
   const v=await f.setup();v.files.push(await f.upload(officeBytes(),'reordered.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
   const e=await workspace.create(s,'fixture-credential',fileId,c,'edit','reordered'),row=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId);

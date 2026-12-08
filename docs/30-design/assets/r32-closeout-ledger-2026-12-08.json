@@ -9,7 +9,7 @@
     "partial": 8,
     "external_pending": 5
   },
-  "backendRelatedTests": 236,
+  "backendRelatedTests": 237,
   "verifiedCi": 48052842480,
   "verifiedHead": "dee62f20592b7a4b77b702a79e8e61c00f42a245",
   "runtimeAndTests": {
@@ -179,8 +179,9 @@
   ],
   "rule": "F and J32-29/J32-35 must pass before declaring R3.2 complete; docs/fixtures/HTTP200 alone are insufficient",
   "currentRuntimeEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json",
-  "currentChange": "Text save races and hidden-navigation keyboard trap locally reproduced/fixed; safe recovery diagnostics retained; intermittent TARGET_FAILED remains unresolved; latest full CI required",
+  "currentChange": "HTTP candidate body interruption reproduced/fixed with same-Run recovery and exact bytes; text-save and keyboard fixes retained; original intermittent TARGET_FAILED unresolved; latest full CI required",
   "processRecoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json",
   "recoveryOpenIssue": "docs/30-design/assets/r32-recovery-open-2026-12-08.json",
-  "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json"
+  "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json",
+  "downloadInterruptionEvidence": "docs/30-design/assets/r32-download-interruption-2026-12-08.json"
 }

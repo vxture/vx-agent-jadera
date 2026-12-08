@@ -15,9 +15,9 @@
     "execution": 32,
     "capabilities": 18,
     "projects": 25,
-    "documentsAndOffice": 25,
+    "documentsAndOffice": 26,
     "productionDependencyVulnerabilities": 0,
-    "totalBackendRelated": 236
+    "totalBackendRelated": 237
   },
   "cases": [
     {
@@ -156,7 +156,7 @@
       "id": "J32-23",
       "status": "partial",
       "requirement": "saveUrl只接受配置Document Server origin/合法下载协议，无重定向/SSRF/超限/zip炸弹；取回字节及格式/hash核验后才确认文件",
-      "evidence": "固定origin/路径/无重定向/64MiB和ZIP校验通过；平台真实saveURL保留期待核定"
+      "evidence": "固定origin/路径/无重定向/64MiB和ZIP校验通过；平台真实saveURL保留期待核定；真实HTTP200后半途断流不确认文件，经同一R2操作恢复后字节/版本/回执唯一，本地26项通过"
     },
     {
       "id": "J32-24",
@@ -278,5 +278,6 @@
   "recoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json",
   "textSaveEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json",
   "recoveryOpenIssue": "docs/30-design/assets/r32-recovery-open-2026-12-08.json",
-  "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json"
+  "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json",
+  "downloadInterruptionEvidence": "docs/30-design/assets/r32-download-interruption-2026-12-08.json"
 }

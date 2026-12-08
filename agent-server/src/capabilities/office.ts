@@ -36,7 +36,9 @@ export function createOfficeClient(http:HttpPort,documentHttp:HttpPort,config:{d
    if(v.sessionId!==sessionId||!timestamp(v.leaseExpiresAt)||!timestamp(v.editDeadline)||!timestamp(v.expiresAt)||Date.parse(String(v.leaseExpiresAt))<=now()||Date.parse(String(v.leaseExpiresAt))>Date.parse(String(v.editDeadline)))throw new CloudError('CAPABILITY_PROTOCOL');return v;
   },
   async fetchCandidate(url:string,signal:AbortSignal){
-   const r=await documentHttp.send(savePath(url),{signal});if([404,410].includes(r.status))throw new CloudError('DOCUMENT_SAVE_UNAVAILABLE');if(r.status!==200)throw new CloudError('CAPABILITY_TRANSPORT');return readBytes(r,64*1024*1024);
+   const r=await documentHttp.send(savePath(url),{signal});if([404,410].includes(r.status))throw new CloudError('DOCUMENT_SAVE_UNAVAILABLE');if(r.status!==200)throw new CloudError('CAPABILITY_TRANSPORT');
+   try{return await readBytes(r,64*1024*1024);}
+   catch(error){if(error instanceof CloudError)throw error;throw new CloudError('CAPABILITY_TRANSPORT');}
   },
  });
 }
