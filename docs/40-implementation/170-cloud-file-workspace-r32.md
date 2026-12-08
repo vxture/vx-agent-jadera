@@ -12,7 +12,7 @@
 | D | office精确OBO、平台create/read/renew、受保护fetch grant、actor RLS、资源别名、共享asset租约/fence | 已实施，正式协议fixture验证；实际平台接入未启用 |
 | E | 平台事件去重、status6检查点、status2字节核验和CAS、R2 Worker/lease/fence、同凭据族恢复、杀进程恢复、Next后台收件 | 已实施，真实PG/OSS与独立进程故障验证；真实Office引擎仍待验 |
 | F | 原格式真实view/edit/save/read-back、受控Office登记、DOCX→PDF | 外部待验；平台未部署/启用，转换正式契约缺失 |
-| G | R1/R2/R3.1回归、新文档测试、浏览器、独立锁审计、闭包、CI/Sonar | 本地已执行项如下；远端结果在最终交付指纹补记 |
+| G | R1/R2/R3.1回归、新文档测试、浏览器、独立锁审计、闭包、CI/Sonar | 本地已执行项如下；远端完整结果见[PR97当前检查](https://github.com/vxture/vx-agent-jadera/pull/97/checks)及独立备份CI附录 |
 | H | 设计150/计划490/三页HTML/审批500、实施与证据、PR/独立备份 | 按最终指纹持续补齐；外部待验如实保留 |
 
 默认进程不自动跑DDL，不向生产旧Web写业务数据。只有明确配置Office origin并开启Worker开关才宿主唤醒；R2数据库保存任务/竞争/事件/恢复，Redis仅索引原加密凭据引用。原件全量hash核验后才切Range，64MiB上限保持。
@@ -47,7 +47,10 @@ R3.1采用配置pin保留旧fileVersion。新asset修订可通过原preview/comm
 
 R0/R1完成（R1用户已验收）；R2开发/CI通过，AC05真实用户撤权/目录和AC19技能信任保留；R3.1通过。当前R3.2在本仓验证、真实Office/转换待验；R4/R5待推进。仍剩3个总批次/8个子批次：R3.2–R3.5、R4.1–4.2、R5.1–5.2，D桌面端独立。
 
-最终提交、PR/CI、源码/设计/证据独立备份及SHA256清单在交付后补记。本记录不把实现代码存在等同于用户上线验收。
+实施代码提交57982baa（远端等树414f21e8，tree3c6cbe61）；草稿[PR97](https://github.com/vxture/vx-agent-jadera/pull/97)。独立备份位于D:/MyWebSite/backups/jadera/2026-12-02-desktop-preservation-154546/r32-cloud-2026-12-08-review，含Git bundle、source/design/evidence及逐文件SHA256校验，后续修复采用追加文件保留各版。完整CI与本次文档交付提交以PR最新检查和备份manifest/CI附录为准。本记录不把实现代码存在等同于用户上线验收。
 
 
-本地最终回归：后端76 + 数据库/OSS56 + 执行32 + 能力18 + 项目25 + 文件/Office19 = 226项，全部通过；三组浏览器（原R3.1、R3.2阅读/文本修订、合成DocsAPI后台保存）通过，consoleErrors=0。Office宿主测试在关闭编辑后离开文件页，由Next后台Runner完成新字节保存；此证据仍标记realOfficeEngine=false。本机真实PG、官方OSS SDK经HTTPfixture，Windows生产编译启动；CI负责Linux standalone/真实Redis。完整CI仍待远端本次提交结果。
+本地最终回归：后端76 + 数据库/OSS56 + 执行32 + 能力18 + 项目25 + 文件/Office19 = 226项，全部通过；三组浏览器（原R3.1、R3.2阅读/文本修订、合成DocsAPI后台保存）通过，consoleErrors=0。Office宿主测试在关闭编辑后离开文件页，由Next后台Runner完成新字节保存；此证据仍标记realOfficeEngine=false。本机真实PG、官方OSS SDK经HTTPfixture，Windows生产编译启动；CI负责Linux standalone/真实Redis。远端完整CI与Sonar以[PR97最新检查](https://github.com/vxture/vx-agent-jadera/pull/97/checks)为准，确证结果另存独立备份CI附录。
+
+
+Sonar联测修复：Office后台宿主用例改为独立身份origin与独立平台/Office origin，直接通过现有固定origin客户端接入；删除fixture中的HTTP请求转发，不保留一个可接收外部路径的代理。专项真实Next/OIDC/PG后台收件复测通过，实际Office引擎仍未启用。设计三页在614/1046/1655px及明暗主题全部通过，36项实际状态可见、链接及两份冻结架构hash验证通过。

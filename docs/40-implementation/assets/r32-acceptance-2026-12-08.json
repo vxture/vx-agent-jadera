@@ -245,5 +245,18 @@
   "localEvidence": [
     "r32-reader-browser-2026-12-08.json",
     "r32-office-protocol-browser-2026-12-08.json"
+  ],
+  "implementationLocalHead": "57982baa59c246f9b59fedefb0764bf5238bfb7f",
+  "implementationRemoteHead": "414f21e8cf00944a0327e3b710471602e55cdb19",
+  "review": "https://github.com/vxture/vx-agent-jadera/pull/97",
+  "ciPolicy": "Exact current PR checks and independent backup CI appendix; no true Office or conversion claim",
+  "designViewports": [
+    614,
+    1046,
+    1655
+  ],
+  "designThemes": [
+    "light",
+    "dark"
   ]
 }
