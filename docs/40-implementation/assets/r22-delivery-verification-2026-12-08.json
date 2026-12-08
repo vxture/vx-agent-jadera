@@ -2,7 +2,7 @@
   "schema": "jadera-r22-delivery/1",
   "date": "2026-12-08",
   "authorization": "owner approved R2.2 A-H, then prod synthetic acceptance and MVP priority",
-  "state": "R2.2 continued local validation passed; prior archived implementation CI passed; current PR checks and owner acceptance tracked separately",
+  "state": "R2.2 continuation locally and implementation-head CI passed; owner acceptance pending",
   "unitTests": 75,
   "dataGroups": 30,
   "fileGroups": 24,
@@ -151,11 +151,13 @@
   "htmlVerification": {
     "status": "passed",
     "htmlPages": 33,
-    "localLinksVerified": 1524,
-    "changedMarkdownLinksVerified": 118,
+    "localLinksVerified": 1526,
+    "changedMarkdownLinksVerified": 119,
     "sourceFingerprints": 30,
     "originalArchitectureUnchanged": true
   },
   "browserDesignVerification": "3 pages; 1440/614 px; real light/dark toggle; HTTP evidence links passed",
-  "continuationEvidence": "r22-continuation-2026-12-08.json"
+  "continuationEvidence": "r22-continuation-2026-12-08.json",
+  "continuationCi": "r22-continuation-ci-2026-12-08.json",
+  "remoteContinuationImplementationHead": "797cbbcf81dd1b0f82686790691d18b34e5cdf9f"
 }

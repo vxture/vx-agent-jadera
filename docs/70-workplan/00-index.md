@@ -2,7 +2,8 @@
 
 R2.2 continuation2026-12-08: [delivery150 section9](../40-implementation/150-cloud-capability-r22.md#9-r22续进权益边界与反馈隔离)
 records current C2/session and optional-feedback hardening. Local75unit/17joint
-checks passed; current PR CI/user acceptance remain separate from earlier CI.
+checks passed; implementation797cbbcf CI47986851976 passed all checks.
+Final archive-head checks/user acceptance remain separate from earlier CI.
 No added paid calls or production operations.
 
 Current2026-12-08 R2.2 approved implementation: [delivery150](../40-implementation/150-cloud-capability-r22.md)

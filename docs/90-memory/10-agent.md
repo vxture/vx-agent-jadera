@@ -3,7 +3,8 @@ C2 scope/bundled-only/session failure and optional Runos feedback isolation fixe
 75 unit and17 realPG/HTTP integration cases passed locally. Feedback follows
 durable business outbox acknowledgement and never reports pure-model work.
 Read delivery150 section9 and continuation evidence. No added paid/live calls.
-Current PR CI/user acceptance tracked separately; skills145 and real-user revoke
+Implementation797cbbcf CI47986851976 passed all checks; archive-head CI/user
+acceptance tracked separately; skills145 and real-user revoke
 remain open. Earlier accepted implementation/CI evidence below is historical.
 
 CURRENT2026-12-08 R2.2 IMPLEMENTATION: owner approved A-H and then prod synthetic

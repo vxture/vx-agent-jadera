@@ -3,7 +3,7 @@
   "date": "2026-12-08",
   "authorization": "owner requests continued R2.2 implementation",
   "baseLocalHead": "80949c769c054ffacfe0e814ef6600c5512ca42e",
-  "status": "local implementation and joint validation passed; current PR CI and owner acceptance tracked separately",
+  "status": "local and implementation-head CI passed; final archive checks on PR97; owner acceptance pending",
   "fixes": [
     "C2 response workspace/product binding",
     "official bundled-only null tier support",
@@ -75,5 +75,6 @@
       "path": "agent-server/test-support/r22-protocol-fixture.mjs",
       "normalizedSha256": "e5a4241c05939600e438ecab33bf1bfd0779d9fe83db4fc5a0394f9bb81f821a"
     }
-  ]
+  ],
+  "ciEvidence": "r22-continuation-ci-2026-12-08.json"
 }
