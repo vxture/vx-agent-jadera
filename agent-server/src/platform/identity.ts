@@ -21,14 +21,15 @@ export interface TokenBinding { readonly mode:"obo"|"service";readonly scope:Sco
 export function createServiceIdentity(verify:(token:string,audience:string)=>Promise<Record<string,unknown>>,config:{audience:string;productCode:string;serviceActor:string},policy:TrustedPolicy,requestedBy:IdentityGrant["actor"]):IdentityPort{
   return Object.freeze({configured:true,async authenticate(credential:Credential){
     const claims=await verify(credential.value,config.audience),act=object(claims.act);
-    if(claims.mode!=="service"||claims.sub!==undefined||act.sub!==config.productCode)throw new CloudError("SCOPE_INVALID");
+    const scopes=typeof claims.scope==="string"?claims.scope.split(/\s+/):[];
+    if(claims.mode!=="service"||claims.sub!==undefined||act.sub!==config.productCode||!scopes.includes("tool:"+config.audience)||scopes.some(s=>s.startsWith("mgmt:")))throw new CloudError("SCOPE_INVALID");
     const grant=await policy.evaluate(Object.freeze({...claims}));
     if(grant.tenantId!==claims.tenant_id||grant.workspaceId!==claims.workspace_id||grant.expiresAtMs>Number(claims.exp)*1000)throw new CloudError("SCOPE_MISMATCH");
     return {...grant,actor:{kind:"service" as const,id:config.serviceActor},mode:"service" as const,requestedBy};
   }});
 }
 export interface AccessTicket { readonly value:string;readonly claims:Readonly<Record<string,unknown>> }
-export interface UserCredential {readonly accessToken:string;readonly refreshToken?:string;readonly expiresAtMs:number}
+export interface UserCredential {readonly subject:string;readonly accessToken:string;readonly refreshToken?:string;readonly expiresAtMs:number}
 export interface CredentialVault {
   /** The protected vault serializes this reference across all Worker processes. */
   withLock<T>(reference:string,work:()=>Promise<T>):Promise<T>;
@@ -40,15 +41,15 @@ export function createUserRenewal(http:HttpPort,client:{id:string;secret:string}
     if(!/^vault:[A-Za-z0-9/_-]{1,128}$/.test(reference))throw new CloudError("CONTRACT_INVALID");
     return vault.withLock(reference,async()=>{
       const current=await vault.read(reference);
-      if(current.expiresAtMs>Date.now()+30000){await verify(current.accessToken,client.id);return current.accessToken;}
+      if(current.expiresAtMs>Date.now()+30000){const claims=await verify(current.accessToken,client.id);if(claims.sub!==current.subject)throw new CloudError("SCOPE_MISMATCH");return current.accessToken;}
       if(!current.refreshToken)throw new CloudError("AUTH_EXPIRED");
       const response=await http.send("/oidc/token",{method:"POST",headers:{authorization:"Basic "+Buffer.from(encodeURIComponent(client.id)+":"+encodeURIComponent(client.secret)).toString("base64"),"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"refresh_token",refresh_token:current.refreshToken}).toString()});
       if(response.status!==200)throw new CloudError("AUTH_EXPIRED");
       const body=await readJson(response);
       if(typeof body.access_token!=="string"||typeof body.refresh_token!=="string")throw new CloudError("SCOPE_INVALID");
       const claims=await verify(body.access_token,client.id);
-      if(claims.mode!==undefined||typeof claims.sub!=="string"||!claims.sub)throw new CloudError("SCOPE_INVALID");
-      await vault.replace(reference,{accessToken:body.access_token,refreshToken:body.refresh_token,expiresAtMs:Number(claims.exp)*1000});
+      if(claims.mode!==undefined||claims.sub!==current.subject)throw new CloudError("SCOPE_INVALID");
+      await vault.replace(reference,{subject:current.subject,accessToken:body.access_token,refreshToken:body.refresh_token,expiresAtMs:Number(claims.exp)*1000});
       return body.access_token;
     });
   };

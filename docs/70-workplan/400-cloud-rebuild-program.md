@@ -1,5 +1,12 @@
 # Jadera independent cloud rebuild - incremental implementation register
 
+Current2026-12-08 R2.2 checkpoint: owner approved A-H implementation and subsequently
+permits using prod for bounded synthetic acceptance, prioritizing MVP delivery.
+[Delivery150](../40-implementation/150-cloud-capability-r22.md) records the real
+two-model/one-Runos chain, inherited execution/data/file acceptance and remaining
+external-skill trust boundary. This is a new current record; earlier approval
+states below remain historical. Production business cutover is not completed.
+
 Recorded: 2026-12-02 (Asia/Shanghai).
 Current authorization (2026-12-08): R1 is owner-accepted; R2.1 A-F implementation
 and local verification have completed under explicit owner approval, awaiting

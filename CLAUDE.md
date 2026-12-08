@@ -32,8 +32,11 @@ remain Jadera's legacy commercial keys until controlled migration.
 
 Current authority: docs/30-design/70-cloud-rebuild-architecture.md and
 120-product-repository-boundaries.md in that directory. R1 is owner-accepted;
-R2.1 A-F is locally verified and awaits owner acceptance; R2.2 has not started.
-The implementation and limits are in docs/40-implementation/140-cloud-execution-r21.md.
+R2.1 A-F is locally/CI verified and awaits owner acceptance; R2.2 A-H is
+implemented and locally verified, including a bounded real capability chain.
+R2.2 owner acceptance and production business cutover remain pending. See
+docs/40-implementation/140-cloud-execution-r21.md and
+docs/40-implementation/150-cloud-capability-r22.md for evidence and limits.
 Do not infer a production version from old release notes or mix a historical
 RUYIN integration agreement with current cloud implementation authority.
 

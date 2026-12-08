@@ -41,6 +41,7 @@ export type ProviderResult =
   | { readonly kind: "not_sent"|"known_failed"; readonly code: string; readonly retryAfterMs?: number }
   | { readonly kind: "unknown"; readonly code: string }
   | { readonly kind: "authorization_required"|"waiting_capability"; readonly code: string }
+  | { readonly kind: "deferred";readonly code:string;readonly retryAfterMs:number }
   | { readonly kind: "needs_input"; readonly choices: readonly string[] };
 export interface ProviderRequest {
   readonly attemptId: string; readonly stepId: string; readonly fingerprint: string;
@@ -107,7 +108,7 @@ export function providerResult(value:unknown):ProviderResult {
   if(v.kind==="success"&&isIdentifier(v.receipt))return {kind:"success",value:data(v.value,4194304),receipt:v.receipt};
   if(v.kind==="needs_input"&&Array.isArray(v.choices)&&v.choices.length>0&&v.choices.length<=8
     &&v.choices.every(isIdentifier)&&new Set(v.choices).size===v.choices.length)return {kind:"needs_input",choices:v.choices as string[]};
-  if(["unknown","not_sent","known_failed","authorization_required","waiting_capability"].includes(String(v.kind))&&typeof v.code==="string"&&/^[A-Z_]{1,64}$/.test(v.code)
+  if(["unknown","not_sent","known_failed","authorization_required","waiting_capability","deferred"].includes(String(v.kind))&&typeof v.code==="string"&&/^[A-Z_]{1,64}$/.test(v.code)
     &&(v.retryAfterMs===undefined||Number.isInteger(v.retryAfterMs)&&Number(v.retryAfterMs)>=0&&Number(v.retryAfterMs)<=3600000))
     return v as unknown as ProviderResult;
   throw new CloudError("CONTRACT_INVALID");

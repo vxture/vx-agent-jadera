@@ -81,7 +81,7 @@ test('AC08 service identity cannot be created from a user ticket or another call
  const authenticate=value=>authorizeScope(service,{value},{workspaceId:binding.workspaceId,productId:binding.productId,action:'execution.work'});
  await assert.rejects(authenticate(f.jwt({},'vxture')));
  await assert.rejects(authenticate(f.jwt({mode:'service',sub:undefined,act:{sub:'other'},tenant_id:binding.tenantId,workspace_id:binding.workspaceId},'vxture')));
- const scope=await authenticate(f.jwt({mode:'service',sub:undefined,act:{sub:'bidproposal'},tenant_id:binding.tenantId,workspace_id:binding.workspaceId},'vxture'));
+ const scope=await authenticate(f.jwt({mode:'service',sub:undefined,act:{sub:'bidproposal'},scope:'tool:vxture',tenant_id:binding.tenantId,workspace_id:binding.workspaceId},'vxture'));
  assert.equal(scope.actor.id,'registered-worker');assert.equal(scope.requestedBy.id,'usr_fixture');
 });
 
@@ -92,10 +92,10 @@ test('AC15 acceptance purpose is local; data-plane traffic is normally metered',
 });
 
 test('AC07/09 protected-vault renewal serializes rotation and never switches OBO to service',async t=>{
- const f=await fixture(t);let value={accessToken:f.jwt({exp:0}),refreshToken:'synthetic-refresh',expiresAtMs:0},lock=Promise.resolve();
+ const f=await fixture(t);let value={subject:'usr_fixture',accessToken:f.jwt({exp:0}),refreshToken:'synthetic-refresh',expiresAtMs:0},lock=Promise.resolve();
  const vault={withLock(_ref,work){const next=lock.then(work);lock=next.then(()=>{},()=>{});return next;},async read(){return value;},async replace(_ref,next){value=next;}};
  const renew=createUserRenewal(f.http,{id:'bidproposal',secret:f.secret},f.verify,vault);
  const [a,b]=await Promise.all([renew('vault:fixture'),renew('vault:fixture')]);assert.equal(a,b);assert.equal(f.counts.tokens,1);
  assert.equal((await f.verify(a,'bidproposal')).mode,undefined);
- value={accessToken:f.jwt({exp:0}),expiresAtMs:0};await assert.rejects(renew('vault:fixture'),e=>e.code==='AUTH_EXPIRED');assert.equal(f.counts.tokens,1);
+ value={subject:'usr_fixture',accessToken:f.jwt({exp:0}),expiresAtMs:0};await assert.rejects(renew('vault:fixture'),e=>e.code==='AUTH_EXPIRED');assert.equal(f.counts.tokens,1);
 });

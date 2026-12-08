@@ -3,6 +3,12 @@
 Design documents for this repo: architecture, architecture decision records
 (`decisions/`), domain design, and database schema docs.
 
+Current2026-12-08 R2.2 implementation: [delivery150](../40-implementation/150-cloud-capability-r22.md)
+records actual Scope/PG/Worker/Atlas/Runos integration and bounded prod synthetic
+acceptance (two model calls, one read-only tool). External skill trust remains
+blocked by Runos145. MVP priority does not mean production business cutover has
+already occurred. Earlier planning-only checkpoints are historical.
+
 Current2026-12-08: [R2.2 capability integration130](130-cloud-capability-integration-r22.md)
 and [plan470](../70-workplan/470-cloud-capability-r22-plan.md) are ready for planning
 review. Each task records predecessor inputs, local changes, joint acceptance

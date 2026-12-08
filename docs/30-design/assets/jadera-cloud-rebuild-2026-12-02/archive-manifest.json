@@ -2,11 +2,11 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R1 owner-accepted; R2.1 technical and CI passed, owner acceptance pending; R2.2 planning only; no release",
+  "status": "R1 accepted; R2.1 technical/CI passed; R2.2 implemented and real capability chain verified; external skill trust pending; production MVP not cut over",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
-  "localHtmlLinksVerified": 1512,
+  "localHtmlLinksVerified": 1519,
   "files": [
     {
       "path": "cloud-ai-execution-2026-12-06.sources.json",
@@ -30,8 +30,8 @@
     },
     {
       "path": "design/acceptance-r22.html",
-      "bytes": 21467,
-      "sha256": "86e40c58485af30a8ef30653678b09d0648c627193f72df3065b4c7bc2a88e07"
+      "bytes": 23592,
+      "sha256": "5da44edf7e9a1b885725aa9dacfdb6d8d8b2c1b556b19ea8668eb1b81a60d9dc"
     },
     {
       "path": "design/ai-collaboration.html",
@@ -50,8 +50,8 @@
     },
     {
       "path": "design/ai.html",
-      "bytes": 12381,
-      "sha256": "5ee78a6caca9bb8af3e15108c13b8a8242fac976430d88448e86566352435c68"
+      "bytes": 12392,
+      "sha256": "403fc2f86ac4bb7a550f66b1dc37ae09ccc1ee966f7512647af67498605a1921"
     },
     {
       "path": "design/business.html",
@@ -60,8 +60,8 @@
     },
     {
       "path": "design/capabilities-r22.html",
-      "bytes": 11326,
-      "sha256": "f03d698a68f7578371dd3704a64bc98728f66a87ccbdb450f55c6aa00b20f053"
+      "bytes": 17404,
+      "sha256": "ec015fe144f5bff94832636a3c211131ab8cc3e17ce975dcad28d1c9c2766235"
     },
     {
       "path": "design/code-decisions.html",
@@ -100,8 +100,8 @@
     },
     {
       "path": "design/execution-acceptance-r21.html",
-      "bytes": 22713,
-      "sha256": "88443694d646a5534af11954527d8b187ef32b7d883096807629dddba83a5191"
+      "bytes": 22724,
+      "sha256": "fd277d8c34e0ed983db541443219ecc2c666c45de86b3674ab3e2f432dcc587d"
     },
     {
       "path": "design/execution-r21.html",
@@ -125,18 +125,18 @@
     },
     {
       "path": "design/identity-r22.html",
-      "bytes": 11246,
-      "sha256": "3c373b0ef70b88ef91cf221997b13dbb571bc8e3d8d5f4bacab5623aa6f74059"
+      "bytes": 15801,
+      "sha256": "6449db510a771c7e9c2ba91d62ab11e34d8c989724f877a1c02d03031a457887"
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 14498,
-      "sha256": "600c1ff6c6b8145a3bf501315d9f20bd15f7243bf664b0e299abe9e7b78d8c46"
+      "bytes": 14509,
+      "sha256": "2b4fb17014244dd9b03497d950988ba66d63e38d5c166acb756a9a578bd04bae"
     },
     {
       "path": "design/index.html",
-      "bytes": 11746,
-      "sha256": "ba9c1ac94da86de8f52ed30f5c1cabc25e4447ca408e2d881a36e8cd2724e061"
+      "bytes": 11757,
+      "sha256": "ae5b8d1b520998cb4cb61aa2315a32d3ffb5c875007f034478c91fdc23850458"
     },
     {
       "path": "design/migration.html",
@@ -349,6 +349,26 @@
       "sha256": "564313c85b6e900d5abe8871d9e0b363f1acfdc27d3272175cf0f1c3c12bb537"
     },
     {
+      "path": "r22-acceptance-2026-12-08.json",
+      "bytes": 8067,
+      "sha256": "756389b074f5dd82d261ab753b0e5a74e7160ac32e94a57dc3a11a24f3b7a810"
+    },
+    {
+      "path": "r22-delivery-verification-2026-12-08.json",
+      "bytes": 5857,
+      "sha256": "f578518d58077b222eea51de6832991c591df92c454c13dc290357ef711b6ae3"
+    },
+    {
+      "path": "r22-integration-2026-12-08.json",
+      "bytes": 2017,
+      "sha256": "7de55d8d818c61f4db37e35ad6c280b923c254ca1da92474dfd2b3a8a14a913e"
+    },
+    {
+      "path": "r22-physical-model-2026-12-08.json",
+      "bytes": 285347,
+      "sha256": "951c0ddd9f5e5bd3571ddb3ee2bba2082a05cac2b39de0c3994ea238a8a6e391"
+    },
+    {
       "path": "r22-plan-sources-2026-12-08.json",
       "bytes": 7185,
       "sha256": "a0d9a3fcd7a4b043c9e996dcc50cd876d2c956a68b34995b2315dca717151276"
@@ -359,17 +379,27 @@
       "sha256": "506ff8403de3f00439e3ea8f23db0dd0639a41b279ae16e647c4bdc9570ab1f6"
     },
     {
+      "path": "r22-real-capabilities-2026-12-08.json",
+      "bytes": 3317,
+      "sha256": "e174320052f42f02252b58bb533b1d933475748e33b9e5b01d03b7d146d148c7"
+    },
+    {
+      "path": "r22-server-receipts-2026-12-08.json",
+      "bytes": 1105,
+      "sha256": "0663b8485eb5724b22aa9f67b6506f4629af4ff45efc6a72936d72a242dc64f6"
+    },
+    {
       "path": "repository-rename-2026-12-08.json",
       "bytes": 19014,
       "sha256": "ec272ae934c4347939d03dc347839325c1cb435342db6a40db26e1a275cb48b5"
     }
   ],
-  "latestBatch": "R2.1",
+  "latestBatch": "R2.2",
   "localMarkdownAndHtmlLinksVerified": 1358,
   "lastDesignUpdate": "2026-12-08",
-  "latestDesign": "110-cloud-execution-r21.md; locally verified, owner acceptance pending",
+  "latestDesign": "130-cloud-capability-integration-r22.md",
   "latestAcceptance": "docs/40-implementation/130-cloud-foundation-r1-acceptance.md",
-  "latestImplementation": "docs/40-implementation/140-cloud-execution-r21.md",
+  "latestImplementation": "docs/40-implementation/150-cloud-capability-r22.md",
   "hashMode": "Git canonical text bytes with LF line endings",
   "updatedAt": "2026-12-08",
   "repository": "vxture/vx-agent-jadera",

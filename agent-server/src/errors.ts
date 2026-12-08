@@ -23,6 +23,7 @@ export const ERROR_DEFINITIONS = {
   CAPABILITY_TRANSPORT: { status: 503, message: "能力连接已中断，需核对已发请求的结果。", retryable: false },
   CAPABILITY_UNAVAILABLE: { status: 409, message: "所需能力或信任契约尚未就绪。", retryable: false },
   CAPABILITY_OUTCOME_UNKNOWN: { status: 409, message: "已发调用的结果暂不可确认，已停止自动重发。", retryable: false },
+  CAPABILITY_RETRY_LATER: { status: 429, message: "能力服务在执行前限流，稍后继续剩余操作。", retryable: false },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_DEFINITIONS;

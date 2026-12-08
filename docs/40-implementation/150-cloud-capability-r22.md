@@ -62,6 +62,8 @@
 
 主要修正：官方session/status的next_check_at是Unix秒而非毫秒；Atlas类型保留test但实现拒绝数据面test；官方ToolDefinition是name/description/parameters而非OpenAI外层function包装；目标撤权后不得停留假running；R2.1模型版本判断须让新增R2.2模型继续执行旧fence/active-slot守卫。
 
+明确执行前RATE_LIMITED的工具会落not_sent回执，原Worker在nextRunAt之后承接同一调用链。逐工具最多3次，旧Call不可变，已持久化模型结果不重复生成；泛化错误仍unknown不重发。浏览器遗留验收的重启场景曾遇ECONNRESET，只对测试helper的读取GET使用Playwright最多2次连接重试；POST写操作不重试，HTTP错误也不因此掩盖。
+
 当前验证结果以[独立交付清单](assets/r22-delivery-verification-2026-12-08.json)和[AC覆盖矩阵](assets/r22-acceptance-2026-12-08.json)为准。覆盖矩阵明确“协议/隔离通过”“prod实测”“依赖未关闭”，不能仅按32个编号全部标绿。
 
 ## 6. 外部依赖与MVP边界

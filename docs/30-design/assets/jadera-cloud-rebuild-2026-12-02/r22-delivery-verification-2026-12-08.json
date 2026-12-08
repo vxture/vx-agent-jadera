@@ -1,0 +1,150 @@
+{
+  "schema": "jadera-r22-delivery/1",
+  "date": "2026-12-08",
+  "authorization": "owner approved R2.2 A-H, then prod synthetic acceptance and MVP priority",
+  "state": "implementation and local/real capability acceptance; remote CI pending; owner acceptance pending",
+  "unitTests": 73,
+  "dataGroups": 30,
+  "fileGroups": 24,
+  "executionGroups": 30,
+  "newIntegrationGroups": 14,
+  "realModelCalls": 2,
+  "realToolInvokes": 1,
+  "commercialProductCode": "bidproposal",
+  "models": "DeepSeek Flash",
+  "isolatedCatalog": {
+    "tables": 51,
+    "columns": 769
+  },
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/capabilities/atlas.ts",
+      "normalizedSha256": "b1b7be654a1ec253c7e55d141374d61de8f1d07088b935532c6d46960d4bfc49"
+    },
+    {
+      "path": "agent-server/src/capabilities/provider.ts",
+      "normalizedSha256": "6c1fff191425f42b8a780b26992786ed739e562ce48f34dd107360c9bce759ee"
+    },
+    {
+      "path": "agent-server/src/capabilities/runos.ts",
+      "normalizedSha256": "5f5d3ffb3ae6d05fcbfdc61c360e9f71fa5b561efe7acdd66c1e74846fb2db49"
+    },
+    {
+      "path": "agent-server/src/capabilities/schema.ts",
+      "normalizedSha256": "d171400b6e454f5137cdb98b84e1ff8290517c87ea2bc933cc9220d64916386d"
+    },
+    {
+      "path": "agent-server/src/contracts.ts",
+      "normalizedSha256": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521"
+    },
+    {
+      "path": "agent-server/src/errors.ts",
+      "normalizedSha256": "a23fb7df2f503b2dbbcd0ac1aa8eb856bf9c9decad28ca4c3d09590438700bb5"
+    },
+    {
+      "path": "agent-server/src/execution/artifacts.ts",
+      "normalizedSha256": "73e95fc7714fa700af1496a910ac9ca9b2226c8b6e7d46006ca8ebc90fe27e81"
+    },
+    {
+      "path": "agent-server/src/execution/call-sql.ts",
+      "normalizedSha256": "ca312e9da4e454f2a1e2170c43642c15b335fd0fdd3fd99e753125bac38488ff"
+    },
+    {
+      "path": "agent-server/src/execution/calls.ts",
+      "normalizedSha256": "0bca6a75fe281e4b1ca761017d74bd91da8e8e7bf11debb5a6f91f658e247493"
+    },
+    {
+      "path": "agent-server/src/execution/contracts.ts",
+      "normalizedSha256": "5262558c25abf393a51a93ec490bb28c7a5c27bb1136f1571ea8f4242bd2d3f4"
+    },
+    {
+      "path": "agent-server/src/execution/delegation.ts",
+      "normalizedSha256": "8983537b357cde8f8eebf3355b8f78c45304660934e4203a8c91ff9a85a3dd31"
+    },
+    {
+      "path": "agent-server/src/execution/projection.ts",
+      "normalizedSha256": "ca339eeab8aff4632817157c8aca519489776531d40d01668b6dd2259e2ea9d6"
+    },
+    {
+      "path": "agent-server/src/execution/repository.ts",
+      "normalizedSha256": "f316e3d220abb6f7dc417ff764426c0ae35c7b324c37135c18a66559e1a33b96"
+    },
+    {
+      "path": "agent-server/src/execution/sql.ts",
+      "normalizedSha256": "875e4d80f15edf89511056c3dace27e652d5a92790675f03cb35bd06f28e60e9"
+    },
+    {
+      "path": "agent-server/src/execution/worker.ts",
+      "normalizedSha256": "5befc77b82ce09e72ce4c8c2ae7527a19e9432094bd70bd2bf697851f7c8fd61"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "normalizedSha256": "d71fa2f1ca9b4c9b8ee189e331df9a95c8901917dcc6abc7f58b0c5a797eddce"
+    },
+    {
+      "path": "agent-server/src/integration.ts",
+      "normalizedSha256": "de78c716e5ee08a03e9d9c7e02f62d2d79f0683e7bdc1604d78117d9597d6642"
+    },
+    {
+      "path": "agent-server/src/lifecycle.ts",
+      "normalizedSha256": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c"
+    },
+    {
+      "path": "agent-server/src/main.ts",
+      "normalizedSha256": "9328fc71936942c7e3f208f8c2eeec5d15738163640c238238ac5dc1f3237139"
+    },
+    {
+      "path": "agent-server/src/objects/integrity.ts",
+      "normalizedSha256": "8a426c6f85452e9f6b6cb8ee9f05839ff73b8d315db59306ee16aeb083a718ee"
+    },
+    {
+      "path": "agent-server/src/objects/oss.ts",
+      "normalizedSha256": "d8061bfbe80a9fb71da00c8886563491c7ce59af333a87dd9b52b401c775c025"
+    },
+    {
+      "path": "agent-server/src/persistence/postgres.ts",
+      "normalizedSha256": "fdf527509cb94d2228d5e8781849512b50894220eb6fd262b4574bfb6180ba08"
+    },
+    {
+      "path": "agent-server/src/persistence/projects.ts",
+      "normalizedSha256": "ed93cab38ad52319a64a19b5417cf96ccf0c955ed1066ccc7ade953c6966577c"
+    },
+    {
+      "path": "agent-server/src/persistence/session.ts",
+      "normalizedSha256": "81fc6de6ef1f6d176fbe85d223222ff9156d6cf488df41a6eecc73961f14633b"
+    },
+    {
+      "path": "agent-server/src/platform/http.ts",
+      "normalizedSha256": "bbca89ea30f72602594378de99a15eabb7406ea751a0db2b1ef54f18ad2b160f"
+    },
+    {
+      "path": "agent-server/src/platform/identity.ts",
+      "normalizedSha256": "c956a2146b4140e05ba6a3ce61900d3d1362d81426e8ec83d767c7380bcf6408"
+    },
+    {
+      "path": "agent-server/src/platform/jwt.ts",
+      "normalizedSha256": "c6627b0e11c2efe5c271fb085b70e45f65529e044ef45793443222752f3e106b"
+    },
+    {
+      "path": "agent-server/src/platform/policy.ts",
+      "normalizedSha256": "bedca00430f6029174f4502294473545ab6542dac60f7bd23a25c675b8a7bdb4"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "normalizedSha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "agent-server/src/scope.ts",
+      "normalizedSha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0"
+    }
+  ],
+  "productionBusinessWrites": 0,
+  "productionDdl": 0,
+  "defaultScheduler": "disabled",
+  "liveAcceptanceScope": "prod identity/entitlements/Atlas/Runos, synthetic source, isolated local PG+official OSS SDK fixture",
+  "externalSkills": "disabled pending Runos145",
+  "realUserRevocationRehearsal": false,
+  "remoteResultsFile": "PR97 head checks",
+  "productionPublication": false,
+  "limitedRetry": "only formal pre-execution RATE_LIMITED may retry a tool up to 3 times; durable model output reused"
+}

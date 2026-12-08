@@ -130,8 +130,8 @@
     },
     {
       "id": "AC22",
-      "status": "partial_or_external_dependency",
-      "evidence": "Formal pre-execution refusal distinguished and persisted; generic errors never blindly replay. R2.1 bounded retry unchanged; automatic R2.2 per-operation reissue after refusal is not wired.",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "AC22 actual HTTP+PG: resume the same durable model result; only the refused tool retries; three-attempt cap verified",
       "realService": false
     },
     {

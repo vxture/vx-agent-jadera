@@ -188,6 +188,8 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
               await insert(t,"human",r.project_id,{run_id:r.id,step_id:s.id,allowed_choices:result!.kind==="needs_input"?result!.choices:[],root_cause:"provider_decision",input_fingerprint:s.input_fingerprint,affected_set_manifest_id:plan!.input_manifest_id,status:"open"});
               state="needs_input";await phase(t,a,"prepared","failed",null,"INPUT_REQUIRED","known_failed");
               await rows(t,"exSetBudget",[request.attemptId,"released",null]);
+            }else if(result!.kind==="deferred"){
+              state="waiting_retry";await phase(t,a,"unknown","pending",null,result!.code,"not_sent");
             }else if(result!.kind==="authorization_required"||result!.kind==="waiting_capability"){
               state=result!.kind;await phase(t,a,"unknown","unknown",null,result!.code,"authorization");
               await rows(t,"exSetBudget",[request.attemptId,"unknown",null]);

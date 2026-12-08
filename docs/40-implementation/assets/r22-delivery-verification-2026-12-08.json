@@ -7,7 +7,7 @@
   "dataGroups": 30,
   "fileGroups": 24,
   "executionGroups": 30,
-  "newIntegrationGroups": 13,
+  "newIntegrationGroups": 14,
   "realModelCalls": 2,
   "realToolInvokes": 1,
   "commercialProductCode": "bidproposal",
@@ -23,7 +23,7 @@
     },
     {
       "path": "agent-server/src/capabilities/provider.ts",
-      "normalizedSha256": "1a9d2826ca561b8d110a2587328579ddbaaf9d743f2e94cdf4f9e02240380f98"
+      "normalizedSha256": "6c1fff191425f42b8a780b26992786ed739e562ce48f34dd107360c9bce759ee"
     },
     {
       "path": "agent-server/src/capabilities/runos.ts",
@@ -39,7 +39,7 @@
     },
     {
       "path": "agent-server/src/errors.ts",
-      "normalizedSha256": "e967ae5ac7381758519c0f4b06e2ad8d6cf400568719fbf19593f1b3b01b6de3"
+      "normalizedSha256": "a23fb7df2f503b2dbbcd0ac1aa8eb856bf9c9decad28ca4c3d09590438700bb5"
     },
     {
       "path": "agent-server/src/execution/artifacts.ts",
@@ -51,11 +51,11 @@
     },
     {
       "path": "agent-server/src/execution/calls.ts",
-      "normalizedSha256": "94f5b3df1a7585f4e03f8693cc7ecd0558becd0b0af24f99a6906a85905d2989"
+      "normalizedSha256": "0bca6a75fe281e4b1ca761017d74bd91da8e8e7bf11debb5a6f91f658e247493"
     },
     {
       "path": "agent-server/src/execution/contracts.ts",
-      "normalizedSha256": "327621161b94677f085b949116fd7bbb2883ae1e2ba961da5f8ec74acf1ad160"
+      "normalizedSha256": "5262558c25abf393a51a93ec490bb28c7a5c27bb1136f1571ea8f4242bd2d3f4"
     },
     {
       "path": "agent-server/src/execution/delegation.ts",
@@ -75,7 +75,7 @@
     },
     {
       "path": "agent-server/src/execution/worker.ts",
-      "normalizedSha256": "7bfee99a3da2cf5a3943b80b6f22b1af42275c1c6e638f3be0649ab4d375fde7"
+      "normalizedSha256": "5befc77b82ce09e72ce4c8c2ae7527a19e9432094bd70bd2bf697851f7c8fd61"
     },
     {
       "path": "agent-server/src/files/service.ts",
@@ -119,11 +119,11 @@
     },
     {
       "path": "agent-server/src/platform/identity.ts",
-      "normalizedSha256": "db2b5ab0303769e0cf9cccd4d8035a8aebd0fa0f468fbeef8832817fe401705e"
+      "normalizedSha256": "c956a2146b4140e05ba6a3ce61900d3d1362d81426e8ec83d767c7380bcf6408"
     },
     {
       "path": "agent-server/src/platform/jwt.ts",
-      "normalizedSha256": "27f5e30c9f40893e9686727104a11c98ba0432a0c73f547994ee3abd7883e0a0"
+      "normalizedSha256": "c6627b0e11c2efe5c271fb085b70e45f65529e044ef45793443222752f3e106b"
     },
     {
       "path": "agent-server/src/platform/policy.ts",
@@ -145,5 +145,6 @@
   "externalSkills": "disabled pending Runos145",
   "realUserRevocationRehearsal": false,
   "remoteResultsFile": "PR97 head checks",
-  "productionPublication": false
+  "productionPublication": false,
+  "limitedRetry": "only formal pre-execution RATE_LIMITED may retry a tool up to 3 times; durable model output reused"
 }

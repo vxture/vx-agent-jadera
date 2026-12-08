@@ -1,5 +1,11 @@
 # 70-workplan - Build plan and batch tracker
 
+Current2026-12-08 R2.2 approved implementation: [delivery150](../40-implementation/150-cloud-capability-r22.md)
+and [plan470 section9](470-cloud-capability-r22-plan.md) record owner authorization,
+local integration and actual prod-identity/Atlas/Runos synthetic acceptance.
+User requests MVP priority. No new business production cutover/publication yet;
+external skill trust and real-user revocation rehearsal remain explicit gaps.
+
 Current2026-12-08 R2.2 planning: [470 task and joint acceptance plan](470-cloud-capability-r22-plan.md)
 and [design130](../30-design/130-cloud-capability-integration-r22.md) connect
 R1 Scope/PG/files and R2.1 execution to real platform/Atlas/Runos adapters.

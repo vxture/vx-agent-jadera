@@ -1,3 +1,12 @@
+CURRENT2026-12-08 R2.2 IMPLEMENTATION: owner approved A-H and then prod synthetic
+acceptance, prioritizing MVP. Read delivery150. Independent platform/Atlas/Runos
+code and PG0007/51-table model implemented. Real two-model/one-MarkItDown chain
+passed with existing prod identity/workspace000...210, synthetic input and owned
+local PG/object fixture. Actual service receipts total1142tokens/cost0.00228136CNY.
+No production business writes/DDL/cutover yet. External skills disabled pending
+Runos145; real-user revocation not rehearsed. No more paid reruns needed. Preserve
+R1/R2.1DDL/models and use same explicit checkout. Earlier planning below historical.
+
 CURRENT2026-12-08 R2.2 PLANNING: owner requests plan470/design130 and continuity
 across batches (isolated responsibilities, connected delivery). R2.1 PR97 all
 checks passed at remote66444fe/local765c4ca; owner acceptance still pending.

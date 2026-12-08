@@ -17,7 +17,7 @@ export function createJwtVerifier(http:HttpPort,issuer:string,jwksPath:string,no
       if(typeof token!=="string"||token.length>65536)throw Error();
       const parts=token.split(".");if(parts.length!==3||parts.some(p=>!p||!/^[A-Za-z0-9_-]+$/.test(p)))throw Error();
       const header=object(JSON.parse(Buffer.from(parts[0]!,"base64url").toString("utf8")));
-      if(header.alg!=="RS256"||typeof header.kid!=="string"||header.crit!==undefined||header.jku!==undefined||header.x5u!==undefined)throw Error();
+      if(header.alg!=="RS256"||typeof header.kid!=="string"||header.crit!==undefined||header.b64!==undefined||header.jku!==undefined||header.x5u!==undefined)throw Error();
       if(now()-loaded>60000||!keys.length)await reload();
       let key=keys.filter(k=>k.kid===header.kid);
       if(!key.length){await reload();key=keys.filter(k=>k.kid===header.kid);}

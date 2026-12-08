@@ -105,6 +105,15 @@ test('R2.2 actual PG + HTTP + inherited execution integration',{timeout:180000},
   await createExecutionWorker(f.persistence,p,{synthetic:{version:'1',validatorVersion:'1',verify:v=>v.verified===true}},undefined,{},f.store).tick(f.scope,'ac24_limit');
   assert.equal(f.wire.counts.atlas,1);assert.equal(f.wire.counts.runos,0);assert.equal((await f.repository.read(f.scope,started.runId)).state,'failed');
  });
+ await run('AC22','known pre-execution refusal retries only the tool and caps attempts at three',async()=>{
+  const f=await fixture();f.wire.flags.tool=true;f.wire.flags.runosError=true;const started=await f.start();
+  await f.worker().tick(f.scope,'ac22_first');assert.equal((await f.repository.read(f.scope,started.runId)).state,'waiting_retry');assert.equal(f.wire.counts.atlas,1);
+  f.wire.flags.runosError=false;await env.admin.query('UPDATE execution.steps SET next_run_at=clock_timestamp(),revision=revision+1 WHERE run_id=$1',[started.runId]);
+  await env.admin.query('UPDATE execution.dispatch_entries SET next_run_at=clock_timestamp(),revision=revision+1 WHERE run_id=$1',[started.runId]);await f.worker().tick(f.scope,'ac22_next');assert.equal((await f.repository.read(f.scope,started.runId)).state,'succeeded');assert.equal(f.wire.counts.atlas,2);assert.equal(f.wire.counts.runos,2);
+  const limit=await fixture();limit.wire.flags.tool=true;limit.wire.flags.runosError=true;const r=await limit.start();
+  for(let i=0;i<4;i++){await env.admin.query('UPDATE execution.steps SET next_run_at=clock_timestamp(),revision=revision+1 WHERE run_id=$1',[r.runId]);await env.admin.query('UPDATE execution.dispatch_entries SET next_run_at=clock_timestamp(),revision=revision+1 WHERE run_id=$1',[r.runId]);await limit.worker().tick(limit.scope,'ac22_limit_'+i);}
+  assert.equal(limit.wire.counts.atlas,1);assert.equal(limit.wire.counts.runos,3);assert.equal((await limit.repository.read(limit.scope,r.runId)).state,'failed');
+ });
  await run('AC27','one Run goes from model to read-only tool to model, checkpoint and outbox',async()=>{
   const f=await fixture();f.wire.flags.tool=true;const started=await f.start();await f.worker().tick(f.scope,'ac27');
   const current=await f.repository.read(f.scope,started.runId);assert.equal(current.state,'succeeded');assert.equal(f.wire.counts.atlas,2);assert.equal(f.wire.counts.runos,1);
@@ -161,7 +170,7 @@ test('R2.2 actual PG + HTTP + inherited execution integration',{timeout:180000},
   assert.equal(auth.resources.maxUnits,20);assert.equal(auth.resources.delegation.offline,true);assert(auth.expires_at.getTime()>f.scope.expiresAtMs);
   await assert.rejects(delegateGoal(f.persistence,f.scope,started.runId,{serviceActor:'other',credentialRef:'vault:unknown',expiresAtMs:Date.now()+10000,callBudget:f.budget},async()=>false));
  });
- assert.equal(cases.length,13,'All R2.2 integration cases must pass before evidence is complete');
+ assert.equal(cases.length,14,'All R2.2 integration cases must pass before evidence is complete');
  const output={schema:'jadera-r22-integration-acceptance/1',date:new Date().toISOString(),status:'passed',cases,postgres:env.cluster.binaryVersion,paidCalls:0,productionChanges:0,realServices:false};
  fs.mkdirSync(path.join(repositoryRoot,'out/r22-evidence'),{recursive:true});fs.writeFileSync(path.join(repositoryRoot,'out/r22-evidence/integration-results.json'),JSON.stringify(output,null,2)+'\n');
 });

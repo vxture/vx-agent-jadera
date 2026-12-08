@@ -1,6 +1,6 @@
 {
   "schema": "jadera-r22-integration-acceptance/1",
-  "date": "2026-12-08T03:22:49.768Z",
+  "date": "2026-12-08T03:32:58.877Z",
   "status": "passed",
   "cases": [
     {
@@ -26,6 +26,10 @@
     {
       "id": "AC24-limit",
       "title": "a fixed Goal budget blocks the next tool dispatch after one model call"
+    },
+    {
+      "id": "AC22",
+      "title": "known pre-execution refusal retries only the tool and caps attempts at three"
     },
     {
       "id": "AC27",

@@ -73,6 +73,7 @@ export function createCapabilityProvider(getScope:()=>Promise<Scope>,ledger:Call
       if(error instanceof CloudError&&error.code==="EXECUTION_LEASE_LOST")throw error;
       if(error instanceof CloudError&&["AUTH_EXPIRED","FORBIDDEN","SCOPE_INVALID","SCOPE_MISMATCH"].includes(error.code))return {kind:"authorization_required",code:error.code};
       if(error instanceof CloudError&&error.code==="CAPABILITY_UNAVAILABLE")return {kind:"waiting_capability",code:error.code};
+      if(error instanceof CloudError&&error.code==="CAPABILITY_RETRY_LATER")return {kind:"deferred",code:"RATE_LIMITED",retryAfterMs:1000};
       if(error instanceof CloudError&&["EXECUTION_BUDGET_EXHAUSTED","CAPABILITY_PROTOCOL"].includes(error.code))return {kind:"known_failed",code:error.code};
       return {kind:"unknown",code:error instanceof CloudError?error.code:"CAPABILITY_PROTOCOL"};
     }

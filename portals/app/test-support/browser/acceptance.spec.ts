@@ -16,7 +16,9 @@ async function stageReady() {
   await expect(page.getByText(/\u6b63\u5728\u8bfb\u53d6\u672c\u7248\u5185\u5bb9/)).toHaveCount(0);
 }
 async function api(resource: string, body?: unknown) {
-  const response = await context.request.fetch(app.origin + "/api/workbench/" + resource, { method: body ? "POST" : "GET", ...(body ? { data: body, headers: { origin: app.origin } } : {}) });
+  // Process-restart acceptance can race a closed keepalive socket. Playwright
+  // retries ECONNRESET only; mutations retain zero retries to avoid replay.
+  const response = await context.request.fetch(app.origin + "/api/workbench/" + resource, { method: body ? "POST" : "GET", maxRetries: body ? 0 : 2, ...(body ? { data: body, headers: { origin: app.origin } } : {}) });
   expect(response.ok(), await response.text()).toBeTruthy(); return response.json();
 }
 async function production() {

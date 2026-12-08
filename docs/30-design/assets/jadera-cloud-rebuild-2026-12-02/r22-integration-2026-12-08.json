@@ -1,0 +1,67 @@
+{
+  "schema": "jadera-r22-integration-acceptance/1",
+  "date": "2026-12-08T03:32:58.877Z",
+  "status": "passed",
+  "cases": [
+    {
+      "id": "AC04",
+      "title": "real issued scope retains tenant boundaries for the new Call table"
+    },
+    {
+      "id": "AC21",
+      "title": "tool-complete crash resumes the original model/tool chain without re-invocation"
+    },
+    {
+      "id": "AC06/25",
+      "title": "separate Worker is killed after a durable model call; new process resumes without regenerating"
+    },
+    {
+      "id": "AC16",
+      "title": "remote response loss blocks replay despite local recovery support"
+    },
+    {
+      "id": "AC24",
+      "title": "goal budget survives recovery and refuses changed limits"
+    },
+    {
+      "id": "AC24-limit",
+      "title": "a fixed Goal budget blocks the next tool dispatch after one model call"
+    },
+    {
+      "id": "AC22",
+      "title": "known pre-execution refusal retries only the tool and caps attempts at three"
+    },
+    {
+      "id": "AC27",
+      "title": "one Run goes from model to read-only tool to model, checkpoint and outbox"
+    },
+    {
+      "id": "AC29",
+      "title": "revocation during actual HTTP output cannot adopt the in-flight result"
+    },
+    {
+      "id": "AC26",
+      "title": "final model matches replay and provider table RLS/constraints are enforced"
+    },
+    {
+      "id": "AC08",
+      "title": "explicit offline grant runs under registered service actor and retains the initiating user"
+    },
+    {
+      "id": "AC12",
+      "title": "legitimate short-lived Scope refresh does not impose a stream total deadline"
+    },
+    {
+      "id": "AC20",
+      "title": "unapproved tool candidates are blocked before invoke and cannot alter the object policy"
+    },
+    {
+      "id": "AC09",
+      "title": "explicit offline preauthorization appends lineage and keeps Goal maxUnits"
+    }
+  ],
+  "postgres": "postgres (PostgreSQL) 16.11",
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "realServices": false
+}

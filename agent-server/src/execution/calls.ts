@@ -34,11 +34,18 @@ export function createCallLedger(persistence:PersistencePort,getScope:()=>Promis
     if(!/^[a-z0-9_-]{1,64}$/.test(spec.slot)||![spec.inputLimit,spec.outputLimit].every(n=>Number.isSafeInteger(n)&&n>=0))throw new CloudError("CONTRACT_INVALID");
     const hash=digest({input:spec.input,provider:spec.provider,operation:spec.operation,version:spec.version,inputLimit:spec.inputLimit,outputLimit:spec.outputLimit});
     const call=await transaction(request,async tx=>{
-      const prior=await first<Call>(tx,"exCall",[request.attemptId,spec.slot]);
-      if(prior){if(prior.request_hash!==hash){throw new CloudError("REVISION_CONFLICT");}return prior;}
+      let slot=spec.slot;
+      for(let retry=0;retry<3;retry++){
+        slot=spec.slot+(retry?"-r"+retry:"");
+        const prior=await first<Call>(tx,"exCall",[request.attemptId,slot]);
+        if(!prior)break;
+        if(prior.request_hash!==hash)throw new CloudError("REVISION_CONFLICT");
+        if(prior.status!=="not_sent")return prior;
+        if(retry===2)throw new CloudError("EXECUTION_BUDGET_EXHAUSTED");
+      }
       const run=await locked(tx,request.execution!.runId),totals=await first(tx,"exCallBudget",[run.goal_id]);
       if(Number(totals?.calls)>=budget.calls||Number(totals?.input)+spec.inputLimit>budget.input||Number(totals?.output)+spec.outputLimit>budget.output)throw new CloudError("EXECUTION_BUDGET_EXHAUSTED");
-      return (await first<Call>(tx,"exPrepareCall",[...sargs(tx.scope),tx.scope.orgId??null,run.project_id,run.id,request.stepId,request.attemptId,spec.provider,spec.operation,spec.version,spec.slot,hash,request.execution!.fence,spec.inputLimit,spec.outputLimit]))!;
+      return (await first<Call>(tx,"exPrepareCall",[...sargs(tx.scope),tx.scope.orgId??null,run.project_id,run.id,request.stepId,request.attemptId,spec.provider,spec.operation,spec.version,slot,hash,request.execution!.fence,spec.inputLimit,spec.outputLimit]))!;
     });
     if(call.status==="succeeded"){
       const value=await store.load(await getScope(),call.file_version_id!,call.result_hash!);
@@ -65,6 +72,7 @@ export function createCallLedger(persistence:PersistencePort,getScope:()=>Promis
       await record(tx,await locked(tx,request.execution!.runId),"capability_settled");
     });
     await hooks.boundary?.("call_durable");
-    if(result.state){throw new CloudError("CAPABILITY_UNAVAILABLE");}return value;
+    if(result.state==="not_sent")throw new CloudError("CAPABILITY_RETRY_LATER");
+    if(result.state)throw new CloudError("CAPABILITY_UNAVAILABLE");return value;
   }});
 }
