@@ -229,8 +229,9 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
       - name: Install actual document engines and browser
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml python3-venv poppler-utils fonts-noto-cjk fonts-crosextra-carlito
+          sudo python3 scripts/ci/configure-ubuntu-mirror.py
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml python3-venv poppler-utils fonts-noto-cjk fonts-crosextra-carlito
           python3 -m venv /tmp/q3-reader
           /tmp/q3-reader/bin/pip install --require-hashes -r portals/app/node_modules/@vxture/ruyin-node-runtime/dist/requirements.lock
           pnpm --filter @bidproposal/app exec playwright install --with-deps chromium
@@ -367,7 +368,10 @@ jobs:
           retention-days: 7
 
       - name: Install isolated original-preview regression dependencies
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml poppler-utils fonts-noto-cjk fonts-crosextra-carlito
+        run: |
+          sudo python3 scripts/ci/configure-ubuntu-mirror.py
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml poppler-utils fonts-noto-cjk fonts-crosextra-carlito
 
       - name: Verify real read-only original conversion
         run: /usr/bin/python3 -B portals/app/document-engine/source_preview_test.py

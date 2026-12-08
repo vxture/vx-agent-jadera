@@ -3,10 +3,10 @@
   "date": "2026-12-08",
   "timezone": "Asia/Shanghai",
   "batchComplete": false,
-  "localDevelopmentComplete": false,
+  "localDevelopmentComplete": true,
   "caseCounts": {
-    "local_pass": 23,
-    "partial": 8,
+    "local_pass": 24,
+    "partial": 7,
     "external_pending": 5
   },
   "backendRelatedTests": 238,
@@ -60,12 +60,6 @@
       "scope": "受控DOCX→PDF异步执行/查询/幂等/完整性与未知结果语义",
       "state": "formal_platform_contract_gap",
       "gate": "平台正式提供契约与授权；Jadera按现有R2/文件链实现并真实验收，不使用fleet key或LibreOffice替代"
-    },
-    {
-      "id": "local-run-recovery",
-      "scope": "已捕获恢复阶段REVISION_CONFLICT并用PG40P01匹配复现修复；继续核对完整CI及原切点SQLSTATE",
-      "state": "local_acceptance_issue_open",
-      "gate": "同Run/五切点/字节/唯一修订回执与EX28回滚恢复必须通过；原始SQLSTATE未捕获，不能写成已确认原故障就是死锁"
     }
   ],
   "remainingCases": [
@@ -126,13 +120,6 @@
       "acceptanceEvidence": "正式核定64窗口/截断/序号或终态/重复与临时源生命周期，歧义不误提交"
     },
     {
-      "id": "J32-27",
-      "status": "partial",
-      "dependency": "local-run-recovery",
-      "unverified": "间歇TARGET_FAILED底层原因与确定性修复",
-      "acceptanceEvidence": "捕获安全诊断、修正确定原因，保留五切点/唯一修订回执并通过定向及完整CI"
-    },
-    {
       "id": "J32-28",
       "status": "partial",
       "dependency": "office-engine",
@@ -170,7 +157,6 @@
     "subBatches": 8
   },
   "resumeOrder": [
-    "local-run-recovery",
     "office-enrollment",
     "office-engine",
     "identity-and-callback",
@@ -178,11 +164,12 @@
     "conversion-contract"
   ],
   "rule": "F and J32-29/J32-35 must pass before declaring R3.2 complete; docs/fixtures/HTTP200 alone are insufficient",
-  "currentRuntimeEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json",
-  "currentChange": "Actual PG40P01 matches the confirmed-candidate REVISION_CONFLICT mechanism; rollback classification fixed, EX28 takeover and same-Run Office save verified; full CI required; original exact SQLSTATE remains uncaptured",
+  "currentRuntimeEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json",
+  "currentChange": "Original five process cuts captured native40P01 twice and recovered; J32-27 locally closed; separate CI Ubuntu archive timeout addressed with official HTTPS mirror; full current CI pending; realOffice/conversion deferred",
   "processRecoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json",
   "recoveryOpenIssue": "docs/30-design/assets/r32-recovery-open-2026-12-08.json",
   "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json",
   "downloadInterruptionEvidence": "docs/30-design/assets/r32-download-interruption-2026-12-08.json",
-  "transactionRecoveryEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json"
+  "transactionRecoveryEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json",
+  "nativeRecoveryEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json"
 }

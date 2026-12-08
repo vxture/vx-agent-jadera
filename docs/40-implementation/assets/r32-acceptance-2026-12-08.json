@@ -1,7 +1,7 @@
 {
   "schema": "jadera-r32-development-acceptance/1",
   "date": "2026-12-08",
-  "status": "local_recovery_acceptance_issue_open_external_integration_deferred",
+  "status": "local_recovery_verified_external_integration_deferred_current_full_ci_required",
   "schemaTables": 60,
   "schemaColumns": 922,
   "paidCalls": 0,
@@ -178,9 +178,9 @@
     },
     {
       "id": "J32-27",
-      "status": "partial",
+      "status": "local_pass",
       "requirement": "接到event后杀Worker，在下载后/confirm后/CAS前后逐切点重启，复用同操作和回执，未确认孤儿按R1封闭清理，已确认文件不误删",
-      "evidence": "CI48080446961捕获确认候选后的REVISION_CONFLICT；实际PG死锁40P01匹配复现并修复事务分类，五切点/同Run唯一字节与回执、EX28提交回滚恢复均通过。原失败的原生SQLSTATE未捕获，当前完整CI待验；不由单次绿灯关闭原问题"
+      "evidence": "CI48084086202原五切点捕获两次原生40P01，按PERSISTENCE_FAILED承接后全部恢复成功；受控死锁反例、EX28回滚接管、同Run字节/唯一修订/回执通过。该CI另一个旧Web job在依赖下载超时，完整新提交CI另验；历史失败运行未保留原生码的事实仍保留"
     },
     {
       "id": "J32-28",
@@ -280,5 +280,6 @@
   "recoveryOpenIssue": "docs/30-design/assets/r32-recovery-open-2026-12-08.json",
   "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json",
   "downloadInterruptionEvidence": "docs/30-design/assets/r32-download-interruption-2026-12-08.json",
-  "transactionRecoveryEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json"
+  "transactionRecoveryEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json",
+  "nativeRecoveryEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json"
 }

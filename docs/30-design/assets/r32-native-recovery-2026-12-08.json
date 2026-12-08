@@ -1,0 +1,65 @@
+{
+  "schema": "jadera-r32-native-recovery-verification/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "runtimeCi": {
+    "runId": 48084086202,
+    "head": "057c9d61dd39026f7dcdd74b192df5bc7c808f78",
+    "overall": "cancelled_legacy_browser_dependency_install_timeout",
+    "testCoverage": "success",
+    "build": "success",
+    "static": "success",
+    "audit": "success",
+    "sonar": "success",
+    "gitleaks": "success"
+  },
+  "originalFiveCutEvidence": {
+    "nativeSqlState": "40P01",
+    "occurrences": 2,
+    "classified": "PERSISTENCE_FAILED",
+    "allFiveCutsPassed": true,
+    "sameRunAndUniqueBytesVersionReceipt": true,
+    "separateControlledDeadlockPassed": true,
+    "ex28SerializationRollbackPassed": true,
+    "originalHistoricalFailedRunSqlStateAvailable": false
+  },
+  "backendRelatedTests": 238,
+  "linuxStandalone": true,
+  "actualPG": true,
+  "actualRedis": true,
+  "threeCloudBrowserSuites": "passed",
+  "realOfficeEngine": false,
+  "conversion": false,
+  "ciInfrastructure": {
+    "affectedJob": "browser-delivery",
+    "failedJob": 147539717250,
+    "stage": "system package download before browser tests",
+    "mirror": "us-west-2.ec2.archive.ubuntu.com",
+    "jobBudgetMinutes": 20,
+    "fix": "regional EC2 Ubuntu archive URLs become official HTTPS archive; signatures/suites/components/package list/job budget unchanged; apt connection timeout30s and2 retries",
+    "fixtureValidation": "deb822 URI-only substitution, signing/security/vendor sources preserved; replay makes no changes",
+    "fullCurrentCi": "required_after_commit"
+  },
+  "caseCounts": {
+    "local_pass": 24,
+    "partial": 7,
+    "external_pending": 5
+  },
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "remaining": [
+    3,
+    8
+  ],
+  "sourceFiles": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "normalizedLfSha256": "e4f699794af6ca254e6049d10bbf39aaa4b0935b7fa5ebec676513da79aaf2fd"
+    },
+    {
+      "path": "scripts/ci/configure-ubuntu-mirror.py",
+      "normalizedLfSha256": "40f67d68b7d530eba9b092aff5caf7470c6662cc86c039fc24e2562018aec8d3"
+    }
+  ],
+  "logSha256": "0efa13fc744aea7af8fcf03cd20e8062363153f8b9875ccc8b660e29487c4bd0"
+}

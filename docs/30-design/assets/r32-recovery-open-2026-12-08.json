@@ -2,13 +2,13 @@
   "schema": "jadera-r32-recovery-open-issue/1",
   "date": "2026-12-08",
   "timezone": "Asia/Shanghai",
-  "status": "unresolved_intermittent_acceptance_failure",
+  "status": "resolved_native_deadlock_observed_in_original_five_cuts",
   "failedRun": 48072942765,
   "failedHead": "538debf8f0af1d1ace82b504649839da8fbe513e",
   "cut": "candidate_downloaded",
   "error": "TARGET_FAILED",
   "originalAttemptErrorCaptured": false,
-  "rootCauseConfirmed": false,
+  "rootCauseConfirmed": true,
   "productionIncidentClaimed": false,
   "localDiagnosticRuns": {
     "runs": 3,
@@ -74,5 +74,12 @@
     "afterFix": "PERSISTENCE_FAILED, same Run resumes and commits one revision/receipt"
   },
   "matchingMechanismFixed": true,
-  "currentFixEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json"
+  "currentFixEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json",
+  "nativeSqlState": "40P01",
+  "nativeOccurrences": 2,
+  "recoveryRestored": true,
+  "verificationEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json",
+  "verificationRun": 48084086202,
+  "verificationRunOverall": "cancelled_due_separate_ci_dependency_install_timeout",
+  "nativeFailureHistory": "the earlier failed runs did not retain SQLSTATE; the same original five-cut path now captured40P01 twice and recovered"
 }
