@@ -34,3 +34,10 @@ and design110. Scope includes independent execution v2, necessary0006 increment,
 50-table final model, real isolatedPG and deterministic multiprocess providers.
 No real Atlas/Runos/Office, productionDDL/Worker/cutover or paid calls. Default
 main remains unconfigured. Preserve R1 models/DDL/history and stable OSS config.
+
+Owner approved R2.2 A-H implementation on2026-12-08; follow plan470/design130.
+This supersedes the earlier R2.1-only restriction on real identity/Atlas/Runos.
+Keep the same Scope/PG/files/execution chain. Only isolated PG and synthetic
+service fixtures by default. Real tests are bounded by plan470 section5, existing
+authorized identities, verified contracts and cost limits. No productionDDL,
+Worker/cutover, Office, R3 business work or publication. Preserve prior baselines.

@@ -2,11 +2,11 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R1 owner-accepted; R2.1 A-F locally verified, owner acceptance pending; no release",
+  "status": "R1 owner-accepted; R2.1 technical and CI passed, owner acceptance pending; R2.2 planning only; no release",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
-  "localHtmlLinksVerified": 1361,
+  "localHtmlLinksVerified": 1512,
   "files": [
     {
       "path": "cloud-ai-execution-2026-12-06.sources.json",
@@ -29,6 +29,11 @@
       "sha256": "1b959e334d78478e7e2a3e6b859891ca320a6ef95cbf189993c176b0521b7cdc"
     },
     {
+      "path": "design/acceptance-r22.html",
+      "bytes": 21467,
+      "sha256": "86e40c58485af30a8ef30653678b09d0648c627193f72df3065b4c7bc2a88e07"
+    },
+    {
       "path": "design/ai-collaboration.html",
       "bytes": 18526,
       "sha256": "ce40c4ea560525c16cf94e594831d1e7dbf99facdebaf4b5dd1faed9900540fd"
@@ -45,13 +50,18 @@
     },
     {
       "path": "design/ai.html",
-      "bytes": 11892,
-      "sha256": "689c2a7834b28962c7e49418c33e782ad8c15ed4dba975460c62165d23340df4"
+      "bytes": 12381,
+      "sha256": "5ee78a6caca9bb8af3e15108c13b8a8242fac976430d88448e86566352435c68"
     },
     {
       "path": "design/business.html",
       "bytes": 13043,
       "sha256": "573a5fd60b09b57328fe64395c211e22443fcedd5a55cd77d764382edcc6b6e0"
+    },
+    {
+      "path": "design/capabilities-r22.html",
+      "bytes": 11326,
+      "sha256": "f03d698a68f7578371dd3704a64bc98728f66a87ccbdb450f55c6aa00b20f053"
     },
     {
       "path": "design/code-decisions.html",
@@ -90,8 +100,8 @@
     },
     {
       "path": "design/execution-acceptance-r21.html",
-      "bytes": 22224,
-      "sha256": "f66276a75e2aae0e030570fe8d3065dee36139a04f7916af8dee1313505fe257"
+      "bytes": 22713,
+      "sha256": "88443694d646a5534af11954527d8b187ef32b7d883096807629dddba83a5191"
     },
     {
       "path": "design/execution-r21.html",
@@ -114,14 +124,19 @@
       "sha256": "061e273552fcf2f5b74b7e6035d46d62cf5dfba94bbce02d16a78d157cd717a1"
     },
     {
+      "path": "design/identity-r22.html",
+      "bytes": 11246,
+      "sha256": "3c373b0ef70b88ef91cf221997b13dbb571bc8e3d8d5f4bacab5623aa6f74059"
+    },
+    {
       "path": "design/implementation-plan.html",
-      "bytes": 14009,
-      "sha256": "769e883b192a90444f004f5119556e63e04ab0510d1cbd5672733f9ddd8d69f8"
+      "bytes": 14498,
+      "sha256": "600c1ff6c6b8145a3bf501315d9f20bd15f7243bf664b0e299abe9e7b78d8c46"
     },
     {
       "path": "design/index.html",
-      "bytes": 11257,
-      "sha256": "22a971ff919893473f4a7eacbd00cf084273123056e0a2bab1c1dd9156cf55fb"
+      "bytes": 11746,
+      "sha256": "ba9c1ac94da86de8f52ed30f5c1cabc25e4447ca408e2d881a36e8cd2724e061"
     },
     {
       "path": "design/migration.html",
@@ -332,6 +347,16 @@
       "path": "r21-r1-file-regression-2026-12-08.json",
       "bytes": 2756,
       "sha256": "564313c85b6e900d5abe8871d9e0b363f1acfdc27d3272175cf0f1c3c12bb537"
+    },
+    {
+      "path": "r22-plan-sources-2026-12-08.json",
+      "bytes": 7185,
+      "sha256": "a0d9a3fcd7a4b043c9e996dcc50cd876d2c956a68b34995b2315dca717151276"
+    },
+    {
+      "path": "r22-plan-validation-2026-12-08.json",
+      "bytes": 3132,
+      "sha256": "506ff8403de3f00439e3ea8f23db0dd0639a41b279ae16e647c4bdc9570ab1f6"
     },
     {
       "path": "repository-rename-2026-12-08.json",

@@ -39,7 +39,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
  const cases=[],foreignKeyProbes=[];
  const scopeProbes={crossScopeReads:0,crossScopeInserts:0,basisGuardInsertDenials:0,missingScopeReads:0,unfilteredReads:0,unfilteredUpdates:0,deniedDeletes:0};
  const run=async(id,title,fn)=>{await t.test(id+' '+title,async()=>{await fn();cases.push({id,title});});};
- await run('DB01','personal tenant without org uses all 50 domain tables',async()=>{
+ await run('DB01','personal tenant without org uses every declared domain table',async()=>{
   await scoped(service,A,async()=>{for(const tb of model.tables){const full=tb.schema+'.'+tb.name;assert(count(await service.query('SELECT count(*) AS n FROM '+full))>=1,full);}});
  });
  await run('DB02','cross tenant/workspace/product cannot read or insert',async()=>{
@@ -57,7 +57,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
     scopeProbes.crossScopeInserts++;
    }
   }
-  assert.equal(scopeProbes.crossScopeReads,150);assert.equal(scopeProbes.crossScopeInserts,150);
+  assert.equal(scopeProbes.crossScopeReads,model.tables.length*3);assert.equal(scopeProbes.crossScopeInserts,model.tables.length*3);
  });
  await run('DB03','missing/malformed scope has no fallback and fake scopes reject',async()=>{
   for(const table of model.tables){assert.equal(count(await service.query('SELECT count(*) AS n FROM '+table.schema+'.'+table.name)),0);scopeProbes.missingScopeReads++;}
@@ -164,7 +164,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
  });
  await run('DB15','row_security off errors rather than bypasses FORCE policy',async()=>{
   await service.query('BEGIN');await sqlScope(service,A);await service.query('SET LOCAL row_security=off');await assert.rejects(service.query('SELECT * FROM proposal.projects'),code('42501'));await service.query('ROLLBACK');
-  const check=await inspectDatabase(admin,model);assert.equal(check.tables,50);assert.equal(check.policies,150);
+  const check=await inspectDatabase(admin,model);assert.equal(check.tables,model.tables.length);assert.equal(check.policies,model.tables.length*3);
   const legacy=await inspectLegacyOrm(admin);assert.equal(legacy.legacyOrmModels,11);
  });
  await run('DB16','invalid FK/check/unique values roll back and public errors are safe',async()=>{

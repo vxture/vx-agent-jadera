@@ -10,6 +10,13 @@ while reaffirming that Jadera and RUYIN are separate products/projects/repos;
 [boundary120](../30-design/120-product-repository-boundaries.md) records that scope.
 This does not start AI integration, business migration or publication.
 
+Current planning checkpoint (2026-12-08): R2.1 technical closure and all PR97
+checks passed; owner acceptance remains a separate pending fact. Owner requests
+R2.2 planning, with explicit continuity across batches. [Plan470](470-cloud-capability-r22-plan.md)
+and [design130](../30-design/130-cloud-capability-integration-r22.md) define A-H,
+the inherited Scope/PG/files/execution chain and AC01-AC32 joint acceptance.
+Only planning is authorized; R2.2 implementation and paid tests remain unapproved.
+
 Architecture authority for this program:
 [70-cloud-rebuild-architecture.md](../30-design/70-cloud-rebuild-architecture.md).
 Readable multipage plan:
@@ -36,7 +43,7 @@ Readable multipage plan:
 | --- | --- | --- |
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
-| R2 | Durable execution and AI service integration | R2.1 A-F locally verified, owner acceptance pending; R2.2 not started |
+| R2 | Durable execution and AI service integration | R2.1 technical/CI passed, owner acceptance pending; R2.2 A-H planned, implementation unapproved |
 | R3 | Six-stage business and file delivery | Not started; approval required |
 | R4 | Migration compatibility and recovery | Not started; approval required |
 | R5 | Publication and authenticated online acceptance | Not started; final publication approval required |

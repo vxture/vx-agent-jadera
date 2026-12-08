@@ -1,5 +1,11 @@
 # 70-workplan - Build plan and batch tracker
 
+Current2026-12-08 R2.2 planning: [470 task and joint acceptance plan](470-cloud-capability-r22-plan.md)
+and [design130](../30-design/130-cloud-capability-integration-r22.md) connect
+R1 Scope/PG/files and R2.1 execution to real platform/Atlas/Runos adapters.
+R2.1 technical closure and CI passed, owner acceptance still pending. R2.2
+planning only; implementation, paid tests and publication are unapproved.
+
 Current2026-12-08: R1 owner-accepted; R2.1 A-F locally verified and awaiting owner
 acceptance; R2.2 not started. [Actual delivery140](../40-implementation/140-cloud-execution-r21.md).
 Jadera and RUYIN are separate products/projects/repositories; current boundary

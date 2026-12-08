@@ -1,0 +1,84 @@
+# R2.2 平台身份与真实AI能力接入：实施与联合验证
+
+日期：2026-12-08（Asia/Shanghai）。基线5d7912a，分支codex/r22-capability-integration。用户批准A–H整体实施，随后允许复用prod，优先MVP；本记录区分已实现、协议验证、真实调用及尚未上线的部分。
+
+## 1. 本批结果与前序承接
+
+独立agent-server已接入可信签名身份、中央会话检查、S2S换票、受保护凭据续期端口、显式后台目标授权、Atlas流和Runos同步工具。新增逐Call持久账本，保持原Run/Step/Attempt/lease/fence、FileService、Checkpoint、outbox及统一Projection。
+
+同一Run已真实完成：原FileService合成输入 → prod产品身份/权益 → Atlas工具选择 → Runos MarkItDown → Atlas续轮 → schema核验 → 结果文件/Checkpoint → 统一投影。推理和工具用真实服务，业务数据/执行库和对象服务使用本机隔离PG与官方OSS SDK协议fixture，没有把合成标书写进生产业务库。
+
+这证明真实能力和新执行内核已经贯通，不代表新云端业务页面、生产调度/数据库切换或完整标书DOCX/PDF交付已上线。后者仍依赖R3领域/页面和R4/R5的具体迁移发布方案。
+
+## 2. A–H实际落位
+
+| 工作包 | 已落位与验收 | 保留边界 |
+| --- | --- | --- |
+| A 契约核定 | 在线Atlas契约c1-ccd1b2cb48f8；部署镜像Atlas854e3fd、Runos3f2abff；已授权目录/精确MarkItDown1.0.0契约 | 没有消费者结果取回协议；技能信任#145待核定 |
+| B 可信身份/权益 | 独立RS256/JWKS验签、中央session/status、受众及tenant/ws绑定、当前权益读端口 | 实际prod验收采用service；未模拟对真实用户停用/移除成员，不宣称生产端到端撤权演练通过 |
+| C 后台目标授权 | 合法OBO续期的受保护vault端口、显式delegateGoal、不可变授权修订、刷新Scope；不自动OBO转service | 跨进程vault实现须由部署受控凭据服务提供；本批提供接口/协议测试，不建明文token表 |
+| D Atlas流 | 官方text/reasoning/tool_call/done/error及[DONE]、UTF8/帧上限、正文/思考计数、数据空闲、私有reasoning信封 | requestId只是关联号；远端未知无取回时停止重发 |
+| E Runos | discover/resolve/invoke/report_outcome协议、精确版本/schema/只读闸门、产品私有方法与有限工具循环 | 外部技能包验摘要但缺信任适配器会拒绝执行；未把digest叫发布签名 |
+| F 账本/预算/恢复 | 追加0007；逐Call发送意图/结果/回执/预留、Goal累计上限、终态触发器、fence及本地结果复用 | 未知调用不释放额度，不以本地reserved_units代替平台账单 |
+| G 统一装配 | createIntegration显式注入；同Run合成文件→模型→工具→模型→产物/outbox/Projection；真正杀Worker后新进程承接 | 默认main/scheduler仍未配置；没有另建业务UI或内存任务权威 |
+| H 验证/归档 | 单元、真实PG、HTTP协议和跨进程故障、真实2模型+1工具、服务端回执核对、CI审查与独立备份 | R2.2用户验收及生产发布另记，不冒写完成 |
+
+## 3. 代码、数据与接口
+
+- [platform/http.ts](../../agent-server/src/platform/http.ts)：固定origin，TLS、明确允许的加密mesh与已验证SSH回环隧道，不跟随重定向、不读环境凭据、不重试模型。网络API仅允许在此模块。
+- [platform/jwt.ts](../../agent-server/src/platform/jwt.ts)、[identity.ts](../../agent-server/src/platform/identity.ts)、[policy.ts](../../agent-server/src/platform/policy.ts)：RS256/kid/issuer/aud/exp/nbf、签名票据上下文、session/status和C2读端口。JWT仅用Node crypto，密钥至少2048bit；没有增加外部依赖。
+- [capabilities/atlas.ts](../../agent-server/src/capabilities/atlas.ts)、[runos.ts](../../agent-server/src/capabilities/runos.ts)、[schema.ts](../../agent-server/src/capabilities/schema.ts)、[provider.ts](../../agent-server/src/capabilities/provider.ts)：正式协议和有界多轮，服务端工具allowlist与对象授权回调，不允许任意shell或模型决定目的地。
+- [execution/calls.ts](../../agent-server/src/execution/calls.ts)、[call-sql.ts](../../agent-server/src/execution/call-sql.ts)、[delegation.ts](../../agent-server/src/execution/delegation.ts)：固定参数化SQL、外呼意图/结果文件、Goal预算绑定和显式授权；旧预算随Goal累计，续票/恢复不清零。
+- [integration.ts](../../agent-server/src/integration.ts)：唯一显式装配入口。Provider查询只表示检查本地持久Call并承接未执行部分，不能据querySupported=true推导Atlas有远端查询API。
+- [0007](../../deploy/database/ddl/incr/0007_jadera_provider_calls.sql)与[独立R2.2模型](../30-design/assets/r22-physical-model-2026-12-08.json)：51表769列，新增provider_calls及attempt.tool_calls。原0004–0006、R1/R2.1模型字节不变。最小角色、RLS/FORCE、复合FK、不可变列和终态/修订守卫继续生效。
+
+执行v2命令保持原字段；内部ProviderRequest增加run/project/当前Attempt/fence供逐Call验证，Progress增加工具调用计数；旧Provider可忽略可选字段。authorization_required、waiting_capability使用既有状态并提供内部结果类型。没有全局当前用户闭包。
+
+## 4. 真实prod验收与成本
+
+用户明确允许prod验收后，只读发现历史验收上下文workspace00000000-0000-4000-a000-000000000210、tenant00000000-0000-4000-a000-000000000200仍有效。原商用产品code=bidproposal和既有订阅保留。新物理库的product UUID是隔离合成绑定，没有新建/重命名商用产品。
+
+真实Run43de57a5-26a6-4336-99c6-854e5d0a200c在同一Stepa20d17bd-644e-4b8a-b221-cefc5ddfa124内完成：
+
+| 调用 | 服务端关联号 | 服务端结果 |
+| --- | --- | --- |
+| Atlas第一轮 | f8c69d16-4675-4837-bcc6-8d273f40ceb4 | deepseek-v4-flash；420输入/114输出；finish=tool_calls；1,446ms |
+| Runos只读转换 | 01a2539d-2983-7b62-8a6d-ef2c844e8a33 | MarkItDown1.0.0，内联data URI合成HTML转换，无客户文件或任意网络读取 |
+| Atlas续轮 | 8bbe9367-05fe-4aa2-9d66-a35fcfabddc6 | 597输入/11输出（缓存384输入）；finish=stop；1,123ms |
+
+推理合计1,017输入、125输出，服务端计量1,142；服务端上游成本0.00228136CNY，平台billed_amount534+608，二者单位不可混写。Runos无token usage记null，不写零费用。实际计费采用normal，不由Jadera自报推理消费。
+
+首次本机内网连接检查失败发生在模型调用前。随后一次请求因usageType=test被数据面拒绝，Atlas请求表查无推理记录；该拒绝不属于第三次推理。诊断纠正后仅运行上述2次成功推理和1次工具，没有重复整项目或追加付费重试。
+
+既有worker02配置通过受控SSH读取；短期票据只在内存经stdin交给runner，未写文件/argv。实际调用通过临时SSH端口隧道，结束关闭隧道，隔离PG和对象fixture清理成功。正式线上服务没有重启、改配置、执行新DDL或迁移用户标书。
+
+## 5. 验证方法与发现的问题
+
+1. 单元/协议：真实HTTP JWKS、换票/session、RS256反例与轮换、SSE分块/UTF8/坏帧/心跳、usage未知、MCP200/isError和技能拒绝、vault轮换锁；验收purpose只在本地，发给Atlas始终是normal。
+2. 真实PG/HTTP联合：可信Scope落RLS，有限工具循环、原文件服务、逐Call和Checkpoint/outbox；工具落库后异常/真杀Worker恢复只执行剩余部分。对端回应丢失明确unknown，计数证明不重发。
+3. 授权与竞态：预授权service保留发起者；Scope刷新不变actor/mode；目标撤权与流返回竞态不采纳，明确authorization_required；预算不足阻止下一工具dispatch，改预算明确冲突。
+4. 前序回归：DB01–30、F01–24、EX01–30维持原语义，当前模型新增表/列自然纳入逐表RLS/FK与catalog变异检查，非只改表数断言。
+5. 真实服务：使用上节仅两次模型与一次非推理工具；服务端请求/用量与本地Call关联，保留失败/未知事实，不用线上成功代替故障测试。
+
+主要修正：官方session/status的next_check_at是Unix秒而非毫秒；Atlas类型保留test但实现拒绝数据面test；官方ToolDefinition是name/description/parameters而非OpenAI外层function包装；目标撤权后不得停留假running；R2.1模型版本判断须让新增R2.2模型继续执行旧fence/active-slot守卫。
+
+当前验证结果以[独立交付清单](assets/r22-delivery-verification-2026-12-08.json)和[AC覆盖矩阵](assets/r22-acceptance-2026-12-08.json)为准。覆盖矩阵明确“协议/隔离通过”“prod实测”“依赖未关闭”，不能仅按32个编号全部标绿。
+
+## 6. 外部依赖与MVP边界
+
+| 事项 | 当前处置 | 关闭条件 |
+| --- | --- | --- |
+| Runos技能信任#145 | 已按既有用户授权补充[对接请求](https://github.com/vxture-foundation/vxture-runos/issues/145#issuecomment-7503670628)；无可信适配器拒绝装载外部包 | 正式版本化信任契约及符合性样例；digest不能代替签名 |
+| 外部未知结果取回 | 本地已落库结果可恢复；发送但无结果时停unknown，不盲重付费 | 供应商提供正式query/取回/取消/费用语义并跑反例 |
+| 真实用户撤权/成员变化 | 当前policy必须接可信实时来源；已有协议/隔离反例，未拿真实账号做破坏性演练 | R3接RP会话/成员权益源时实证时间窗口、停用与收口 |
+| 生产装配与完整标书交付 | 保留统一入口；当前产物为合成验收结果 | MVP领域/页面接线、ONLYOFFICE/DOCX/PDF、生产DDL/唯一写入者/备份回滚及浏览器验收 |
+
+用户最新要求以MVP为优先：产品私有编制方法＋已发布只读工具可用，不因可选外部技能包等待而阻断全部开发；外部技能装载与远端无损取回不冒称已经实现。完整R2.2中这些依赖项仍如实保留，MVP候选范围必须写明。
+
+## 7. 复现、审查与下一步
+
+agent-server目录：pnpm verify；配置隔离R12_PG_BIN后pnpm test:database、test:execution、test:capabilities。pnpm verify:database顺序运行全部。真实runner scripts/verify-capabilities-live.mjs只接受--config-stdin；普通CI不运行，不重复已验证付费链。
+
+远端CI继续使用同一基础审查PR97，覆盖最终模型、协议/联合测试和原五门禁；生产发布流程保持受保护tag链。设计和证据长期保留，另存本地Git bundle、源码/设计ZIP及逐文件摘要。
+
+MVP下一条完整业务路径是R3.1项目/版本/依据 → R3.2文件工作台 → R3.3解读/需求/规划 → R3.4编写/审核 → R3.5真实DOCX/PDF，再按具体R4/R5候选做生产接线和上线。复用本批能力入口，不重写身份、文件或调度底座。

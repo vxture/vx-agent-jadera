@@ -19,6 +19,10 @@ export const ERROR_DEFINITIONS = {
   EXECUTION_STATE_INVALID: { status: 409, message: "任务状态已变化，当前操作不可执行。", retryable: false },
   EXECUTION_LEASE_LOST: { status: 409, message: "执行权已失效，结果将保留待核对。", retryable: false },
   EXECUTION_BUDGET_EXHAUSTED: { status: 409, message: "本目标允许的调用额度已用完。", retryable: false },
+  CAPABILITY_PROTOCOL: { status: 502, message: "能力服务响应未通过协议核验，结果未采纳。", retryable: false },
+  CAPABILITY_TRANSPORT: { status: 503, message: "能力连接已中断，需核对已发请求的结果。", retryable: false },
+  CAPABILITY_UNAVAILABLE: { status: 409, message: "所需能力或信任契约尚未就绪。", retryable: false },
+  CAPABILITY_OUTCOME_UNKNOWN: { status: 409, message: "已发调用的结果暂不可确认，已停止自动重发。", retryable: false },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_DEFINITIONS;

@@ -69,12 +69,13 @@ export async function inspectDatabase(client,model=readModel()){
  }
  const main=indexes.find(i=>i.tbl==='proposal.sources'&&i.name==='uidx_sources_one_main');
  assert(main?.valid&&main.unique&&norm(main.predicate)===norm("purpose='main'"),'Single main partial unique');
- if(model.schema==='jadera-r21-physical-model/1'){
+ if(['jadera-r21-physical-model/1','jadera-r22-physical-model/1'].includes(model.schema)){
   const active=indexes.find(i=>i.tbl==='execution.runs'&&i.name==='uidx_runs_active_target');
   assert(active?.valid&&active.unique&&norm(active.predicate)==='active_slot','Single active target');
   same(active.cols,['tenant_id','workspace_id','product_id','project_id','concurrency_key'],'Active target scope');
   assert(triggers.some(t=>t.tbl==='execution.attempts'&&t.name==='protect_attempt'&&t.tgenabled==='O'&&t.tgtype===19&&!t.prosecdef),'Attempt terminal/progress protection');
  }
+ if(model.schema==='jadera-r22-physical-model/1')assert(triggers.some(t=>t.tbl==='execution.provider_calls'&&t.name==='protect_provider_call'&&t.tgenabled==='O'&&t.tgtype===19&&!t.prosecdef),'Provider outcome terminal protection');
  const schemaPriv=(await client.query("SELECT nspname,has_schema_privilege('bidproposal_svc',oid,'CREATE') AS runtime_create,EXISTS(SELECT FROM aclexplode(coalesce(nspacl,acldefault('n',nspowner))) a WHERE a.grantee=0 AND a.privilege_type IN ('CREATE','USAGE')) AS public_access FROM pg_catalog.pg_namespace WHERE nspname=ANY($1::text[])",[schemas])).rows;
  assert(schemaPriv.every(p=>!p.runtime_create&&!p.public_access),'Schema access boundary');
  const functions=(await client.query("SELECT n.nspname,p.proname,p.prosrc,p.prosecdef,p.proconfig,EXISTS(SELECT FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_exec FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=ANY($1::text[])",[schemas])).rows;

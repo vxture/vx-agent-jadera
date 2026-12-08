@@ -3,6 +3,12 @@
 Design documents for this repo: architecture, architecture decision records
 (`decisions/`), domain design, and database schema docs.
 
+Current2026-12-08: [R2.2 capability integration130](130-cloud-capability-integration-r22.md)
+and [plan470](../70-workplan/470-cloud-capability-r22-plan.md) are ready for planning
+review. Each task records predecessor inputs, local changes, joint acceptance
+and successor outputs. R2.1 implementation/CI passed but owner acceptance is
+pending; R2.2 implementation is not authorized. Earlier checkpoints are historical.
+
 Current2026-12-06: owner accepted R1 in full; [acceptance130](../40-implementation/130-cloud-foundation-r1-acceptance.md).
 Next-batch planning: [110-cloud-execution-r21.md](110-cloud-execution-r21.md) and
 [460 task plan](../70-workplan/460-cloud-execution-r21-plan.md). R2.1 design only,

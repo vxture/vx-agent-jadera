@@ -1,0 +1,204 @@
+{
+  "schema": "jadera-r22-acceptance-coverage/1",
+  "date": "2026-12-08",
+  "cases": [
+    {
+      "id": "AC01",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC02",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC03",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC04",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC05",
+      "status": "partial_or_external_dependency",
+      "evidence": "Policy/member/account rejection verified with actual HTTP; no destructive real-user removal/revocation rehearsal.",
+      "realService": false
+    },
+    {
+      "id": "AC06",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC07",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC08",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC09",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC10",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC11",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC12",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC13",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC14",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC15",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC16",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC17",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC18",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC19",
+      "status": "partial_or_external_dependency",
+      "evidence": "Package integrity and missing-trust rejection verified. Runos145 remains open; external executable skill trust not accepted.",
+      "realService": false
+    },
+    {
+      "id": "AC20",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC21",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC22",
+      "status": "partial_or_external_dependency",
+      "evidence": "Formal pre-execution refusal distinguished and persisted; generic errors never blindly replay. R2.1 bounded retry unchanged; automatic R2.2 per-operation reissue after refusal is not wired.",
+      "realService": false
+    },
+    {
+      "id": "AC23",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC24",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC25",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC26",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC27",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC28",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC29",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC30",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    },
+    {
+      "id": "AC31",
+      "status": "real_service_passed",
+      "evidence": "r22-real-capabilities-2026-12-08.json + server receipts",
+      "realService": true
+    },
+    {
+      "id": "AC32",
+      "status": "protocol_or_isolated_integration_passed",
+      "evidence": "test/r22-platform.test.mjs, test-support/r22-capabilities.test.mjs and inherited DB/F/EX fault cases",
+      "realService": false
+    }
+  ],
+  "all32FullyPassed": false,
+  "mvpPath": "product-private method + published read-only Runos tool; external skill loading disabled",
+  "newPaidCalls": 2,
+  "newReadOnlyInvokes": 1,
+  "upstreamDependency": "https://github.com/vxture-foundation/vxture-runos/issues/145",
+  "publication": false
+}

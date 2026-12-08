@@ -118,6 +118,9 @@ jobs:
       - name: Reviewed durable execution increment matches final manifest
         run: python3 agent-server/scripts/generate-execution-ddl.py --check
 
+      - name: Reviewed capability ledger increment matches final manifest
+        run: python3 agent-server/scripts/generate-capability-ddl.py --check
+
       # ADR-001 removed the build-time substitution step so the deployed
       # artifact IS the repo. Without a check that stays true only as long as
       # everyone remembers it - and this repo is copied.
@@ -311,6 +314,7 @@ jobs:
             out/r12-evidence
             out/r13-evidence
             out/r21-evidence
+            out/r22-evidence
           retention-days: 7
 
       - name: Remove owned PostgreSQL container

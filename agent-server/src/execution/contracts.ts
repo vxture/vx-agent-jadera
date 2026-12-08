@@ -34,21 +34,24 @@ export interface ExecutionCommand {
 export interface Progress {
   readonly textChars: number; readonly reasoningChars: number;
   readonly hasData: boolean; readonly providerRequestId?: string;
+  readonly toolCalls?: number;
 }
 export type ProviderResult =
   | { readonly kind: "success"; readonly value: Data; readonly receipt: string }
   | { readonly kind: "not_sent"|"known_failed"; readonly code: string; readonly retryAfterMs?: number }
   | { readonly kind: "unknown"; readonly code: string }
+  | { readonly kind: "authorization_required"|"waiting_capability"; readonly code: string }
   | { readonly kind: "needs_input"; readonly choices: readonly string[] };
 export interface ProviderRequest {
   readonly attemptId: string; readonly stepId: string; readonly fingerprint: string;
   readonly spec: StepSpec; readonly providerRequestId?: string;
   readonly decision?: string;
+  readonly execution?: {readonly runId:string;readonly projectId:string;readonly currentAttemptId:string;readonly fence:string};
 }
 export interface Provider {
   readonly querySupported: boolean;
   execute(request: ProviderRequest, progress: (value: Progress) => Promise<void>, signal: AbortSignal): Promise<ProviderResult>;
-  query(request: ProviderRequest, signal: AbortSignal): Promise<ProviderResult>;
+  query(request: ProviderRequest, signal: AbortSignal, progress?: (value:Progress)=>Promise<void>): Promise<ProviderResult>;
 }
 export interface Handler {
   readonly version: string; readonly validatorVersion: string;
@@ -104,7 +107,7 @@ export function providerResult(value:unknown):ProviderResult {
   if(v.kind==="success"&&isIdentifier(v.receipt))return {kind:"success",value:data(v.value,4194304),receipt:v.receipt};
   if(v.kind==="needs_input"&&Array.isArray(v.choices)&&v.choices.length>0&&v.choices.length<=8
     &&v.choices.every(isIdentifier)&&new Set(v.choices).size===v.choices.length)return {kind:"needs_input",choices:v.choices as string[]};
-  if(["unknown","not_sent","known_failed"].includes(String(v.kind))&&typeof v.code==="string"&&/^[A-Z_]{1,64}$/.test(v.code)
+  if(["unknown","not_sent","known_failed","authorization_required","waiting_capability"].includes(String(v.kind))&&typeof v.code==="string"&&/^[A-Z_]{1,64}$/.test(v.code)
     &&(v.retryAfterMs===undefined||Number.isInteger(v.retryAfterMs)&&Number(v.retryAfterMs)>=0&&Number(v.retryAfterMs)<=3600000))
     return v as unknown as ProviderResult;
   throw new CloudError("CONTRACT_INVALID");
@@ -146,7 +149,8 @@ export function parsePlan(value: unknown, registry: Registry): Plan {
 export const isTerminal = (state: State): boolean => ["succeeded","cancelled","failed","stale"].includes(state);
 export function validateProgress(v: Progress): void {
   if (!v || !Number.isSafeInteger(v.textChars)||v.textChars<0||!Number.isSafeInteger(v.reasoningChars)||v.reasoningChars<0
-    ||typeof v.hasData!=="boolean"||v.providerRequestId!==undefined&&!isIdentifier(v.providerRequestId)) throw new CloudError("CONTRACT_INVALID");
+    ||typeof v.hasData!=="boolean"||v.providerRequestId!==undefined&&!isIdentifier(v.providerRequestId)
+    ||v.toolCalls!==undefined&&(!Number.isSafeInteger(v.toolCalls)||v.toolCalls<0)) throw new CloudError("CONTRACT_INVALID");
 }
 export const labels: Readonly<Record<State,string>> = Object.freeze({
   queued:"等待执行",running:"正在处理",verifying:"正在核验",needs_input:"需要补充信息",paused:"已暂停",cancelled:"已取消",

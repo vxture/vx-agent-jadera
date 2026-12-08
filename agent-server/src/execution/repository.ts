@@ -77,15 +77,17 @@ export async function snapshot(tx:Tx,r:Run,sequence?:string):Promise<Data>{
     isTerminal(r.observed_state) ? r.observed_state==="failed"&&auth?.live?["retrySelected","replan"]:[] :
     ["pause","cancel","resume",...(auth?.live?["replan",...(steps.some(s=>s.status==="needs_input")?["decide"]:[])]:[])];
   const latest=sequence??String((await first(tx,"exAllEvents",[r.id]))?.sequence??"0");
+  const calls=await rows(tx,"exCalls",[r.id]);
   return data({schemaVersion:2,runId:r.id,parentRunId:r.parent_run_id,projectId:r.project_id,planRevisionId:r.current_plan_revision_id,
     revision:r.rev,sourceSequence:latest,desiredState:r.desired_state,state:r.observed_state,
     label:r.observed_state==="unknown_outcome"?labels.unknown_outcome:r.desired_state==="paused"&&r.observed_state!=="paused"?"正在暂停":r.desired_state==="cancelled"&&r.observed_state!=="cancelled"?"正在取消":labels[r.observed_state],
     reason:r.control_reason,stateActions:actions,observedAt:new Date().toISOString(),completed:steps.filter(x=>x.status==="succeeded").length,total:steps.length,
+    calls:calls.map(c=>({id:c.id,stepId:c.step_id,provider:c.provider,operation:c.operation,status:c.status,requestId:c.request_ref,receipt:c.provider_receipt_ref??null,usageKnown:c.usage!==null,errorCode:c.error_code??null})),
     steps:steps.map(step=>{
       const a=attempts.find(x=>x.id===step.current_attempt_id),l=leases.find(x=>x.step_id===step.id);
       return {stepId:step.id,key:step.artifact_contract.key,state:step.status,nextRunAt:step.next_run_at?.toISOString()??null,
         attempt:a?{id:a.id,phase:a.dispatch_state,outcome:a.outcome,textChars:a.text_chars,reasoningChars:a.reasoning_chars,
-          lastDataAt:a.last_model_data_at?.toISOString()??null,lastCommitAt:a.last_commit_at?.toISOString()??null,errorCode:a.error_code}:null,
+          lastDataAt:a.last_model_data_at?.toISOString()??null,lastCommitAt:a.last_commit_at?.toISOString()??null,errorCode:a.error_code,toolCalls:a.tool_calls??"0"}:null,
         heartbeatAt:l?.heartbeat_at.toISOString()??null,leaseLive:l?.live??false};
     })});
 }
@@ -138,9 +140,11 @@ export async function makePlan(tx:Tx,r:Run,plan:Plan,sourceSteps:Step[]=[],sourc
   for(const spec of plan.steps)for(const dep of spec.dependencies)await insert(tx,"dependency",r.project_id,{run_id:r.id,plan_revision_id:planRow.id,step_id:ids.get(spec.key),depends_on_step_id:ids.get(dep)});
 }
 async function grant(tx:Tx,r:Run,maxUnits:number):Promise<void>{
+  const previousGoal=await first<Goal>(tx,"exGoal",[r.goal_id]);
+  const previous=previousGoal?.authorization_id?await first<Authorization>(tx,"exReadGrant",[previousGoal.authorization_id]):undefined;
   const auth=await insert<{id:string}>(tx,"authorization",r.project_id,{subject_kind:tx.scope.actor.kind,subject_ref:tx.scope.actor.id,
     requested_by_kind:tx.scope.requestedBy?.kind??null,requested_by_ref:tx.scope.requestedBy?.id??null,goal_id:r.goal_id,
-    actions:{execute:true},resources:{maxUnits},policy_revision:tx.scope.authzRevision,expires_at:new Date(tx.scope.expiresAtMs).toISOString()});
+    actions:{execute:true},resources:{...previous?.resources,maxUnits},policy_revision:tx.scope.authzRevision,expires_at:new Date(tx.scope.expiresAtMs).toISOString()});
   await rows(tx,"exSetAuthorization",[r.goal_id,auth.id]);
 }
 export function createExecutionRepository(persistence:PersistencePort,registry:Registry){

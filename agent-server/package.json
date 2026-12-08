@@ -14,10 +14,11 @@
     "test": "node --test test/*.test.mjs",
     "test:database": "node --test --test-concurrency=1 test-support/r12-database.test.mjs test-support/r13-files.test.mjs",
     "test:execution": "node --test --test-concurrency=1 test-support/r21-execution.test.mjs",
-    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution",
+    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution && pnpm test:capabilities",
     "start": "node dist/main.js",
     "check": "node dist/main.js --check",
-    "verify": "pnpm type-check && pnpm build && pnpm test"
+    "verify": "pnpm type-check && pnpm build && pnpm test",
+    "test:capabilities": "node --test --test-concurrency=1 test-support/r22-capabilities.test.mjs"
   },
   "devDependencies": {
     "@types/ali-oss": "6.23.5",

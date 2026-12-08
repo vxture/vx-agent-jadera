@@ -18,6 +18,7 @@ interface Claim {run:Run;step:Step;attempt:Attempt;fence:string;owner:string;rec
 export interface ExecutionHooks {
   boundary?(phase:string,attemptId:string):Promise<void>;
   now?():number;
+  refreshScope?(previous:Scope):Promise<Scope>;
 }
 function optionsValid(o:WorkerOptions):void{
   for(const v of Object.values(o))if(!Number.isInteger(v)||v<1||v>3600000)throw new CloudError("CONTRACT_INVALID");
@@ -29,7 +30,12 @@ export function retryDelay(attempt:number,base:number,retryAfter=0):number {
 export function createExecutionWorker(persistence:PersistencePort,provider:Provider,registry:Registry,
   options:WorkerOptions=defaultWorkerOptions,hooks:ExecutionHooks={},artifacts?:ArtifactStore){
   optionsValid(options);
-  const tx=<T>(s:Scope,work:(t:Tx)=>Promise<T>)=>persistence.transaction(s,"execution.work",work);
+  const refreshed=async(s:Scope):Promise<Scope>=>{
+    const next=hooks.refreshScope?await hooks.refreshScope(s):s;
+    if(next.tenantId!==s.tenantId||next.workspaceId!==s.workspaceId||next.productId!==s.productId||next.actor.id!==s.actor.id||next.actor.kind!==s.actor.kind||next.mode!==s.mode)throw new CloudError("SCOPE_MISMATCH");
+    return next;
+  };
+  const tx=async<T>(s:Scope,work:(t:Tx)=>Promise<T>)=>persistence.transaction(await refreshed(s),"execution.work",work);
   const check=async(t:Tx,c:Claim):Promise<Run>=>{
     const r=await locked(t,c.run.id),leases=await rows<Lease>(t,"exLeases",[r.id]);
     const l=leases.find(x=>x.step_id===c.step.id);
@@ -123,8 +129,9 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
         const r=await check(t,c);
         const current=(await rows<Attempt>(t,"exAttempts",[r.id])).find(x=>x.id===a.id)!;
         if(p.textChars<Number(current.text_chars)||p.reasoningChars<Number(current.reasoning_chars))throw new CloudError("CONTRACT_INVALID");
-        const useful=p.hasData&&(p.textChars>Number(current.text_chars)||p.reasoningChars>Number(current.reasoning_chars));
-        await rows(t,"exProgress",[a.id,p.textChars,p.reasoningChars,p.providerRequestId??null,useful]);
+        if((p.toolCalls??0)<Number(current.tool_calls??0))throw new CloudError("CONTRACT_INVALID");
+        const useful=p.hasData&&(p.textChars>Number(current.text_chars)||p.reasoningChars>Number(current.reasoning_chars)||(p.toolCalls??0)>Number(current.tool_calls??0));
+        await rows(t,"exProgress",[a.id,p.textChars,p.reasoningChars,p.providerRequestId??null,useful,p.toolCalls??0]);
         if(useful){seen=true;lastData=now();}
         await record(t,r,"progress");
       });
@@ -143,6 +150,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       let result:ProviderResult|undefined;
       const original=a.resumed_from_attempt_id;
       const request:ProviderRequest={attemptId:original??a.id,stepId:s.id,fingerprint:s.input_fingerprint,spec:s.artifact_contract,
+        execution:{runId:c.run.id,projectId:c.run.project_id,currentAttemptId:a.id,fence:c.fence},
         ...(a.provider_request_ref?{providerRequestId:a.provider_request_ref}:{})};
       // A recovery-of-recovery keeps the first dispatched identity, never invents a new query key.
       if(original){
@@ -156,7 +164,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       if(typeof choice==="string")Object.assign(request,{decision:choice});
       if(!a.result_artifact_id){
         if(c.recovery){
-          try{result=provider.querySupported?providerResult(await bounded(()=>provider.query(request,abort.signal))):{kind:"unknown",code:"QUERY_UNAVAILABLE"};}
+          try{result=provider.querySupported?providerResult(await bounded(()=>provider.query(request,abort.signal,progress))):{kind:"unknown",code:"QUERY_UNAVAILABLE"};}
           catch{result={kind:"unknown",code:abort.signal.aborted?"DATA_IDLE":"QUERY_UNKNOWN"};}
         }else{
           await tx(scope,async t=>{
@@ -180,6 +188,9 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
               await insert(t,"human",r.project_id,{run_id:r.id,step_id:s.id,allowed_choices:result!.kind==="needs_input"?result!.choices:[],root_cause:"provider_decision",input_fingerprint:s.input_fingerprint,affected_set_manifest_id:plan!.input_manifest_id,status:"open"});
               state="needs_input";await phase(t,a,"prepared","failed",null,"INPUT_REQUIRED","known_failed");
               await rows(t,"exSetBudget",[request.attemptId,"released",null]);
+            }else if(result!.kind==="authorization_required"||result!.kind==="waiting_capability"){
+              state=result!.kind;await phase(t,a,"unknown","unknown",null,result!.code,"authorization");
+              await rows(t,"exSetBudget",[request.attemptId,"unknown",null]);
             }else{
               const failure=result as Exclude<ProviderResult,{kind:"success"}|{kind:"needs_input"}>;
               const unknown=failure.kind==="unknown",attempts=await rows<Attempt>(t,"exAttempts",[r.id]);
@@ -198,7 +209,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
         const value=data(result.value,4194304),hash=digest(value);
         const large=new TextEncoder().encode(canonical(value)).length>32768;
         if(large&&!artifacts)throw new CloudError("CONTRACT_INVALID");
-        const fileId=large?await artifacts!.save(scope,randomUUID(),value):null;
+        const fileId=large?await artifacts!.save(await refreshed(scope),randomUUID(),value):null;
         await tx(scope,async t=>{
           const r=await check(t,c);
           const art=await insert<Artifact>(t,"artifact",r.project_id,{run_id:r.id,step_id:s.id,kind:"candidate",file_version_id:fileId,
@@ -211,7 +222,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       }
       if(a.dispatch_state!=="verified"){
         const art=await tx(scope,async t=>(await rows<Artifact>(t,"exArtifacts",[c.run.id])).find(x=>x.id===a.result_artifact_id));
-        const value=art?.inline_result??(art?.file_version_id&&artifacts?await artifacts.load(scope,art.file_version_id,art.sha256):null);
+        const value=art?.inline_result??(art?.file_version_id&&artifacts?await artifacts.load(await refreshed(scope),art.file_version_id,art.sha256):null);
         if(!art||!value||digest(value)!==art.sha256)throw new CloudError("CONTRACT_INVALID");
         let verified=false;try{verified=registry[s.artifact_contract.kind]!.verify(value,s.artifact_contract)===true;}catch{verified=false;}
         if(!verified){
@@ -238,6 +249,18 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       });
       await boundary("applied");return true;
     }catch(error){
+      if(error instanceof CloudError&&error.code==="AUTH_EXPIRED"){
+        // A live service Scope may record the revoked Goal's stop state, but it
+        // cannot adopt its result or bypass the Goal grant for another action.
+        await tx(scope,async t=>{
+          const r=await locked(t,c.run.id),lease=(await rows<Lease>(t,"exLeases",[r.id])).find(l=>l.step_id===s.id);
+          if(!lease?.live||lease.fence!==c.fence||lease.owner_ref!==owner||r.current_plan_revision_id!==s.plan_revision_id)return;
+          if(!["result_durable","verified","applied"].includes(a.dispatch_state))await phase(t,a,"unknown","unknown",null,"AUTH_EXPIRED","authorization");
+          await stepState(t,s,"authorization_required");await rows(t,"exDispatch",[s.id,"paused",null]);
+          await rows(t,"exRelease",[s.id,owner,c.fence]);await derive(t,r);await record(t,r,"authorization_required");
+        }).catch(()=>{});
+        return true;
+      }
       if(error instanceof CloudError&&["EXECUTION_LEASE_LOST","AUTH_EXPIRED","SCOPE_INVALID","FORBIDDEN","PERSISTENCE_FAILED"].includes(error.code))return true;
       if(error instanceof CloudError&&error.code==="EXECUTION_STATE_INVALID"){
         await tx(scope,async t=>{const r=await check(t,c);await stepState(t,s,r.desired_state==="running"?"queued":r.desired_state);

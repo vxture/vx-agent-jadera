@@ -1,0 +1,32 @@
+import type { IdentityGrant } from "../scope.js";
+import { CloudError } from "../errors.js";
+import { object,readJson,type HttpPort } from "./http.js";
+import type { TrustedPolicy } from "./identity.js";
+
+export interface EntitledContext {readonly tenantId:string;readonly workspaceId:string;readonly productId:string;readonly orgId?:string|null;readonly memberActive:boolean;readonly accountActive:boolean;readonly authzRevision:number;readonly actions:readonly string[];readonly validUntil:number}
+/** Official session-status protocol; membership/entitlement reader must itself be a trusted current source. */
+export function createSessionPolicy(http:HttpPort,client:{id:string;secret:string},readCurrent:(claims:Readonly<Record<string,unknown>>)=>Promise<EntitledContext>):TrustedPolicy{
+  return {async evaluate(claims){
+    if(typeof claims.sid!=="string")throw new CloudError("SCOPE_INVALID");
+    const response=await http.send("/oidc/session/status",{method:"POST",headers:{authorization:"Basic "+Buffer.from(encodeURIComponent(client.id)+":"+encodeURIComponent(client.secret)).toString("base64"),"content-type":"application/json"},body:JSON.stringify({sid:claims.sid,active:false})});
+    if(response.status!==200)throw new CloudError("AUTH_EXPIRED");
+    const current=await readJson(response),context=await readCurrent(claims);
+    // Platform Redis/session-status contract uses Unix seconds, JWT does too.
+    const rawCheck=current.next_check_at;
+    const check=Number(rawCheck)*1000;
+    if(current.valid!==true||!Number.isSafeInteger(rawCheck)||!Number.isSafeInteger(check)||check<=Date.now()||!context.memberActive||!context.accountActive||context.validUntil<=Date.now()
+      ||claims.active_workspace!==context.workspaceId||(claims.active_org??null)!==(context.orgId??null))throw new CloudError("FORBIDDEN");
+    const {memberActive:_member,accountActive:_account,validUntil,actions,...binding}=context;
+    const result:Omit<IdentityGrant,"actor"|"mode">={...binding,allowedActions:[...actions],expiresAtMs:Math.min(Number(claims.exp)*1000,check,validUntil)};
+    return result;
+  }};
+}
+/** Current C2 envelope. Product/workspace are bound to a verified ticket by the caller. */
+export async function readEntitlement(http:HttpPort,token:string,workspaceId:string,productCode:string):Promise<Readonly<Record<string,unknown>>>{
+  const response=await http.send("/platform/entitlements?workspace_id="+encodeURIComponent(workspaceId)+"&product="+encodeURIComponent(productCode),{headers:{authorization:"Bearer "+token,accept:"application/json"}});
+  if(response.status!==200)throw new CloudError("FORBIDDEN");
+  const body=await readJson(response);
+  if(!["active","trialing"].includes(String(body.status))&&body.bundled!==true)throw new CloudError("FORBIDDEN");
+  if(typeof body.tier!=="string")throw new CloudError("FORBIDDEN");
+  return Object.freeze(object(body));
+}

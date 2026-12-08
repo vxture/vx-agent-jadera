@@ -1,3 +1,4 @@
+import { providerSql } from "./call-sql.js";
 // Fixed server-side SQL registry. No identifiers or statements come from a caller.
 const definitions = {
   goal: ["goals","compilation_version_id,target,automation_policy_revision,authorization_id,status"],
@@ -23,6 +24,7 @@ const inserts = Object.fromEntries(Object.entries(definitions).map(([key,[table,
   return ["exInsert_"+key,"INSERT INTO execution."+table+"("+cols+") SELECT "+cols+" FROM jsonb_populate_record(NULL::execution."+table+",$1::jsonb) RETURNING *"];
 }));
 export const executionSql: Readonly<Record<string,string>> = Object.freeze({
+  ...providerSql,
   ...inserts,
   exVersion:"SELECT id FROM proposal.compilation_versions WHERE project_id=$1 AND id=$2 FOR UPDATE",
   exLockProject:"SELECT id FROM proposal.projects WHERE id=$1 FOR UPDATE",
@@ -50,7 +52,7 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
   exUpdateRun:"UPDATE execution.runs SET current_plan_revision_id=$2,desired_state=$3,observed_state=$4,active_slot=$5,control_reason=$6,control_actor_ref=$7,revision=revision+1 WHERE id=$1 RETURNING *,revision::text AS rev",
   exUpdateStep:"UPDATE execution.steps SET status=$2,next_run_at=$3,current_attempt_id=$4,revision=revision+1 WHERE id=$1",
   exAttemptPhase:"UPDATE execution.attempts SET dispatch_state=$2::varchar,outcome=$3::varchar,result_artifact_id=$4,error_code=$5,error_kind=$6,ended_at=CASE WHEN $3::varchar IN ('succeeded','failed') THEN clock_timestamp() ELSE ended_at END,last_commit_at=CASE WHEN $2::varchar='applied' THEN clock_timestamp() ELSE last_commit_at END,revision=revision+1 WHERE id=$1 RETURNING revision::text AS rev",
-  exProgress:"UPDATE execution.attempts SET text_chars=$2::bigint,reasoning_chars=$3::bigint,provider_request_ref=coalesce(provider_request_ref,$4),last_model_data_at=CASE WHEN $5 THEN clock_timestamp() ELSE last_model_data_at END,dispatch_state=CASE WHEN $5 THEN 'receiving' ELSE dispatch_state END,revision=revision+1 WHERE id=$1 AND outcome='pending'",
+  exProgress:"UPDATE execution.attempts SET text_chars=$2::bigint,reasoning_chars=$3::bigint,provider_request_ref=coalesce(provider_request_ref,$4),last_model_data_at=CASE WHEN $5 THEN clock_timestamp() ELSE last_model_data_at END,dispatch_state=CASE WHEN $5 THEN 'receiving' ELSE dispatch_state END,tool_calls=$6::bigint,revision=revision+1 WHERE id=$1 AND outcome='pending'",
   exClaimRun:"SELECT r.*,r.revision::text AS rev FROM execution.runs r WHERE r.active_slot AND EXISTS(SELECT FROM execution.dispatch_entries d JOIN execution.steps s ON s.id=d.step_id LEFT JOIN execution.leases l ON l.step_id=s.id WHERE d.run_id=r.id AND d.claim_state IN ('ready','claimed') AND s.plan_revision_id=r.current_plan_revision_id AND s.status IN ('queued','running','verifying','waiting_retry','reconciling') AND d.next_run_at<=clock_timestamp() AND (l.id IS NULL OR l.lease_until<=clock_timestamp()) AND NOT EXISTS(SELECT FROM execution.step_dependencies dep JOIN execution.steps upstream ON upstream.id=dep.depends_on_step_id WHERE dep.step_id=s.id AND upstream.status<>'succeeded')) ORDER BY r.updated_at,r.id FOR UPDATE OF r SKIP LOCKED LIMIT 1",
   exLease:"INSERT INTO execution.leases(tenant_id,workspace_id,product_id,project_id,run_id,step_id,owner_ref,fence,lease_until,heartbeat_at) VALUES($1,$2,$3,$4,$5,$6,$7,1,clock_timestamp()+$8::double precision*interval '1 millisecond',clock_timestamp()) ON CONFLICT(tenant_id,workspace_id,product_id,step_id) DO UPDATE SET owner_ref=EXCLUDED.owner_ref,fence=execution.leases.fence+1,lease_until=EXCLUDED.lease_until,heartbeat_at=EXCLUDED.heartbeat_at,revision=execution.leases.revision+1 WHERE execution.leases.lease_until<=clock_timestamp() RETURNING *,fence::text AS token",
   exRenew:"UPDATE execution.leases SET heartbeat_at=clock_timestamp(),lease_until=clock_timestamp()+$4::double precision*interval '1 millisecond',revision=revision+1 WHERE step_id=$1 AND owner_ref=$2 AND fence=$3::bigint AND lease_until>clock_timestamp() RETURNING fence",
@@ -68,6 +70,7 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
 });
 export function executionAction(key:string): string|undefined {
   if(!Object.hasOwn(executionSql,key))return undefined;
+  if(key==="exCalls")return "execution.read";
   return ["exReadRun","exReadRunUnlocked","exPlan","exSteps","exAttempts","exArtifacts","exCheckpoints","exLeases","exHumans","exDecisions","exEvents","exEvent","exAllEvents","exReadProjection","exGoal","exReadGrant"].includes(key) ? "execution.read"
     : key.startsWith("exReceipt")||["exVersion","exLockProject","exActive"].includes(key) ? "execution.control" : "execution.work";
 }

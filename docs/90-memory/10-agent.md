@@ -1,3 +1,12 @@
+CURRENT2026-12-08 R2.2 PLANNING: owner requests plan470/design130 and continuity
+across batches (isolated responsibilities, connected delivery). R2.1 PR97 all
+checks passed at remote66444fe/local765c4ca; owner acceptance still pending.
+R2.2 A-H and AC01-AC32 are planning only, not implementation authorization.
+Reuse R1 Scope/PG/FileService and R2.1 Run/Step/Worker/checkpoint/outbox/projection.
+Review current platform/Atlas/Runos contracts; do not invent retrieval or identity
+fallbacks. Runos145 remains open. No paid calls, credentials, production changes
+or implementation in this planning turn. Read plan470 for approval/cost gates.
+
 CURRENT2026-12-08 SEPARATE PRODUCTS: owner reaffirms RUYIN and Jadera are two
 products/projects/repos. Jadera=vxture/vx-agent-jadera,id1358124765; RUYIN=
 vxture/vxture-ruyin,id1256016800. Work ONLY in explicit original Jadera checkout

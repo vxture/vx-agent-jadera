@@ -8,6 +8,11 @@ records keep their dated state. Product/repository boundary corrections are in
 [design120](120-product-repository-boundaries.md); actual R2.1 delivery is in
 [implementation140](../40-implementation/140-cloud-execution-r21.md).
 
+R2.2 planning is now documented in [design130](130-cloud-capability-integration-r22.md)
+and [plan470](../70-workplan/470-cloud-capability-r22-plan.md), with explicit
+R1/R2.1 continuity and joint acceptance. This is planning authorization only;
+R2.1 owner acceptance and R2.2 implementation approval are separate gates.
+
 ## 1. Durable entry points
 
 The canonical, editable design files live in this repository under `docs/`,
