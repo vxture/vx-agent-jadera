@@ -19,7 +19,8 @@ export function createVault(redis:Redis,key:Buffer,prefix:string){
   async remove(kind:string,id:string){await redis.del(location(kind,id));},
   async locked<T>(id:string,work:()=>Promise<T>):Promise<T>{
    const name=location('lock',id),owner=randomBytes(24).toString('hex');
-   if(await redis.set(name,owner,'EX',15,'NX')!=='OK')throw Error('Credential rotation is in progress');
+   // Covers the bounded token and JWKS network requests plus Redis I/O.
+   if(await redis.set(name,owner,'EX',60,'NX')!=='OK')throw Error('Credential rotation is in progress');
    try{return await work();}finally{await redis.eval("if redis.call('get',KEYS[1]) == ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end",1,name,owner);}
   },
  };

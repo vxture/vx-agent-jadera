@@ -88,8 +88,9 @@ try{
  await page.getByRole('button',{name:'收起小瑜'}).click();await page.setViewportSize({width:1655,height:881});await page.getByRole('button',{name:'收起导航'}).click();await page.reload();await expect(page.getByRole('button',{name:'展开导航'})).toBeVisible();
  await page.goBack();await expect(page.getByRole('button',{name:'展开导航'})).toBeVisible();await page.goForward();await page.keyboard.press('Tab');assert(await page.evaluate(()=>document.activeElement?.tagName!=='BODY'));cases.push('J31-27');
  // Same RP cookie: refresh/logout crosses an actual held HTTP response.
+ await page.waitForLoadState('networkidle');
  await rotate();let reached!:()=>void,release!:()=>void;const started=new Promise<void>(r=>reached=r),hold=new Promise<void>(r=>release=r);auth.flags.refreshHold={started:reached,release:hold};const pending=json('bootstrap');await started;
- assert.equal((await context.request.post(origin+'/auth/logout',{headers:{origin}})).status(),200);release();assert.equal((await pending).status,401);assert.equal((await json('projects')).status,401);
+ assert.equal((await context.request.post(origin+'/auth/logout',{headers:{origin}})).status(),200);release();const afterLogout=await pending;assert.equal(afterLogout.status,401,JSON.stringify(afterLogout.body));assert.equal((await json('projects')).status,401);
  assert.equal(errors.length,0,errors.join('\n'));
  fs.writeFileSync(path.join(evidence,'browser-results.json'),JSON.stringify({schema:'jadera-r31-browser-acceptance/1',status:'passed',cases,viewports:[614,1046,1655],normalOidc:true,productionBuild:true,standalone:process.platform!=='win32',originalSha256:createHash('sha256').update(original).digest('hex'),additionalSource:added.source_version_id,consoleErrors:errors,paidCalls:0,productionOperations:0},null,2)+'\n');
  console.log(JSON.stringify({status:'passed',cases,errors}));
