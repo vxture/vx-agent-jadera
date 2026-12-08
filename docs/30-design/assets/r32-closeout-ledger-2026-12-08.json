@@ -20,7 +20,8 @@
     "paths": [
       "agent-server",
       "portals/cloud"
-    ]
+    ],
+    "role": "previous_verified_code_baseline"
   },
   "platformSource": "67a882812b3878017d63424ff24d9dcce1027635",
   "platformOfficeContractChanged": false,
@@ -162,5 +163,7 @@
     "save-contract",
     "conversion-contract"
   ],
-  "rule": "F and J32-29/J32-35 must pass before declaring R3.2 complete; docs/fixtures/HTTP200 alone are insufficient"
+  "rule": "F and J32-29/J32-35 must pass before declaring R3.2 complete; docs/fixtures/HTTP200 alone are insufficient",
+  "currentRuntimeEvidence": "docs/30-design/assets/r32-navigation-closeout-2026-12-08.json",
+  "currentChange": "Office navigation dirty propagation fixed and locally browser-verified; current-head CI evidence in PR97 and appended backup"
 }

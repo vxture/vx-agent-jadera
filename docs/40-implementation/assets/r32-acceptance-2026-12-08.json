@@ -78,7 +78,7 @@
       "id": "J32-10",
       "status": "local_pass",
       "requirement": "DocumentWorkspace与列表共用壳；48px单行header、正确内容滚动、专注和小瑜/导航持续；614/1046/1655px、键盘/focus、重要链接无下划线",
-      "evidence": "本仓开发验证通过；不代替真实Office或上线验收"
+      "evidence": "文件壳/48px header/多宽度本地通过；新增Office与文本统一dirty保护，取消返回/修订切换保留原URL、编辑器、会话及文字"
     },
     {
       "id": "J32-11",
@@ -186,7 +186,7 @@
       "id": "J32-28",
       "status": "partial",
       "requirement": "切页/关页/网络断开仍有受控保存取件；重新登录恢复原主体任务，不从内存重建；未保存离开/切模式给真实提示、dirty内容保留",
-      "evidence": "后台保存/跨进程恢复、刷新与授权恢复保留编辑器/文字、失败候选下载已本地验证；真实Office断网/关页仍待联调"
+      "evidence": "后台保存、进程恢复、刷新/授权恢复/失败副本及取消跳转内容保留本地通过；真实Office断网/关页仍待联调"
     },
     {
       "id": "J32-29",
@@ -273,5 +273,6 @@
   },
   "interactionEvidence": "docs/30-design/assets/r32-interaction-closeout-2026-12-08.json",
   "verifiedCiEvidence": "docs/30-design/assets/r32-verified-ci-2026-12-08.json",
-  "closeoutLedger": "docs/30-design/assets/r32-closeout-ledger-2026-12-08.json"
+  "closeoutLedger": "docs/30-design/assets/r32-closeout-ledger-2026-12-08.json",
+  "navigationEvidence": "docs/30-design/assets/r32-navigation-closeout-2026-12-08.json"
 }

@@ -10,10 +10,10 @@ import {ImageReader} from './image';
 type Meta={fileVersionId:string;name:string;format:string;size:number;sha256:string;readable:boolean;readReason:string;editable:boolean;reason:string;assetId:string|null;assetRevision:string|null;versions:{file_version_id:string;display_name:string}[]};
 export async function documentRequest<T>(url:string,body?:unknown):Promise<T>{const r=await fetch(url,{method:body===undefined?'GET':'POST',cache:'no-store',headers:body===undefined?{}:{'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const v=await r.json();if(!r.ok)throw Error(v.error?.message??'文件服务暂不可用，请重试。');return v;}
 export function DocumentWorkspace({fileId,projectId,draftKey,versionId,onDirty}:{fileId:string;projectId?:string;draftKey?:string;versionId?:string;onDirty:(dirty:boolean)=>void}){
- const router=useRouter(),[meta,setMeta]=useState<Meta|null>(null),[error,setError]=useState(''),[status,setStatus]=useState(''),[text,setText]=useState(''),[baseline,setBaseline]=useState(''),[mode,setMode]=useState('read'),[focus,setFocus]=useState(false),[reload,setReload]=useState(0),[saving,setSaving]=useState(false),[conflict,setConflict]=useState('');
+ const router=useRouter(),[meta,setMeta]=useState<Meta|null>(null),[error,setError]=useState(''),[status,setStatus]=useState(''),[text,setText]=useState(''),[baseline,setBaseline]=useState(''),[officeDirty,setOfficeDirty]=useState(false),[mode,setMode]=useState('read'),[focus,setFocus]=useState(false),[reload,setReload]=useState(0),[saving,setSaving]=useState(false),[conflict,setConflict]=useState('');
  const generation=useRef(0),saveKey=useRef<string|null>(null),source=useRef<HTMLTextAreaElement>(null);
  const query=new URLSearchParams(projectId?{projectId,...(versionId?{versionId}:{})}:{draftKey:draftKey??'creation'}).toString(),api='/api/jadera/files/'+fileId,content=api+'/content?'+query;
- const dirty=text!==baseline;
+ const dirty=text!==baseline||officeDirty;
  useEffect(()=>{onDirty(dirty);return()=>onDirty(false);},[dirty,onDirty]);
  useEffect(()=>{const n=++generation.current,abort=new AbortController();setMeta(null);setError('');setStatus('正在读取文件信息…');setMode('read');setConflict('');
   void (async()=>{try{const m=await documentRequest<Meta>(api+'/meta?'+query);if(n!==generation.current)return;setMeta(m);if(!m.readable){setStatus('');return;}if(['markdown','text'].includes(m.format)){if(m.size>8*1024*1024)throw Error('文件超过在线文本浏览范围，请下载原件。');const response=await fetch(content,{signal:abort.signal,cache:'no-store'});if(!response.ok)throw Error('读取文件内容失败，请重试。');const value=new TextDecoder('utf-8',{fatal:true}).decode(await response.arrayBuffer());if(n!==generation.current)return;setText(value);setBaseline(value);saveKey.current=null;}setStatus('');}catch(e){if(n===generation.current&&!abort.signal.aborted){setError(e instanceof Error?e.message:'文件无法读取');setStatus('');}}})();
@@ -41,7 +41,7 @@ export function DocumentWorkspace({fileId,projectId,draftKey,versionId,onDirty}:
    </div></>}
    {meta.format==='pdf'&&<PdfReader url={content} sha256={meta.sha256}/>}
    {meta.format==='image'&&<ImageReader url={content} name={meta.name}/>}
-   {meta.format==='office'&&<OfficeReader api={api} query={query} editable={meta.editable} onDirty={onDirty}/>}
+   {meta.format==='office'&&<OfficeReader api={api} query={query} editable={meta.editable} onDirty={setOfficeDirty}/>}
    {meta.format==='unsupported'&&<div className="document-empty"><Icon name="file-text"/><h2>此格式暂不支持在线浏览</h2><p>请下载原件，文件内容保持不变。</p></div>}
   </>}
  </section>;

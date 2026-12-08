@@ -1,0 +1,84 @@
+{
+  "schema": "jadera-r32-navigation-closeout/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "local_navigation_regression_passed",
+  "implementationBase": "56ea97bf9d55cc3da3d36e547d143a6952491d86",
+  "previousVerifiedCi": 48055137261,
+  "previousVerifiedHead": "09b0c3b924c0b136cace0b80a08165a71f37754d",
+  "before": "Office dirty state reached the Shell but not the file header; revision change showed0 confirmations instead of1",
+  "after": "DocumentWorkspace combines text and Office dirty facts; cancelled revision/back keeps URL/editor/session/text",
+  "browser": {
+    "status": "passed",
+    "realEngine": false,
+    "syntheticDocsApi": true,
+    "actualNextInstrumentation": true,
+    "actualOidc": true,
+    "actualPG": true,
+    "actualRedis": false,
+    "backgroundSave": true,
+    "noChangeClose": true,
+    "refreshPreservesEditor": true,
+    "authorizationRecoveryPreservesEditor": true,
+    "failedCandidateDownload": true,
+    "cancelledRevisionKeepsEditor": true,
+    "cancelledBackKeepsEditor": true,
+    "paidCalls": 0,
+    "errors": []
+  },
+  "readersRegression": {
+    "status": "passed",
+    "cases": [
+      "J32-02",
+      "J32-04",
+      "J32-05",
+      "J32-06",
+      "J32-07",
+      "J32-08",
+      "J32-09",
+      "J32-10",
+      "J32-11",
+      "J32-12"
+    ],
+    "viewports": [
+      614,
+      1046,
+      1655
+    ],
+    "productionBuild": true,
+    "consoleErrors": [],
+    "paidCalls": 0
+  },
+  "backendRelatedBaseline": 236,
+  "newBackendTests": 0,
+  "platformSource": "67a882812b3878017d63424ff24d9dcce1027635",
+  "publicOfficeReadOnlyProbe": {
+    "healthcheck": 404,
+    "editorScript": 404
+  },
+  "productionConfiguration": "deferred_by_owner",
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "caseCounts": {
+    "local_pass": 24,
+    "partial": 7,
+    "external_pending": 5
+  },
+  "sourceFiles": [
+    {
+      "path": "portals/cloud/ui/documents/workspace.tsx",
+      "normalizedLfSha256": "bb5d8719c963d73b2da2f2d58ac6d6102caff3569f712d4f2e451169f174945a"
+    },
+    {
+      "path": "portals/cloud/test-support/r32-office-browser.ts",
+      "normalizedLfSha256": "9aa686080c45369a4f65eae8425473edbb46403bc359d4967487b84715db9de6"
+    }
+  ],
+  "currentHeadChecks": "https://github.com/vxture/vx-agent-jadera/pull/97/checks",
+  "remaining": [
+    3,
+    8
+  ]
+}
