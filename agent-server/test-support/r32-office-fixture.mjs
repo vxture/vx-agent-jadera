@@ -12,7 +12,7 @@ export function officeBytes(text='合成内部文件',type='docx'){
  }const directory=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(files.length,8);end.writeUInt16LE(files.length,10);end.writeUInt32LE(directory.length,12);end.writeUInt32LE(offset,16);return Buffer.concat([...local,directory,end]);
 }
 /** Protocol fixture only; this is not a Document Server or real Office proof. */
-export async function officeFixture(){
+export async function officeFixture(options={}){
  const sessions=new Map(),outputs=new Map(),counts={create:0,read:0,renew:0,download:0},flags={dropCreate:false,modeWrong:false,badBinding:false,redirect:false},now={value:Date.now()};let origin;
  const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,origin);let raw='';for await(const c of req)raw+=c;const body=raw?JSON.parse(raw):{},json=(v,status=200)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(v));};
   if(u.pathname==='/web-apps/apps/api/documents/api.js'){
@@ -20,7 +20,8 @@ export async function officeFixture(){
   }
   if(u.pathname==='/fixture-save'){const row=[...sessions.values()].find(x=>x.editorConfig.document.key===u.searchParams.get('key'));if(row){const path='/cache/files/'+randomUUID()+'/output.docx',url=origin+path;outputs.set(path,officeBytes('browser saved bytes'));row.events.push({eventId:createHash('sha256').update(JSON.stringify([row.sessionId,2,url])).digest('hex'),status:2,saveUrl:url,receivedAt:new Date(now.value).toISOString()});}res.writeHead(200,{'access-control-allow-origin':'*'});res.end();return;}
   if(u.pathname.startsWith('/cache/files/')){counts.download++;if(flags.redirect){res.writeHead(302,{location:'https://untrusted.invalid/output'});res.end();return;}const bytes=outputs.get(u.pathname);if(!bytes)return json({},404);res.writeHead(200,{'content-type':'application/octet-stream'});res.end(bytes);return;}
-  if(req.headers.authorization!=='Bearer office-fixture')return json({},401);
+  if(u.pathname==='/platform/entitlements'&&options.workspaceId)return json({workspace_id:options.workspaceId,product:'bidproposal',status:'active',tier:'starter',bundled:false});
+  if(!req.headers.authorization?.startsWith('Bearer '))return json({},401);
   if(u.pathname==='/platform/office/sessions'&&req.method==='POST'){
    counts.create++;const id=randomUUID(),lease=new Date(now.value+900000).toISOString(),deadline=new Date(now.value+8*3600000).toISOString(),expiry=new Date(now.value+8*3600000+900000).toISOString();
    const row={sessionId:id,...body,version:flags.badBinding?randomUUID():body.version,expiresAt:expiry,editDeadline:deadline,leaseExpiresAt:lease,admissionExpiresAt:new Date(now.value+300000).toISOString(),renewAfterSeconds:300,documentServerOrigin:origin,authorization:'product_asserted_acl',events:[],saveState:'product_cas_required',editorConfig:{document:{key:createHash('sha256').update(body.resourceId).digest('hex'),fileType:body.fileType,title:body.title,url:body.downloadUrl,permissions:{edit:body.mode==='edit'}},editorConfig:{mode:flags.modeWrong?'edit':body.mode,callbackUrl:origin+'/platform/office/sessions/'+id+'/callback'},token:'header.payload.signature'}};

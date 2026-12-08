@@ -16,8 +16,8 @@ import {createVault} from '../server/vault';
 
 const evidence=path.resolve('../../out/r32-evidence/office-browser');fs.mkdirSync(evidence,{recursive:true});
 const env=await r31Environment(),fixture=await env.fixture();
-const wire=await officeFixture(),subject='usr_'+randomUUID();
-const auth=await oidcFixture(fixture.binding,{subject,officeOrigin:wire.origin}),resp=process.env.R31_REDIS_URL?null:await localResp();
+const wire=await officeFixture({workspaceId:fixture.binding.workspaceId}),subject='usr_'+randomUUID();
+const auth=await oidcFixture(fixture.binding,{subject}),resp=process.env.R31_REDIS_URL?null:await localResp();
 const redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl),sessionKey=randomBytes(32);
 const port=await new Promise<number>(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=(s.address() as net.AddressInfo).port;s.close(()=>r(p));});});
 const origin='http://127.0.0.1:'+port,cases:string[]=[],errors:string[]=[];
@@ -30,7 +30,7 @@ if(process.platform!=='win32'){
 }
 const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{
  cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',
- JADERA_CLOUD_OFFICE_DOCUMENT_ORIGIN:wire.origin,JADERA_CLOUD_OFFICE_CALLBACK_ORIGIN:wire.origin,JADERA_CLOUD_OFFICE_WORKER_ENABLED:'true',JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,
+ JADERA_CLOUD_OFFICE_DOCUMENT_ORIGIN:wire.origin,JADERA_CLOUD_OFFICE_CALLBACK_ORIGIN:wire.origin,JADERA_CLOUD_OFFICE_WORKER_ENABLED:'true',JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:wire.origin,
  JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,
  JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:sessionKey.toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,
  JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
