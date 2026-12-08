@@ -19,7 +19,7 @@
 
 ## 2. 已核对事实及外部依赖
 
-本次读取Jadera本地代码与平台GitHub权威源码；未拉取或修改平台检出。平台仓库为 `vxture-platform/vxture-platform`，当前main91bb731c，Office改动PR777已合并f1b67d92。正式接入跟踪[756](https://github.com/vxture-platform/vxture-platform/issues/756)仍开放；其最新记录为代码合并/主干CI通过、未部署或启用真实产品登记。早期“五分钟到期且无续期”已经被新源码取代；issue正文仍有旧说明，不能混用。
+本次读取Jadera本地代码、平台GitHub权威源码和已授权worker02只读运行事实；未修改平台检出或运行配置。平台main为67a882812b3878017d63424ff24d9dcce1027635，相对91bb731c仅增加AI05诊断，Office合同未变。跟踪[756](https://github.com/vxture-platform/vxture-platform/issues/756)的未部署评论已不能代表全部运行事实：真实session路径返回401 office_token_invalid，已存在该路由；不能据此推断PR777全部迁移/续租或产品profile已启用。现有ONLYOFFICE容器健康，内网healthcheck/api.js均200；正式office.vxture.com对应路径均404。产品登记和实际平台SHA仍待核验，公网入口需恢复后才能真实联调。早期五分钟入场期不等于编辑会话总期限。
 
 | 项目 | 实际证据 | 设计结论 |
 | --- | --- | --- |
@@ -28,7 +28,7 @@
 | 可复用视图 | shared/presentation下DocumentPage、PDF/MD/图片/Office组件及纯CSS | 审核后拆取纯视图；不能依赖旧shared包而带入workbench闭包 |
 | 平台创建/读取/续租 | POST sessions、GET sessions/:id、POST :id/renew | 路径和字段按已核定版本，不猜通用SSE或另写平台适配器 |
 | 文档回调 | 平台验原生签名/key/mode/saveUrl后记录events，返回error:0 | 产品以OBO取件并独立完成下载、校验、CAS；收到事件不等于已保存 |
-| Office生产登记 | 756最后确证为未启用；未在本轮读取生产配置 | 作为真实联调前置，不能宣称现已可用；启用须具体配置审批 |
+| Office生产登记 | session路由存在；实际平台版本/profile尚未核验，Office公网入口404 | 不能宣称已可用或仍完全未部署；先修复既有入口并核验原产品登记，新增配置先审批 |
 | force-save / 转换 | 已读session router无force-save/convert端点；本地DocumentPort仅接口 | 实施A核定正式转换协议。缺失则登记平台能力缺口，不绕过平台用fleet key |
 | 取件事件 | eventId=hash(session/status/saveUrl)，最多64事件；无消费确认API | 产品本地持久去重、及时取件；临时URL生命周期和事件上限须实际验证 |
 
@@ -111,6 +111,8 @@ Document Server抓取文件不能带用户RP cookie，也不能拿永久OSS链�
 8. 成功后重开已保存fileVersion，下载核对内容/字节hash。旧fileVersion、原件、旧项目pin及输出保持。采用变化另走R3.1。
 
 当前events无push/ack，临时saveUrl保留时间、64事件上限、多个status2/6排序与临近宽限取件是必须验证的真实边界。保存候选失败记录是业务状态，不能直接把安全URL写到前端日志。若缺平台协议，保留明确未完成项，不把fixture通过当真实Office通过。
+
+R3.2收尾补核：不把事件数组顺序当成引擎保存顺序。严格接收数字status和同一session的事件摘要，完全相同重复可去重，同ID不同内容拒绝。检查点先入候选，单一终态随后处理；多个不同status2、成功与失败/无变更终态并存、满64条的无确认事件窗口均停止自动采纳并显示失败，不能猜“第一条/最后一条为准”。平台补齐终态序号/截断标志/消费确认前，此策略只保证不误提交，不保证这些歧义可自动恢复。临时取件404/410明确记录保存源不可用，不转为登录过期或无限重试；候选已确认则以已核验的本地不可变字节恢复，不再依赖临时URL。逐切点覆盖下载后、上传后确认前、确认后、CAS前、CAS后杀进程恢复。
 
 自动续租只在有真实编辑活动/可续租UI且授权仍有效时执行；页面消失不后台续满8小时。保存收件可独立继续到已知保存终态/宽限边界，重试按R2退避和剩余时间调度，不能忙轮询无限挂起。平台事件由HTTPS/OBO读取并依赖平台对Document Server回调的验签，不声称每个GET事件自带独立签名。内部文件编辑是人工操作，相关记录进入统一任务/活动面板，小瑜只解释已保存、待处理或冲突等真实状态。
 

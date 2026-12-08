@@ -4,7 +4,9 @@
 
 ## 1. 已查明事实
 
-平台仓库`vxture-platform/vxture-platform`的main为91bb731c041f6faa17662a94d96146d13e65c941。2026-12-08再次读取[issue756](https://github.com/vxture-platform/vxture-platform/issues/756)最新评论，确认PR777已合并、主干CI通过，但未部署、未启用真实产品登记。session router只有create/read/renew/callback，未找到正式转换或force-save接口。无本轮付费模型调用。
+平台main为67a882812b3878017d63424ff24d9dcce1027635；相对91bb731c仅增加AI05诊断，Office源码不变。[issue756](https://github.com/vxture-platform/vxture-platform/issues/756)的未部署评论不再作为当前部署结论：本轮只读实测session路径401 office_token_invalid，随机不存在路径404，Office路由实际存在。PR777完整迁移/续租、实际部署SHA和原产品profile仍未核实。session router只有create/read/renew/callback，正式转换/force-save合同仍缺失。无付费模型调用。
+
+现有jadera-office-validation容器健康、原生JWT已开启且密钥已配置；保留原密钥与挂载。内网healthcheck和api.js均200，正式https://office.vxture.com对应路径均404，故障已定位到公开入口链路。早期office.ruyin.work返回边缘403且已被正式域名取代，不再把它作为目标。只读证据见[收尾记录](../30-design/assets/r32-office-closeout-2026-12-08.json)；未导出任何密钥或客户数据。
 
 本仓已完成会话协议适配、Office OBO、共享编辑租约、平台事件取件、OOXML核验、R2 Worker恢复和文件CAS。故障fixture与真正ONLYOFFICE分别计证；尚未把任何真实Office用例标记通过。
 
@@ -14,14 +16,14 @@
 
 | 顺序 | 精确目标与操作 | 校验与回退 |
 | --- | --- | --- |
-| 1 | 平台按issue756既有审批链发布包含PR777的版本，应用其正式Office迁移/基础设施配置 | 由平台流程验数据库/签名密钥/回调/服务连接，记录实际部署SHA。此文不授权编辑平台仓或自行选择生产tag |
+| 1 | 由平台既有运维流程核对实际部署SHA、Office启用配置及正式TLS入口office.vxture.com；按issue755原批准拓扑修复其既有vhost到现有ONLYOFFICE，保留密钥/挂载，不另选端口或新建服务 | 先保存原路由/config指纹；healthcheck及api.js必须200，WebSocket与callback继续限定正式origin。回退原路由并校验旧Jadera业务地址；只有确证缺少所需版本时才另走平台发布审批，不能因旧评论直接重发平台 |
 | 2 | 在Opera已有产品目录定位商业代码`bidproposal`对应的原产品UUID；使用现有customer confidential client`bidproposal`、渠道`stable`，不新建另一个Jadera商业身份 | GET `/api/products/{原UUID}/office/stable`记录原revision与registeredDomain；主体验证仍为`usr_<uuid>` customer OBO，aud=office，scope严格tool:office |
 | 3 | 用户批准后通过带step-up的PUT同路径登记`enabled=true`，`downloadDomain`严格采用上述已登记域名；当前Jadera公开地址为`jadera.ruyin.work`，以管理面实际返回为准 | 请求带读取到的revision，CAS防覆盖。回退PUT enabled=false并使用新revision；不删除审计，不改产品UUID、套餐或席位 |
 | 4 | 按端口登记表在已有批准节点启动独立云端验收候选与隔离PG/Redis，只使用合成文件；不接旧Web业务库 | 使用本批0009空库/升级测试过的DDL。生产0009、旧数据迁移和业务切流仍归R4/R5，不能在本关口偷做 |
 | 5 | 需要Document Server从公网抓取合成文件时，在同一已登记域名下增加限定路径`/r32-acceptance/api/jadera/editor-content/`到候选同名入口的临时受控转发（仅移除`/r32-acceptance`前缀） | 候选`JADERA_CLOUD_OFFICE_FETCH_BASE=https://jadera.ruyin.work/r32-acceptance`，按管理面实际域名替换；仅窄用途opaque grant，不放开其他文件API，不转发RP cookie，不改变现有业务首页/项目路由；日志清除grant路径，验收后撤回。具体节点/端口从现有注册表读取，未批准前不占用、不改路由 |
 | 6 | 候选配置平台Document Server实际origin及平台callback origin，开启`JADERA_CLOUD_OFFICE_WORKER_ENABLED=true` | public origin只入CSP；凭据留原加密vault，DS key仅在平台。首次可不开Worker，先只读view；随后开启收件测试。关闭开关停止宿主唤醒，PG任务事实保留 |
 
-需要平台正式部署与产品profile启用，不需要用户提供API协议、AccessKey或密码。用户只在需要时通过正常登录/step-up协助。原产品UUID、registeredDomain和部署版本必须先从受控管理面读取入证；若与当前记录不符，停止该项，更新具体差异后再实施。
+需要核实平台实际部署、恢复既有Office入口并确认原产品profile；仅缺失或停用时才申请相应登记变更，不预先创建另一套。无需用户提供API协议、AccessKey或密码。用户只在需要时通过正常登录/step-up协助。原产品UUID、registeredDomain和部署版本必须先从受控管理面读取入证；若与当前记录不符，停止该项，更新具体差异后再实施。
 
 ## 3. 有界真实验收
 
@@ -37,6 +39,6 @@ Document Server无RP cookie实际抓取、WebSocket/TLS、view/edit缓存隔离�
 
 ## 5. 本次审批边界与总路线
 
-建议批准“平台既有发布流程完成后，按本方案启用原产品stable Office登记，并进行限定合成文件联调”。临时路径/节点/端口在执行前由现有注册事实补齐；不批准通用匿名下载、密钥下发、真实项目写入或云端业务切流。平台转换补齐涉及另一个产品仓库，需要单独授权协调。
+建议批准“按平台既有流程恢复office.vxture.com入口，核验原bidproposal产品stable Office登记，仅在缺失/停用时按CAS启用，并进行限定合成文件联调”。临时路径/节点/端口在执行前由现有注册事实补齐；不批准通用匿名下载、密钥下发、真实项目写入或云端业务切流。平台转换补齐涉及另一个产品仓库，需要单独授权协调。
 
 R0/R1完成、R1用户已验收；R2开发/CI通过，AC05真实用户撤权/团队目录、AC19技能信任仍保留；R3.1通过。R3.2本仓开发验证收口，真实Office/转换待上述关口。当前仍为3个总批次/8个子批次：R3.2–R3.5、R4.1–4.2、R5.1–5.2。未完成F不减少计数，D桌面端独立保留。

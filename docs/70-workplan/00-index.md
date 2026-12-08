@@ -2,8 +2,10 @@
 
 Current2026-12-08 R3.2 plan: [490 A-H/J32-01..36](490-cloud-file-workspace-r32-plan.md)
 and [design150](../30-design/150-cloud-file-workspace-r32.md) are delivered.
-Only planning authorized; Office production enrollment/conversion gates remain
-explicit. R3.1 finalCI48017339371 passed; remaining3 overall/8 sub-batches.
+R3.2 A-H implementation is approved; local acceptance, event/failure hardening
+and five process recovery cuts are recorded in [delivery170](../40-implementation/170-cloud-file-workspace-r32.md).
+Real Office/public routing/profile and conversion remain open gates. R3.1 passed;
+R3.2 exact-head checks remain at PR97. Remaining3 overall/8 sub-batches.
 
 Current workflow2026-12-08: agent performs development acceptance, owner acceptance
 is at launch; user can log in when needed. R2 is not blocked on separate owner

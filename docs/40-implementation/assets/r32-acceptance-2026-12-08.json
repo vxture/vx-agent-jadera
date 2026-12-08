@@ -10,14 +10,14 @@
   "realOfficeEngine": false,
   "conversion": false,
   "checks": {
-    "unit": 76,
+    "unit": 80,
     "databaseAndOss": 56,
     "execution": 32,
     "capabilities": 18,
     "projects": 25,
-    "documentsAndOffice": 20,
+    "documentsAndOffice": 25,
     "productionDependencyVulnerabilities": 0,
-    "totalBackendRelated": 227
+    "totalBackendRelated": 236
   },
   "cases": [
     {
@@ -174,13 +174,13 @@
       "id": "J32-26",
       "status": "partial",
       "requirement": "多次status6/重复status2、事件乱序/64上限/临时URL到期准确处理；检查点与终态候选不混淆；必要协议缺口阻止错误提交",
-      "evidence": "status6检查点/终态分离通过；实际64事件上限、乱序/临时URL边界未完成"
+      "evidence": "本地多次检查点、乱序/重复、冲突终态、满64窗口拒绝和URL到期通过；真实平台保留期/截断/终态合同仍待核定"
     },
     {
       "id": "J32-27",
-      "status": "partial",
+      "status": "local_pass",
       "requirement": "接到event后杀Worker，在下载后/confirm后/CAS前后逐切点重启，复用同操作和回执，未确认孤儿按R1封闭清理，已确认文件不误删",
-      "evidence": "确认后/CAS后杀Worker重启通过；下载中/确认前切点复用R1，未新增逐点杀进程"
+      "evidence": "真实PG/OSS与五个独立进程中断切点恢复通过；仅一修订/回执，已确认候选不依赖过期临时URL"
     },
     {
       "id": "J32-28",
@@ -222,19 +222,19 @@
       "id": "J32-34",
       "status": "partial",
       "requirement": "新独立锁审计/密钥扫描/命名空间/Sonar/五必需检查、Linux standalone真实Redis浏览器；不扩大扫描排除、不跳过失败项",
-      "evidence": "独立构建/依赖审计/闭包本地通过；最终远端CI/Sonar/Linux standalone在收口"
+      "evidence": "前版CI48041591689全通过；本轮本地回归完成，当前提交CI/Sonar/Linux standalone见PR97最新检查及独立备份附录"
     },
     {
       "id": "J32-35",
       "status": "external_pending",
       "requirement": "真实Office配置/平台发布版本、原产品×渠道profile/download_domain、Origin/WS/抓取/保存证据及安全审批记录齐全；默认不改生产/授权",
-      "evidence": "平台main未部署/启用；登记和限定联调需要500审批"
+      "evidence": "Office路由401存在、内网健康与脚本200、公网对应404；实际产品profile/部署版本、真实引擎联调仍待500审批"
     },
     {
       "id": "J32-36",
       "status": "partial",
       "requirement": "代理开发走查完成，问题/复测/清理/指纹/PR/独立备份与三页设计同步；外部未验和用户上线验收如实标注，剩余路线更新",
-      "evidence": "设计/实施/矩阵已同步；最终PR/CI/备份指纹在收口"
+      "evidence": "本轮设计/实施/矩阵/长期HTML同步；最新CI与追加备份指纹见PR97和独立附录，外部待验未关闭"
     }
   ],
   "remaining": {

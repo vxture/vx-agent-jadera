@@ -87,7 +87,7 @@
 
 ## 5. 真实联调前置及成本控制
 
-平台PR777代码已合并，不代表已部署。实施A先按真实发布版本核对；如仍未启用，需要具体提出：精确Office平台client、原Jadera产品UUID×stable profile/download_domain、受控服务origin/callback、最小权限与安全key位置、测试回调抓取可达方案和回退。用户批准前不创建、启用、发版或变更路由。本仓scope也不授权修改平台仓。
+平台PR777代码已合并；本轮只读实测Office路由存在、引擎内网200但正式公网入口404，原评论不再作为当前部署状态。实施A继续核对实际发布版本/profile并恢复既有正式入口；确证缺失或停用后才提出新增配置：精确Office平台client、原Jadera产品UUID×stable profile/download_domain、受控服务origin/callback、最小权限与安全key位置、测试回调抓取可达方案和回退。用户批准前不创建、启用、发版或变更路由。本仓scope也不授权修改平台仓。
 
 本批不需要付费Atlas/模型，不重复秦岭项目。默认合成文件：3页中文PDF、短MD/TXT、5种小图片、含中文/表格的DOCX和最小XLSX/PPTX。已有用户小招标DOCX留R3.3，不在规划时打开或上传。真实Office一次view各格式、一次DOCX编辑保存、一次长编辑续租、一次DOCX→PDF；发现问题只重跑相关最小用例。真实OSS写入继续遵循既有独立验收前缀/授权，不追加桶策略或权限。
 

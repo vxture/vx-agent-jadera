@@ -1,4 +1,5 @@
 export const ERROR_DEFINITIONS = {
+  DOCUMENT_SAVE_UNAVAILABLE:{status:409,message:'编辑服务的临时保存文件已不可用，本次修改尚未采用。请保留编辑内容并核对保存记录。',retryable:false},
   DOCUMENT_READ_ONLY:{status:409,message:'此文件为外部依据、历史修订或已封存成果，仅可浏览。',retryable:false},
   DOCUMENT_FORMAT_INVALID:{status:422,message:'文件格式损坏、不受支持或超出在线处理范围，请下载原件核对。',retryable:false},
   DOCUMENT_SESSION_BUSY:{status:409,message:'文件已有编辑会话，请结束该会话后再编辑。',retryable:false},

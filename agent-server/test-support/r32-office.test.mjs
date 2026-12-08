@@ -65,8 +65,8 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
   await workspace.tick('fixture-credential','renewal-worker');assert.equal((await workspace.read(s,e.sessionId)).status,'closed');
   assert((await env.admin.query('SELECT count(*)::int n FROM execution.authorizations WHERE project_id=$1',[project.projectId])).rows[0].n>=2);
  });
- await t.test('killed Office Worker after candidate confirmation and after CAS resumes in a new process',async()=>{
-  for(const barrier of ['candidate_confirmed','adoption_committed']){
+ await t.test('killed Office Worker at download, upload, confirmation and both CAS boundaries resumes in a new process',async()=>{
+  for(const barrier of ['candidate_downloaded','candidate_uploaded','candidate_confirmed','adoption_committing','adoption_committed']){
    const v=await f.setup();v.files.push(await f.upload(officeBytes(),'process.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId};
    const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,c,'edit','process-'+barrier),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId;
    const event=wire.event(remote,2,officeBytes('durable '+barrier));await workspace.collect(s,e.sessionId);
@@ -80,9 +80,53 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
     });});
     child.send({kind:'init',url:f.serviceUrl,binding:f.binding,oss:f.oss.origin,office:wire.origin,barrier:stop});const value=await result;await exit;return value;
    };
-   assert.equal((await run(barrier)).kind,'barrier');await new Promise(resolve=>setTimeout(resolve,2100));assert.equal((await run(null)).kind,'done');
+   assert.equal((await run(barrier)).kind,'barrier');const downloads=wire.counts.download;if(barrier==='candidate_confirmed')wire.outputs.delete(new URL(event.saveUrl).pathname);
+   await new Promise(resolve=>setTimeout(resolve,2100));assert.equal((await run(null)).kind,'done');
    const state=await workspace.read(s,e.sessionId);assert.equal(state.status,'closed');assert.equal(state.operations.filter(o=>o.status==='succeeded').length,1);
    assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[e.sessionId,event.eventId])).rows[0].n,1);
+   const saved=state.operations.find(o=>o.status==='succeeded');assert.equal(Buffer.from((await docs.content(s,saved.candidate_file_version_id,c)).bytes).compare(officeBytes('durable '+barrier)),0);
+   assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[saved.candidate_file_version_id])).rows[0].n,1);
+   if(barrier==='candidate_confirmed')assert.equal(wire.counts.download,downloads);
+  }
+ });
+ await t.test('reordered checkpoints and exact terminal replays create one final revision',async()=>{
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'reordered.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
+  const e=await workspace.create(s,'fixture-credential',fileId,c,'edit','reordered'),row=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId);
+  wire.event(row.sessionId,6,officeBytes('checkpoint one'));wire.event(row.sessionId,6,officeBytes('checkpoint two'));const final=wire.event(row.sessionId,2,officeBytes('actual final'));
+  row.events.reverse();row.events.push({...final});await workspace.collect(s,e.sessionId);await workspace.collect(s,e.sessionId);
+  for(let i=0;i<6;i++)await workspace.tick('fixture-credential','reordered-worker');
+  const state=await workspace.read(s,e.sessionId);assert.equal(state.operations.length,3);assert.equal(state.operations.filter(o=>o.status==='candidate').length,2);assert.equal(state.operations.filter(o=>o.status==='succeeded').length,1);
+  const saved=state.operations.find(o=>o.status==='succeeded');assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,saved.candidate_file_version_id);assert.equal(Buffer.from((await docs.content(s,saved.candidate_file_version_id,c)).bytes).compare(officeBytes('actual final')),0);
+  assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,1);
+ });
+ await t.test('contradictory final receipts and a full event window cannot choose or overwrite a revision',async()=>{
+  for(const kind of ['two-finals','no-change-and-save','full-window','stale-time']){
+   const v=await f.setup();v.files.push(await f.upload(officeBytes(),kind+'.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
+   const e=await workspace.create(s,'fixture-credential',fileId,c,'edit',kind),row=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId);
+   const final=wire.event(row.sessionId,2);if(kind==='two-finals')wire.event(row.sessionId,2);if(kind==='no-change-and-save')wire.event(row.sessionId,4);if(kind==='full-window')for(let i=0;i<63;i++)wire.event(row.sessionId,6);if(kind==='stale-time')final.receivedAt='2020-01-01T00:00:00.000Z';
+   await assert.rejects(workspace.collect(s,e.sessionId),code(kind==='full-window'?'CAPABILITY_OUTCOME_UNKNOWN':'CAPABILITY_PROTOCOL'));
+   const state=await workspace.read(s,e.sessionId);assert.equal(state.status,'failed');assert.equal(state.phase,'failed');assert.equal(state.operations.length,0);assert.equal(state.editorConfig,null);assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,fileId);
+  }
+ });
+ await t.test('expired temporary save URL records failure without retries, false logout or pointer movement',async()=>{
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'expired-source.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
+  const e=await workspace.create(s,'fixture-credential',fileId,c,'edit','expired-source'),row=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId),event=wire.event(row.sessionId,2);
+  await workspace.collect(s,e.sessionId);wire.outputs.delete(new URL(event.saveUrl).pathname);const downloads=wire.counts.download;for(let i=0;i<3;i++)await workspace.tick('fixture-credential','expired-worker');
+  const state=await workspace.read(s,e.sessionId);assert.equal(state.status,'failed');assert.equal(state.operations[0].error_code,'DOCUMENT_SAVE_UNAVAILABLE');assert.equal(wire.counts.download,downloads+1);assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,fileId);
+  assert((await workspace.create(s,'fixture-credential',fileId,c,'edit','expired-source-new-editor')).editorConfig);
+ });
+ await t.test('a conflicting receipt arriving during download blocks CAS and retains the confirmed candidate',async()=>{
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'late-conflict.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
+  const e=await workspace.create(s,'fixture-credential',fileId,c,'edit','late-conflict'),row=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId);wire.event(row.sessionId,2,officeBytes('first final'));await workspace.collect(s,e.sessionId);
+  const late=createOfficeWorkspace({...opts,boundary:async phase=>{if(phase==='candidate_confirmed')wire.event(row.sessionId,2,officeBytes('ambiguous second final'));}});await late.tick('fixture-credential','late-conflict-worker');
+  const state=await workspace.read(s,e.sessionId);assert.equal(state.operations[0].error_code,'CAPABILITY_PROTOCOL');assert.equal(state.status,'failed');assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,fileId);assert.equal(Buffer.from((await docs.content(s,state.operations[0].candidate_file_version_id,c)).bytes).compare(officeBytes('first final')),0);
+  assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,0);
+ });
+ await t.test('activity, no-change close and explicit save errors never create successful receipts',async()=>{
+  for(const status of [3,4,7]){
+   const v=await f.setup();v.files.push(await f.upload(officeBytes(),'status-'+status+'.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId};
+   const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,c,'edit','status-'+status),row=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId);wire.event(row.sessionId,status);const state=await workspace.collect(s,e.sessionId);
+   assert.equal(state.status,status===4?'closed':'failed');assert.equal(state.phase,status===4?'closed':'failed');assert.equal(state.operations.length,0);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,0);
   }
  });
  await t.test('a caller upload at the operation UUID cannot impersonate an Office save',async()=>{

@@ -8,7 +8,8 @@ export interface OfficeEvent {eventId:string;status:number;saveUrl:string|null;r
 const timestamp=(v:unknown)=>typeof v==='string'&&Number.isFinite(Date.parse(v));
 export function createOfficeClient(http:HttpPort,documentHttp:HttpPort,config:{documentOrigin:string;callbackOrigin:string;now?:()=>number}){
  const now=config.now??Date.now,server=new URL(config.documentOrigin).origin,callback=new URL(config.callbackOrigin).origin;
- const json=async(path:string,token:string,body?:object)=>{const r=await http.send(path,{headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{method:'POST' as const,body:JSON.stringify(body)}:{})});if([401,403,404,410].includes(r.status))throw new CloudError('AUTH_EXPIRED');if(r.status>=500)throw new CloudError('DEPENDENCY_UNAVAILABLE');if(r.status!==200)throw new CloudError('CAPABILITY_PROTOCOL');return readJson(r);};
+ const json=async(path:string,token:string,body?:object)=>{const r=await http.send(path,{headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{method:'POST' as const,body:JSON.stringify(body)}:{})});if([401,403,410].includes(r.status))throw new CloudError('AUTH_EXPIRED');if(r.status>=500)throw new CloudError('DEPENDENCY_UNAVAILABLE');if(r.status!==200)throw new CloudError('CAPABILITY_PROTOCOL');return readJson(r);};
+ const savePath=(value:string)=>{let u:URL;try{u=new URL(value);}catch{throw new CloudError('CAPABILITY_PROTOCOL');}if(u.origin!==server||u.username||u.password||u.hash||!u.pathname.startsWith('/cache/files/')||/%2f|%5c|\\/i.test(u.pathname))throw new CloudError('CAPABILITY_PROTOCOL');return u.pathname+u.search;};
  const binding=(v:Record<string,unknown>,i:Pick<OfficeInput,'resourceId'|'version'|'aclRevision'>)=>{if(v.resourceId!==i.resourceId||v.version!==i.version||v.aclRevision!==i.aclRevision)throw new CloudError('CAPABILITY_PROTOCOL');};
  return Object.freeze({
   async create(token:string,input:OfficeInput):Promise<OfficeSession>{
@@ -22,16 +23,20 @@ export function createOfficeClient(http:HttpPort,documentHttp:HttpPort,config:{d
   async read(token:string,sessionId:string,input:OfficeInput){
    if(!isDatabaseUuid(sessionId))throw new CloudError('CONTRACT_INVALID');const v=await json('/platform/office/sessions/'+sessionId,token);binding(v,input);
    if(v.sessionId!==sessionId||!Array.isArray(v.events)||v.events.length>64||v.saveState!=='product_cas_required')throw new CloudError('CAPABILITY_PROTOCOL');
-   const events=v.events.map(raw=>{const e=object(raw);if(typeof e.eventId!=='string'||!/^[0-9a-f]{64}$/.test(e.eventId)||![1,2,3,4,6,7].includes(Number(e.status))||!timestamp(e.receivedAt)||Date.parse(String(e.receivedAt))>now()+30000||e.saveUrl!==null&&typeof e.saveUrl!=='string'||[2,6].includes(Number(e.status))&&!e.saveUrl||e.eventId!==createHash('sha256').update(JSON.stringify([sessionId,e.status,e.saveUrl])).digest('hex'))throw new CloudError('CAPABILITY_PROTOCOL');return e as unknown as OfficeEvent;});
-   if(new Set(events.map(e=>e.eventId)).size!==events.length)throw new CloudError('CAPABILITY_PROTOCOL');return {...v,events};
+   const unique=new Map<string,OfficeEvent>();
+   for(const raw of v.events){const e=object(raw);if(typeof e.eventId!=='string'||!/^[0-9a-f]{64}$/.test(e.eventId)||typeof e.status!=='number'||![1,2,3,4,6,7].includes(e.status)||!timestamp(e.receivedAt)||Date.parse(String(e.receivedAt))>now()+30000||([2,6].includes(e.status)?typeof e.saveUrl!=='string'||!e.saveUrl:e.saveUrl!==null)||e.eventId!==createHash('sha256').update(JSON.stringify([sessionId,e.status,e.saveUrl])).digest('hex'))throw new CloudError('CAPABILITY_PROTOCOL');
+    if(typeof e.saveUrl==='string')savePath(e.saveUrl);
+    const event:OfficeEvent={eventId:e.eventId,status:e.status,saveUrl:e.saveUrl as string|null,receivedAt:e.receivedAt as string},old=unique.get(event.eventId);
+    if(old&&JSON.stringify(old)!==JSON.stringify(event))throw new CloudError('CAPABILITY_PROTOCOL');unique.set(event.eventId,event);
+   }
+   return {...v,events:[...unique.values()],eventWindowFull:v.events.length===64};
   },
   async renew(token:string,sessionId:string,input:OfficeInput){
    const v=await json('/platform/office/sessions/'+sessionId+'/renew',token,{resourceId:input.resourceId,version:input.version,aclRevision:input.aclRevision});
    if(v.sessionId!==sessionId||!timestamp(v.leaseExpiresAt)||!timestamp(v.editDeadline)||!timestamp(v.expiresAt)||Date.parse(String(v.leaseExpiresAt))<=now()||Date.parse(String(v.leaseExpiresAt))>Date.parse(String(v.editDeadline)))throw new CloudError('CAPABILITY_PROTOCOL');return v;
   },
   async fetchCandidate(url:string,signal:AbortSignal){
-   const u=new URL(url);if(u.origin!==server||u.username||u.password||u.hash||!u.pathname.startsWith('/cache/files/')||/%2f|%5c|\\/i.test(u.pathname))throw new CloudError('CAPABILITY_PROTOCOL');
-   const r=await documentHttp.send(u.pathname+u.search,{signal});if(r.status!==200)throw new CloudError('CAPABILITY_TRANSPORT');return readBytes(r,64*1024*1024);
+   const r=await documentHttp.send(savePath(url),{signal});if([404,410].includes(r.status))throw new CloudError('DOCUMENT_SAVE_UNAVAILABLE');if(r.status!==200)throw new CloudError('CAPABILITY_TRANSPORT');return readBytes(r,64*1024*1024);
   },
  });
 }

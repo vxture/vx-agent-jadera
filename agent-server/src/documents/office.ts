@@ -23,6 +23,16 @@ const rows=async(t:TransactionContext,k:string,a:readonly unknown[]=[]) => (awai
 const first=async(t:TransactionContext,k:string,a:readonly unknown[]=[]) => (await rows(t,k,a))[0];
 const required=(v:Row|undefined):Row=>{if(!v)throw new CloudError('FILE_NOT_FOUND');return v;};
 const sha=(s:string|Uint8Array)=>createHash('sha256').update(s).digest('hex');
+/** The platform exposes receipt times, not an engine sequence or a finality marker.
+ * Never choose a winner from contradictory terminal events or a full window. */
+function orderedEvents(state:{events:OfficeEvent[];eventWindowFull:boolean},row:Row){
+ if(state.eventWindowFull)throw new CloudError('CAPABILITY_OUTCOME_UNKNOWN');
+ const events=state.events;
+ if(events.some(e=>Date.parse(e.receivedAt)<row.created_at.getTime()-30000||Date.parse(e.receivedAt)>row.provider_expires_at.getTime()))throw new CloudError('CAPABILITY_PROTOCOL');
+ const finals=events.filter(e=>e.status===2),closed=events.some(e=>e.status===4),failed=events.some(e=>[3,7].includes(e.status));
+ if(finals.length>1||finals.length>0&&(closed||failed)||closed&&events.some(e=>e.status===6))throw new CloudError('CAPABILITY_PROTOCOL');
+ return [...events].sort((a,b)=>(a.status===6?0:1)-(b.status===6?0:1)||Date.parse(a.receivedAt)-Date.parse(b.receivedAt)||a.eventId.localeCompare(b.eventId));
+}
 async function insert(t:TransactionContext,k:string,value:object){const s=t.scope;return required(await first(t,'docInsert_'+k,[JSON.stringify({id:randomUUID(),tenant_id:s.tenantId,workspace_id:s.workspaceId,product_id:s.productId,org_id:s.orgId??null,actor_kind:s.actor.kind,actor_ref:s.actor.id,...value})]));}
 const registry:Registry=Object.freeze({office_collect:Object.freeze({version:'1',validatorVersion:'1',verify:(v:Data)=>v.collected===true&&typeof v.fileVersionId==='string'}),office_poll:Object.freeze({version:'1',validatorVersion:'1',verify:(v:Data)=>v.closed===true})});
 /** Explicit composition: no listener, timer or background loop is created here.
@@ -91,7 +101,7 @@ export function createOfficeWorkspace(options:{persistence:PersistencePort;files
    const row=await session(s,sid),saved=await secret(sid);await live(s,row,false,!!row.closing_at||row.status!=='open');
    const operations=await tx(s,false,t=>rows(t,'docSessionOperations',[sid]));
    const expired=(row.provider_expires_at??row.expires_at).getTime()<=now(),editingEnded=row.lease_expires_at&&row.lease_expires_at.getTime()<=now()||row.edit_deadline&&row.edit_deadline.getTime()<=now();
-   return {sessionId:sid,mode:row.mode,status:row.status==='open'&&expired?'expired':row.status,phase:expired?'expired':operations.some(o=>o.status==='failed')?'failed':!row.remote_session_id?'unknown':row.closing_at||editingEnded?'saving':'active',leaseExpiresAt:row.lease_expires_at,editDeadline:row.edit_deadline,expiresAt:row.provider_expires_at,renewAfterSeconds:saved.remote?.renewAfterSeconds??null,documentServerOrigin:saved.remote?.documentServerOrigin??null,editorConfig:row.status==='open'&&!row.closing_at&&!editingEnded&&!expired?saved.remote?.editorConfig??null:null,operations};
+   return {sessionId:sid,mode:row.mode,status:row.status==='open'&&expired?'expired':row.status,phase:expired?'expired':row.status==='failed'||operations.some(o=>o.status==='failed')?'failed':row.status==='closed'?'closed':!row.remote_session_id?'unknown':row.closing_at||editingEnded?'saving':'active',leaseExpiresAt:row.lease_expires_at,editDeadline:row.edit_deadline,expiresAt:row.provider_expires_at,renewAfterSeconds:saved.remote?.renewAfterSeconds??null,documentServerOrigin:saved.remote?.documentServerOrigin??null,editorConfig:row.status==='open'&&!row.closing_at&&!editingEnded&&!expired?saved.remote?.editorConfig??null:null,operations};
   },
   async content(grant:string){
    if(!/^[A-Za-z0-9_-]{43}$/.test(grant))throw new CloudError('FILE_NOT_FOUND');const g=await vault.read<{sessionId:string;credentialRef:string}>('office-fetch',grant);if(!g)throw new CloudError('FILE_NOT_FOUND');
@@ -115,10 +125,15 @@ export function createOfficeWorkspace(options:{persistence:PersistencePort;files
   async collect(s:Scope,sid:string){
    const row=await session(s,sid);if(row.mode!=='edit'||row.status!=='open'||!row.remote_session_id)return api.read(s,sid);
    assertScope(s,'document.edit');const v=await live(s,row,false,true);if(row.provider_expires_at.getTime()<=now())throw new CloudError('AUTH_EXPIRED');
-   const state=await office.read(await v.authority.token(),row.remote_session_id,v.saved.input);
-   for(const event of state.events){
-    if([3,7].includes(event.status)){await tx(v.authority.scope,false,t=>rows(t,'docSessionFinish',[sid,'failed']));continue;}
-    if(event.status===4){await tx(v.authority.scope,true,async t=>{await rows(t,'docSessionFinish',[sid,'closed']);await rows(t,'docEditRelease',[row.binding_id,sid,row.edit_fence]);});continue;}
+   let events:OfficeEvent[];
+   try{events=orderedEvents(await office.read(await v.authority.token(),row.remote_session_id,v.saved.input),row);}
+   catch(e){
+    if(e instanceof CloudError&&['CAPABILITY_PROTOCOL','CAPABILITY_OUTCOME_UNKNOWN'].includes(e.code))await tx(v.authority.scope,true,async t=>{await rows(t,'docSessionFinish',[sid,'failed']);await rows(t,'docEditRelease',[row.binding_id,sid,row.edit_fence]);});
+    throw e;
+   }
+   for(const event of events){
+    if([3,7].includes(event.status)){await tx(v.authority.scope,true,async t=>{await rows(t,'docSessionFinish',[sid,'failed']);await rows(t,'docEditRelease',[row.binding_id,sid,row.edit_fence]);});break;}
+    if(event.status===4){await tx(v.authority.scope,true,async t=>{await rows(t,'docSessionFinish',[sid,'closed']);await rows(t,'docEditRelease',[row.binding_id,sid,row.edit_fence]);});break;}
     if(![2,6].includes(event.status))continue;
     const eventKey='office-'+event.eventId,requestHash=digest({sessionId:sid,event});
     const op=await tx(v.authority.scope,true,async t=>{const old=await first(t,'docOperationRead',['office_save',eventKey]);if(old){if(old.request_hash!==requestHash)throw new CloudError('REVISION_CONFLICT');return old;}return insert(t,'operation',{binding_id:row.binding_id,office_session_id:sid,kind:'office_save',idempotency_key:eventKey,request_hash:requestHash,base_file_version_id:row.file_version_id,expected_revision:row.expected_revision,candidate_file_version_id:null});});
@@ -137,18 +152,20 @@ export function createOfficeWorkspace(options:{persistence:PersistencePort;files
     if(row.provider_expires_at.getTime()<=now()||row.status==='failed')throw new CloudError('AUTH_EXPIRED');
     const event=saved.event;if(!event.saveUrl)throw new CloudError('CAPABILITY_PROTOCOL');
     // Re-read trusted receipt immediately before fetching; no caller supplied URL.
-    const state=await office.read(await v.authority.token(),row.remote_session_id,v.saved.input);if(!state.events.some(e=>digest(e)===digest(event)))throw new CloudError('CAPABILITY_PROTOCOL');
+    const events=orderedEvents(await office.read(await v.authority.token(),row.remote_session_id,v.saved.input),row);if(!events.some(e=>digest(e)===digest(event)))throw new CloudError('CAPABILITY_PROTOCOL');
     if(op.candidate_file_version_id===op.id){await files.read(s,op.id);}
     else{
      // A public upload cannot impersonate an Office receipt by reserving its
      // operation UUID. Before the server's candidate fact exists, always bind
      // the intent to bytes fetched from the trusted event and compare its hash.
-     const bytes=await office.fetchCandidate(event.saveUrl,signal??AbortSignal.timeout(60000));verifyOffice(bytes,v.saved.input.fileType);
+     const bytes=await office.fetchCandidate(event.saveUrl,signal??AbortSignal.timeout(60000));verifyOffice(bytes,v.saved.input.fileType);await options.boundary?.('candidate_downloaded',op.id);
      const prepared=await files.prepare(s,{id:op.id,name:v.saved.input.title,mime:String(v.auth.f.mime_type),sha256:sha(bytes),size:bytes.length,purpose:'asset',origin:'internal'});
-     if(prepared.status!=='confirmed'){await files.upload(s,op.id,bytesContent(bytes));await files.confirm(s,op.id);}
+     if(prepared.status!=='confirmed'){await files.upload(s,op.id,bytesContent(bytes));await options.boundary?.('candidate_uploaded',op.id);await files.confirm(s,op.id);}
     }
     await tx(s,true,t=>rows(t,'docOfficeCandidate',[op.id,op.id]));await options.boundary?.('candidate_confirmed',op.id);
     if(event.status===6)return {kind:'success',value:{collected:true,fileVersionId:op.id,status:'checkpoint'},receipt:op.id};
+    // A later contradictory receipt must not race the download into a commit.
+    const latest=orderedEvents(await office.read(await v.authority.token(),row.remote_session_id,v.saved.input),row);if(!latest.some(e=>digest(e)===digest(event)))throw new CloudError('CAPABILITY_PROTOCOL');await options.boundary?.('adoption_committing',op.id);
     const outcome=await tx(s,true,async t=>{
      let authorized=true;try{await authorizeDocument(t,row.file_version_id,v.saved.context,true);}catch(e){if(!(e instanceof CloudError)||!['DOCUMENT_READ_ONLY','FILE_NOT_FOUND'].includes(e.code))throw e;authorized=false;}
      if(!request.execution||!await first(t,'docWorkerFence',[request.execution.runId,request.stepId,request.execution.currentAttemptId,request.execution.fence]))throw new CloudError('EXECUTION_LEASE_LOST');
@@ -175,8 +192,10 @@ export function createOfficeWorkspace(options:{persistence:PersistencePort;files
     if(e instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_MISMATCH'].includes(e.code))return {kind:'authorization_required',code:'OFFICE_AUTH_REQUIRED'};
     if(e instanceof CloudError&&['CAPABILITY_TRANSPORT','OBJECT_FAILED','PERSISTENCE_FAILED','EXECUTION_LEASE_LOST'].includes(e.code))return {kind:'deferred',code:'OFFICE_SAVE_RETRY',retryAfterMs:1000};
     if(request.spec.kind==='office_collect')await tx(s,true,async t=>{
+     const row=required(await first(t,'docSessionRead',[String(request.spec.input.sessionId)]));
      await rows(t,'docOperationFailure',[String(request.spec.input.operationId),e instanceof CloudError?e.code:'INTERNAL_ERROR']);
      await rows(t,'docSessionFinish',[String(request.spec.input.sessionId),'failed']);
+     await rows(t,'docEditRelease',[row.binding_id,row.id,row.edit_fence]);
     });
     return {kind:'known_failed',code:'OFFICE_SAVE_FAILED'};
    }};
