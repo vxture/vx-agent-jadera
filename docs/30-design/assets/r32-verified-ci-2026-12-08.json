@@ -1,0 +1,63 @@
+{
+  "schema": "jadera-r32-closeout-ci/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "localHead": "bcdb4718d1731cba47ef35a5ce8fbf531468b6c2",
+  "remoteHead": "f5b5d4a94243431617375aa01633c43e44029035",
+  "tree": "ef2a03770c40a056c8b7ee463149685755fe3d49",
+  "runId": 48049502954,
+  "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48049502954",
+  "checks": [
+    {
+      "name": "SonarCloud Code Analysis",
+      "conclusion": "success"
+    },
+    {
+      "name": "quality-gate",
+      "conclusion": "success"
+    },
+    {
+      "name": "build",
+      "conclusion": "success"
+    },
+    {
+      "name": "browser-delivery",
+      "conclusion": "success"
+    },
+    {
+      "name": "audit",
+      "conclusion": "success"
+    },
+    {
+      "name": "static-checks",
+      "conclusion": "success"
+    },
+    {
+      "name": "test-coverage",
+      "conclusion": "success"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success"
+    }
+  ],
+  "backendRelatedTests": 236,
+  "linuxStandalone": true,
+  "actualRedis": true,
+  "actualPG": true,
+  "officeBackgroundSave": true,
+  "noChangeClose": true,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "ownerDecision": "defer production configuration",
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  }
+}

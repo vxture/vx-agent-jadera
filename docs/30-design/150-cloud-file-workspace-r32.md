@@ -95,7 +95,7 @@ Document Server抓取文件不能带用户RP cookie，也不能拿永久OSS链�
 | POST /platform/office/sessions/:id/renew | 再次核对原resource/version/aclRevision；不能改变资源/模式，过期租约不可复活；profile修订变化拒绝 |
 | POST /platform/office/sessions/:id/callback | 由Document Server调用平台；平台验原生签名、documentKey/mode、可信saveUrl，记录eventId/status/saveUrl/receivedAt，ack为error:0 |
 
-本仓 `createTokenExchange` 目前受众枚举仅atlas/runos/vxture，需要加入精确office并联合原AC用例；禁止拿vxture/Atlas票替代，禁止OBO转service。Document Server密钥留平台，浏览器只拿受限已签配置，RP/OSS秘密不进入配置或前端包。
+本仓 `createTokenExchange` 已加入精确office受众，并与原Atlas/Runos/Vxture能力及Office OBO联合用例验证；禁止拿vxture/Atlas票替代，禁止OBO转service。Document Server密钥留平台，浏览器只拿受限已签配置，RP/OSS秘密不进入配置或前端包。
 
 状态：创建中 → 载入中 → 浏览/编辑中 → 等待保存事件 → 保存字节中 → 核验中 → CAS提交 → 已保存新版本/冲突/授权待恢复/失败。`onDocumentStateChange(false)`只描述编辑器，平台error:0只说明收件；只有PG成功回执且新版本可读才显示“保存成功”。
 
@@ -113,6 +113,8 @@ Document Server抓取文件不能带用户RP cookie，也不能拿永久OSS链�
 当前events无push/ack，临时saveUrl保留时间、64事件上限、多个status2/6排序与临近宽限取件是必须验证的真实边界。保存候选失败记录是业务状态，不能直接把安全URL写到前端日志。若缺平台协议，保留明确未完成项，不把fixture通过当真实Office通过。
 
 R3.2收尾补核：不把事件数组顺序当成引擎保存顺序。严格接收数字status和同一session的事件摘要，完全相同重复可去重，同ID不同内容拒绝。检查点先入候选，单一终态随后处理；多个不同status2、成功与失败/无变更终态并存、满64条的无确认事件窗口均停止自动采纳并显示失败，不能猜“第一条/最后一条为准”。平台补齐终态序号/截断标志/消费确认前，此策略只保证不误提交，不保证这些歧义可自动恢复。临时取件404/410明确记录保存源不可用，不转为登录过期或无限重试；候选已确认则以已核验的本地不可变字节恢复，不再依赖临时URL。逐切点覆盖下载后、上传后确认前、确认后、CAS前、CAS后杀进程恢复。
+
+R3.2交互收尾：读取会话状态不得销毁、关闭或重新创建正在编辑的DocsAPI实例，必须保留未保存内容；恢复同一会话授权时，已有编辑器同样保持。只有明确结束编辑、离开文件或显式重新打开浏览才走编辑器生命周期。失败操作若已有确认过的候选fileVersion，提供经原资源鉴权的“下载未采用的保存副本”，明确它未被采用，不伪装成检查点或成功修订。原件和当前asset指针仍保持；无候选时不显示下载链接。用实际Next、隔离PG及合成DocsAPI复现/验证，不把这类交互证明计作真实ONLYOFFICE验收。
 
 自动续租只在有真实编辑活动/可续租UI且授权仍有效时执行；页面消失不后台续满8小时。保存收件可独立继续到已知保存终态/宽限边界，重试按R2退避和剩余时间调度，不能忙轮询无限挂起。平台事件由HTTPS/OBO读取并依赖平台对Document Server回调的验签，不声称每个GET事件自带独立签名。内部文件编辑是人工操作，相关记录进入统一任务/活动面板，小瑜只解释已保存、待处理或冲突等真实状态。
 

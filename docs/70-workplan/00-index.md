@@ -1,5 +1,10 @@
 # 70-workplan - Build plan and batch tracker
 
+Current2026-12-08 R3.2 closeout: local file/Office recovery and browser interaction
+verification are delivered in [implementation170](../40-implementation/170-cloud-file-workspace-r32.md#7-交互恢复收尾与生产暂缓).
+CI48049502954 is archived; current changes retain all gates. Owner deferred
+production configuration; real Office/conversion stay pending, remaining3/8.
+
 Current2026-12-08 R3.2 plan: [490 A-H/J32-01..36](490-cloud-file-workspace-r32-plan.md)
 and [design150](../30-design/150-cloud-file-workspace-r32.md) are delivered.
 R3.2 A-H implementation is approved; local acceptance, event/failure hardening
