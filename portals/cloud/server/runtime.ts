@@ -119,16 +119,19 @@ function createRuntime(){
   const reference=args[1];
   // Only a protected reference is indexed. Tokens remain in the existing vault;
   // the PG dispatch/lease remains the authority for every save operation.
-  await wake(reference);
+  if(args[4]==='edit')await wake(reference);
   return office.create(...args);
- },async resume(...args:Parameters<typeof office.resume>){const result=await office.resume(...args);await wake(args[2]);return result;}}:null,
+ },async resume(...args:Parameters<typeof office.resume>){const result=await office.resume(...args);if(result.mode==='edit')await wake(args[2]);return result;}}:null,
  async officeWork(owner:string,cursor='0'){
   if(!office)return {cursor:'0',processed:0};const [next,keys]=await redis.sscan(wakeKey,cursor,'COUNT',32);let processed=0;
   for(const key of keys){const saved=await vault.read<{reference:string}>('office-wake',key);if(!saved){await redis.srem(wakeKey,key);continue;}
-   try{await office.sweep(saved.reference);await office.tick(saved.reference,owner);processed++;}
+   try{const pending=await office.sweep(saved.reference),worked=await office.tick(saved.reference,owner);processed++;
+    if(!pending&&!worked){await redis.srem(wakeKey,key);await vault.remove('office-wake',key);}
+   }
    catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){
-    // Keep the encrypted task reference for user restoration. No background
-    // service identity or copied refresh token may replace the original user.
+    // PG retains the task and original subject for explicit user restoration.
+    // A stale wake index must not rotate credentials after work has ended.
+    await redis.srem(wakeKey,key);await vault.remove('office-wake',key);
    }else throw error;}
   }return {cursor:next,processed};
  }};

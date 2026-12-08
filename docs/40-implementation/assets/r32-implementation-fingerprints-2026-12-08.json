@@ -12,7 +12,7 @@
     },
     {
       "path": "agent-server/src/documents/office.ts",
-      "normalizedLfSha256": "1cdbb2b334feb13d4559307ef5c6385706138dded450a6c8d172162260aaab36"
+      "normalizedLfSha256": "2656187c3e8f164b675db95895459b66e29a2ac847cfc6462dafcb33edb621f9"
     },
     {
       "path": "agent-server/src/capabilities/office.ts",
@@ -41,6 +41,14 @@
     {
       "path": "portals/cloud/ui/documents/workspace.tsx",
       "normalizedLfSha256": "06c5d728440f12ff7eec3a786406d9238c083e8ee09308baeb72bee044bdf95f"
+    },
+    {
+      "path": "portals/cloud/server/runtime.ts",
+      "normalizedLfSha256": "c40db70e5dca139ca2a8bae50cfc916b2d6c15f1e2a95933211eeb2430c68395"
+    },
+    {
+      "path": "agent-server/src/documents/sql.ts",
+      "normalizedLfSha256": "f8e29b178a9e6d17503f1be979cd77998ce9a4e51a2992b180ae2b57d82df805"
     }
   ]
 }

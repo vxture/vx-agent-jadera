@@ -42,7 +42,9 @@ export function createOfficeWorkspace(options:{persistence:PersistencePort;files
   async sweep(ref:string){
    const a=await options.authority(ref),pending=await tx(a.scope,false,t=>rows(t,'docPendingSessions'));
    for(const row of pending)await api.collect(a.scope,String(row.id));
-   return pending.length;
+   // A closed editor may still have a delayed R2 poll Run to settle. Keep its
+   // wake reference until that durable work completes, including future retries.
+   return pending.length+Number((await tx(a.scope,false,t=>first(t,'docPendingOfficeRuns')))?.count??0);
   },
   async resume(s:Scope,sid:string,ref:string){
    const row=await session(s,sid),saved=await secret(sid),a=await options.authority(ref);
@@ -172,7 +174,10 @@ export function createOfficeWorkspace(options:{persistence:PersistencePort;files
     options.observeFailure?.(e instanceof CloudError?e.code:'UNEXPECTED_OFFICE_FAILURE');
     if(e instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_MISMATCH'].includes(e.code))return {kind:'authorization_required',code:'OFFICE_AUTH_REQUIRED'};
     if(e instanceof CloudError&&['CAPABILITY_TRANSPORT','OBJECT_FAILED','PERSISTENCE_FAILED','EXECUTION_LEASE_LOST'].includes(e.code))return {kind:'deferred',code:'OFFICE_SAVE_RETRY',retryAfterMs:1000};
-    if(request.spec.kind==='office_collect')await tx(s,true,t=>rows(t,'docOperationFailure',[String(request.spec.input.operationId),e instanceof CloudError?e.code:'INTERNAL_ERROR']));
+    if(request.spec.kind==='office_collect')await tx(s,true,async t=>{
+     await rows(t,'docOperationFailure',[String(request.spec.input.operationId),e instanceof CloudError?e.code:'INTERNAL_ERROR']);
+     await rows(t,'docSessionFinish',[String(request.spec.input.sessionId),'failed']);
+    });
     return {kind:'known_failed',code:'OFFICE_SAVE_FAILED'};
    }};
    const provider:Provider={querySupported:true,execute,query:(r,sg,p)=>execute(r,p??(async()=>{}),sg)};
