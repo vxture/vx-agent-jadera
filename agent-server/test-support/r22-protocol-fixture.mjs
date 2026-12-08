@@ -5,8 +5,8 @@ export const outputSchema={type:'object',properties:{verified:{type:'boolean'},a
 export const tool={name:'check_text',capabilityId:'fixture.text',version:'1.0.0',operation:'inspect',inputSchema,outputSchema,description:'Inspect synthetic text without effects'};
 export async function protocolFixture(binding){
  let pair=generateKeyPairSync('rsa',{modulusLength:2048}),kid=randomUUID();
- const flags={valid:true,nextCheck:Math.floor(Date.now()/1000)+60,incomplete:false,noUsage:false,tool:false,malformed:false,drop:false,slow:false,runosError:false,wrongVersion:false};
- const counts={atlas:0,runos:0,resolve:0,tokens:0},requests=[];
+ const flags={valid:true,nextCheck:Math.floor(Date.now()/1000)+60,sessionStatus:200,entitlement:{workspace_id:binding.workspaceId,product:'bidproposal',status:'active',tier:'starter',bundled:false},incomplete:false,noUsage:false,tool:false,malformed:false,drop:false,slow:false,runosError:false,wrongVersion:false};
+ const counts={atlas:0,runos:0,resolve:0,tokens:0,sessions:0,entitlements:0,outcomes:0},requests=[];
  let origin;
  const jwt=(claims={},aud='bidproposal',header={})=>{
   const h=Buffer.from(JSON.stringify({alg:'RS256',kid,...header})).toString('base64url');
@@ -18,7 +18,8 @@ export async function protocolFixture(binding){
   let raw='';for await(const c of req)raw+=c;
   const json=(value,status=200)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(value));};
   if(req.url==='/jwks')return json({keys:[{...pair.publicKey.export({format:'jwk'}),kid,use:'sig',alg:'RS256'}]});
-  if(req.url==='/oidc/session/status'){const x=JSON.parse(raw);if(Object.keys(x).sort((a,b)=>a.localeCompare(b,'en')).join()!=='active,sid'||x.active!==false){return json({},400);}return json(flags.valid?{valid:true,next_check_at:flags.nextCheck}:{valid:false});}
+  if(req.url==='/oidc/session/status'){counts.sessions++;const x=JSON.parse(raw);if(Object.keys(x).sort((a,b)=>a.localeCompare(b,'en')).join()!=='active,sid'||x.active!==false){return json({},400);}return json(flags.valid?{valid:true,next_check_at:flags.nextCheck}:{valid:false},flags.sessionStatus);}
+  if(req.url?.startsWith('/platform/entitlements?')){counts.entitlements++;requests.push({path:req.url});return json(flags.entitlement);}
   if(req.url==='/oidc/token'){
    counts.tokens++;const f=new URLSearchParams(raw);
    if(f.get('grant_type')==='refresh_token')return json({access_token:jwt(),refresh_token:randomUUID(),expires_in:3600});
@@ -49,6 +50,7 @@ export async function protocolFixture(binding){
     counts.runos++;if(flags.runosError)return wrap({isError:true,structuredContent:{code:'RATE_LIMITED',message:'synthetic refusal',retryable:true}});
     return wrap({structuredContent:{verified:true,answer:'checked',_meta:{vxture:{call_id:randomUUID(),version_resolved:flags.wrongVersion?'2.0.0':tool.version}}}});
    }
+   if(name==='runos_report_outcome'){counts.outcomes++;return wrap({structuredContent:{recorded:true}});}
    return wrap({structuredContent:{capabilities:[]}});
   }
   json({},404);

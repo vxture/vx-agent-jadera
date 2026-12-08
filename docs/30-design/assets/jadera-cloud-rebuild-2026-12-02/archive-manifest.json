@@ -6,7 +6,7 @@
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
-  "localHtmlLinksVerified": 1522,
+  "localHtmlLinksVerified": 1524,
   "files": [
     {
       "path": "cloud-ai-execution-2026-12-06.sources.json",
@@ -30,8 +30,8 @@
     },
     {
       "path": "design/acceptance-r22.html",
-      "bytes": 25124,
-      "sha256": "a18810648ccc1742cb982449bd12b67866952ea39a67cee52329fe52a5efad52"
+      "bytes": 27298,
+      "sha256": "7922545bca804e824c70a7792066fc5a70a9c69bec95ef412723e75694d328fd"
     },
     {
       "path": "design/ai-collaboration.html",
@@ -50,8 +50,8 @@
     },
     {
       "path": "design/ai.html",
-      "bytes": 12392,
-      "sha256": "403fc2f86ac4bb7a550f66b1dc37ae09ccc1ee966f7512647af67498605a1921"
+      "bytes": 12412,
+      "sha256": "fb708bebf90f9c1e69b935f3e183569b9a3c645dffc2b0815354fee2917c6abd"
     },
     {
       "path": "design/business.html",
@@ -100,8 +100,8 @@
     },
     {
       "path": "design/execution-acceptance-r21.html",
-      "bytes": 22724,
-      "sha256": "fd277d8c34e0ed983db541443219ecc2c666c45de86b3674ab3e2f432dcc587d"
+      "bytes": 22744,
+      "sha256": "8d14712229fc9bc11a58313e051cf988aeb90d8dcba9deb41f6a400ebcb71180"
     },
     {
       "path": "design/execution-r21.html",
@@ -130,13 +130,13 @@
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 14509,
-      "sha256": "2b4fb17014244dd9b03497d950988ba66d63e38d5c166acb756a9a578bd04bae"
+      "bytes": 14529,
+      "sha256": "a763477445f89fcf9ef4073bbc0af912893ce59402265ba99ac8d7c80e91deeb"
     },
     {
       "path": "design/index.html",
-      "bytes": 11757,
-      "sha256": "ae5b8d1b520998cb4cb61aa2315a32d3ffb5c875007f034478c91fdc23850458"
+      "bytes": 11777,
+      "sha256": "ddf54b8b63283d3b8552b9d90255e0824b245bf6be6467c9d4feaf620f9381fc"
     },
     {
       "path": "design/migration.html",
@@ -350,8 +350,8 @@
     },
     {
       "path": "r22-acceptance-2026-12-08.json",
-      "bytes": 8067,
-      "sha256": "756389b074f5dd82d261ab753b0e5a74e7160ac32e94a57dc3a11a24f3b7a810"
+      "bytes": 8346,
+      "sha256": "13cb110f986a2cdba012072ea2d9274d23c36b635c8185584c02c979e96cfc05"
     },
     {
       "path": "r22-ci-verification-2026-12-08.json",
@@ -359,14 +359,19 @@
       "sha256": "87acc5e7195b5d9fa5a390c7d32a47e67eace71dd1d652a7f49ebd534ae46a1f"
     },
     {
+      "path": "r22-continuation-2026-12-08.json",
+      "bytes": 2946,
+      "sha256": "09ae150133937d0381dde36ba318f79f4272864be13aea959ce19efe0b1ed310"
+    },
+    {
       "path": "r22-delivery-verification-2026-12-08.json",
-      "bytes": 6295,
-      "sha256": "04c22b5fedd328d4239142fd4fffdc46917572bc18882885f7431dcc25e2afe4"
+      "bytes": 6380,
+      "sha256": "b621097db5fded0a7a763abcd1eee381cb613d57ec9e58d98954450c93469421"
     },
     {
       "path": "r22-integration-2026-12-08.json",
-      "bytes": 2017,
-      "sha256": "7de55d8d818c61f4db37e35ad6c280b923c254ca1da92474dfd2b3a8a14a913e"
+      "bytes": 2450,
+      "sha256": "13f8e8211ac143dab44822c067bf6db382210e32a3e6706fa55829682ac7b58b"
     },
     {
       "path": "r22-linux-acceptance-2026-12-08.json",

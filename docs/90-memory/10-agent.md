@@ -1,3 +1,11 @@
+CURRENT2026-12-08 R2.2 CONTINUATION: owner requests continued implementation.
+C2 scope/bundled-only/session failure and optional Runos feedback isolation fixed;
+75 unit and17 realPG/HTTP integration cases passed locally. Feedback follows
+durable business outbox acknowledgement and never reports pure-model work.
+Read delivery150 section9 and continuation evidence. No added paid/live calls.
+Current PR CI/user acceptance tracked separately; skills145 and real-user revoke
+remain open. Earlier accepted implementation/CI evidence below is historical.
+
 CURRENT2026-12-08 R2.2 IMPLEMENTATION: owner approved A-H and then prod synthetic
 acceptance, prioritizing MVP. Read delivery150. Independent platform/Atlas/Runos
 code and PG0007/51-table model implemented. Real two-model/one-MarkItDown chain

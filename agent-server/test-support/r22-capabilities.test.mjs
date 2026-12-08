@@ -22,6 +22,7 @@ import {createFileService} from '../dist/files/service.js';
 import {createExecutionArtifactStore} from '../dist/execution/artifacts.js';
 import {createExecutionRepository} from '../dist/execution/repository.js';
 import {createExecutionWorker} from '../dist/execution/worker.js';
+import {createIntegration} from '../dist/integration.js';
 import {delegateGoal,bindGoalBudget} from '../dist/execution/delegation.js';
 import {startOssFixture} from './oss-fixture.mjs';
 import {readModel,readDdlPlan,repositoryRoot} from '../scripts/data-model.mjs';
@@ -43,11 +44,13 @@ test('R2.2 actual PG + HTTP + inherited execution integration',{timeout:180000},
   const sourceValue={text:'synthetic source file'},sourceId=await store.save(issued,randomUUID(),sourceValue);
   const budget={calls:3,input:16000,output:1024};
   const ledger=createCallLedger(f.persistence,getScope,store,budget,hooks);
-  const p=createCapabilityProvider(getScope,ledger,{atlas:createAtlas(http),runos:createRunos(http),token:async(aud,scope,signal)=>(await mint(aud,{scope,mode:'obo',subjectToken:wire.jwt()},signal)).value},
-   {endpointCode:'chat/default',version:'atlas854e3fd9',maxTokens:512,maxRounds:2,outputSchema,tools:[tool],purpose:'acceptance'},
-   async(_request,scope)=>[{role:'system',content:'Use the provided read-only tool and return the strict JSON result.'},{role:'user',content:String((await store.load(scope,sourceId,digest(sourceValue))).text)}],async()=>{});
+  const services={atlas:createAtlas(http),runos:createRunos(http),token:async(aud,scope,signal)=>(await mint(aud,{scope,mode:'obo',subjectToken:wire.jwt()},signal)).value};
+  const binding={endpointCode:'chat/default',version:'atlas854e3fd9',maxTokens:512,maxRounds:2,outputSchema,tools:[tool],purpose:'acceptance'};
+  const context=async(_request,scope)=>[{role:'system',content:'Use the provided read-only tool and return the strict JSON result.'},{role:'user',content:String((await store.load(scope,sourceId,digest(sourceValue))).text)}];
+  const p=createCapabilityProvider(getScope,ledger,services,binding,context,async()=>{});
+  const integration=(overrides={})=>createIntegration({persistence:f.persistence,artifacts:store,getScope,services,binding,registry:{synthetic:{version:'1',validatorVersion:'1',verify:v=>v.verified===true}},budget,context,authorizeTool:async()=>{},...overrides});
   const worker=()=>createExecutionWorker(f.persistence,p,{synthetic:{version:'1',validatorVersion:'1',verify:v=>v.verified===true}},undefined,{},store);
-  return {...f,scope:issued,getScope,wire,store,p,worker,budget,sourceId,sourceHash:digest(sourceValue),start:async()=>{const r=await f.repository.control(issued,command('start',f.plan));await bindGoalBudget(f.persistence,issued,r.runId,budget);return f.repository.read(issued,r.runId);}};
+  return {...f,scope:issued,getScope,wire,store,p,worker,budget,services,integration,sourceId,sourceHash:digest(sourceValue),start:async()=>{const r=await f.repository.control(issued,command('start',f.plan));await bindGoalBudget(f.persistence,issued,r.runId,budget);return f.repository.read(issued,r.runId);}};
  }
  await run('AC04','real issued scope retains tenant boundaries for the new Call table',async()=>{
   const f=await fixture();const started=await f.start();await f.worker().tick(f.scope,'ac04');
@@ -170,7 +173,35 @@ test('R2.2 actual PG + HTTP + inherited execution integration',{timeout:180000},
   assert.equal(auth.resources.maxUnits,20);assert.equal(auth.resources.delegation.offline,true);assert(auth.expires_at.getTime()>f.scope.expiresAtMs);
   await assert.rejects(delegateGoal(f.persistence,f.scope,started.runId,{serviceActor:'other',credentialRef:'vault:unknown',expiresAtMs:Date.now()+10000,callBudget:f.budget},async()=>false));
  });
- assert.equal(cases.length,14,'All R2.2 integration cases must pass before evidence is complete');
+ await run('AC27/28-outcome','optional Runos feedback follows durable event acknowledgement and cannot replay business delivery',async()=>{
+  const f=await fixture();f.wire.flags.tool=true;let reports=0,acknowledgedBeforeReport=false;const observations=[],events=[];
+  const integration=f.integration({services:{...f.services,async runos(name,...args){
+   if(name!=='runos_report_outcome')return f.services.runos(name,...args);
+   reports++;
+   const sent=(await env.admin.query("SELECT count(*)::int n FROM execution.outbox_entries o JOIN execution.execution_events e ON e.id=o.event_id WHERE o.run_id=$1 AND o.status='sent' AND e.safe_payload->>'state'='succeeded'",[started.runId])).rows[0].n;
+   acknowledgedBeforeReport=sent>0;throw Error('synthetic private provider error');
+  }},observeOutcome:report=>{observations.push(report);throw Error('observer failure must not replay delivery');}});
+  const started=await integration.control(command('start',f.plan));await integration.tick('ac27_integrated');assert.equal((await integration.read(started.runId)).state,'succeeded');
+  while(await integration.publish('ac27_publish',async event=>events.push(event),true)){}
+  assert.equal(reports,1);assert(acknowledgedBeforeReport,'business event is acknowledged before feedback');assert.equal(observations.length,1);assert.equal(observations[0].state,'unconfirmed');
+  assert(!JSON.stringify(observations).includes('private provider error'));assert.equal(new Set(events.map(e=>e.sourceSequence)).size,events.length);
+  assert.equal((await env.admin.query("SELECT count(*)::int n FROM execution.outbox_entries WHERE run_id=$1 AND status<>'sent'",[started.runId])).rows[0].n,0);
+  assert.equal(await integration.publish('ac27_publish',async()=>{throw Error('no replay');},true),false);
+ });
+ await run('AC27-outcome-model-only','pure model completion never reports a Runos tool outcome',async()=>{
+  const f=await fixture(),integration=f.integration(),started=await integration.control(command('start',f.plan));
+  await integration.tick('ac27_model_only');assert.equal((await integration.read(started.runId)).state,'succeeded');
+  while(await integration.publish('ac27_model_publish',async()=>{},true)){}
+  assert.equal(f.wire.counts.outcomes,0);
+ });
+ await run('AC27-outcome-reported','successful feedback observes the completed tool without replaying its invocation',async()=>{
+  const f=await fixture(),observations=[];f.wire.flags.tool=true;
+  const integration=f.integration({observeOutcome:report=>observations.push(report)}),started=await integration.control(command('start',f.plan));
+  await integration.tick('ac27_outcome_success');while(await integration.publish('ac27_success_publish',async()=>{},true)){}
+  assert.equal(observations.length,1);assert.equal(observations[0].state,'reported');assert.equal(observations[0].runId,started.runId);
+  assert.equal(f.wire.counts.outcomes,1);assert.equal(f.wire.counts.runos,1);assert.equal(f.wire.counts.atlas,2);
+ });
+ assert.equal(cases.length,17,'All R2.2 integration cases must pass before evidence is complete');
  const output={schema:'jadera-r22-integration-acceptance/1',date:new Date().toISOString(),status:'passed',cases,postgres:env.cluster.binaryVersion,paidCalls:0,productionChanges:0,realServices:false};
  fs.mkdirSync(path.join(repositoryRoot,'out/r22-evidence'),{recursive:true});fs.writeFileSync(path.join(repositoryRoot,'out/r22-evidence/integration-results.json'),JSON.stringify(output,null,2)+'\n');
 });

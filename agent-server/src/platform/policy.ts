@@ -9,12 +9,15 @@ export function createSessionPolicy(http:HttpPort,client:{id:string;secret:strin
   return {async evaluate(claims){
     if(typeof claims.sid!=="string")throw new CloudError("SCOPE_INVALID");
     const response=await http.send("/oidc/session/status",{method:"POST",headers:{authorization:"Basic "+Buffer.from(encodeURIComponent(client.id)+":"+encodeURIComponent(client.secret)).toString("base64"),"content-type":"application/json"},body:JSON.stringify({sid:claims.sid,active:false})});
-    if(response.status!==200)throw new CloudError("AUTH_EXPIRED");
-    const current=await readJson(response),context=await readCurrent(claims);
+    if(response.status!==200)throw new CloudError("DEPENDENCY_UNAVAILABLE","identity");
+    const current=await readJson(response);
     // Platform Redis/session-status contract uses Unix seconds, JWT does too.
     const rawCheck=current.next_check_at;
     const check=Number(rawCheck)*1000;
-    if(current.valid!==true||!Number.isSafeInteger(rawCheck)||!Number.isSafeInteger(check)||check<=Date.now()||!context.memberActive||!context.accountActive||context.validUntil<=Date.now()
+    if(current.valid===false)throw new CloudError("FORBIDDEN");
+    if(current.valid!==true||!Number.isSafeInteger(rawCheck)||!Number.isSafeInteger(check)||check<=Date.now())throw new CloudError("CAPABILITY_PROTOCOL");
+    const context=await readCurrent(claims);
+    if(context.memberActive!==true||context.accountActive!==true||!Number.isSafeInteger(context.validUntil)||context.validUntil<=Date.now()
       ||claims.active_workspace!==context.workspaceId||(claims.active_org??null)!==(context.orgId??null))throw new CloudError("FORBIDDEN");
     const {memberActive:_member,accountActive:_account,validUntil,actions,...binding}=context;
     const result:Omit<IdentityGrant,"actor"|"mode">={...binding,allowedActions:[...actions],expiresAtMs:Math.min(Number(claims.exp)*1000,check,validUntil)};
@@ -26,7 +29,9 @@ export async function readEntitlement(http:HttpPort,token:string,workspaceId:str
   const response=await http.send("/platform/entitlements?workspace_id="+encodeURIComponent(workspaceId)+"&product="+encodeURIComponent(productCode),{headers:{authorization:"Bearer "+token,accept:"application/json"}});
   if(response.status!==200)throw new CloudError("FORBIDDEN");
   const body=await readJson(response);
-  if(!["active","trialing"].includes(String(body.status))&&body.bundled!==true)throw new CloudError("FORBIDDEN");
-  if(typeof body.tier!=="string")throw new CloudError("FORBIDDEN");
+  if(body.workspace_id!==workspaceId||body.product!==productCode)throw new CloudError("SCOPE_MISMATCH");
+  if(typeof body.bundled!=="boolean"||(body.tier!==null&&(typeof body.tier!=="string"||!body.tier))
+    ||(body.status!==null&&typeof body.status!=="string"))throw new CloudError("CAPABILITY_PROTOCOL");
+  if(body.status!=="active"&&body.status!=="trialing"&&body.bundled!==true)throw new CloudError("FORBIDDEN");
   return Object.freeze(object(body));
 }

@@ -2,12 +2,12 @@
   "schema": "jadera-r22-delivery/1",
   "date": "2026-12-08",
   "authorization": "owner approved R2.2 A-H, then prod synthetic acceptance and MVP priority",
-  "state": "implementation, local/real capability acceptance and implementation-head remote CI passed; owner acceptance pending",
-  "unitTests": 73,
+  "state": "R2.2 continued local validation passed; prior archived implementation CI passed; current PR checks and owner acceptance tracked separately",
+  "unitTests": 75,
   "dataGroups": 30,
   "fileGroups": 24,
   "executionGroups": 30,
-  "newIntegrationGroups": 14,
+  "newIntegrationGroups": 17,
   "realModelCalls": 2,
   "realToolInvokes": 1,
   "commercialProductCode": "bidproposal",
@@ -83,7 +83,7 @@
     },
     {
       "path": "agent-server/src/integration.ts",
-      "normalizedSha256": "de78c716e5ee08a03e9d9c7e02f62d2d79f0683e7bdc1604d78117d9597d6642"
+      "normalizedSha256": "b9d298ed485874b95b895684117f5fae201954bcd9ec854043d27093d5c138c9"
     },
     {
       "path": "agent-server/src/lifecycle.ts",
@@ -127,7 +127,7 @@
     },
     {
       "path": "agent-server/src/platform/policy.ts",
-      "normalizedSha256": "bedca00430f6029174f4502294473545ab6542dac60f7bd23a25c675b8a7bdb4"
+      "normalizedSha256": "0190e5b2ebed3e9b03c758b7251ab2a07dbef7665a4ea28f1724b2c1e12a135d"
     },
     {
       "path": "agent-server/src/ports.ts",
@@ -151,10 +151,11 @@
   "htmlVerification": {
     "status": "passed",
     "htmlPages": 33,
-    "localLinksVerified": 1522,
-    "changedMarkdownLinksVerified": 107,
+    "localLinksVerified": 1524,
+    "changedMarkdownLinksVerified": 118,
     "sourceFingerprints": 30,
     "originalArchitectureUnchanged": true
   },
-  "browserDesignVerification": "3 pages; 1440/614 px; real light/dark toggle; HTTP evidence links passed"
+  "browserDesignVerification": "3 pages; 1440/614 px; real light/dark toggle; HTTP evidence links passed",
+  "continuationEvidence": "r22-continuation-2026-12-08.json"
 }

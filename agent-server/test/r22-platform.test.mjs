@@ -4,7 +4,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {createHttpPort} from '../dist/platform/http.js';
 import {createJwtVerifier} from '../dist/platform/jwt.js';
 import {createPlatformIdentity,createTokenExchange,createServiceIdentity,createUserRenewal} from '../dist/platform/identity.js';
-import {createSessionPolicy} from '../dist/platform/policy.js';
+import {createSessionPolicy,readEntitlement} from '../dist/platform/policy.js';
 import {authorizeScope} from '../dist/scope.js';
 import {createAtlas,readAtlas} from '../dist/capabilities/atlas.js';
 import {createRunos,verifySkill} from '../dist/capabilities/runos.js';
@@ -32,6 +32,28 @@ test('AC03/05 actual session policy rejects stale sessions, removed membership a
  f.flags.valid=false;await assert.rejects(auth());f.flags.valid=true;
  f.context.memberActive=false;await assert.rejects(auth());f.context.memberActive=true;
  f.context.validUntil=0;await assert.rejects(auth());
+});
+
+test('AC05 C2 binds the response to its workspace/product and accepts bundled-only coverage',async t=>{
+ const f=await fixture(t),read=()=>readEntitlement(f.http,'synthetic',binding.workspaceId,'bidproposal');
+ assert.equal((await read()).tier,'starter');
+ f.flags.entitlement={...f.flags.entitlement,workspace_id:randomUUID()};await assert.rejects(read(),e=>e.code==='SCOPE_MISMATCH');
+ f.flags.entitlement={...f.flags.entitlement,workspace_id:binding.workspaceId,product:'other'};await assert.rejects(read(),e=>e.code==='SCOPE_MISMATCH');
+ f.flags.entitlement={workspace_id:binding.workspaceId,product:'bidproposal',status:null,tier:null,bundled:true};assert.equal((await read()).bundled,true);
+ f.flags.entitlement={...f.flags.entitlement,bundled:false};await assert.rejects(read(),e=>e.code==='FORBIDDEN');
+ f.flags.entitlement={...f.flags.entitlement,bundled:'true'};await assert.rejects(read(),e=>e.code==='CAPABILITY_PROTOCOL');
+ f.flags.entitlement={...f.flags.entitlement,bundled:true,tier:undefined};await assert.rejects(read(),e=>e.code==='CAPABILITY_PROTOCOL');
+});
+
+test('AC05 central rejection/unavailability short-circuits current entitlements without fallback',async t=>{
+ const f=await fixture(t);let reads=0;
+ const policy=createSessionPolicy(f.http,{id:'bidproposal',secret:f.secret},async()=>{reads++;return f.context;});
+ const identity=createPlatformIdentity(f.verify,'bidproposal',policy),auth=()=>authorizeScope(identity,{value:f.jwt()},{workspaceId:binding.workspaceId,productId:binding.productId,action:'execution.work'});
+ await auth();assert.equal(reads,1);
+ f.flags.valid=false;await assert.rejects(auth(),e=>e.code==='FORBIDDEN');assert.equal(reads,1);
+ f.flags.valid=true;f.flags.sessionStatus=503;await assert.rejects(auth(),e=>e.code==='DEPENDENCY_UNAVAILABLE');assert.equal(reads,1);
+ f.flags.sessionStatus=200;f.context.accountActive=false;await assert.rejects(auth(),e=>e.code==='FORBIDDEN');
+ f.context.accountActive='true';await assert.rejects(auth(),e=>e.code==='FORBIDDEN');
 });
 test('AC07/10 audience-bound ticket exchange verifies signed tenant context without service fallback',async t=>{
  const f=await fixture(t),mint=createTokenExchange(f.http,{clientId:'bidproposal',clientSecret:f.secret,productCode:'bidproposal'},f.verify);

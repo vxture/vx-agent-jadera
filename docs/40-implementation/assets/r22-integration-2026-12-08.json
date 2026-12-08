@@ -1,6 +1,6 @@
 {
   "schema": "jadera-r22-integration-acceptance/1",
-  "date": "2026-12-08T03:32:58.877Z",
+  "date": "2026-12-08T04:25:00.828Z",
   "status": "passed",
   "cases": [
     {
@@ -58,6 +58,18 @@
     {
       "id": "AC09",
       "title": "explicit offline preauthorization appends lineage and keeps Goal maxUnits"
+    },
+    {
+      "id": "AC27/28-outcome",
+      "title": "optional Runos feedback follows durable event acknowledgement and cannot replay business delivery"
+    },
+    {
+      "id": "AC27-outcome-model-only",
+      "title": "pure model completion never reports a Runos tool outcome"
+    },
+    {
+      "id": "AC27-outcome-reported",
+      "title": "successful feedback observes the completed tool without replaying its invocation"
     }
   ],
   "postgres": "postgres (PostgreSQL) 16.11",

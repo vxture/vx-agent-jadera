@@ -92,3 +92,13 @@ MVP下一条完整业务路径是R3.1项目/版本/依据 → R3.2文件工作�
 本地最终全量verify:database已通过73单元、DB30/F24/EX30和14项R2.2联合用例；Linux再次独立复验。多页档案33页、1,522条HTML本地链接及锚点通过；当前修改的Markdown链接107条通过。3个R2.2页面均以1440px/614px实际切换深浅主题验证，无页面横向溢出，证据下载HTTP200；原第一份架构报告摘要不变。
 
 上述CI固定到实际实现头部，随后设计/证据归档提交的最终头部仍须检查PR97，不能把前一个头部的通过算给后一个。交付备份使用独立新目录保存Git全refs bundle（verify通过）、源码/设计ZIP、安全证据和SHA256清单，不覆盖前序备份。当前未合并、打tag或发布；R2.1/R2.2用户验收、外部技能信任及生产业务MVP切换保持独立状态。
+
+## 9. R2.2续进：权益边界与反馈隔离
+
+用户继续推进本批后，复查正式平台C2契约与Runos consumption contract第7节，修正两个已复现缺口。平台依据为本地2dd0fc0的shared entitlement.types及platform-entitlements.router；bundled-only合法响应可以status=null、tier=null、bundled=true，不能因tier为空误拒绝，也不能接受其他workspace/product的响应。会话valid=false先拒绝，不继续读取权益；平台503归为依赖不可用，不能误写成用户已退出，更不能回退旧授权；成员/账号状态须明确为boolean true。
+
+原可选report_outcome在业务send与outbox确认之间执行。其失败会留下sending事件，租约到期后再次投递业务事件；纯模型Step也会误报Runos结果。现先完成原publishOne的持久确认，再对实际有成功Runos调用回执的已完成Step尽力反馈。失败或观察器异常不撤销确认、不重放工具；observeOutcome只提供run/step、reported或unconfirmed及固定安全错误代码，不含token、思考或供应商原文。这是诊断观察端口，不是新的业务状态权威；没有新表、调度器或计量上报。
+
+现75项单元测试通过，17项R2.2真实PG/HTTP联合用例通过（含3个反馈用例）；新增C2绑定/bundled-only/会话失败反例先在旧实现失败后通过。新增用例核对反馈前outbox已sent、失败后无待发送事件、每个事件序号仅交付一次、纯模型反馈0次、成功工具invoke仍1次。前序DB/F/EX回归交由当前PR全量CI再验。原第8节73单元/14联合及CI仍是先前实现的历史记录，不替代本次提交检查。
+
+本轮付费推理0次、真实工具调用0次、生产写入0；复用前轮真实2模型/1工具回执。AC05的协议反例更充分，但真实用户停用/移除成员演练仍未执行；AC19对应Runos#145仍OPEN，无外部技能可信装载。当前[续进证据](assets/r22-continuation-2026-12-08.json)区分本地通过、远端CI待验和用户验收待确认。
