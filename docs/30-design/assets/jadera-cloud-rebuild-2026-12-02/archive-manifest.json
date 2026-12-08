@@ -2,7 +2,7 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R1 accepted; R2 development/finalCI passed; R3.1 planning complete, implementation unapproved; owner acceptance at launch",
+  "status": "R3.1 A-H locally implemented and verified; CI/archive closure in progress; no production cutover",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
@@ -35,8 +35,8 @@
     },
     {
       "path": "design/acceptance-r31.html",
-      "bytes": 19565,
-      "sha256": "0cf3e5a8f47f4c1d96109a9c06d3561306bd1b3b99bcea131f9d252dd8dd527e"
+      "bytes": 20509,
+      "sha256": "f343154e3d53938506e8ef303824d712baef1d21ae961f0b14655ed329644ac5"
     },
     {
       "path": "design/ai-collaboration.html",
@@ -135,8 +135,8 @@
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 9979,
-      "sha256": "0d1da6b7e6090795bcd3e93ca98a3a637ed9269f61094990800bb9798adcd834"
+      "bytes": 10923,
+      "sha256": "ee3e493e0fc38a8d6c4fcfce692a9062b5a3eb1243f34c9404bcb5c5f5000f91"
     },
     {
       "path": "design/index.html",
@@ -160,8 +160,8 @@
     },
     {
       "path": "design/projects-r31.html",
-      "bytes": 20231,
-      "sha256": "aa4f79bb11daca3972e2ebd1e54de31e0f1069ad60f8872d1a4b4cf438153014"
+      "bytes": 21175,
+      "sha256": "194a5b80e13378ccf50fef12e63d933759b9e2ffcf9b6a4a9c44f6f5359ef8bc"
     },
     {
       "path": "design/recovery-r21.html",
@@ -190,8 +190,8 @@
     },
     {
       "path": "design/sources-r31.html",
-      "bytes": 15652,
-      "sha256": "7f549c8b39c25fbec47d1ff4d44e46c6243a046b3e8354f6e91f0907d2649c3e"
+      "bytes": 16596,
+      "sha256": "920d349b92fb2dbc21993671bde1a63babf92a839db8d283d33630538659aabd"
     },
     {
       "path": "design/styles.css",
@@ -454,5 +454,6 @@
   "reportingRequirement": "every round: overall states, 3 remaining overall batches/9 sub-batches, retained validations, next gate",
   "latestPlanning": "docs/70-workplan/480-cloud-project-version-source-r31-plan.md",
   "currentPlanningBatch": "R3.1",
-  "ownerAcceptancePolicy": "consolidated at launch; agent executes per-batch development acceptance"
+  "ownerAcceptancePolicy": "consolidated at launch; agent executes per-batch development acceptance",
+  "updated": "2026-12-08"
 }

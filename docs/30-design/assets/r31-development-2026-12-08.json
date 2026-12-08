@@ -188,7 +188,7 @@
     },
     {
       "path": "portals/cloud/pnpm-lock.yaml",
-      "lfSha256": "7c863da7ed1358eff675978590e4c08c76c3246dd6a99a0c1317dc11d4be1bf2"
+      "lfSha256": "6c70c819a3c19233f4db3ae557deac6347c39ff274cd66b2d3c4e26db3a942bf"
     },
     {
       "path": "portals/cloud/server/runtime.ts",
@@ -198,5 +198,14 @@
       "path": "portals/cloud/server/vault.ts",
       "lfSha256": "2f6fd23dea99095d471a868451ff3cce6cd6139515abe9c4b132443269c547c5"
     }
-  ]
+  ],
+  "initialCi": {
+    "run": 48011376351,
+    "status": "failed",
+    "resolved": [
+      "PostCSS 8.4.31 indirect advisories: pin8.5.34",
+      "mutable design archive fingerprints refreshed; original architecture unchanged",
+      "CSS tokens use existing commercial product namespace; original DS test passed"
+    ]
+  }
 }
