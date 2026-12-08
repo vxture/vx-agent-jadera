@@ -1,0 +1,166 @@
+{
+  "schema": "jadera-r32-closeout-ledger/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "batchComplete": false,
+  "localDevelopmentComplete": true,
+  "caseCounts": {
+    "local_pass": 24,
+    "partial": 7,
+    "external_pending": 5
+  },
+  "backendRelatedTests": 236,
+  "verifiedCi": 48052842480,
+  "verifiedHead": "dee62f20592b7a4b77b702a79e8e61c00f42a245",
+  "runtimeAndTests": {
+    "validatedLocalHead": "78ca22e301043a7c5af4d4113cd6505dd6f00270",
+    "validatedRemoteHead": "dee62f20592b7a4b77b702a79e8e61c00f42a245",
+    "trackedPaths": 129,
+    "gitTreeEntriesSha256": "3475d83ca9ffe2ca805ed7895a94985692d3a4ce16084f17299fe408035ddbbc",
+    "paths": [
+      "agent-server",
+      "portals/cloud"
+    ]
+  },
+  "platformSource": "67a882812b3878017d63424ff24d9dcce1027635",
+  "platformOfficeContractChanged": false,
+  "ownerDecision": {
+    "productionConfiguration": "deferred",
+    "date": "2026-12-08",
+    "reconfirmationRequested": false
+  },
+  "dependencyGroups": [
+    {
+      "id": "office-enrollment",
+      "scope": "恢复既有office.vxture.com入口，并核实原bidproposal×stable登记/部署事实",
+      "state": "deferred_by_owner",
+      "gate": "用户解除2026-12-08生产配置暂缓；方案500具体范围与回退保持有效"
+    },
+    {
+      "id": "office-engine",
+      "scope": "真实ONLYOFFICE浏览、编辑、续租、保存、重开、断网/关页与加密文件",
+      "state": "requires_existing_service_integration",
+      "gate": "现有入口和原登记可用后，按方案500仅用合成文件执行"
+    },
+    {
+      "id": "identity-and-callback",
+      "scope": "真实撤权/席位/ACL/退出及平台原生回调签名",
+      "state": "requires_authorized_identity_acceptance",
+      "gate": "已有正式身份与服务可用；撤权变更另按既有AC05受控范围，产品不自签或降级service"
+    },
+    {
+      "id": "save-contract",
+      "scope": "64事件窗口/终态/截断/消费确认与临时saveUrl生命周期",
+      "state": "formal_platform_contract_gap",
+      "gate": "平台给出可核验契约和实际行为；本地保守拒绝策略保持，不猜成功终态"
+    },
+    {
+      "id": "conversion-contract",
+      "scope": "受控DOCX→PDF异步执行/查询/幂等/完整性与未知结果语义",
+      "state": "formal_platform_contract_gap",
+      "gate": "平台正式提供契约与授权；Jadera按现有R2/文件链实现并真实验收，不使用fleet key或LibreOffice替代"
+    }
+  ],
+  "remainingCases": [
+    {
+      "id": "J32-09",
+      "status": "partial",
+      "dependency": "office-engine",
+      "unverified": "真实引擎的加密Office行为",
+      "acceptanceEvidence": "正常/加密合成文件有明确结果；原字节下载保持"
+    },
+    {
+      "id": "J32-17",
+      "status": "external_pending",
+      "dependency": "office-engine",
+      "unverified": "原格式浏览、脚本与WebSocket/TLS",
+      "acceptanceEvidence": "DOCX/XLSX/PPTX真实打开，中文/布局可见并留证"
+    },
+    {
+      "id": "J32-18",
+      "status": "partial",
+      "dependency": "office-engine",
+      "unverified": "真实长编辑及租约续期",
+      "acceptanceEvidence": "越过旧5分钟入场期仍编辑；按服务时间续租，不复活过期租约"
+    },
+    {
+      "id": "J32-19",
+      "status": "partial",
+      "dependency": "identity-and-callback",
+      "unverified": "真实撤权、退出、席位/ACL变化",
+      "acceptanceEvidence": "原用户新抓取/续租被拒；503不伪注销，保留R2 AC05"
+    },
+    {
+      "id": "J32-21",
+      "status": "partial",
+      "dependency": "identity-and-callback",
+      "unverified": "真实原生签名回调",
+      "acceptanceEvidence": "有效回调收件，篡改/错误key/mode/跨会话拒绝，仍由平台验签"
+    },
+    {
+      "id": "J32-23",
+      "status": "partial",
+      "dependency": "save-contract",
+      "unverified": "真实saveUrl路径和保留期限",
+      "acceptanceEvidence": "取得正式允许路径/失效规则并实际有界取件，无任意域或重定向"
+    },
+    {
+      "id": "J32-24",
+      "status": "external_pending",
+      "dependency": "office-engine",
+      "unverified": "真实修改到新版本重开",
+      "acceptanceEvidence": "修改DOCX→事件→字节/hash→PG CAS→重新打开/下载内容一致，旧采用不变"
+    },
+    {
+      "id": "J32-26",
+      "status": "partial",
+      "dependency": "save-contract",
+      "unverified": "事件完整性、终态和消费确认",
+      "acceptanceEvidence": "正式核定64窗口/截断/序号或终态/重复与临时源生命周期，歧义不误提交"
+    },
+    {
+      "id": "J32-28",
+      "status": "partial",
+      "dependency": "office-engine",
+      "unverified": "真实引擎断网/关页恢复",
+      "acceptanceEvidence": "离开页面后有后台收件；恢复原用户后按既有事实继续，不用新身份接管"
+    },
+    {
+      "id": "J32-29",
+      "status": "external_pending",
+      "dependency": "conversion-contract",
+      "unverified": "正式DOCX→PDF原语",
+      "acceptanceEvidence": "受用户OBO/产品登记约束的真实转换，输入/输出hash、R2任务/回执齐全"
+    },
+    {
+      "id": "J32-30",
+      "status": "external_pending",
+      "dependency": "conversion-contract",
+      "unverified": "转换的失败与未知结果语义",
+      "acceptanceEvidence": "超时/重复/临时源失效可查询且不盲重发，输出继承Scope/ACL"
+    },
+    {
+      "id": "J32-35",
+      "status": "external_pending",
+      "dependency": "office-enrollment",
+      "unverified": "既有入口、原产品登记和部署事实",
+      "acceptanceEvidence": "记录真实平台版本/原产品×stable profile/revision/domain及真实引擎证据，保留原商业身份"
+    }
+  ],
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  },
+  "resumeOrder": [
+    "office-enrollment",
+    "office-engine",
+    "identity-and-callback",
+    "save-contract",
+    "conversion-contract"
+  ],
+  "rule": "F and J32-29/J32-35 must pass before declaring R3.2 complete; docs/fixtures/HTTP200 alone are insufficient"
+}

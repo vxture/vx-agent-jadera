@@ -1,7 +1,7 @@
 {
   "schema": "jadera-r32-development-acceptance/1",
   "date": "2026-12-08",
-  "status": "local_implementation_external_gates_open",
+  "status": "local_development_complete_external_acceptance_deferred",
   "schemaTables": 60,
   "schemaColumns": 922,
   "paidCalls": 0,
@@ -220,9 +220,9 @@
     },
     {
       "id": "J32-34",
-      "status": "partial",
+      "status": "local_pass",
       "requirement": "新独立锁审计/密钥扫描/命名空间/Sonar/五必需检查、Linux standalone真实Redis浏览器；不扩大扫描排除、不跳过失败项",
-      "evidence": "f5b5d4a完整CI48049502954/9检查与Linux standalone/真实Redis已长期归档；本次提交必须核对PR97当前head，不能沿用旧绿灯"
+      "evidence": "已核实dee62f2完整CI48052842480的9项检查全部通过，含Linux standalone/实际Redis/三组浏览器；源码与测试指纹见CI确证，后续交付文档修改不改变该代码事实"
     },
     {
       "id": "J32-35",
@@ -272,5 +272,6 @@
     "date": "2026-12-08"
   },
   "interactionEvidence": "docs/30-design/assets/r32-interaction-closeout-2026-12-08.json",
-  "verifiedCiEvidence": "docs/30-design/assets/r32-verified-ci-2026-12-08.json"
+  "verifiedCiEvidence": "docs/30-design/assets/r32-verified-ci-2026-12-08.json",
+  "closeoutLedger": "docs/30-design/assets/r32-closeout-ledger-2026-12-08.json"
 }

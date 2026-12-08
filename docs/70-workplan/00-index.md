@@ -2,7 +2,8 @@
 
 Current2026-12-08 R3.2 closeout: local file/Office recovery and browser interaction
 verification are delivered in [implementation170](../40-implementation/170-cloud-file-workspace-r32.md#7-交互恢复收尾与生产暂缓).
-CI48049502954 is archived; current changes retain all gates. Owner deferred
+CI48052842480 and all9 checks are archived; the runtime/test fingerprint is fixed.
+The36-case ledger has24 local passes,7 partial and5 external pending cases. Owner deferred
 production configuration; real Office/conversion stay pending, remaining3/8.
 
 Current2026-12-08 R3.2 plan: [490 A-H/J32-01..36](490-cloud-file-workspace-r32-plan.md)
@@ -18,7 +19,8 @@ acceptance. [R3.1 detailed plan480](480-cloud-project-version-source-r31-plan.md
 and [design140](../30-design/140-cloud-project-version-source-r31.md) are delivered
 with A-H implementation approval. Local acceptance passed; CI48015588673/Linux standalone/Sonar passed
 ([delivery160](../40-implementation/160-cloud-project-version-source-r31.md)).
-Cloud MVP remaining count is3 overall/8 sub-batches; next R3.2 planning.
+Cloud MVP remaining count is3 overall/8 sub-batches; R3.2 local development is
+complete, with real Office/conversion integration deferred. R3.3 is not started.
 Earlier checkpoints below preserve their original authorization/acceptance state.
 
 Reporting/roadmap2026-12-08: every round shows overall states and remaining count.
