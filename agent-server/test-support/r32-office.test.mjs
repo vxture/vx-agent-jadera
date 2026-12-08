@@ -78,7 +78,12 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
      if(m.kind==='read'||m.kind==='put'){const value=await vault[m.kind](...m.args);if(child.connected)child.send({kind:'rpc',id:m.id,value:value??null});}
      else if(m.kind==='barrier'){clearTimeout(timer);child.kill('SIGKILL');resolve(m);}
      else if(m.kind==='done'){clearTimeout(timer);resolve(m);}
-     else if(m.kind==='failed'){clearTimeout(timer);reject(Error(barrier+': '+m.code));}
+     else if(m.kind==='officeFailure')console.log('Office recovery provider code',m.code);
+     else if(m.kind==='failed'){clearTimeout(timer);const facts=await Promise.all([
+      env.admin.query('SELECT observed_state,control_reason FROM execution.runs WHERE id=$1',[runId]),
+      env.admin.query('SELECT dispatch_state,outcome,error_code,error_kind,resumed_from_attempt_id IS NOT NULL AS recovery FROM execution.attempts WHERE run_id=$1 ORDER BY created_at',[runId]),
+      env.admin.query('SELECT status,error_code,candidate_file_version_id IS NOT NULL AS confirmed_candidate FROM document.document_operations WHERE id=$1',[op.id])
+     ]);reject(Error(JSON.stringify({cut:barrier,phase:stop?'before_kill':'recovery',code:m.code,run:facts[0].rows,attempts:facts[1].rows,operation:facts[2].rows})));}
     });});
     child.send({kind:'init',url:f.serviceUrl,binding:f.binding,oss:f.oss.origin,office:wire.origin,barrier:stop,operationId:op.id,runId});try{return await result;}finally{clearTimeout(timer);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');await exit;}
    };
