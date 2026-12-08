@@ -1,8 +1,8 @@
-Current R3.1 approved implementation2026-12-08: owner approved A-H. Independent
-cloud project/version/source code and local PG/browser development acceptance
-passed. Final CI and archive are in progress; see [delivery160](../40-implementation/160-cloud-project-version-source-r31.md).
-No production operation. Remaining3 overall/9 sub-batches until R3.1 closes;
-next is R3.2 planning. Earlier planning checkpoints below are historical.
+Current R3.1 development acceptance2026-12-08: owner approved A-H; independent
+cloud project/version/source implementation, PG/browser and Linux standalone
+acceptance, full CI48015588673 and Sonar passed. See [delivery160](../40-implementation/160-cloud-project-version-source-r31.md).
+Remaining3 overall/8 sub-batches; next R3.2 planning. No production cutover.
+Owner acceptance stays at launch. Earlier planning checkpoints below historical.
 
 # Jadera independent cloud rebuild - incremental implementation register
 
@@ -68,14 +68,14 @@ Readable multipage plan:
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
 | R2 | Durable execution and AI service integration | R2.1/R2.2 development/CI passed; owner acceptance at launch; two retained validations listed below |
-| R3 | Six-stage business and file delivery | R3.1 locally implemented/verified, final CI/archive in progress; 5 sub-batches unfinished |
+| R3 | Six-stage business and file delivery | R3.1 development-accepted; 4 sub-batches unfinished |
 | R4 | Migration compatibility and recovery | Not started; approval required |
 | R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
 | D | Future Jadera desktop adaptation | Independently archived; separately planned |
 
 ### Current remaining scope (2026-12-08)
 
-The cloud MVP has **3 remaining overall batches and9 planned implementation
+The cloud MVP has **3 remaining overall batches and8 planned implementation
 sub-batches**, listed in order below. R0/R1 and the implemented R2.1/R2.2 are not
 counted again as new work. R2 owner acceptance is consolidated at launch and is
 not a per-batch blocking gate. Future desktop
@@ -83,7 +83,7 @@ adaptation D is outside this cloud MVP and has no agreed sub-batch count.
 
 | Overall batch | Remaining sub-batches | Acceptance outcome |
 | --- | --- | --- |
-| R3 Business workflow and files | R3.1 project/version/source; R3.2 ONLYOFFICE/file workspace; R3.3 analysis/requirements/planning; R3.4 writing/review; R3.5 export/full-chain verification | The small real tender proceeds through AI assistance to usable DOCX/PDF |
+| R3 Business workflow and files | R3.2 ONLYOFFICE/file workspace; R3.3 analysis/requirements/planning; R3.4 writing/review; R3.5 export/full-chain verification | The small real tender proceeds through AI assistance to usable DOCX/PDF |
 | R4 Migration and cutover preparation | R4.1 isolated migration/restore rehearsal; R4.2 concrete production change/rollback plan | Tenant data reconciles and the production proposal is executable/reviewable |
 | R5 Release and online acceptance | R5.1 verified release candidate; R5.2 approved cutover/online verification | Approved release works online with actual files, tenant isolation and recovery |
 
@@ -91,8 +91,8 @@ R2.2 retained items are AC05 real-user removal/revocation rehearsal and AC19
 external skill trust (Runos145). Their protocol protections exist; they are not
 fully accepted real-service outcomes. They stay visible in every report, attach
 to the dependent release scope, and do not silently become new numbered batches.
-R3.1 detailed planning is delivered in plan480/design140; its implementation has
-not been approved. Office, business and release details remain proposals until each
+R3.1 A-H was approved and development-accepted; see delivery160. R3.2 is the
+next planning scope, not yet approved for implementation. Office, business and release details remain proposals until each
 batch receives its own approval. Do not infer fixed duration or completion
 percentages from batch counts. Any new/split/cancelled batch must state the
 reason and update this remaining count explicitly.

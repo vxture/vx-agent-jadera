@@ -2,7 +2,7 @@
 
 Layer/package guides, coding conventions, and local dev setup for this repo.
 
-Current2026-12-08: [160 R3.1 implementation](160-cloud-project-version-source-r31.md) records independent cloud project/version/source delivery and local acceptance; final CI/archive in progress. R2 is locally/CI verified, owner acceptance at launch. Earlier checkpoints below are historical.
+Current2026-12-08: [160 R3.1 implementation](160-cloud-project-version-source-r31.md) records independent cloud project/version/source delivery and local acceptance; CI48015588673/Linux standalone/Sonar passed. R2 is locally/CI verified, owner acceptance at launch. Earlier checkpoints below are historical.
 
 Earlier2026-12-06: [130 R1 owner acceptance](130-cloud-foundation-r1-acceptance.md)
 records full acceptance of R1.0-R1.3; [120 delivery](120-cloud-files-r13.md)

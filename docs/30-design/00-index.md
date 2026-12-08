@@ -5,7 +5,7 @@ Design documents for this repo: architecture, architecture decision records
 
 Current2026-12-08 R3.1 implementation: [140 project/version/source design](140-cloud-project-version-source-r31.md)
 and [480 task/development acceptance plan](../70-workplan/480-cloud-project-version-source-r31-plan.md)
-continue R1/R2. Owner approved A-H; local acceptance passed, CI closure in progress.
+continue R1/R2. Owner approved A-H; development acceptance passed with CI48015588673, Linux standalone and Sonar.
 See [delivery160](../40-implementation/160-cloud-project-version-source-r31.md). Owner now consolidates user
 acceptance at launch; agent performs development acceptance and asks for normal
 login only when necessary. Earlier dated acceptance gates below are historical.

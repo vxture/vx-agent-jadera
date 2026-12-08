@@ -1,6 +1,6 @@
 # R3.1 云端项目、版本与招标依据实施记录
 
-日期：2026-12-08（Asia/Shanghai）。用户明确批准 R3.1 A–H 整体实施。基线 a822541，工作分支 codex/r31-project-configuration。当前为本地开发验收完成、远端 CI 与最终归档收口中；未合并、发布或切换生产。
+日期：2026-12-08（Asia/Shanghai）。用户明确批准 R3.1 A–H 整体实施。基线 a822541，工作分支 codex/r31-project-configuration。当前A–H开发验收完成；完整CI48015588673和Sonar通过；最终交付记录另随PR复验。未合并、发布或切换生产。
 
 ## 1. 产品边界及前序承接
 
@@ -20,8 +20,8 @@
 | D | 只读原件、主文件替换历史、确认永久锁、来源关联、上传与采用分开、关系授权下载 | 同一项目所有版本同主文件；R3.2 接阅读器 |
 | E | preview/commit 精确 revision 向量与 hash；格式/依据最小失效；Worker dispatch/query/adopt 输入闸门 | 已返回结果和费用证据保留，旧输入不采纳 |
 | F | 正规授权码/PKCE/state/nonce、服务端加密 Redis 会话、同源 BFF、独立云端页面 | 生产入口未切换；无整页 iframe |
-| G | 原 PG/文件/执行/能力回归、本批 PG/多进程和真实浏览器联测、三档布局及下载 hash | Linux standalone 与全部 CI 待最终记录 |
-| H | 本记录、设计140/计划480、多页 HTML、指纹、PR97 与独立备份 | CI/归档收口后更新最终结论 |
+| G | 原 PG/文件/执行/能力回归、本批 PG/多进程和真实浏览器联测、三档布局及下载 hash | Linux standalone、真实Redis、全部CI与Sonar已通过 |
+| H | 本记录、设计140/计划480、多页 HTML、指纹、PR97 与独立备份 | 设计/逐项证据与独立备份交付；用户验收仍在上线阶段 |
 
 模板在配置中为 template，用原 R1 FileService 的 internal/asset 存储分类保存，不修改前序冻结枚举或伪造另一条上传路径。只有 DOCX 文件版本可选为排版模板。本批验证上传/关联/下载；格式阅读与 ONLYOFFICE 在 R3.2。
 
@@ -41,7 +41,7 @@ RP 会话只给浏览器随机 HttpOnly/SameSite cookie。访问和刷新令牌�
 
 | 验收编号 | 证据及结论 |
 | --- | --- |
-| J31-01 | 独立冻结安装/生产编译、source/lock/NFT 边界守卫本地通过；Windows 无 symlink 权限，使用 next start；Linux CI 必须构建并启动实际 standalone |
+| J31-01 | 独立冻结安装/生产编译、source/lock/NFT 边界守卫本地通过；Windows 无 symlink 权限，使用 next start；Linux CI 已构建并启动实际 standalone，通过完整流程及真实Redis |
 | J31-02–08 | r31-projects：actor/Scope 隔离、私有上传、草稿CAS/终态、原子首建、两进程幂等、事务故障回滚通过 |
 | J31-09–13 | 共用字段/成员/时区校验、配置快照、版本序号、跨项目文件反例、主文件替换全版一致通过 |
 | J31-14–19 | 两独立进程主文件替换/有效需求确认竞争；永久锁、原件不可变、追加不采用、关系循环、完整manifest/正式批准只读通过 |
@@ -49,8 +49,8 @@ RP 会话只给浏览器随机 HttpOnly/SameSite cookie。访问和刷新令牌�
 | J31-23–24 | 签名/nonce/一次性state、撤权/无权益/503、CSRF、刷新与退出竞态、私有/项目文件授权及实际下载hash通过；真实外部成员撤权仍保留 |
 | J31-25–27 | 五配置位置共用、真实路由与刷新、重复提交、来源采用回显、导航/小瑜持续、键盘与三档布局通过 |
 | J31-28 | 初始化/增量/重放/catalog、actor策略/主文件锁等变异核对通过；前序完整DB检查保留 |
-| J31-29 | 本地前序回归通过；远端五必需检查、Sonar与Linux浏览器结果待CI收口 |
-| J31-30 | 代理走查问题已修复；长期设计/安全证据已登记；最终CI指纹和新独立备份待收口 |
+| J31-29 | 本地前序回归通过；远端五必需检查、Sonar与Linux浏览器均通过，见CI48015588673 |
+| J31-30 | 代理走查问题已修复；长期设计/安全证据已登记；CI/源码指纹已记录，新独立Git/source/design/evidence备份及SHA清单交付 |
 
 原始本地结果在 `out/r31-evidence/`，CI 上传独立证据；长期安全摘要另存 `docs/30-design/assets/r31-development-2026-12-08.json`。不提交会话、运行库、构建目录或原始私有凭据。
 
@@ -76,7 +76,16 @@ RP 会话只给浏览器随机 HttpOnly/SameSite cookie。访问和刷新令牌�
 
 没有生产 DDL、业务数据写入、RP配置、OSS授权、服务重启、路由切换、付费模型或真实项目执行。本批不提供尚未接入的阅读器、AI解读或DOCX/PDF成品假按钮。
 
-当前 CI/归档收口前仍计 **3个总批次 / 9个子批次**。R3.1开发验收最终关闭后计8个：R3.2 文件/ONLYOFFICE；R3.3 解读/需求/策划；R3.4 编写/审查；R3.5 导出/全链；R4.1 迁移恢复、R4.2 切换回滚；R5.1 发布候选、R5.2 审批上线和在线验收。D桌面端另列。下一项先规划R3.2；不自动实施后序或发布。
+R3.1开发验收完成。当前剩余 **3个总批次 / 8个子批次**：R3.2 文件/ONLYOFFICE；R3.3 解读/需求/策划；R3.4 编写/审查；R3.5 导出/全链；R4.1 迁移恢复、R4.2 切换回滚；R5.1 发布候选、R5.2 审批上线和在线验收。D桌面端另列。下一项先规划R3.2；不自动实施后序或发布。
 
 
 CI收口记录：首轮修正独立锁PostCSS、设计manifest和CSS命名空间；第二轮固定受支持的Ubuntu24.04并修正排序比较；第三轮旧Web F3出现后台revision竞争，保留旧业务代码，复验后原测试通过。新Linux standalone完整交互已到会话并发验收；测试必须等历史导航请求结束后再建立刷新/退出屏障，继续用真实Redis复验，不放宽401断言。
+
+
+## 7. 最终交付登记
+
+完整代码CI：[48015588673](https://github.com/vxture/vx-agent-jadera/actions/runs/48015588673)，远端代码c6a2910，tree07e8a0575de830e03eca8043331f9aa0bb9e9a14，五必需检查、原浏览器交付、Linux新云端standalone和Sonar全部通过。最终交付登记及额外并发/失败保留验收随[草稿PR97](https://github.com/vxture/vx-agent-jadera/pull/97)继续复验，当前状态以PR checks为准。没有合并、tag或发布。
+
+安全摘要记录在r31-development-2026-12-08.json；原始CI证据已下载并进入独立备份。备份位置：`D:/MyWebSite/backups/jadera/2026-12-02-desktop-preservation-154546/r31-cloud-2026-12-08-final`，包含完整Git bundle、跟踪源码/设计ZIP、安全证据ZIP及SHA-256清单，bundle校验在生成时执行。临时PG/浏览器服务已停止；一个旧测试临时目录的删除被工具策略拒绝，未绕过，目录保留且无运行进程。
+
+真实用户撤权/完整团队目录与外部技能信任仍按AC05/AC19保留。旧Web F3后台revision竞争曾在一次CI出现，未经改变旧业务代码的复验通过；R4迁移回放继续跟踪，不将偶发问题宣称已修复。下一项先规划R3.2，未自动批准后序实施。

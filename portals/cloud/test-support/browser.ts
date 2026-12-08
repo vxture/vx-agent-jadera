@@ -58,6 +58,9 @@ try{
 
  await page.getByRole('button',{name:'新建标书',exact:true}).click();await expect(page.getByRole('heading',{name:'创建标书',exact:true})).toBeVisible();assert(page.url().includes('/new/project'));
  await page.getByLabel('项目名称',{exact:true}).fill('R3.1 合成采购项目');await page.getByLabel('项目编号',{exact:true}).fill('R31-'+randomUUID().slice(0,8));
+ // Fail one transport save, then continue through the real API and database.
+ await page.route('**/api/jadera/setup-draft',route=>route.request().method()==='PUT'?route.fulfill({status:503,json:{error:{code:'PERSISTENCE_FAILED',message:'合成保存故障，请重试。'}}}):route.continue());
+ await page.getByRole('button',{name:'保存草稿',exact:true}).click();await expect(page.getByRole('main').getByRole('alert')).toContainText('合成保存故障');await expect(page.getByLabel('项目名称',{exact:true})).toHaveValue('R3.1 合成采购项目');assert.equal((await json('projects')).body.length,0);await page.unroute('**/api/jadera/setup-draft');
  const original=Buffer.from('# 合成招标原文\n仅用于本地开发验收。');
  const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'选择文件',exact:true}).click();await (await chooser).setFiles({name:'验收招标原文.md',mimeType:'text/markdown',buffer:original});await expect(page.getByRole('status')).toContainText('草稿已保存');
  await screenshot('create-project-1655');await page.reload();await expect(page.getByLabel('项目名称',{exact:true})).toHaveValue('R3.1 合成采购项目');

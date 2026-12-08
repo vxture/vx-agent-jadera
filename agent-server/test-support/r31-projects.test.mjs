@@ -81,6 +81,9 @@ test('R3.1 real PostgreSQL domain commands and original FileService',{timeout:18
   const f=await env.fixture(),r=await f.start(),view=await f.service.overview(f.scope,r.projectId);const c=cmd({projectId:r.projectId,configuration:r.value},view.project.rev);
   const second=await f.service.newVersion(f.scope,c);assert.deepEqual(await f.service.newVersion(f.scope,c),second);const after=await f.service.overview(f.scope,r.projectId);
   assert.deepEqual(after.versions.map(v=>v.display_version_no),['1','2']);assert(after.versions.every(v=>v.status==='draft'));assert.equal((await env.admin.query('SELECT count(*)::int n FROM execution.runs WHERE project_id=$1',[r.projectId])).rows[0].n,0);
+  const commands=[cmd({projectId:r.projectId,configuration:{...r.value,version:{...r.value.version,label:'Parallel A'}}},after.project.rev),cmd({projectId:r.projectId,configuration:{...r.value,version:{...r.value.version,label:'Parallel B'}}},after.project.rev)];
+  const race=await Promise.allSettled(commands.map(c=>f.service.newVersion(f.scope,c)));assert.equal(race.filter(x=>x.status==='fulfilled').length,1);const lost=race.findIndex(x=>x.status==='rejected');assert.equal(race[lost].reason.code,'REVISION_CONFLICT');
+  const refreshed=await f.service.overview(f.scope,r.projectId);await f.service.newVersion(f.scope,{...commands[lost],expectedRevision:refreshed.project.rev});const final=await f.service.overview(f.scope,r.projectId);assert.deepEqual(final.versions.map(v=>v.display_version_no),['1','2','3','4']);
  });
  await run('J31-12','new versions cannot select another main original or cross-project evidence',async()=>{
   const f=await env.fixture(),r=await f.start(),value=structuredClone(r.value);value.files=[await f.upload('other main')];const v=await f.service.overview(f.scope,r.projectId);

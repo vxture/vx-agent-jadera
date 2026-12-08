@@ -1,10 +1,11 @@
-CURRENT R3.1 IMPLEMENTATION2026-12-08: owner approved A-H. Local implementation
-and development acceptance passed; final CI/archive in progress. Read delivery160.
-Only Jadera cloud: portals/cloud + agent-server, independent lock/Scope/PG/OSS;
-never edit the RUYIN checkout. No production or paid calls. Same explicit
-historical checkout remains. Still3 overall/9 sub-batches until final closure;
-then8, next R3.2 planning. Retain AC05 real-user revoke/team directory integration
-and AC19 external skill trust. Earlier planning-only instructions are historical.
+CURRENT R3.1 DEVELOPMENT ACCEPTANCE2026-12-08: owner approved A-H; implementation
+and local/CI/Linux standalone/browser acceptance passed (CI48015588673/Sonar).
+Read delivery160. Final handoff record and supplemental tests follow PR97 checks.
+Only Jadera cloud: portals/cloud + agent-server; RUYIN/Bridge/SQLite absent from
+source/lock/deployment closure. Original code/DDL0004-0007/architecture preserved.
+Remaining3 overall/8 sub-batches: R3.2-3.5,R4.1-4.2,R5.1-5.2; next R3.2 planning.
+Retain AC05 real-user revoke/team directory and AC19 skill trust. No production
+or paid calls. Earlier planning-only instructions are historical.
 
 OWNER WORKFLOW2026-12-08: agent executes per-batch development acceptance and
 fixes/records evidence autonomously; owner acceptance consolidated at launch.

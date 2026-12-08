@@ -1,7 +1,7 @@
 {
   "schema": "jadera-r31-development-acceptance/1",
   "date": "2026-12-08",
-  "status": "local-passed-ci-pending",
+  "status": "development-accepted-production-unpublished",
   "product": "jadera",
   "repository": "vxture/vx-agent-jadera",
   "candidate": "portals/cloud",
@@ -13,15 +13,14 @@
   "paidCalls": 0,
   "productionOperations": 0,
   "remainingOverallBatches": 3,
-  "remainingSubBatches": 9,
+  "remainingSubBatches": 8,
   "retained": [
     "R2 AC05 real-user revocation and team directory integration",
-    "R2 AC19 Runos skill trust #145",
-    "Linux standalone/full CI and independent archive pending"
+    "R2 AC19 Runos skill trust #145"
   ],
   "domain": {
     "schema": "jadera-r31-domain-acceptance/1",
-    "date": "2026-12-08T07:25:43.171Z",
+    "date": "2026-12-08T08:05:04.291Z",
     "status": "passed",
     "cases": [
       {
@@ -138,14 +137,14 @@
     "productionBuild": true,
     "standalone": false,
     "originalSha256": "dbcb9c4cfd60c757c902b49ba8eb2091ac85a88f9d344c15f3e14ba8166026d6",
-    "additionalSource": "3dd95d80-9d25-48ed-b288-80505c04935f",
+    "additionalSource": "5ba056e3-b234-40ea-ae98-3d6c8def2146",
     "consoleErrors": [],
     "paidCalls": 0,
     "productionOperations": 0
   },
   "checks": {
     "verify": {
-      "lfSha256": "e235ef5c27cb69daa952eb0be78d0b7077404ac4c08bde71cd6242233ef3068a"
+      "lfSha256": "fd9c43e0fd771ce6119aa7f31bd4e6da89b0b1c81e710c42ff70465a14430108"
     },
     "database": {
       "lfSha256": "28cd489c90d5aec06e71fb579a2c43f154b3a220931f7d14343a192e3ae945b1"
@@ -157,16 +156,16 @@
       "lfSha256": "1fd58ad8fd98812f1e170b8e8b497648c7868e6fd67abe4301b1035289ab3528"
     },
     "domain": {
-      "lfSha256": "3e36568d44b8c8a0c139895208afc239b62dbfef71b401e060aab279caad3bdc"
+      "lfSha256": "53553560d294f9ad917b9e7df5137278e75a82ea6e019e414fd96de9e4b49fb0"
     },
     "cloud-build": {
-      "lfSha256": "69322a03d9fd3869591494ca1583c7452a7a4d0eeee4f591633144cc49e3981d"
+      "lfSha256": "7d08a9bff75a85df9ac6ab70c1040417daef2b19fd0aa08ae2f52a69665ce757"
     },
     "cloud-unit": {
-      "lfSha256": "e3a3895a0e6dc034fdda744b3960d9bbac2032ece8b06ed1e3616f2efd565fc7"
+      "lfSha256": "0fd6a2ebec1e907b8b21642ed866d5bdef46046495d4b61862336f534ea79bc9"
     },
     "boundary": {
-      "lfSha256": "7eeeb23ead7473ec64513f17c68fa221c7779a8567210dc7ac3e7088b9660def"
+      "lfSha256": "a5686b85e5aec1df24a5cf76478ad5c388af1ec47c77c429852366ded27f3f6f"
     }
   },
   "sourceFiles": [
@@ -196,7 +195,7 @@
     },
     {
       "path": "portals/cloud/server/vault.ts",
-      "lfSha256": "2f6fd23dea99095d471a868451ff3cce6cd6139515abe9c4b132443269c547c5"
+      "lfSha256": "57cbd3891d0fc502fe87d5bb3e86eb798fc528b4e647933452172a4c53540f7a"
     }
   ],
   "initialCi": {
@@ -209,5 +208,71 @@
       "Explicit locale compare in command/closure validation",
       "Linux test runner pinned ubuntu24.04 to match Playwright support"
     ]
-  }
+  },
+  "linuxBrowser": {
+    "schema": "jadera-r31-browser-acceptance/1",
+    "status": "passed",
+    "cases": [
+      "J31-23",
+      "J31-26",
+      "J31-25",
+      "J31-27"
+    ],
+    "viewports": [
+      614,
+      1046,
+      1655
+    ],
+    "normalOidc": true,
+    "productionBuild": true,
+    "standalone": true,
+    "originalSha256": "dbcb9c4cfd60c757c902b49ba8eb2091ac85a88f9d344c15f3e14ba8166026d6",
+    "additionalSource": "56fdd2b4-e3e0-4df2-94e4-9f9820f3b204",
+    "consoleErrors": [],
+    "paidCalls": 0,
+    "productionOperations": 0
+  },
+  "ci": {
+    "runId": 48015588673,
+    "head": "c6a2910d17e7ff3c8fcb98ddda2dfd52752ee899",
+    "status": "success",
+    "jobs": [
+      {
+        "name": "browser-delivery",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "audit",
+        "status": "in_progress",
+        "conclusion": "success"
+      },
+      {
+        "name": "test-coverage",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "static-checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "quality-gate",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "sonar": "passed"
+  },
+  "backupLocation": "D:/MyWebSite/backups/jadera/2026-12-02-desktop-preservation-154546/r31-cloud-2026-12-08-final",
+  "supplementalAcceptance": [
+    "two concurrent version creates conflict safely; refreshed retry receives distinct display numbers",
+    "failed draft save retains typed values and creates no partial project"
+  ]
 }

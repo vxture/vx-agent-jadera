@@ -2,7 +2,7 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R3.1 A-H locally implemented and verified; CI/archive closure in progress; no production cutover",
+  "status": "R3.1 A-H development accepted; full CI48015588673/Linux standalone/Sonar passed; owner acceptance at launch; remaining3/8",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
@@ -35,8 +35,8 @@
     },
     {
       "path": "design/acceptance-r31.html",
-      "bytes": 20512,
-      "sha256": "ef3224c977caef561e54b486128e4a543e4613dafb41d1978f8cfa5b0f202dee"
+      "bytes": 20657,
+      "sha256": "ad1d48732589db104e9bb5a6320d5d7a9c5a04d6cfda0fc3d2a30f5d7bea0b64"
     },
     {
       "path": "design/ai-collaboration.html",
@@ -135,8 +135,8 @@
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 10926,
-      "sha256": "a1811867525590fd3f1fe551895621d51161695d83bfa6553ad7fa66a87b6515"
+      "bytes": 10971,
+      "sha256": "019e4ab77e99ed54b3727543bf02eaea4494d1927235b512a607dfb9c70052e1"
     },
     {
       "path": "design/index.html",
@@ -160,8 +160,8 @@
     },
     {
       "path": "design/projects-r31.html",
-      "bytes": 21178,
-      "sha256": "c6db64d9d9b8f459fe59442ceb97e088acaa594a9b48cb30dbbb430aa1ce838b"
+      "bytes": 21323,
+      "sha256": "4ea257739931a093804863b2dbd1fb6584cb160910d553daecdd62f48320bfcd"
     },
     {
       "path": "design/recovery-r21.html",
@@ -190,8 +190,8 @@
     },
     {
       "path": "design/sources-r31.html",
-      "bytes": 16599,
-      "sha256": "849eb7ba96813570c2c81320cb54f7172f4cd2e49678617cce69be475eb82918"
+      "bytes": 16744,
+      "sha256": "c6b10fc3865dac3c7e005a3aa0094cd1a967ec9ebcb5b715f84ee6df56c12f56"
     },
     {
       "path": "design/styles.css",

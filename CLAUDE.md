@@ -36,8 +36,8 @@ R2.1 A-F is locally/CI verified and awaits owner acceptance; R2.2 A-H is
 implemented and locally verified, including a bounded real capability chain.
 Owner acceptance is consolidated at launch; the agent performs and records
 per-batch development acceptance. Ask for normal login when necessary. R3.1
-implementation was approved A-H and is locally verified; final CI/archive is
-in progress. Read delivery160. Earlier planning checkpoints are historical. Production
+implementation was approved A-H and development-accepted; full CI48015588673,
+Linux standalone/browser and Sonar passed. Final handoff follows PR97 checks. Read delivery160. Earlier planning checkpoints are historical. Production
 business cutover remains pending. See
 docs/40-implementation/140-cloud-execution-r21.md and
 docs/40-implementation/150-cloud-capability-r22.md for evidence and limits.
