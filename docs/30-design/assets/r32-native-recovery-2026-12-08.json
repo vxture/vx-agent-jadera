@@ -36,9 +36,11 @@
     "stage": "system package download before browser tests",
     "mirror": "us-west-2.ec2.archive.ubuntu.com",
     "jobBudgetMinutes": 20,
-    "fix": "regional EC2 Ubuntu archive URLs become official HTTPS archive; signatures/suites/components/package list/job budget unchanged; apt connection timeout30s and2 retries",
-    "fixtureValidation": "deb822 URI-only substitution, signing/security/vendor sources preserved; replay makes no changes",
-    "fullCurrentCi": "required_after_commit"
+    "fix": "rewrite regional EC2 URLs in both direct sources and apt-mirrors.txt; keep mirror+file reference, priorities, suites/components/signing/security and other URLs unchanged; actual HTTPS apt download/full CI required",
+    "fixtureValidation": "direct deb822 substitution and actual mirror+file layout validated; priorities/signing/security/vendor unchanged; replay makes no changes",
+    "fullCurrentCi": "required_after_commit",
+    "observedMirrorEntry": "file:/etc/apt/apt-mirrors.txt Mirrorlist",
+    "firstMirrorChangeLimit": "direct source URL substitution did not cover the actual indirect mirror list; not accepted as a verified install fix"
   },
   "caseCounts": {
     "local_pass": 24,
@@ -58,7 +60,7 @@
     },
     {
       "path": "scripts/ci/configure-ubuntu-mirror.py",
-      "normalizedLfSha256": "40f67d68b7d530eba9b092aff5caf7470c6662cc86c039fc24e2562018aec8d3"
+      "normalizedLfSha256": "2be980b22ccc081dc64fbe61df44a856f74fd80e1d9accda46b2529369b1557b"
     }
   ],
   "logSha256": "0efa13fc744aea7af8fcf03cd20e8062363153f8b9875ccc8b660e29487c4bd0"

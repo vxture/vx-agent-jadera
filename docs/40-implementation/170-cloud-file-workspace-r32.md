@@ -168,3 +168,9 @@ CI48084086202的原五切点在两个子进程中分别记录原生SQLSTATE40P01
 仅在临时Ubuntu CI主机替换区域EC2 Ubuntu源为官方HTTPS archive，保留套件、组件、Signed-By、安全源和第三方源；apt连接30秒超时/2次重试，原包列表、20分钟job预算和全部检查不变。配置样本验证只有URI改变、签名与vendor/security源不变、重放无变更；最终由新提交完整CI验证真实安装与交付。该变更不进入Jadera云端运行闭包，也不修改生产Office、平台、DDL或业务流量。
 
 三页HTML、36项矩阵、收尾台账与独立备份继续更新；完整CI确证按PR97当前head及追加附录保存。生产配置暂缓、真实Office/转换未验和剩余3总批次/8子批次保持。原恢复问题的闭环事实见[原生恢复确证](../30-design/assets/r32-native-recovery-2026-12-08.json)。
+
+## 17. CI实际mirror+file入口补正
+
+此前安装日志包含file:/etc/apt/apt-mirrors.txt Mirrorlist。首次CI辅助脚本仅扫描直接源文件中的区域EC2 URL，漏掉了间接镜像列表；那一次配置样本通过不能证明实际CI入口已改变。本次承认并补正该遗漏，不把安装继续等待写成修复成功。
+
+脚本现在同时扫描sources.list、sources.list.d和实际apt-mirrors.txt，只替换区域EC2 Ubuntu URL。mirror+file引用、镜像优先级、套件/组件、Signed-By、安全源和其他URL保持。与真实入口相同的间接配置样本验证修改列表而不修改源描述；重放无变更，直接源样本仍保留。最终必须核对CI中实际HTTPS取包和文档下载验收；不放宽20分钟job时限、不跳过检查。保存事务修复与原切点40P01恢复的已通过证据不受该CI配置遗漏影响。
