@@ -371,7 +371,9 @@ test('R2.1 real PostgreSQL durable execution acceptance',{timeout:180000},async 
   const apply=await env.fixture(),a=await apply.start(),p=provider();
   await env.admin.query("CREATE FUNCTION public.r21_fail_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Synthetic commit fault' USING ERRCODE='40001'; END $$");
   await env.admin.query("CREATE CONSTRAINT TRIGGER r21_fail_commit AFTER INSERT ON execution.checkpoints DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.r21_fail_commit()");
-  try{await assert.rejects(apply.worker(p).tick(apply.scope,'commit_fault'),e=>e.code==='REVISION_CONFLICT');}
+  // A rolled-back serialization failure is recoverable persistence work. It
+  // must preserve the verified attempt for takeover, without another dispatch.
+  try{assert.equal(await apply.worker(p).tick(apply.scope,'commit_fault'),true);}
   finally{await env.admin.query('DROP TRIGGER r21_fail_commit ON execution.checkpoints');await env.admin.query('DROP FUNCTION public.r21_fail_commit()');}
   assert.equal(await checkCount(a.runId),0);assert.equal((await read(apply,a)).steps[0].attempt.phase,'verified');
   await expired(a.runId);await apply.worker(p).tick(apply.scope,'commit_recovery');

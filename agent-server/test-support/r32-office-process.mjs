@@ -14,7 +14,7 @@ const rpc=(kind,args)=>new Promise(resolve=>{const id=++seq;waiters.set(id,resol
 process.on('message',async c=>{
  if(c.kind==='rpc'){waiters.get(c.id)?.(c.value);waiters.delete(c.id);return;}
  if(c.kind!=='init')return;
- const persistence=createPostgresPersistence({connectionString:c.url});
+ const persistence=createPostgresPersistence({connectionString:c.url,observeFailure:code=>process.send({kind:'databaseFailure',code})});
  try{
   const sdk=new OSS({region:'oss-cn-beijing',bucket:'r13-test-only',endpoint:c.oss,cname:true,authorizationV4:true,accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential',timeout:1500,retryMax:0});
   const files=createFileService(persistence,createStoreWithClient(sdk,'r13-acceptance/fixture/')),http=createHttpPort(c.office,{loopbackTest:true});

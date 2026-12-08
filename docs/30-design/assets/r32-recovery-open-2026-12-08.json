@@ -23,12 +23,20 @@
   ],
   "sourceFiles": [
     {
-      "path": "agent-server/test-support/r32-office.test.mjs",
-      "normalizedLfSha256": "a4a0d3d072613923c5f2b196115a628af52f588a97d2cb6ba57d227bfd38b1f3"
+      "path": "agent-server/src/persistence/postgres.ts",
+      "normalizedLfSha256": "4d546bd0c54f67895f1b1c3e3825920f3c86f55e3a8a05e71c070fd53e33949a"
     },
     {
       "path": "agent-server/test-support/r32-office-process.mjs",
-      "normalizedLfSha256": "d81c70dee7304d7c8695b3c480e5306cdd6572e907113b8c69e14ed721213fa6"
+      "normalizedLfSha256": "6bea0c97a2367be6f4f071cd7afcdce38b8c86716445e790683b488c4fd1ea77"
+    },
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "normalizedLfSha256": "4ba11288370a2ff0c1e5f2c02f5fe4ab37882edcd7533c7e50f83f4d682e1a0f"
+    },
+    {
+      "path": "agent-server/test-support/r21-execution.test.mjs",
+      "normalizedLfSha256": "bad0e2ae7528ed561a1fb3fe08e59a46cda2edc656587dc2184b4e52a059901a"
     }
   ],
   "productionWorkerChanged": false,
@@ -45,5 +53,26 @@
     "failedChecks": 0,
     "rootCauseEstablished": false
   },
-  "separateDownloadInterruptionFix": "docs/30-design/assets/r32-download-interruption-2026-12-08.json"
+  "separateDownloadInterruptionFix": "docs/30-design/assets/r32-download-interruption-2026-12-08.json",
+  "latestFailedRun": 48080446961,
+  "latestObservedFailure": {
+    "runId": 48080446961,
+    "head": "0bf97e9757b88843462d8f5c5b999012a8c4eb7e",
+    "cut": "candidate_downloaded",
+    "phase": "recovery",
+    "runError": "OFFICE_SAVE_FAILED",
+    "operationError": "REVISION_CONFLICT",
+    "confirmedCandidate": true,
+    "originalSqlStateCaptured": false
+  },
+  "matchingTransactionReproduction": {
+    "actualPG": true,
+    "mechanism": "hold target Run; candidate adoption holds project then waits for Run; blocker requests project, creating a real PG deadlock",
+    "sqlState": "40P01",
+    "databaseDeadlockCounterIncreased": true,
+    "beforeFix": "REVISION_CONFLICT, permanently failed operation",
+    "afterFix": "PERSISTENCE_FAILED, same Run resumes and commits one revision/receipt"
+  },
+  "matchingMechanismFixed": true,
+  "currentFixEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json"
 }

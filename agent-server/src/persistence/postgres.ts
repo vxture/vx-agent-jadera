@@ -10,6 +10,8 @@ export interface PostgresOptions {
   readonly connectionString: string;
   readonly max?: number;
   readonly transactionTimeoutMs?: number;
+  /** Server-only SQLSTATE diagnostic. Never receives statements, values or credentials. */
+  readonly observeFailure?: (sqlState:string)=>void;
 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function isDatabaseUuid(value: unknown): value is string { return typeof value === "string" && uuid.test(value); }
@@ -23,7 +25,7 @@ function persistenceError(error: unknown): CloudError {
   const code: unknown = error && typeof error === "object" ? Object.getOwnPropertyDescriptor(error, "code")?.value : undefined;
   if (code === "42501") return new CloudError("FORBIDDEN");
   if (typeof code === "string" && ["23502", "23503", "23514", "22P02", "22003"].includes(code)) return new CloudError("CONTRACT_INVALID");
-  if (typeof code === "string" && ["23505", "40001", "40P01"].includes(code)) return new CloudError("REVISION_CONFLICT");
+  if (code === "23505") return new CloudError("REVISION_CONFLICT");
   return new CloudError("PERSISTENCE_FAILED");
 }
 
@@ -39,11 +41,11 @@ export function createPostgresPersistence(options: PostgresOptions) {
   const pool = new pg.Pool({ connectionString: url.href, max, connectionTimeoutMillis: 5000, idleTimeoutMillis: 10_000, application_name: "jadera-agent-server" });
   // An idle socket error discards the connection in pg-pool. Do not crash or log credentials.
   pool.on("error", () => {});
-  return createPersistenceWithPool(pool, timeout);
+  return createPersistenceWithPool(pool, timeout, options.observeFailure);
 }
 
 /** Trusted backend injection for deterministic transport failure tests, never a wire parameter. */
-export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, timeout: number) {
+export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, timeout: number, observeFailure?: (sqlState:string)=>void) {
   const current = new AsyncLocalStorage<TransactionContext>();
   let closed = false;
   const port: PersistencePort = Object.freeze({
@@ -73,6 +75,8 @@ export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, t
         if (commit.command !== "COMMIT") throw new CloudError("PERSISTENCE_FAILED");
         return result;
       } catch (error) {
+        const sqlState=error&&typeof error==='object'?Object.getOwnPropertyDescriptor(error,'code')?.value:undefined;
+        if(typeof sqlState==='string'&&/^[A-Z0-9]{5}$/.test(sqlState))try{observeFailure?.(sqlState);}catch{ /* Diagnostics cannot change rollback or error classification. */ }
         if(committing)broken=true;
         if (client && began) {
           try { await client.query("ROLLBACK"); began = false; } catch { broken = true; }

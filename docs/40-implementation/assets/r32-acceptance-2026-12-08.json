@@ -15,9 +15,9 @@
     "execution": 32,
     "capabilities": 18,
     "projects": 25,
-    "documentsAndOffice": 26,
+    "documentsAndOffice": 27,
     "productionDependencyVulnerabilities": 0,
-    "totalBackendRelated": 237
+    "totalBackendRelated": 238
   },
   "cases": [
     {
@@ -180,7 +180,7 @@
       "id": "J32-27",
       "status": "partial",
       "requirement": "接到event后杀Worker，在下载后/confirm后/CAS前后逐切点重启，复用同操作和回执，未确认孤儿按R1封闭清理，已确认文件不误删",
-      "evidence": "本地五切点/三轮25项通过，但CI48072942765报candidate_downloaded:TARGET_FAILED且底层原因未捕获；新增安全诊断，根因和匹配回归未完成，后续绿灯不关闭此问题"
+      "evidence": "CI48080446961捕获确认候选后的REVISION_CONFLICT；实际PG死锁40P01匹配复现并修复事务分类，五切点/同Run唯一字节与回执、EX28提交回滚恢复均通过。原失败的原生SQLSTATE未捕获，当前完整CI待验；不由单次绿灯关闭原问题"
     },
     {
       "id": "J32-28",
@@ -279,5 +279,6 @@
   "textSaveEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json",
   "recoveryOpenIssue": "docs/30-design/assets/r32-recovery-open-2026-12-08.json",
   "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json",
-  "downloadInterruptionEvidence": "docs/30-design/assets/r32-download-interruption-2026-12-08.json"
+  "downloadInterruptionEvidence": "docs/30-design/assets/r32-download-interruption-2026-12-08.json",
+  "transactionRecoveryEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json"
 }

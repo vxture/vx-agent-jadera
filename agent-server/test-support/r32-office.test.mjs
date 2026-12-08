@@ -3,11 +3,13 @@ import {once} from 'node:events';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
+import pg from 'pg';
 import {r31Environment,actions} from './r31-fixtures.mjs';
 import {createHttpPort} from '../dist/platform/http.js';
 import {createOfficeClient} from '../dist/capabilities/office.js';
 import {createOfficeWorkspace} from '../dist/documents/office.js';
 import {createDocumentService} from '../dist/documents/service.js';
+import {createPostgresPersistence} from '../dist/persistence/postgres.js';
 import {verifyOffice} from '../dist/documents/format.js';
 import {officeFixture,officeBytes} from './r32-office-fixture.mjs';
 import {bytesContent} from '../dist/objects/integrity.js';
@@ -50,6 +52,7 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
   assert.equal((await f.service.overview(s,p.projectId)).versions[0].configuration.files[1].fileVersionId,fileId);
   const receipts=await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[edit.sessionId,event.eventId]);assert.equal(receipts.rows[0].n,1);
   await assert.rejects(workspace.content(new URL(edit.editorConfig.document.url).pathname.split('/').at(-1)),code('FILE_NOT_FOUND'));
+  await until(async()=>{await recovered.tick('fixture-credential','settle-closed-poll');return env.admin.query('SELECT count(*)::int n FROM execution.runs WHERE project_id=$1 AND active_slot',[p.projectId]);},r=>r.rows[0].n===0);
  });
  await t.test('ambiguous create is never resent; revocation blocks fetch/renew; no service fallback',async()=>{
   const v=await f.setup();v.files.push(await f.upload(officeBytes(),'other.docx','asset'));const project=await f.start(v),context={projectId:project.projectId,versionId:project.versionId};
@@ -66,6 +69,7 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
   assert((await env.admin.query('SELECT count(*)::int n FROM execution.authorizations WHERE project_id=$1',[project.projectId])).rows[0].n>=2);
  });
  await t.test('killed Office Worker at download, upload, confirmation and both CAS boundaries resumes in a new process',async()=>{
+  const f=await env.fixture(),s=f.scope,workspace=createOfficeWorkspace({...opts,persistence:f.persistence,files:f.files,authority:async()=>({scope:await scope(f.binding,{allowedActions:actions}),token:async()=> 'office-fixture'})}),docs=createDocumentService(f.persistence,f.files);
   for(const barrier of ['candidate_downloaded','candidate_uploaded','candidate_confirmed','adoption_committing','adoption_committed']){
    const v=await f.setup();v.files.push(await f.upload(officeBytes(),'process.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId};
    const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,c,'edit','process-'+barrier),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId;
@@ -79,11 +83,14 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
      else if(m.kind==='barrier'){clearTimeout(timer);child.kill('SIGKILL');resolve(m);}
      else if(m.kind==='done'){clearTimeout(timer);resolve(m);}
      else if(m.kind==='officeFailure')console.log('Office recovery provider code',m.code);
-     else if(m.kind==='failed'){clearTimeout(timer);const facts=await Promise.all([
-      env.admin.query('SELECT observed_state,control_reason FROM execution.runs WHERE id=$1',[runId]),
-      env.admin.query('SELECT dispatch_state,outcome,error_code,error_kind,resumed_from_attempt_id IS NOT NULL AS recovery FROM execution.attempts WHERE run_id=$1 ORDER BY created_at',[runId]),
-      env.admin.query('SELECT status,error_code,candidate_file_version_id IS NOT NULL AS confirmed_candidate FROM document.document_operations WHERE id=$1',[op.id])
-     ]);reject(Error(JSON.stringify({cut:barrier,phase:stop?'before_kill':'recovery',code:m.code,run:facts[0].rows,attempts:facts[1].rows,operation:facts[2].rows})));}
+     else if(m.kind==='databaseFailure')console.log('Office recovery database code',m.code);
+     else if(m.kind==='failed'){clearTimeout(timer);const facts=[];
+      for(const [sql,params] of [
+       ['SELECT observed_state,control_reason FROM execution.runs WHERE id=$1',[runId]],
+       ['SELECT dispatch_state,outcome,error_code,error_kind,resumed_from_attempt_id IS NOT NULL AS recovery FROM execution.attempts WHERE run_id=$1 ORDER BY created_at',[runId]],
+       ['SELECT status,error_code,candidate_file_version_id IS NOT NULL AS confirmed_candidate FROM document.document_operations WHERE id=$1',[op.id]]
+      ])facts.push(await env.admin.query(sql,params));
+      reject(Error(JSON.stringify({cut:barrier,phase:stop?'before_kill':'recovery',code:m.code,run:facts[0].rows,attempts:facts[1].rows,operation:facts[2].rows})));}
     });});
     child.send({kind:'init',url:f.serviceUrl,binding:f.binding,oss:f.oss.origin,office:wire.origin,barrier:stop,operationId:op.id,runId});try{return await result;}finally{clearTimeout(timer);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');await exit;}
    };
@@ -96,6 +103,32 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
    assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[saved.candidate_file_version_id])).rows[0].n,1);
    if(barrier==='candidate_confirmed')assert.equal(wire.counts.download,downloads);
   }
+ });
+ await t.test('a real PG deadlock after candidate confirmation rolls back and resumes the same save',async t=>{
+  const f=await env.fixture(),s=f.scope,failures=[],sqlStates=[],base=createPostgresPersistence({connectionString:f.serviceUrl,observeFailure:code=>sqlStates.push(code)});t.after(()=>base.close());
+  const tracked={...base,async transaction(...args){try{return await base.transaction(...args);}catch(error){failures.push(error.code);throw error;}}};
+  const localOpts={...opts,persistence:tracked,files:f.files,authority:async()=>({scope:await scope(f.binding,{allowedActions:actions}),token:async()=> 'office-fixture'})},local=createOfficeWorkspace(localOpts),docs=createDocumentService(f.persistence,f.files);
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'deadlock.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
+  const e=await local.create(s,'fixture-credential',fileId,c,'edit','deadlock-save'),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId,bytes=officeBytes('resume after rollback'),event=wire.event(remote,2,bytes);await local.collect(s,e.sessionId);
+  const op=(await local.read(s,e.sessionId)).operations[0],runId=(await env.admin.query('SELECT run_id FROM document.document_operations WHERE id=$1',[op.id])).rows[0].run_id;
+  const blocker=new pg.Client({connectionString:f.serviceUrl});await blocker.connect();const blockerId=(await blocker.query('SELECT pg_backend_pid() pid')).rows[0].pid;
+  let contention=Promise.resolve(),armed=true;
+  const before=Number((await env.admin.query('SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()')).rows[0].deadlocks);
+  const blocked=createOfficeWorkspace({...localOpts,boundary:async phase=>{if(phase!=='adoption_committing'||!armed)return;armed=false;
+   await blocker.query('BEGIN');await blocker.query("SELECT set_config('jadera.tenant_id',$1,true),set_config('jadera.workspace_id',$2,true),set_config('jadera.product_id',$3,true)",[s.tenantId,s.workspaceId,s.productId]);
+   await blocker.query("SELECT set_config('jadera.actor_kind','user',true),set_config('jadera.actor_ref','usr_fixture',true)");
+   await blocker.query('SELECT id FROM execution.runs WHERE id=$1 FOR UPDATE',[runId]);
+   contention=(async()=>{await until(()=>env.admin.query('SELECT count(*)::int n FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)) AND query LIKE $2',[blockerId,'%FROM execution.leases l JOIN execution.steps%']),r=>r.rows[0].n>0);await blocker.query('SELECT id FROM proposal.projects WHERE id=$1 FOR UPDATE',[p.projectId]);await blocker.query('COMMIT');})();void contention.catch(()=>{});
+  }});
+  try{
+   await blocked.tick('fixture-credential','deadlock-worker');await contention;
+   assert(sqlStates.includes('40P01'),JSON.stringify(sqlStates));assert(failures.includes('PERSISTENCE_FAILED'),JSON.stringify(failures));
+   const waiting=await local.read(s,e.sessionId);assert.equal(waiting.status,'open');assert.equal(waiting.operations[0].status,'candidate');assert.equal(waiting.operations[0].candidate_file_version_id,op.id);assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,fileId);
+   await until(()=>env.admin.query('SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()'),r=>Number(r.rows[0].deadlocks)>before);
+   await until(async()=>{await local.tick('fixture-credential','deadlock-recovery');return local.read(s,e.sessionId);},state=>state.status==='closed');
+   assert.equal((await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1',[runId])).rows[0].observed_state,'succeeded');assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[e.sessionId,event.eventId])).rows[0].n,1);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[op.id])).rows[0].n,1);assert.equal(Buffer.from((await docs.content(s,op.id,c)).bytes).compare(bytes),0);
+   console.log(JSON.stringify({case:'J32-27-deadlock',sqlState:'40P01',classified:'PERSISTENCE_FAILED',sameRunRecovered:true,uniqueVersionAndReceipt:true}));
+  }finally{await blocker.query('ROLLBACK');await blocker.end();}
  });
  await t.test('interrupted candidate response stays recoverable and saves one exact revision on the same Run',async()=>{
   const v=await f.setup();v.files.push(await f.upload(officeBytes(),'interrupted.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;

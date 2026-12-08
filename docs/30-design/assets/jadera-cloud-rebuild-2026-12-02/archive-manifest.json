@@ -440,18 +440,18 @@
     },
     {
       "path": "design/files-r32.html",
-      "bytes": 21055,
-      "sha256": "ead1717b5e6e3c84d9443e689ee8eff4abcc0d7f2c1d41de0cd27ee938cb2259"
+      "bytes": 22069,
+      "sha256": "27290101bd71cc9ae2377a54017c2d667bdd5ef508fab7810ab8824b4c8c7d93"
     },
     {
       "path": "design/office-r32.html",
-      "bytes": 33278,
-      "sha256": "754403a23f723b127ca819106a8f56fb24a4e0b9fd3a664cd202b5e439adcd66"
+      "bytes": 34293,
+      "sha256": "30c24c463192869a2cdb5d15b9cc04ccc2acd126ed3d7562b4eeff0f04ab9d60"
     },
     {
       "path": "design/acceptance-r32.html",
-      "bytes": 35271,
-      "sha256": "d687d365e6f953e4af49a886826b0c43b203cba2a358f85381d715bb953a2081"
+      "bytes": 37334,
+      "sha256": "2a01934cde548fd65be3c4a4a5eeed604439fb9b2618e8f7d4034d5ad6e1373f"
     },
     {
       "path": "r32-plan-sources-2026-12-08.json",
