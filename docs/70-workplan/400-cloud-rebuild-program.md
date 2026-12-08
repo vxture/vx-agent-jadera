@@ -1,0 +1,197 @@
+# Jadera independent cloud rebuild - incremental implementation register
+
+Recorded: 2026-12-02 (Asia/Shanghai).
+Current authorization (2026-12-08): R1 is owner-accepted; R2.1 A-F implementation
+and local verification have completed under explicit owner approval, awaiting
+owner acceptance. R2.2 and later implementation remain unapproved.
+[Delivery140](../40-implementation/140-cloud-execution-r21.md) records actual
+results. The owner additionally authorizes repository/configuration corrections
+while reaffirming that Jadera and RUYIN are separate products/projects/repos;
+[boundary120](../30-design/120-product-repository-boundaries.md) records that scope.
+This does not start AI integration, business migration or publication.
+
+Architecture authority for this program:
+[70-cloud-rebuild-architecture.md](../30-design/70-cloud-rebuild-architecture.md).
+Readable multipage plan:
+[implementation-plan.html](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/implementation-plan.html).
+
+## 1. Execution agreement
+
+1. Start one approved sub-batch at a time. Finish its verification and report
+   before proposing the next step. Do not run broad parallel implementation.
+2. Each sub-batch has an explicit file/interface/data impact list, entry conditions,
+   outputs, meaningful verification and a stop point.
+3. Implementation approval, user acceptance and production approval are separate
+   facts. Completing local tests is not user acceptance or publication approval.
+4. Keep production and protected user data intact. Never reset original checkouts,
+   paid results or desktop archives. Use isolated fixtures and approved test scopes.
+5. Record a material design change before implementing it. A necessary local
+   implementation detail within an approved scope does not require repeated
+   permission; expanding the scope does.
+6. No fixed rush schedule. Evidence, not an arbitrary date, gates progression.
+
+## 2. Overall batches
+
+| Batch | Scope | Status |
+| --- | --- | --- |
+| R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
+| R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
+| R2 | Durable execution and AI service integration | R2.1 A-F locally verified, owner acceptance pending; R2.2 not started |
+| R3 | Six-stage business and file delivery | Not started; approval required |
+| R4 | Migration compatibility and recovery | Not started; approval required |
+| R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
+| D | Future Jadera desktop adaptation | Independently archived; separately planned |
+
+## 3. Ordered sub-batches
+
+R1.0–R1.3 is implemented and owner-accepted. R2.1 A-F is locally verified;
+R2.2 and later implementation rows remain proposed and unapproved. Approval of
+one row does not approve the subsequent rows. The order can change only through an explicit
+record of dependencies and scope; do not silently start a later row.
+
+| ID | Deliverable | Entry / exit and stop point |
+| --- | --- | --- |
+| R1.0 | Read-only implementation preflight | Verify code/data/service facts and produce evidence, gaps, file impact and R1.1 checklist. No business/config/schema writes, no paid calls. Stop for acceptance. |
+| R1.1 | Independent cloud skeleton | Approved R1.0; build independent target module/entry/dependency boundaries in the same Jadera repo while retaining the old baseline. Cloud clean build/start without RUYIN/SQLite/LibreOffice; no production routing switch. |
+| R1.2 | PostgreSQL model and tenant isolation | Approved physical model/RLS/roles/FK/transaction context; real isolated test DB with personal-tenant positive, cross-tenant/workspace/product and pool-reuse negative tests. No production DDL. |
+| R1.3 | Object storage and base file access | Private-object adapter, upload intent/confirm, version metadata, original read/download and orphan handling. Real protocol under approved test bucket/prefix only; exact bytes and cross-tenant negatives pass. |
+| R2.1 | Durable execution and shared projection | PG Job/Step/Attempt/lease/outbox with deterministic providers. Lost response, restart, fencing, stale write, pause/cancel and unknown outcome pass. No paid call needed. |
+| R2.2 | Atlas/Runos real product integration | Verified service identity/background delegation and stream contract. Fault injection then a few explicitly scoped real calls; correlate receipts and prevent duplicate usage/replay. Missing contract is resolved, not guessed. |
+| R3.1 | Project/version/source foundation | Shared create/edit, private drafts, immutable originals, project-wide main-file lock, adoption and invalidation. Atomic creation, idempotency, multi-version invariants pass. |
+| R3.2 | ONLYOFFICE and shared file workspace | Direct view/edit/save-new-version/reopen plus PDF/MD/images. Verify single-service conversion, read-only rejection, scope, expired/stale/replayed callbacks. Old LibreOffice remains only in the uncut old system. |
+| R3.3 | Analysis/requirements/planning | Xiaoyu extraction/verification/scope decisions and outline coverage on the user's small DOCX. Validate actual model/citations and preserve the scoring conflict with the selected detailed-table test policy. |
+| R3.4 | Writing/review | Chapter generation/adoption, valid enterprise evidence, revision/history, coverage/review and bounded repair. Editing invalidation and re-verification pass; no fictitious issue closure. |
+| R3.5 | Export and complete small-file chain | Assemble DOCX, convert using ONLYOFFICE, validate manifests, drafts/formal delivery and actual downloads. Verify fonts/TOC/page fields/long tables; target image excludes LibreOffice. |
+| R4.1 | Offline migration and restore rehearsal | Read-only legacy export, explicit scope/ID/revision mapping, isolated PG/object import and restore. Per-tenant counts/hashes/relations/decisions/outputs reconcile; no production mutation. |
+| R4.2 | Concrete production change/cutover proposal | Propose exact DDL, backup/capacity/task checkpoints, cutover window, unique writer, rollback and new-write handling. This row prepares approval materials; it does not execute production changes. |
+| R5.1 | Verified release candidate | Exact source/CI five contexts, image/dependency checks, browser/small real-file acceptance and migration/recovery evidence. Stop for candidate acceptance and explicit migration/publication approval. |
+| R5.2 | Approved cutover and online acceptance | Only after specific approval, apply the accepted production plan, verify each live step, tenant access, model/Office flow and actual DOCX/PDF. Use preapproved abort/recovery criteria; no improvised scope expansion. |
+
+## 4. R1.0 - approved preflight scope and results
+
+### Approved on 2026-12-02; read-only inventory complete
+
+- Read-only code/dependency and suitable reuse review. Classify retain/adapt/rewrite/
+  remove, with actual file references and behavior tests to preserve.
+- Verify legacy logical data inventory, object references, tenant ownership,
+  schema/format and task states using non-sensitive metadata. Do not run AI or
+  modify the user's actual project. Any live access outside existing authorization
+  needs an explicit scope; missing access is a documented gap.
+- Verify PostgreSQL governance, product schema/roles and isolated test method.
+- Verify the existing object storage region/bucket/prefix, private access,
+  allowed upload/download method and test scope. Ambient open console tabs are
+  not authority to change buckets, policies or permissions.
+- Verify the deployed ONLYOFFICE browser/session/save/convert interfaces,
+  identity/S2S/OBO contract and accessible test method. Code stubs are not evidence
+  of a working product round-trip. Do not alter the Office service or credentials.
+- Verify Atlas/Runos capabilities, streaming/terminal events, request correlation,
+  delegation/revocation and query/idempotency support. No paid requests in R1.0.
+- Produce a design delta and the precise R1.1 file/interface impact plus exit tests.
+
+### R1.0 deliverables and acceptance
+
+| Artifact | Acceptance |
+| --- | --- |
+| Read-only evidence inventory | Each conclusion has source/config-metadata evidence or an explicit unknown; do not expose secrets/customer contents. |
+| Code disposition update | Valuable behavior and tests identified; no deletion/rewrite yet. |
+| Logical data and ownership inventory | Tenant/workspace/product boundaries, legacy conflicts and migration risks explicit. |
+| Service contract/gap matrix | PostgreSQL/object/Office/Atlas/Runos prerequisites known or clearly blocked by a specific missing contract. |
+| R1.1 execution checklist | Exact local files/commands, compatibility boundary and meaningful verification; no production changes hidden inside setup. |
+
+Stop if a necessary service contract, data ownership or test scope is unknown.
+Continue independent read-only inventory, but do not fill gaps with invented APIs,
+default tenant IDs, a different Office service or copied RUYIN host code.
+
+Outcome: [R1.0](../40-implementation/70-cloud-rebuild-preflight-r10.md) records
+the 42 source fingerprints, dependency/data inventory, visible OSS facts and
+Office/identity/test-scope gaps. It does not certify actual PG migration, Office
+round-trip or live model execution. These unknowns gate their dependent batches;
+they do not prevent the proposed local-only
+[R1.1 candidate skeleton](410-cloud-skeleton-r11-plan.md).
+
+## 5. Evidence and cost controls
+
+- Prefer rule/protocol/fault-injection tests before real model calls.
+- Use the owner-provided small file for the first real chain. Its detailed scoring
+  table policy is 20/50/30 for this test with the 40/30/30 prose conflict retained.
+  Do not convert a test decision into a universal automatic commercial rule.
+- Do not repeatedly rerun the large Qinling project or already-paid steps.
+- Validate PG/RLS and object access against real isolated services, not only mocks.
+- Validate real Office edit-save-reopen and actual DOCX/PDF files, not a successful
+  health response or a screenshot of text.
+- Preserve the five contexts: quality-gate / build / test-coverage / audit /
+  gitleaks. Final images must have zero RUYIN, SQLite and LibreOffice dependencies.
+- Publication uses the Jadera product's existing tag/protected release flow;
+  RUYIN's desktop installer/channel rules do not apply.
+
+## 6. Per-batch report and approval record
+
+Report these fields at each stop:
+
+1. Overall batch, sub-batch and current approval/acceptance state.
+2. Exact scope: changed files, contracts, data and configuration.
+3. Concrete visible behavior/deliverable.
+4. Checks, evidence locations, real-vs-synthetic boundaries and untested items.
+5. Material design differences and whether they need further approval.
+6. Recommended single next sub-batch; do not start it automatically.
+
+| Date | Entry | Status |
+| --- | --- | --- |
+| 2026-12-02 | Owner requests long-term design retention and careful incremental planning | Documentation/planning authorized |
+| 2026-12-02 | R0 permanent repository entry, multipage archive and plan | Local documentation retained; no business code or live changes |
+| 2026-12-02 | Owner starts R1.0 and requests design updates on completion | Read-only preflight approved |
+| 2026-12-02 | R1.0 inventory, gap matrix, data/identity corrections and R1.1 file checklist delivered | Completed; delegated walkthrough passed after documented corrections. R1.1 and later remain unapproved |
+| 2026-12-02 | Owner delegates R1.0 walkthrough acceptance to the agent | Passed within the read-only/documentation scope; see [acceptance record](../40-implementation/80-cloud-rebuild-r10-acceptance.md). No R1.1 approval or implementation. |
+| 2026-12-02 | Owner approves R1.1 implementation and design updates | Independent candidate implemented/locally verified; [90](../40-implementation/90-cloud-skeleton-r11.md), walkthrough pending. No R1.2+ approval. |
+| 2026-12-06 | Owner requests AI workflow, background recovery and skills/tools design refinement | [Design review 420](420-ai-execution-design-review.md); documentation only. Existing batch gates remain; no R1.2+ implementation approval. |
+| 2026-12-06 | Owner permits requests to Runos for missing skills/tools | Capability-gap lifecycle added; digest #139 already solved, trust-contract [#145](https://github.com/vxture-foundation/vxture-runos/issues/145) requested. No service/code changes or new batch approval. |
+| 2026-12-06 | Owner requests continuation of R1.1 | Local technical walkthrough passed after R11-01 error-boundary correction; 51 tests pass. [Acceptance](../40-implementation/100-cloud-skeleton-r11-acceptance.md). Owner confirmation pending; R1.2 and publication unapproved. |
+| 2026-12-06 | Owner will perform R1.1 acceptance and requests R1.2 detailed design/planning | [430 plan](430-cloud-data-r12-plan.md), [90 design](../30-design/90-cloud-data-isolation.md); only planning authorized. No R1.1 owner acceptance, R1.2 implementation or DB operation implied. |
+| 2026-12-06 | Owner explicitly approves R1.2 implementation | [110 delivery](../40-implementation/110-cloud-data-r12.md): 50 tables, scoped pg transactions, 54 unit tests and 30 real PG groups passed. R1.1/R1.2 owner acceptance pending; no production/release or R1.3+ approval. |
+
+## 7. Retention and working-copy boundary
+
+All operations continue in the existing explicit checkout:
+`C:/Users/stonesomker/.codex/worktrees/bid-shared-runtime/vxture-ruyin`.
+Its remote is Jadera's `vxture/vx-agent-jadera`, despite the folder name.
+No new worktree or edit to another product's main checkout is needed for this plan.
+
+The design is preserved under `docs/30-design/assets/` with checksums and in the
+existing independent local backup. Local Git history is not a remote push or a
+release. Preserve original commits and documentation-only provenance; refresh
+the implementation base from main only when starting the specifically approved
+implementation batch, without dropping the design.
+
+## 8. R1.3 and R1 consolidated checkpoint (2026-12-06)
+
+Owner explicitly requests R1.3 implementation and completion of R1. [440](440-cloud-files-r13-plan.md), [100 design](../30-design/100-cloud-files-r13.md), [120 delivery](../40-implementation/120-cloud-files-r13.md). Local59 unit tests,30 PG data groups and24 file/protocol groups pass. Worker02 SSH has been restored and verified; the product .env and container have no OSS settings. The logged-in OSS/RAM console has now been checked; a dedicated test identity/prefix-scoped policy is proposed in450 and awaits explicit owner approval; its ready test launcher uses stdin credentials and a random test prefix. R1 cannot be declared fully accepted until that gate closes. R1.1/R1.2 owner acceptance is not inferred. No R2, production DDL, migration or publication.
+
+## 9. OSS configuration and approval checkpoint
+
+Owner authorizes logged-in OSS inspection but requires approval for additions. Existing agent-jadera-stable bucket is private/BPA enabled inBeijing. No dedicated Jadera test identity/custom policy observed; generic account PowerUserAccess is not selected. [450](450-cloud-oss-access-approval.md) contains a ready three-action RAM policy for r13-acceptance only. No user/AK/policy/grant/bucket change executed. R1 actual OSS exit remains open pending approval and real verification.
+
+## 10. Current R1 acceptance and R2.1 planning checkpoint
+
+The section8/9 checkpoints above retain their earlier facts. Owner later approved
+stable setup; dedicated identity/minimum grant and protected worker02 configuration
+are installed. RealOSS+isolatedPG9 and worker02stable8 checks passed, cleanupErrors0,
+temporary acceptance grant detached and SDK403verified. No productionPG or old
+Web cutover. Local delivery911164d and independent backup retain the evidence.
+
+Owner then explicitly confirmed "R1 passed, continue planning the next batch".
+[Acceptance130](../40-implementation/130-cloud-foundation-r1-acceptance.md) closes
+owner acceptance for R1. R2.1 is planning only: PG-backed commands/Worker,
+lease/fence/recovery, unified projection and EX01-EX30 realPG/multiprocess tests.
+[Plan460](460-cloud-execution-r21-plan.md) defines A-F, file/schema impacts and
+the approval boundary. No R2 code/DDL/paid calls/production work performed.
+
+## 11. R2.1 approved implementation checkpoint（2026-12-08）
+
+Owner subsequently approved R2.1 A-F full implementation and verification.
+[Delivery140](../40-implementation/140-cloud-execution-r21.md) records the local
+executionv2/PG0006/Worker/recovery/outbox/projection delivery:59 unit tests,
+30 data,24 file and30 execution groups passed. RealPG and independent process
+faults were exercised; realAtlas/Runos/Office and production were not.
+R1 remains owner-accepted. R2.1 now awaits owner acceptance; R2.2 remains
+unimplemented and requires its own approval. Earlier planning checkpoints above
+are retained as historical records.

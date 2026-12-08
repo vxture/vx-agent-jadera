@@ -1,0 +1,32 @@
+{
+  "name": "@jadera/agent-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Independent cloud data foundation; default process unconfigured.",
+  "type": "module",
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:database": "node --test --test-concurrency=1 test-support/r12-database.test.mjs test-support/r13-files.test.mjs",
+    "test:execution": "node --test --test-concurrency=1 test-support/r21-execution.test.mjs",
+    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution",
+    "start": "node dist/main.js",
+    "check": "node dist/main.js --check",
+    "verify": "pnpm type-check && pnpm build && pnpm test"
+  },
+  "devDependencies": {
+    "@types/ali-oss": "6.23.5",
+    "@types/node": "22.19.1",
+    "@types/pg": "8.23.1",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "ali-oss": "6.23.0",
+    "pg": "8.23.1"
+  }
+}

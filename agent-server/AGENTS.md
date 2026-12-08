@@ -1,0 +1,36 @@
+# Agent server candidate
+
+Jadera and RUYIN are separate products, projects and repositories. This candidate
+belongs to vxture/vx-agent-jadera. Never resolve its runtime imports or data via
+the RUYIN checkout or its packages. Current boundary authority: design120.
+The enclosing checkout's historical directory name does not select the product.
+
+Follow the repository agreement and current cloud decisions in
+../docs/30-design/70-cloud-rebuild-architecture.md. This isolated R1.1 candidate
+is governed by ../docs/70-workplan/410-cloud-skeleton-r11-plan.md.
+Owner approved R1.2 implementation on 2026-12-06. For the data foundation follow
+../docs/70-workplan/430-cloud-data-r12-plan.md and
+../docs/30-design/90-cloud-data-isolation.md. Scope includes isolated PG tests,
+DDL/permissions, transactions and guardrails; no production operation or routing.
+Run pnpm from this directory. Do not install or modify the legacy root graph.
+Owner approved R1.3 and R1 consolidation on 2026-12-06. Follow
+../docs/70-workplan/440-cloud-files-r13-plan.md for OSS/file access. Existing
+worker02 access may be used read-only to find product OSS configuration;
+real writes must stay in a unique r13-acceptance test prefix. No credentials in
+logs, source or evidence. No bucket policy changes or production DDL.
+Real identity/AI/Office, business scheduling and production routing remain
+outside R1. Default process composition stays unconfigured.
+
+Owner subsequently approved stable OSS identity/configuration and final storage
+availability. See plan450 section6 and delivery120. Dedicated stable user/policy
+and worker02 protected config are installed; real OSS+PG9 checks and worker02
+stable8 checks passed. Temporary acceptance grant detached and403verified.
+scripts/verify-oss-stable.mjs is an explicit stdin-only acceptance tool; it
+does not wire the default process or grant access to production database/jobs.
+Never print or commit credentials. Do not rerun cloud tests without new cause.
+
+Owner explicitly approved R2.1 A-F implementation and verification. Follow plan460
+and design110. Scope includes independent execution v2, necessary0006 increment,
+50-table final model, real isolatedPG and deterministic multiprocess providers.
+No real Atlas/Runos/Office, productionDDL/Worker/cutover or paid calls. Default
+main remains unconfigured. Preserve R1 models/DDL/history and stable OSS config.

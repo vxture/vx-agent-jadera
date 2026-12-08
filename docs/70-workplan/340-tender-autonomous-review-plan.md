@@ -108,7 +108,7 @@ review transport/format failure remains visible rather than being auto-approved.
 Actual model quality and the reduction of the real253-item queue are not yet
 accepted: production has not been changed by this batch.
 
-Draft PR: https://github.com/vxture/vx-agent-bidproposal/pull/84 . Initial Linux
+Draft PR: https://github.com/vxture/vx-agent-jadera/pull/84 . Initial Linux
 build/governance-security checks/Sonar pass; initial recovery fixtures relied
 on timer-driven job progression and correctly failed before reaching their
 target phase on CI. Explicit job ticks and an isolated controller scheduler now

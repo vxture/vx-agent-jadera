@@ -1,0 +1,279 @@
+{
+  "schema": "jadera-r11-technical-acceptance/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "observedAt": "2026-12-06T10:44:58.127Z",
+  "reviewBase": "e56257efc8956efc7b207c26da693d006c2cc564",
+  "originalImplementation": "d867b72e417723b86df6e712fe0de6949a2c164d",
+  "branch": "codex/jadera-r11-walkthrough",
+  "status": "local technical walkthrough passed; owner confirmation pending",
+  "finding": {
+    "id": "R11-01",
+    "reproducedBeforeCorrection": {
+      "unexpectedPortExposed": true,
+      "retryFlagChanged": true,
+      "unknownCodeFormattingThrows": true
+    },
+    "correction": "allowlisted data fields and catalog-derived public metadata; non-string correlation rejected",
+    "addedRegressionTests": 3
+  },
+  "environment": {
+    "platform": "win32",
+    "node": "v24.20.0",
+    "pnpm": "10.30.3",
+    "node22RuntimeTested": false,
+    "linuxRuntimeTested": false,
+    "containerTested": false
+  },
+  "installation": {
+    "frozenOfflineInstallPassed": true,
+    "workspaceRoot": "agent-server/node_modules",
+    "workspaceProjectCount": 1,
+    "lockUnchanged": true
+  },
+  "closure": {
+    "javascriptFiles": 6,
+    "artifactFiles": 12,
+    "runtimeDependencies": 0,
+    "installedPackages": {
+      "@types/node": "22.19.1",
+      "undici-types": "6.21.0",
+      "typescript": "5.9.3"
+    },
+    "lockSha256": "ab1777496788ba81057da53549374196948fbef93cc32affe2d4295e154678d3"
+  },
+  "tests": {
+    "command": "pnpm verify",
+    "typeCheckExit": 0,
+    "buildExit": 0,
+    "testExit": 0,
+    "passed": 51,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "logSha256": "27ceaba96a8d4ec2e4e47f3cd48f05c9aeb6b014fd91d3c122c82b848861c372",
+    "standalone": {
+      "outsideCheckout": true,
+      "nodeModulesPresent": false,
+      "networkAndWriteInterception": true,
+      "readinessExit": 1,
+      "ready": false,
+      "scheduler": "disabled",
+      "signalHandlers": [
+        "SIGINT",
+        "SIGTERM"
+      ],
+      "signalLimit": "Windows uses test-only parent IPC to emit Node signal events; no Linux OS signal claim"
+    }
+  },
+  "boundaries": {
+    "legacyUnchangedSinceR10": true,
+    "originalR11EvidencePreserved": true,
+    "realIdentity": false,
+    "realDatabase": false,
+    "realObjects": false,
+    "realAI": false,
+    "realOffice": false,
+    "productionWrites": 0,
+    "paidCalls": 0,
+    "httpListener": false,
+    "scheduler": false,
+    "r12Started": false,
+    "ownerAcceptanceRecorded": false,
+    "pushed": false,
+    "published": false
+  },
+  "sourceFiles": [
+    {
+      "path": "agent-server/.npmrc",
+      "normalizedLfBytes": 76,
+      "normalizedLfSha256": "dd3febde4a0aed3adf01ac31d1b7d43c1a7afdd60dbd4bcf88bdfdf2acf8110b"
+    },
+    {
+      "path": "agent-server/AGENTS.md",
+      "normalizedLfBytes": 391,
+      "normalizedLfSha256": "8eb4b595385434eed6ea55dd1d914c4ad8abf584194a7eb7ee9d3d31c5d51cd4"
+    },
+    {
+      "path": "agent-server/README.md",
+      "normalizedLfBytes": 1792,
+      "normalizedLfSha256": "00b2b1b1ee466bef078f7b6a56cbc5d546c6251168eac7a6be120c5beec62a21"
+    },
+    {
+      "path": "agent-server/package.json",
+      "normalizedLfBytes": 609,
+      "normalizedLfSha256": "8f02e03a689f7632252c209f003757c27f22f0f5c8d5c8bae4b482ec07d12d43"
+    },
+    {
+      "path": "agent-server/pnpm-lock.yaml",
+      "normalizedLfBytes": 910,
+      "normalizedLfSha256": "ab1777496788ba81057da53549374196948fbef93cc32affe2d4295e154678d3"
+    },
+    {
+      "path": "agent-server/pnpm-workspace.yaml",
+      "normalizedLfBytes": 90,
+      "normalizedLfSha256": "61bbbe97cad7db4ac611ed9b26332e471120c0f764cf485a825ebe7be1d1586d"
+    },
+    {
+      "path": "agent-server/scripts/build.mjs",
+      "normalizedLfBytes": 1086,
+      "normalizedLfSha256": "69845fe427ed08d16a00288add27f137bda25e4c88864a3b7081a65263122d32"
+    },
+    {
+      "path": "agent-server/scripts/check-artifact.mjs",
+      "normalizedLfBytes": 5098,
+      "normalizedLfSha256": "b47925037588dd2a7899049fb47269c84e9cd011344015e1f94c0b987a909525"
+    },
+    {
+      "path": "agent-server/src/contracts.ts",
+      "normalizedLfBytes": 5078,
+      "normalizedLfSha256": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521"
+    },
+    {
+      "path": "agent-server/src/errors.ts",
+      "normalizedLfBytes": 2939,
+      "normalizedLfSha256": "0f9a576d6018a9661836bc865b1105341cba724a53c55a1728869884c16a84b4"
+    },
+    {
+      "path": "agent-server/src/lifecycle.ts",
+      "normalizedLfBytes": 1524,
+      "normalizedLfSha256": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c"
+    },
+    {
+      "path": "agent-server/src/main.ts",
+      "normalizedLfBytes": 1266,
+      "normalizedLfSha256": "9328fc71936942c7e3f208f8c2eeec5d15738163640c238238ac5dc1f3237139"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "normalizedLfBytes": 2974,
+      "normalizedLfSha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "agent-server/src/scope.ts",
+      "normalizedLfBytes": 4789,
+      "normalizedLfSha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0"
+    },
+    {
+      "path": "agent-server/test/artifact-process.test.mjs",
+      "normalizedLfBytes": 5817,
+      "normalizedLfSha256": "4ae7d280c7ac1157af2f23ff5e1e83b6c6fce35e2018f7a9c0d64c97f95e0ebe"
+    },
+    {
+      "path": "agent-server/test/contracts.test.mjs",
+      "normalizedLfBytes": 5146,
+      "normalizedLfSha256": "ed8c0d53a6a07f30afb21dfd4b3bbef56657986ef43417916901391e1def5949"
+    },
+    {
+      "path": "agent-server/test/fixtures.mjs",
+      "normalizedLfBytes": 1471,
+      "normalizedLfSha256": "3666503e9a0be8f5ce1ce04ddecd50f0ae0b3c5e5b4e759d3fc201886d5f2c56"
+    },
+    {
+      "path": "agent-server/test/no-egress.mjs",
+      "normalizedLfBytes": 1489,
+      "normalizedLfSha256": "0d0471a14e5fe2dc65fb27f52750622c5ddc7e6688f2ecfc6fa178e1384716fc"
+    },
+    {
+      "path": "agent-server/test/ports-lifecycle.test.mjs",
+      "normalizedLfBytes": 3012,
+      "normalizedLfSha256": "3bb1bb3d810e1e28eaeb8a0c373e3aaca6dc05127f4fc96b8d05f8da55f13d7b"
+    },
+    {
+      "path": "agent-server/test/scope.test.mjs",
+      "normalizedLfBytes": 5010,
+      "normalizedLfSha256": "21faaf5bcc1f38d761016578ec92f3b31c41bfab2b0cdb181bca15f1168929f3"
+    },
+    {
+      "path": "agent-server/tsconfig.json",
+      "normalizedLfBytes": 625,
+      "normalizedLfSha256": "7d6a56289911d68653f7987b0492402b84d8570aac1ce05a17338c00ff366ce0"
+    }
+  ],
+  "compiledFiles": [
+    {
+      "path": "agent-server/dist/contracts.d.ts",
+      "bytes": 2357,
+      "sha256": "15912b394674b2ae2eb23e2c9474854cb8ffb63a9351e7ed401c8268c11532fd"
+    },
+    {
+      "path": "agent-server/dist/contracts.js",
+      "bytes": 3082,
+      "sha256": "edf9615daa45f73b41c2ed3af1a32b6fb821d7d633cbd5a574b650d8b4dd49ea"
+    },
+    {
+      "path": "agent-server/dist/errors.d.ts",
+      "bytes": 3099,
+      "sha256": "9535e34c9d2e05997b0ffbb2748a247334d8947839f64ec53907514e789fcc7e"
+    },
+    {
+      "path": "agent-server/dist/errors.js",
+      "bytes": 2798,
+      "sha256": "24933cb75d687177b83cdd007f9fb807262393e4d382cc5bed1fd0d885854f7f"
+    },
+    {
+      "path": "agent-server/dist/lifecycle.d.ts",
+      "bytes": 721,
+      "sha256": "15dbf07066b398007e90c75f7eed6fab324e35b1c04197777539da5d3dddb05d"
+    },
+    {
+      "path": "agent-server/dist/lifecycle.js",
+      "bytes": 1169,
+      "sha256": "74050b942bbde301de0ac01cc4bf504f16e02cb9cf4ab53e9eb47a7f55eb565f"
+    },
+    {
+      "path": "agent-server/dist/main.d.ts",
+      "bytes": 61,
+      "sha256": "20d05989371f8ea965cabd37b729435424b92ceae51827c8f3b5398125ce12b2"
+    },
+    {
+      "path": "agent-server/dist/main.js",
+      "bytes": 1308,
+      "sha256": "5924017e2d4f1a38bf2f77a8200e1ecb0111832cd76069bb871504f160d7826d"
+    },
+    {
+      "path": "agent-server/dist/ports.d.ts",
+      "bytes": 1479,
+      "sha256": "17b6ff5ce976f0933709c0a4155528f8558156151ea3f9e92be066443e46e0ce"
+    },
+    {
+      "path": "agent-server/dist/ports.js",
+      "bytes": 1843,
+      "sha256": "53471e42a7b295e24188e336eaf50f643de0b20a2028f446ce817faa92eb98c0"
+    },
+    {
+      "path": "agent-server/dist/scope.d.ts",
+      "bytes": 1480,
+      "sha256": "f916daa83b1dc6fefa88fb5307b1e660168e6f95e38585136f196446fc4add81"
+    },
+    {
+      "path": "agent-server/dist/scope.js",
+      "bytes": 3880,
+      "sha256": "2aea34d13a603bc8e4641d0a1a6036049f5e37c4afc7d19e4940151fdf8d299b"
+    }
+  ],
+  "limitations": [
+    "Local Windows Node24 technical acceptance only",
+    "No business workflow or real provider integration",
+    "Static/interception tests are not an OS sandbox",
+    "Original advisory observation was not refreshed; org CI is not claimed"
+  ],
+  "designBrowser": {
+    "status": "passed",
+    "pages": [
+      "design/skeleton-r11.html",
+      "design/implementation-plan.html",
+      "r11-cloud-skeleton-acceptance-2026-12-06.json"
+    ],
+    "viewportWidth": 1280,
+    "documentWidth": 1265,
+    "horizontalOverflow": false,
+    "consoleErrorsObserved": 0,
+    "acceptanceAnd51TestStatusVerified": true,
+    "currentEvidenceRouteOpened": true,
+    "nextBatchUnapprovedStateVerified": true,
+    "visualLayoutChecked": true,
+    "viewportOverrideUsed": false,
+    "businessOperations": 0
+  }
+}

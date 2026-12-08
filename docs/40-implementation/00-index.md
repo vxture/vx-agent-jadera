@@ -2,6 +2,10 @@
 
 Layer/package guides, coding conventions, and local dev setup for this repo.
 
+Current2026-12-06: [130 R1 owner acceptance](130-cloud-foundation-r1-acceptance.md)
+records full acceptance of R1.0-R1.3; [120 delivery](120-cloud-files-r13.md)
+retains actual checks and scope. R2.1 is planning only, not implemented.
+
 | Doc | Covers |
 |-----|--------|
 | [10-app-workspace.md](10-app-workspace.md) | the pnpm workspace layout, `@bidproposal/*` packages, local dev, and how the integration modules fit together |
@@ -10,6 +14,16 @@ Layer/package guides, coding conventions, and local dev setup for this repo.
 | [40-challenge-game.md](40-challenge-game.md)（范本示例，非本产品） | the game module's layering (engine / rules / store / surfaces), the three copy rules, and the traps already paid for |
 | [50-desktop-baseline.md](50-desktop-baseline.md) | complete desktop baseline: host chrome, workflow/timing, product pages, runtime facilities, evidence and Web migration inventory |
 | [60-runtime-adaptation-preflight.md](60-runtime-adaptation-preflight.md) | verified package/identity boundaries, Linux reading, layout fidelity failure, runtime adaptation and complete UI reuse prerequisites |
+| [70-cloud-rebuild-preflight-r10.md](70-cloud-rebuild-preflight-r10.md) | approved R1.0 read-only inventory, code/data/service gaps, corrected tenant identity and bounded R1.1 proposal |
+| [80-cloud-rebuild-r10-acceptance.md](80-cloud-rebuild-r10-acceptance.md) | delegated R1.0 walkthrough, corrected inconsistencies, evidence checks and deferred integration gates |
+| [90-cloud-skeleton-r11.md](90-cloud-skeleton-r11.md) | independent local candidate, contracts/Scope/ports/lifecycle, dependency-closure and standalone verification |
+
+| [100-cloud-skeleton-r11-acceptance.md](100-cloud-skeleton-r11-acceptance.md) | 2026-12-06 local technical walkthrough, error-boundary correction, 51 tests and remaining owner/provider gates |
+| [110-cloud-data-r12.md](110-cloud-data-r12.md) | approved R1.2 model/DDL/permissions/scoped transactions, real PG acceptance and exact integration limits |
 
 Each workspace package carries a thin `AGENTS.md` at its root pointing back here;
 the substantive guidance lives in this decade under `NN-slug.md`.
+
+- [120-cloud-files-r13.md](120-cloud-files-r13.md) - R1.3 private OSS/file service, current local evidence and explicit real-cloud/R1 exit gate.
+- [130-cloud-foundation-r1-acceptance.md](130-cloud-foundation-r1-acceptance.md) - R1 owner acceptance.
+- [140-cloud-execution-r21.md](140-cloud-execution-r21.md) - Durable execution A-F, real PG/process fault verification and remaining gates.

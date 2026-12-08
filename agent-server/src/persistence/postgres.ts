@@ -1,0 +1,91 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import pg from "pg";
+import type { Pool, PoolClient } from "pg";
+import type { PersistencePort, TransactionContext } from "../ports.js";
+import { CloudError } from "../errors.js";
+import { assertScope, type Scope } from "../scope.js";
+import { issueTransaction, revokeTransaction } from "./session.js";
+
+export interface PostgresOptions {
+  readonly connectionString: string;
+  readonly max?: number;
+  readonly transactionTimeoutMs?: number;
+}
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isDatabaseUuid(value: unknown): value is string { return typeof value === "string" && uuid.test(value); }
+function validateScope(scope: Scope, action: string): void {
+  assertScope(scope, action);
+  if (![scope.tenantId, scope.workspaceId, scope.productId].every(isDatabaseUuid)
+    || scope.orgId != null && !isDatabaseUuid(scope.orgId)) throw new CloudError("SCOPE_INVALID");
+}
+function persistenceError(error: unknown): CloudError {
+  if (error instanceof CloudError) return error;
+  const code: unknown = error && typeof error === "object" ? Object.getOwnPropertyDescriptor(error, "code")?.value : undefined;
+  if (code === "42501") return new CloudError("FORBIDDEN");
+  if (typeof code === "string" && ["23502", "23503", "23514", "22P02", "22003"].includes(code)) return new CloudError("CONTRACT_INVALID");
+  if (typeof code === "string" && ["23505", "40001", "40P01"].includes(code)) return new CloudError("REVISION_CONFLICT");
+  return new CloudError("PERSISTENCE_FAILED");
+}
+
+/** Explicit composition only. Never reads DATABASE_URL/PG* or starts a scheduler. */
+export function createPostgresPersistence(options: PostgresOptions) {
+  let url: URL;
+  try { url = new URL(options.connectionString); } catch { throw new CloudError("CONTRACT_INVALID"); }
+  if (!["postgres:", "postgresql:"].includes(url.protocol) || !url.hostname || !url.port || !url.username || !url.password || url.pathname.length < 2)
+    throw new CloudError("CONTRACT_INVALID");
+  const max = options.max ?? 4, timeout = options.transactionTimeoutMs ?? 10_000;
+  if (!Number.isInteger(max) || max < 1 || max > 32 || !Number.isInteger(timeout) || timeout < 100 || timeout > 60_000)
+    throw new CloudError("CONTRACT_INVALID");
+  const pool = new pg.Pool({ connectionString: url.href, max, connectionTimeoutMillis: 5000, idleTimeoutMillis: 10_000, application_name: "jadera-agent-server" });
+  // An idle socket error discards the connection in pg-pool. Do not crash or log credentials.
+  pool.on("error", () => {});
+  return createPersistenceWithPool(pool, timeout);
+}
+
+/** Trusted backend injection for deterministic transport failure tests, never a wire parameter. */
+export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, timeout: number) {
+  const current = new AsyncLocalStorage<TransactionContext>();
+  let closed = false;
+  const port: PersistencePort = Object.freeze({
+    configured: true,
+    async transaction<T>(scope: Scope, action: string, work: (context: TransactionContext) => Promise<T>): Promise<T> {
+      validateScope(scope, action);
+      if (closed || current.getStore()) throw new CloudError("TRANSACTION_INVALID");
+      let client: PoolClient | undefined, began = false, broken = false, committing=false;
+      const onConnectionError = () => { broken = true; };
+      const context = Object.freeze({ scope });
+      try {
+        client = await pool.connect();
+        client.on("error", onConnectionError);
+        validateScope(scope, action);
+        const identity = (await client.query("SELECT current_user AS name, rolsuper, rolbypassrls FROM pg_catalog.pg_roles WHERE rolname=current_user")).rows[0] as {name:string;rolsuper:boolean;rolbypassrls:boolean} | undefined;
+        if (!identity || identity.name !== "bidproposal_svc" || identity.rolsuper || identity.rolbypassrls) throw new CloudError("FORBIDDEN");
+        await client.query("BEGIN"); began = true;
+        await client.query("SELECT set_config('jadera.tenant_id',$1,true),set_config('jadera.workspace_id',$2,true),set_config('jadera.product_id',$3,true),set_config('search_path','pg_catalog',true),set_config('row_security','on',true),set_config('statement_timeout',$4,true),set_config('lock_timeout',$4,true),set_config('idle_in_transaction_session_timeout',$4,true)", [scope.tenantId, scope.workspaceId, scope.productId, String(timeout)]);
+        issueTransaction(context, client, action);
+        const result = await current.run(context, () => work(context));
+        if (broken) throw new CloudError("PERSISTENCE_FAILED");
+        validateScope(scope, action);
+        revokeTransaction(context);
+        committing=true;
+        const commit = await client.query("COMMIT"); began = false;
+        if (commit.command !== "COMMIT") throw new CloudError("PERSISTENCE_FAILED");
+        return result;
+      } catch (error) {
+        if(committing)broken=true;
+        if (client && began) {
+          try { await client.query("ROLLBACK"); began = false; } catch { broken = true; }
+        } else if (client) broken = true;
+        throw persistenceError(error);
+      } finally {
+        revokeTransaction(context);
+        // A failed BEGIN/transport or rollback cannot re-enter the pool as healthy.
+        if (client) {
+          client.removeListener("error", onConnectionError);
+          client.release(broken || began);
+        }
+      }
+    },
+  });
+  return Object.freeze({ ...port, async close() { if (!closed) { closed = true; await pool.end(); } } });
+}

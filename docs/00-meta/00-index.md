@@ -22,7 +22,7 @@ The `lint:docs-numbering --strict` guardrail enforces this on every push.
 
 ## Authority
 
-This repo IS `vxture-bidproposal` - the deployed product other product repos are copied
+This repo IS `vx-agent-jadera` - the deployed product other product repos are copied
 from. The governing standards are NOT copied here; they live in the platform repo
 (`D:\MyWebSite\vxture`):
 

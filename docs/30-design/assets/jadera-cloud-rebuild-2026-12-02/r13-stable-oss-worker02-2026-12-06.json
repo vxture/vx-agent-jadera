@@ -1,0 +1,26 @@
+{
+  "schema": "jadera-r13-stable-oss/1",
+  "date": "2026-12-06T15:19:31.912Z",
+  "status": "passed",
+  "node": "v22.23.5",
+  "prefix": "stable/files/",
+  "binding": {
+    "tenantId": "271f71a0-0cad-4299-8e51-2ad2e6fa90db",
+    "workspaceId": "57020f48-05a6-4d6d-a0fb-07ee28a87e96",
+    "productId": "79f5475c-44cd-444c-8631-91243b73b767"
+  },
+  "uploadId": "452d2013-5b11-4461-ae03-4778ba374384",
+  "checks": [
+    "temporary acceptance prefix access revoked (403)",
+    "unrelated object prefix refused (403)",
+    "bucket object listing refused (403)",
+    "stable V4 private upload",
+    "stable HEAD, original bytes and SHA256 verified",
+    "original overwrite refused; bytes unchanged",
+    "stable original anonymous access refused (403)",
+    "synthetic stable object deleted; idempotent retry and absence verified"
+  ],
+  "cleanupErrors": 0,
+  "productionDatabaseOperations": 0,
+  "paidModelCalls": 0
+}

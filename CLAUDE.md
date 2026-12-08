@@ -1,25 +1,44 @@
-# vxture-bidproposal Repository Standards
+# vx-agent-jadera Repository Standards
+
+Repository identity (owner rename,2026-12-08):vxture/vx-agent-jadera.
+Primary local checkout:D:/MyWebSite/vxtureagents/vx-agent-jadera.
+Active cloud-rebuild checkout remains
+C:/Users/stonesomker/.codex/worktrees/bid-shared-runtime/vxture-ruyin.
+Its directory name is historical; this is the Jadera product repository.
+The repository rename does not migrate registered bidproposal product IDs,
+OIDC clients,package scopes,database roles or deployed image identifiers.
 
 Authoritative working agreement for this repo. The goal is a clean, predictable
 branch and deploy flow with no direct human writes to protected branches, and a
 governance base that every product repo copied from here inherits unchanged.
 
-## What bidproposal is
+## Product and project boundary
 
-`bidproposal` is one Proposal Writing Agent product with a Web application and
-a separately packaged RUYIN desktop surface. Both share business sessions, data
-formats and workflow rules. Web renders its six stages directly with Next.js15
-App Router, React and DS; native retains its existing renderer pending separate
-acceptance. Environment adapters own identity, files, durable storage, jobs and
-document layout. The Web application
-is live at https://jadera.ruyin.work/ on worker02, currently v0.3.10.
-It uses its own product session, C2/member checks and confidential provider
-credentials. RUYIN remains a zero-secret host; its session is not Bid identity.
-Desktop product authentication and signed install/update acceptance remain open.
-Current evidence and remaining gates are in
-`docs/70-workplan/160-dual-surface-release.md`. Do not modify platform code or
-worker01 configuration to integrate this product. Cross-environment project
-synchronization is outside this release and must not appear in public UI.
+Jadera is an independent cloud agent product.
+RUYIN is a separate desktop Harness product, project and repository:
+vxture/vxture-ruyin at D:/MyWebSite/vxture/vxture-ruyin.
+Jadera owns its cloud execution and data; its runtime must not depend on RUYIN
+packages, sources, daemon, Bridge or SQLite. Shared Vxture identity/subscription
+services do not merge the two products. A future Jadera desktop client remains a
+Jadera client, separately adapted to an independent host.
+
+The current approved cloud candidate is agent-server. Its source, dependencies
+and artifacts are checked independently. The old portals/app Web deployment and
+portals/desktop package remain migration/preservation inputs; their dependencies
+are not authority for the target architecture. Do not discard proven desktop
+code or existing edits. The production hostname jadera.ruyin.work is an address,
+not evidence that the products share a runtime. Existing bidproposal identifiers
+remain Jadera's legacy commercial keys until controlled migration.
+
+Current authority: docs/30-design/70-cloud-rebuild-architecture.md and
+120-product-repository-boundaries.md in that directory. R1 is owner-accepted;
+R2.1 A-F is locally verified and awaits owner acceptance; R2.2 has not started.
+The implementation and limits are in docs/40-implementation/140-cloud-execution-r21.md.
+Do not infer a production version from old release notes or mix a historical
+RUYIN integration agreement with current cloud implementation authority.
+
+The integration description below records retained legacy interfaces; the
+current independent cloud boundary above takes precedence.
 
 The template's three platform channels (C1 login, C2 entitlement, C3
 provisioning), the guardrails, CI and release chain are kept as-is; the
@@ -40,17 +59,18 @@ the name cascade below (including file and directory names) in one pass.
 the Dockerfile deps stage, and the osv `--lockfile=pnpm-lock.yaml` path are all
 pnpm. Do not reintroduce npm workspaces.
 
-Authority for the design lives in the platform repo (`D:\MyWebSite\vxture`), not
+Authority for the design lives in the platform repo (`D:/MyWebSite/vxture/vxture-platform`), not
 here: `140-repo-governance-standard.md` (WHAT), `product_240_repo-template.md`
 (product-repo design), `20-self-rectify-runbook.md` (HOW + machine checks),
 `070-docs-taxonomy.md` (docs numbering). When a gap is not covered by an existing
 standard, fix the standard in the platform repo first, then mirror it here - do
 not invent a standard inside a product repo.
 
-## Name cascade
+## Retained deployment identifiers
 
-The product code `bidproposal` (matching `^[a-z][a-z0-9_-]{0,31}$`) determines every
-downstream name in the repo. These are literals in the source, not substitutions:
+The legacy product code `bidproposal` remains in existing service identities and
+resources until their controlled migration. Repository identity and public domain
+are configured independently; these resource values do not rename the product:
 
 | Slot | bidproposal value |
 |------|-------------|
@@ -61,7 +81,7 @@ downstream name in the repo. These are literals in the source, not substitutions
 | workspace package scope | `@bidproposal/*` |
 | platform-side secret names | `BIDPROPOSAL_DB_SVC_PASSWORD`, `BIDPROPOSAL_PROVISION_WEBHOOK_SECRET`, `BIDPROPOSAL_WEBHOOK_BASE_URL` |
 | stack root on the deploy host | `/srv/md0/bidproposal` |
-| public vhost | `bidproposal.ruyin.work` (production only) |
+| public vhost | `jadera.ruyin.work` (production only) |
 
 **Ports are not in this table, and not anywhere else in the repo.** They are
 allocated by the org port registry, which is the only source permitted to assign

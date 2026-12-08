@@ -1,0 +1,60 @@
+{
+  "schema": "jadera-r13-oss-stable-setup/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "authorization": "Owner approves user configuration and requires final stable availability; testing is an intermediate step.",
+  "principal": {
+    "name": "jadera-oss-stable",
+    "consoleLogin": false,
+    "creationRequestSubmitted": true,
+    "creationSuccessConfirmed": true,
+    "createdAtLocal": "2026-12-06 22:49:33",
+    "blocker": null
+  },
+  "stable": {
+    "bucket": "agent-jadera-stable",
+    "region": "oss-cn-beijing",
+    "prefix": "stable/files/",
+    "policyName": "JaderaOssStableObjects",
+    "policyFile": "docs/30-design/assets/r13-oss-stable-policy-2026-12-06.json",
+    "policyCreated": true,
+    "policyAttached": true,
+    "credentialCreated": true,
+    "serverConfigurationInstalled": true,
+    "serverConfigurationPath": "/srv/md0/jadera/etc/oss-stable.json",
+    "serverConfigurationMode": "600",
+    "serverConfigurationOwner": "stone",
+    "localBackup": "DPAPI encrypted; current Windows user ACL only; outside repository",
+    "plaintextDownloadRemoved": true,
+    "workerRuntimeModulesVerified": true,
+    "workerRuntimeNode": "v22.23.5",
+    "workerRuntimePlatform": "linux",
+    "workerRuntimeCheckNetwork": "none",
+    "worker02Verified": true,
+    "availabilityVerified": true,
+    "verificationEvidence": "docs/40-implementation/assets/r13-stable-oss-worker02-2026-12-06.json",
+    "businessApplicationWired": false
+  },
+  "acceptance": {
+    "prefix": "r13-acceptance/",
+    "policyName": "JaderaOssR13Acceptance",
+    "temporaryGrantOnly": true,
+    "actualOssPassed": true,
+    "actualOssEvidence": "docs/40-implementation/assets/r13-real-oss-2026-12-06.json",
+    "temporaryGrantAttached": false,
+    "temporaryGrantRemovalRequested": true,
+    "temporaryGrantRemovalConfirmed": true,
+    "temporaryGrantRemovalSdkVerifiedHttp": 403,
+    "blocker": null
+  },
+  "boundaries": {
+    "bucketConfigurationChanges": 0,
+    "cloudObjectWrites": "synthetic acceptance and stable verification objects only; all removed, cleanupErrors=0 in both reports",
+    "credentialHandling": "received via control-panel CSV; read by controlled process; never printed; DPAPI local backup and server mode 600",
+    "credentialValuesPrinted": false,
+    "productionDatabaseOperations": 0,
+    "serviceRestarts": 0,
+    "modelCalls": 0,
+    "r1FullExitPassed": false
+  }
+}

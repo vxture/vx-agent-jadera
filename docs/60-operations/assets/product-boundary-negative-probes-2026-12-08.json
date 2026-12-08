@@ -1,0 +1,12 @@
+{
+  "schema": "jadera-product-boundary-negative-probes/1",
+  "positiveControl": "passed",
+  "negativeCases": [
+    "wrong repository rejected",
+    "host dependency rejected",
+    "host source reference rejected",
+    "ambiguous active entry rejected"
+  ],
+  "finalControl": "passed",
+  "productionOperations": 0
+}

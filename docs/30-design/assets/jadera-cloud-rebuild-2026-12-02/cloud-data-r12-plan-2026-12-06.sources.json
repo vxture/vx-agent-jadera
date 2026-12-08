@@ -1,0 +1,143 @@
+{
+  "schema": "jadera-r12-design-sources/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "reviewBase": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+  "platformBase": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+  "scope": "design planning only",
+  "sourceFiles": [
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "agent-server/src/contracts.ts",
+      "bytes": 5078,
+      "sha256": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "agent-server/src/scope.ts",
+      "bytes": 4789,
+      "sha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "agent-server/src/ports.ts",
+      "bytes": 2974,
+      "sha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "agent-server/package.json",
+      "bytes": 609,
+      "sha256": "8f02e03a689f7632252c209f003757c27f22f0f5c8d5c8bae4b482ec07d12d43"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "deploy/database/ddl/00_baseline.sql",
+      "bytes": 7932,
+      "sha256": "8cda4d440bdaee2b2d375dc1607d0d6d229b8642be9df0b1fd1807f3b5b908d9"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "deploy/database/ddl/97_service_role.sql",
+      "bytes": 852,
+      "sha256": "caa1c232ac70afc4f74d750cd6a6bc829a2317cc2d338074c7fbbb0f7284823b"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "deploy/database/ddl/98_column_locks.sql",
+      "bytes": 1737,
+      "sha256": "b4ca97fa19f92dc239696e5bc08cda444b3c874c56372c51f474f9b2138b6bc0"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "deploy/database/ddl/incr/0001_bidproposal_game.sql",
+      "bytes": 2863,
+      "sha256": "0866a5e1b45cd014e0cbaf1b8b24440a2ae7428ca96b60fc7991d9a12b882725"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "deploy/database/ddl/incr/0003_usage_end_user.sql",
+      "bytes": 687,
+      "sha256": "7083575a2c4d53fb8b15cbba099d5eeda4d507f648c2292624329b53a0d2a3d8"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": ".github/workflows/db-init.yml",
+      "bytes": 11042,
+      "sha256": "f672d09029f6e3b206be17ce3adc9c008e766e42ce64bbf88b890cb1ce7af093"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "scripts/guardrails/check-data-architecture.mjs",
+      "bytes": 2943,
+      "sha256": "fd0b3b66667fc6e4738f55b648bef1a839be311665aef40ff7ea65936b9a38c0"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "portals/app/prisma/schema.prisma",
+      "bytes": 6023,
+      "sha256": "75b14004a28d1edf06875d5783c566de436f2220aeebf27b2597ce00e42546a3"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "docs/40-implementation/70-cloud-rebuild-preflight-r10.md",
+      "bytes": 23306,
+      "sha256": "d8c40e332cc61d3a389f71f44dba936a66cb33fc3ff50a220a8f8184aaf17be9"
+    },
+    {
+      "repo": "jadera",
+      "head": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+      "path": "docs/30-design/80-cloud-ai-execution.md",
+      "bytes": 43862,
+      "sha256": "94423e5ae78c914dc685448b86397cfeb547ada294b66543d1d6a3c18860aee1"
+    },
+    {
+      "repo": "platform",
+      "head": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+      "path": "docs/30-design/product_240_repo-template.md",
+      "bytes": 100176,
+      "sha256": "44e391fcda99e2cabce8e83eb618e09c4f4653bd6bbae736b63806ea163b8224"
+    },
+    {
+      "repo": "platform",
+      "head": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+      "path": "docs/30-design/data_platform_100_architecture.md",
+      "bytes": 128513,
+      "sha256": "30eaf7fd77f7b5631a05488580d536dd0efc05ee4eef83b242a6aa89828fcd57"
+    },
+    {
+      "repo": "platform",
+      "head": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+      "path": "docs/30-design/product_110_sharing-isolation.md",
+      "bytes": 59623,
+      "sha256": "24f777b9141ab7581fcfa04b26d5ca46f46184c639857ae7f94b4d47cd818072"
+    }
+  ],
+  "platformOtherWorkingChangesPreserved": true,
+  "proposedSchemas": [
+    "proposal",
+    "document",
+    "execution"
+  ],
+  "proposedTables": 50,
+  "proposedAcceptanceCases": 30,
+  "implementationAuthorized": false,
+  "r11OwnerAcceptanceRecorded": false,
+  "databaseConnections": 0,
+  "ddlExecuted": false,
+  "paidCalls": 0,
+  "productionOperations": 0
+}

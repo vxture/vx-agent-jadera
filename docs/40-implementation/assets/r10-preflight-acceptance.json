@@ -1,0 +1,75 @@
+{
+  "schema": "jadera-r10-delegated-acceptance/1",
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "reviewedCommit": "9972e47c623268e2b94a44388ae33d2c092dcc22",
+  "status": "passed_after_corrections",
+  "authority": "owner requested agent walkthrough acceptance; no R1.1 implementation authorization",
+  "corrections": [
+    "A01 tenant scope in object paths, Scope flow and interactive diagram",
+    "A02 one root manifest plus four workspace packages",
+    "A03 personal tenant and cross-product negative coverage",
+    "A04 platform mechanism distinct from pending Office session contract",
+    "A05 valid non-empty reasoning is model activity, not task completion"
+  ],
+  "remainingGates": {
+    "R1.2": "real isolated PG, physical DDL/RLS/roles/guard",
+    "R1.3": "product OSS access and defined test scope",
+    "R2.2": "explicit background authorization and live provider acceptance",
+    "R3.2": "Office L1 session/save/convert and real document roundtrip",
+    "R4.1/R4.2": "live data ownership/count/hash reconciliation and restore/cutover proposal"
+  },
+  "businessCodeChanged": false,
+  "productionChanged": false,
+  "paidCalls": 0,
+  "r11Approved": false,
+  "verifiedAt": "2026-12-02T19:58:11.333483+08:00",
+  "scope": "R1.0 read-only preflight and documentation; does not certify live integrations",
+  "checks": {
+    "sourceFingerprintsVerified": 42,
+    "packageManifests": 5,
+    "rootManifests": 1,
+    "workspacePackages": 4,
+    "ruyinReferenceFiles": 41,
+    "testReferenceFiles": 10,
+    "legacyKeyLiterals": 84,
+    "htmlPages": 16,
+    "localLinksVerified": 590,
+    "localHtmlLinksVerified": 500,
+    "archiveFilesVerified": 22,
+    "previousCommitArchiveFilesVerified": 21,
+    "previousReviewZipVerified": true,
+    "previousReviewBundleVerified": true,
+    "firstInventorySha256": "70619f9d95d2757944338e1b1d28d2d7e2fb2decaf71793e400c042647d94c6b",
+    "missingInputGuardFailOpenReproduced": true,
+    "docsOnly": true,
+    "errors": []
+  },
+  "browser": {
+    "viewportWidth": 1352,
+    "documentWidth": 1352,
+    "horizontalOverflow": false,
+    "resultPageVerified": true,
+    "acceptanceAnchorVerified": true,
+    "personalTenantMatrixExpanded": true,
+    "serviceActorBoundaryVerified": true,
+    "interactiveApiScopeVerified": true,
+    "consoleErrorsObserved": 0,
+    "viewportOverrideUsed": false
+  },
+  "officeIssue": {
+    "repo": "vxture-platform/vxture-platform",
+    "number": 756,
+    "state": "OPEN",
+    "comments": 0,
+    "updatedAt": "2026-11-26T18:43:34Z"
+  },
+  "verificationCommands": [
+    "python out/architecture/audit-r10-acceptance.py",
+    "node scripts/guardrails/check-docs-numbering.mjs --strict",
+    "node --check docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/site.js",
+    "node --check out/architecture/preview-cloud-report.mjs",
+    "git diff --cached --check",
+    "gitleaks protect --staged --redact=100 --config .gitleaks.toml --no-banner"
+  ]
+}

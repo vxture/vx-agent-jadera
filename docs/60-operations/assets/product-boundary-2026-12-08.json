@@ -1,0 +1,64 @@
+{
+  "schema": "jadera-product-boundary-check/1",
+  "product": "Jadera",
+  "repository": "vxture/vx-agent-jadera",
+  "separateHost": {
+    "product": "RUYIN",
+    "repository": "vxture/vxture-ruyin"
+  },
+  "candidate": "agent-server",
+  "candidateSourceFiles": 18,
+  "candidateDirectRuntimeDependencies": {
+    "ali-oss": "6.23.0",
+    "pg": "8.23.1"
+  },
+  "candidateHostReferences": 0,
+  "localCheckoutVerified": true,
+  "legacyDependencies": [
+    {
+      "manifest": "portals/app/package.json",
+      "name": "@vxture/ruyin-contract-schema",
+      "version": "0.2.2",
+      "disposition": "retained legacy; migrate and verify before production cutover"
+    },
+    {
+      "manifest": "portals/app/package.json",
+      "name": "@vxture/ruyin-core",
+      "version": "0.2.2",
+      "disposition": "retained legacy; migrate and verify before production cutover"
+    },
+    {
+      "manifest": "portals/app/package.json",
+      "name": "@vxture/ruyin-document",
+      "version": "0.2.2",
+      "disposition": "retained legacy; migrate and verify before production cutover"
+    },
+    {
+      "manifest": "portals/app/package.json",
+      "name": "@vxture/ruyin-node-runtime",
+      "version": "0.2.2",
+      "disposition": "retained legacy; migrate and verify before production cutover"
+    },
+    {
+      "manifest": "portals/app/package.json",
+      "name": "@vxture/ruyin-workbench-ui",
+      "version": "0.2.2",
+      "disposition": "retained legacy; migrate and verify before production cutover"
+    },
+    {
+      "manifest": "portals/desktop/package.json",
+      "name": "@vxture/ruyin-cli",
+      "version": "0.2.0",
+      "disposition": "retained legacy; migrate and verify before production cutover"
+    }
+  ],
+  "productionCutover": false,
+  "date": "2026-12-08",
+  "artifact": {
+    "javascriptFiles": 18,
+    "artifactFiles": 36,
+    "runtimeDependencies": 2,
+    "lockSha256": "dd1956cd6022cc98ce69188cb85749cb72f535d2b313b21a3f26fcc94cfae71a"
+  },
+  "installedDependencyClosurePackages": 107
+}

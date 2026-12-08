@@ -1,0 +1,349 @@
+{
+  "schema": "jadera-design-archive/1",
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "status": "R1 owner-accepted; R2.1 A-F locally verified, owner acceptance pending; no release",
+  "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
+  "program": "docs/70-workplan/400-cloud-rebuild-program.md",
+  "firstInventoryUnchanged": true,
+  "localHtmlLinksVerified": 1358,
+  "files": [
+    {
+      "path": "cloud-ai-execution-2026-12-06.sources.json",
+      "bytes": 8274,
+      "sha256": "233f3babda6da9c302881dd9c22c25db6c55b735ccdb5756644d7955268b69e0"
+    },
+    {
+      "path": "cloud-ai-execution-2026-12-06.validation.json",
+      "bytes": 1771,
+      "sha256": "83886b2bbdcc90f489f3b887cc493e621022bea9e31e6db5c1ba3e59404a2ab2"
+    },
+    {
+      "path": "cloud-data-r12-plan-2026-12-06.sources.json",
+      "bytes": 4992,
+      "sha256": "ec325ccdbcb6c04c359a6efc0b535b97ad9b90cd96084596a9d7b96aac97cf55"
+    },
+    {
+      "path": "cloud-data-r12-plan-2026-12-06.validation.json",
+      "bytes": 1585,
+      "sha256": "1b959e334d78478e7e2a3e6b859891ca320a6ef95cbf189993c176b0521b7cdc"
+    },
+    {
+      "path": "design/ai-collaboration.html",
+      "bytes": 18526,
+      "sha256": "ce40c4ea560525c16cf94e594831d1e7dbf99facdebaf4b5dd1faed9900540fd"
+    },
+    {
+      "path": "design/ai-execution.js",
+      "bytes": 400,
+      "sha256": "e9de3973d02b012395390136b83e600980bbd1c4026333dc206d323f47bcde16"
+    },
+    {
+      "path": "design/ai-workflow.html",
+      "bytes": 15738,
+      "sha256": "744b3fd74a417f78e7c902a438c0030586fbcb2d885dbafb2b5c9511f11df37f"
+    },
+    {
+      "path": "design/ai.html",
+      "bytes": 11892,
+      "sha256": "689c2a7834b28962c7e49418c33e782ad8c15ed4dba975460c62165d23340df4"
+    },
+    {
+      "path": "design/business.html",
+      "bytes": 13043,
+      "sha256": "573a5fd60b09b57328fe64395c211e22443fcedd5a55cd77d764382edcc6b6e0"
+    },
+    {
+      "path": "design/code-decisions.html",
+      "bytes": 17767,
+      "sha256": "eee9b02a05d02837c4764f9a6580e264eae6108113c22582df8c4791721ac80e"
+    },
+    {
+      "path": "design/data-implementation-r12.html",
+      "bytes": 13892,
+      "sha256": "0885a058f1478129f383f1a050295954f856dcb6dfe352714145d1dcf9e73128"
+    },
+    {
+      "path": "design/data-isolation-r12.html",
+      "bytes": 14806,
+      "sha256": "29b9f8f636acf9ac78a2b9c94a5a29dda55099cdbbfc04953cff22b7784ad747"
+    },
+    {
+      "path": "design/data-model-r12.html",
+      "bytes": 21821,
+      "sha256": "ce3455fe5802dfbaba1b225801a2099d063e44b0cf2defa9758b6575583bb28d"
+    },
+    {
+      "path": "design/data-plan-r12.html",
+      "bytes": 15900,
+      "sha256": "ae0b23704dd847392e012e8e51448618de1d7f869b7dc33eb87ecc6dbc4a2120"
+    },
+    {
+      "path": "design/data.html",
+      "bytes": 14038,
+      "sha256": "3c639aa4b7549a71c2412bc30dd0102962d8d60d0667d0982bb820dbb173142b"
+    },
+    {
+      "path": "design/delivery.html",
+      "bytes": 11091,
+      "sha256": "51538627e2e237400385fb6d0e8d7e2482ac7a6745a07b042cb4e686a8ad3e3f"
+    },
+    {
+      "path": "design/execution-acceptance-r21.html",
+      "bytes": 21509,
+      "sha256": "694eae0080ec6b884d569513804657fa03130e7f16f6761472a1faa895214406"
+    },
+    {
+      "path": "design/execution-r21.html",
+      "bytes": 15998,
+      "sha256": "b7df7a194d7c5e7616db4e43eb70113fbccc3fa25b46d9bd99cac92e3131707b"
+    },
+    {
+      "path": "design/execution.html",
+      "bytes": 12595,
+      "sha256": "ec14b7d18409916bef60bf651e70b51af17dcb2dd61b1781115768d8fb27e8df"
+    },
+    {
+      "path": "design/files-implementation-r13.html",
+      "bytes": 9482,
+      "sha256": "6c30212a99298be9f48000c75af1c3b8527aeea34b3bd67fcb7900ac80cc2379"
+    },
+    {
+      "path": "design/files.html",
+      "bytes": 14199,
+      "sha256": "061e273552fcf2f5b74b7e6035d46d62cf5dfba94bbce02d16a78d157cd717a1"
+    },
+    {
+      "path": "design/implementation-plan.html",
+      "bytes": 14009,
+      "sha256": "769e883b192a90444f004f5119556e63e04ab0510d1cbd5672733f9ddd8d69f8"
+    },
+    {
+      "path": "design/index.html",
+      "bytes": 11257,
+      "sha256": "22a971ff919893473f4a7eacbd00cf084273123056e0a2bab1c1dd9156cf55fb"
+    },
+    {
+      "path": "design/migration.html",
+      "bytes": 12880,
+      "sha256": "d02300b29ffb1d8aaa3d753821b572fe9d7c8cab8ebe2e2326508338f3020b96"
+    },
+    {
+      "path": "design/preflight-r10.html",
+      "bytes": 13069,
+      "sha256": "01d83e4700db12fb3b73c1e197047adfe6a6e74fadc7761abaf1fa115b3a076d"
+    },
+    {
+      "path": "design/product.html",
+      "bytes": 13132,
+      "sha256": "7f3d7a215424fc2a70141173fd710d0caf0d8b42ea4d62fb3666e5a854d7bc01"
+    },
+    {
+      "path": "design/recovery-r21.html",
+      "bytes": 10944,
+      "sha256": "e44fcf1e18ec3d008dc371d8d89ddbedd981102bf4d27545caa59d99a0025d36"
+    },
+    {
+      "path": "design/site.js",
+      "bytes": 635,
+      "sha256": "99a48a39876f78c029e27f8352445971b00c1a533e1e8d2ba8b2c99fc97ec081"
+    },
+    {
+      "path": "design/skeleton-r11.html",
+      "bytes": 11724,
+      "sha256": "093d45af7480be3ddc1a5aa70b27eafa0611776b883b026ef1f12b4f731f87cf"
+    },
+    {
+      "path": "design/skills-tools.html",
+      "bytes": 16151,
+      "sha256": "97b76026c0064133f181f77fd175dbb7a4ae7c0235621a920d4f9063bd1bb6ff"
+    },
+    {
+      "path": "design/source-snapshot-r11.html",
+      "bytes": 146122,
+      "sha256": "c0a76fc45e3d32b2558392aa474bedc125a290bc03deba4b6f49744ea009afc7"
+    },
+    {
+      "path": "design/styles.css",
+      "bytes": 6945,
+      "sha256": "cca6e0f6a6de11d525cb3990232acfa9a1582e5728100ce24fa35d9a5459f944"
+    },
+    {
+      "path": "design/task-recovery.html",
+      "bytes": 20132,
+      "sha256": "7b181965bd9d7e44286ef7d2f1ce7ccc77e8cd3cf39a78dde6d93e2d0a75667f"
+    },
+    {
+      "path": "design/tenancy.html",
+      "bytes": 12984,
+      "sha256": "09bc70d672ee67e5cbd7273ded11db912df865337737c04747d3f0b3701c1b31"
+    },
+    {
+      "path": "design/workspace.html",
+      "bytes": 11744,
+      "sha256": "185b50c29fdb19a4f7052fa34f74799cf87497695c487c5eaf0e40dfee783f6e"
+    },
+    {
+      "path": "jadera-cloud-rebuild-2026-12-02.html",
+      "bytes": 83337,
+      "sha256": "cef38f0287defac241ce112da66614cc6d4acec3f53180341b50c86b5b97741f"
+    },
+    {
+      "path": "jadera-main-protection-2026-12-08.json",
+      "bytes": 3808,
+      "sha256": "b163857a85b0c4c3b3bec0c13e64da8be3f9504cfc22d167be76c982b2166281"
+    },
+    {
+      "path": "jadera-system-architecture-2026-12-02.html",
+      "bytes": 80726,
+      "sha256": "70619f9d95d2757944338e1b1d28d2d7e2fb2decaf71793e400c042647d94c6b"
+    },
+    {
+      "path": "preservation-manifest.json",
+      "bytes": 51577,
+      "sha256": "b0206414b38a0e42a290d8a9d19bf3f7d762c1af9723b09187de13337a931fbe"
+    },
+    {
+      "path": "preservation-readme.txt",
+      "bytes": 2387,
+      "sha256": "4140766155f9e1f1a07161c79b43d5d091fdd89ed43468dee726de3b480c0a49"
+    },
+    {
+      "path": "product-boundary-2026-12-08.json",
+      "bytes": 2008,
+      "sha256": "5164ce2f6364627a975f6322d4a6ebc94b0d81c1ce213ad2ad018b67a246b1d0"
+    },
+    {
+      "path": "r1-owner-acceptance-2026-12-06.json",
+      "bytes": 507,
+      "sha256": "84d05ffe206a987637ad233dc8fa04c3651fa511eca60166a3c62823d987871d"
+    },
+    {
+      "path": "r10-preflight-acceptance.json",
+      "bytes": 2937,
+      "sha256": "82cd62e20853921bfcc0e4b72e5effedf5f17f0dff8f0ba0ae23098360ce3390"
+    },
+    {
+      "path": "r10-preflight-inventory.json",
+      "bytes": 28878,
+      "sha256": "9596e19f527d8a6c5fcd5e305c7bdac88d8f96bcf083d7db3c837019c4e15511"
+    },
+    {
+      "path": "r11-cloud-skeleton-acceptance-2026-12-06.json",
+      "bytes": 9283,
+      "sha256": "e867183eaefe3066c15adb0a60a1725ca2bdc1769f31c06cdc7945ae600ad0dc"
+    },
+    {
+      "path": "r11-cloud-skeleton-verification.json",
+      "bytes": 8515,
+      "sha256": "01f4aa55fee70515f0e1f49d8c2894a3d7e6c98ce668a45fc4a5742a95c14a55"
+    },
+    {
+      "path": "r12-data-foundation-verification-2026-12-06.json",
+      "bytes": 35520,
+      "sha256": "002e99d2b097397d7aa33427058428906971683ba3917c7cf11374b367c239a7"
+    },
+    {
+      "path": "r12-physical-model-2026-12-06.json",
+      "bytes": 267857,
+      "sha256": "bb805c8dfe4858bdc5dcacbd48bafb72cbb2545054736446dd548902369f5157"
+    },
+    {
+      "path": "r13-access-recheck-2026-12-06.json",
+      "bytes": 1435,
+      "sha256": "480f17a569748e9dc6312bdc3a90726f326a673ee2c106d3a7d5240fb7f62c1e"
+    },
+    {
+      "path": "r13-file-foundation-verification-2026-12-06.json",
+      "bytes": 49863,
+      "sha256": "c510830f9e1efa3b8de22e493fed19d5a2357f1dc701f935f3410bdfb3afc318"
+    },
+    {
+      "path": "r13-oss-console-inspection-2026-12-06.json",
+      "bytes": 3535,
+      "sha256": "530ac9a1ab69c3c8dab340c430b590ae12e3d0b8ca3478cf3bd55dc4bc64ed09"
+    },
+    {
+      "path": "r13-oss-stable-policy-2026-12-06.json",
+      "bytes": 269,
+      "sha256": "52e6dce3851dc93629eba616a295d68f09c140fc9f86265f2990a9f0e98b5505"
+    },
+    {
+      "path": "r13-oss-stable-setup-2026-12-06.json",
+      "bytes": 2395,
+      "sha256": "3c7535d2f5a7d1843c2cd44e3a96deb0946b1e899ab7d0382d620614d0b70459"
+    },
+    {
+      "path": "r13-oss-test-policy-2026-12-06.json",
+      "bytes": 271,
+      "sha256": "4965df12bed0b9c6a5febfcf6cf68dcc449d8ad8703f80106ef7711e4b418d92"
+    },
+    {
+      "path": "r13-physical-model-2026-12-06.json",
+      "bytes": 269870,
+      "sha256": "514fa08757e577dd2720a6d46dc7f60b6b61f5bac6a03235336aeaa003f65b4c"
+    },
+    {
+      "path": "r13-real-oss-2026-12-06.json",
+      "bytes": 722,
+      "sha256": "2cce807949203be4a7a3e67b661bb14aaa1998b9baf40e0fd8e3de9f62c7d9a3"
+    },
+    {
+      "path": "r13-stable-oss-worker02-2026-12-06.json",
+      "bytes": 912,
+      "sha256": "725b2f7a0b61264cb3e578791e4c65feb6b6d4d22e7b901940b76ad1937334b1"
+    },
+    {
+      "path": "r21-delivery-verification-2026-12-08.json",
+      "bytes": 12896,
+      "sha256": "5daf5fbcbd184abba19ba767e61c25a8965b30610e382949d9d81d2446789e34"
+    },
+    {
+      "path": "r21-execution-2026-12-08.json",
+      "bytes": 10670,
+      "sha256": "55ac198c042667bd10ff1c88cae6e3be39b9915c6223b41d4322c2641fbfee69"
+    },
+    {
+      "path": "r21-physical-model-2026-12-07.json",
+      "bytes": 276836,
+      "sha256": "d144de62f205d55df25d949b8be148d8be12455d816b31d0703efe8a2adfa2b5"
+    },
+    {
+      "path": "r21-plan-sources-2026-12-06.json",
+      "bytes": 2478,
+      "sha256": "f0bc8b8b8fa35de4fc8a1ca41d18c8c29595e1ef63de9d5c58a424f3cf5a2626"
+    },
+    {
+      "path": "r21-plan-validation-2026-12-06.json",
+      "bytes": 809,
+      "sha256": "b2d86285ee5ab1ad67073dc36b16429f385063aa86542dda6b42d0cc6a37b059"
+    },
+    {
+      "path": "r21-r1-data-regression-2026-12-08.json",
+      "bytes": 19781,
+      "sha256": "71266c328bd7a299cb18f600c9278579c6b562e91f869c123fb041fcd42a1ad7"
+    },
+    {
+      "path": "r21-r1-file-regression-2026-12-08.json",
+      "bytes": 2756,
+      "sha256": "564313c85b6e900d5abe8871d9e0b363f1acfdc27d3272175cf0f1c3c12bb537"
+    },
+    {
+      "path": "repository-rename-2026-12-08.json",
+      "bytes": 19014,
+      "sha256": "ec272ae934c4347939d03dc347839325c1cb435342db6a40db26e1a275cb48b5"
+    }
+  ],
+  "latestBatch": "R2.1",
+  "localMarkdownAndHtmlLinksVerified": 1358,
+  "lastDesignUpdate": "2026-12-08",
+  "latestDesign": "110-cloud-execution-r21.md; locally verified, owner acceptance pending",
+  "latestAcceptance": "docs/40-implementation/130-cloud-foundation-r1-acceptance.md",
+  "latestImplementation": "docs/40-implementation/140-cloud-execution-r21.md",
+  "hashMode": "Git canonical text bytes with LF line endings",
+  "updatedAt": "2026-12-08",
+  "repository": "vxture/vx-agent-jadera",
+  "primaryCheckout": "D:/MyWebSite/vxtureagents/vx-agent-jadera",
+  "productBoundary": "Jadera and RUYIN are separate products, projects and repositories",
+  "jaderaMainRulesetId": 28979274
+}

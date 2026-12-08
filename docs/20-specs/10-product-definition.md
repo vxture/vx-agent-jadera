@@ -1,4 +1,4 @@
-# bidproposal - product definition
+# Jadera - product definition
 
 Current public brand: **Jadera / 瑜章 / 瑜章 · 投标方案智能体**. The public
 origin is `https://jadera.ruyin.work`. The existing commercial product code
@@ -7,34 +7,28 @@ product ID and all commercial associations. See batch 170 for the accepted
 brand/domain configuration and platform handoff. Older product-code references
 below remain valid identity keys, rather than a second product.
 
-## What bidproposal is
+## Current product boundary
 
-`bidproposal` is the platform's product code for **标书方案智能体 / Proposal Writing
-Agent** ("基于企业知识库、产品资料和历史投标文件，辅助生成方案大纲、响应点和差异化亮点" -
-the platform product directory, seeded 2026-09-01).
+Jadera is an independent cloud agent product.
+Its canonical repository is vxture/vx-agent-jadera. RUYIN is a separate desktop
+Harness product and repository, vxture/vxture-ruyin. Jadera owns proposal business
+logic, execution, PostgreSQL/OSS data and tenant isolation. Its cloud service
+consumes Vxture, Atlas, Runos and the shared Office service through their public
+contracts; no RUYIN host, package or local database is needed by the target.
 
-Bidproposal is one agent product with two delivery surfaces: a Web application
-and an independently installed RUYIN desktop package. The Web server and
-product APIs are built from `portals/app`. Both surfaces use the shared
-business application; `portals/desktop` is the RUYIN packaging adapter. Runtime
-facilities may differ while the main pages and business rules remain shared.
-The platform owns one set of subscriptions, entitlements, quota and
-usage for the same workspace and product code. Sharing these commercial facts
-does not imply that local projects are uploaded or synchronized.
+A future Jadera desktop client uses the same Jadera product/subscription and
+business acceptance, adapted separately to a host. It is not a second name for
+RUYIN and does not make the cloud service a desktop-runtime distribution.
+The existing bidproposal UUID, subscriptions, entitlements and usage stay with
+Jadera while legacy identifiers are migrated in controlled batches.
 
-The desktop downloads a validated product package. The Web server and approved
-product cloud calls use Bid's own product identity. Atlas and Runos invocation
-stay with the agent; RUYIN is the host. Platform connection is configuration
-only through its existing product and commerce UI. No platform source or
-server environment changes are part of this integration.
+Current detailed authority: [cloud architecture70](../30-design/70-cloud-rebuild-architecture.md)
+and [product/repository boundaries120](../30-design/120-product-repository-boundaries.md).
+agent-server is the independent candidate; retained portals Web/desktop code
+has not yet been fully migrated or switched into production. Historical records
+below are retained design inputs, not authority to reintroduce host dependencies.
 
-Release order: product API and Web service first, then commercial configuration
-and a real subscribed workspace, with the desktop package released separately.
-The catalog record already exists; deployment and cloud authorization remain
-subject to [platform #198](https://github.com/vxture-platform/vxture-platform/issues/198).
-See [the release batches](../70-workplan/160-dual-surface-release.md).
-
-## Shared product and runtime environments
+## Historical shared product and runtime environments
 
 Owner decision, 2026-11-25: Web is the primary application surface. The desktop
 deliverable packages the same application for the RUYIN runtime. This product

@@ -1,0 +1,57 @@
+{
+  "schema": "jadera-r12-plan-validation/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "baseCommit": "c9c42e1ae3711e72119b52751a4b6eaa8deb8d78",
+  "status": "planning static checks passed; implementation tests not run",
+  "htmlPages": 24,
+  "newDesignPages": 3,
+  "formalSections": 22,
+  "proposedTables": 50,
+  "proposedTablesBySchema": {
+    "proposal": 18,
+    "document": 11,
+    "execution": 21
+  },
+  "proposedAcceptanceCases": 30,
+  "localLinksAndAnchorsVerified": 1028,
+  "sourceFingerprintsVerified": 17,
+  "codeDdlCiDependenciesUnchanged": true,
+  "r11EvidenceUnchanged": true,
+  "firstInventoryUnchanged": true,
+  "implementationAuthorized": false,
+  "databaseConnections": 0,
+  "databaseTestsRun": 0,
+  "paidCalls": 0,
+  "productionOperations": 0,
+  "browser": {
+    "status": "passed",
+    "date": "2026-12-06",
+    "pagesVisited": [
+      "data-model-r12.html",
+      "data-isolation-r12.html",
+      "data-plan-r12.html"
+    ],
+    "viewportWidth": 1280,
+    "documentWidth": 1265,
+    "horizontalOverflow": false,
+    "consoleErrorsObserved": 0,
+    "modelRowsBySchema": {
+      "proposal": 18,
+      "document": 11,
+      "execution": 21
+    },
+    "proposedAcceptanceRows": 30,
+    "workPackageRows": 6,
+    "proposalAndR11OwnerGateVisible": true,
+    "scopeTrustCaveatVisible": true,
+    "ddlOrderVisible": true,
+    "poolReuseVisible": true,
+    "sourceEvidenceRouteOpened": true,
+    "workPackageAnchorVerified": true,
+    "visualLayoutChecked": true,
+    "viewportOverrideUsed": false,
+    "databaseTestsRun": 0,
+    "businessOperations": 0
+  }
+}

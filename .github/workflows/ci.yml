@@ -80,7 +80,7 @@ jobs:
           # dependencies, so the lockfile lists 0 packages; without this flag
           # osv-scanner exits 128 ("no package sources"). Once batch 2 adds real
           # dependencies the flag is a no-op and this becomes a real scan.
-          /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles
+          /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml -L agent-server/pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles
 
   # -- Static checks (feed quality-gate) --------------------------------------
   # Pure-node, zero-dependency checks that run without a pnpm install: the docs
@@ -97,14 +97,26 @@ jobs:
       - name: Whitespace and conflict-marker check
         run: git diff --check
 
+      - name: Repository identity and retained-link guardrail
+        run: node scripts/guardrails/check-repository-identity.mjs
+
+      - name: Independent Jadera product and cloud boundary
+        run: node scripts/guardrails/check-product-boundary.mjs
+
       - name: Product deployment readiness gate
         run: bash deploy/verify.test.sh
 
       - name: Docs numbering guardrail (strict)
         run: node scripts/guardrails/check-docs-numbering.mjs --strict
 
-      - name: Data architecture guardrail (DDL <-> Prisma lockstep)
+      - name: Static data ownership inventory (real PostgreSQL verification below)
         run: node scripts/guardrails/check-data-architecture.mjs --strict
+
+      - name: Reviewed cloud data manifest matches DDL
+        run: python3 agent-server/scripts/generate-data-ddl.py --check
+
+      - name: Reviewed durable execution increment matches final manifest
+        run: python3 agent-server/scripts/generate-execution-ddl.py --check
 
       # ADR-001 removed the build-time substitution step so the deployed
       # artifact IS the repo. Without a check that stays true only as long as
@@ -181,6 +193,10 @@ jobs:
       - name: Smoke the standalone product API artifact
         run: node scripts/guardrails/check-product-release.mjs
 
+      - name: Build independent cloud data candidate
+        working-directory: agent-server
+        run: pnpm install --frozen-lockfile && pnpm type-check && pnpm build
+
   browser-delivery:
     name: browser-delivery
     runs-on: ubuntu-24.04
@@ -236,6 +252,18 @@ jobs:
     name: test-coverage
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      r12-postgres:
+        image: postgres:16.11-alpine
+        env:
+          POSTGRES_USER: r12_admin
+          POSTGRES_PASSWORD: r12-fixture-only
+          POSTGRES_DB: jadera_r12_test_control
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U r12_admin -d jadera_r12_test_control"
+          --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -257,6 +285,24 @@ jobs:
 
       - name: Run tests
         run: pnpm --filter @bidproposal/app test
+
+      - name: Verify cloud candidate and actual PostgreSQL isolation
+        working-directory: agent-server
+        env:
+          R12_TEST_ADMIN_URL: postgresql://r12_admin:r12-fixture-only@127.0.0.1:${{ job.services.r12-postgres.ports[5432] }}/jadera_r12_test_control
+          R12_TEST_INSTANCE_OWNED: "true"
+        run: pnpm install --frozen-lockfile && pnpm verify:database
+
+      - name: Retain PostgreSQL acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: r12-database-acceptance
+          path: |
+            out/r12-evidence
+            out/r13-evidence
+            out/r21-evidence
+          retention-days: 7
 
       - name: Record synthetic AI planning baseline
         working-directory: portals/app

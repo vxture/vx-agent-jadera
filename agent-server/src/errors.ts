@@ -1,0 +1,61 @@
+export const ERROR_DEFINITIONS = {
+  CONTRACT_INVALID: { status: 400, message: "命令格式或协议版本无效。", retryable: false },
+  SCOPE_INVALID: { status: 401, message: "未取得有效的身份与租户范围。", retryable: false },
+  AUTH_EXPIRED: { status: 401, message: "授权已到期，需要重新核验。", retryable: false },
+  SCOPE_MISMATCH: { status: 403, message: "当前授权范围与请求不一致。", retryable: false },
+  FORBIDDEN: { status: 403, message: "当前身份没有此操作权限。", retryable: false },
+  REVISION_CONFLICT: { status: 409, message: "内容版本已变化，请重新读取。", retryable: false },
+  LIFECYCLE_INVALID: { status: 409, message: "当前进程状态不支持此操作。", retryable: false },
+  DEPENDENCY_UNAVAILABLE: { status: 503, message: "所需服务尚未配置。", retryable: false },
+  NOT_READY: { status: 503, message: "云端候选骨架尚未具备业务执行条件。", retryable: false },
+  INTERNAL_ERROR: { status: 500, message: "服务暂时无法完成请求。", retryable: false },
+  PERSISTENCE_FAILED: { status: 503, message: "数据操作暂时无法完成，请读取当前状态后处理。", retryable: false },
+  TRANSACTION_INVALID: { status: 409, message: "事务已结束或当前上下文不支持此操作。", retryable: false },
+  FILE_NOT_FOUND: { status: 404, message: "文件不存在或当前范围不可访问。", retryable: false },
+  FILE_STATE_INVALID: { status: 409, message: "上传状态已变化或已过期，请重新读取。", retryable: false },
+  FILE_INTEGRITY_FAILED: { status: 422, message: "文件长度或摘要不一致，未确认该文件。", retryable: false },
+  OBJECT_FAILED: { status: 503, message: "文件存储操作暂时无法完成，请核对上传状态。", retryable: false },
+  EXECUTION_NOT_FOUND: { status: 404, message: "任务不存在或当前范围不可访问。", retryable: false },
+  EXECUTION_STATE_INVALID: { status: 409, message: "任务状态已变化，当前操作不可执行。", retryable: false },
+  EXECUTION_LEASE_LOST: { status: 409, message: "执行权已失效，结果将保留待核对。", retryable: false },
+  EXECUTION_BUDGET_EXHAUSTED: { status: 409, message: "本目标允许的调用额度已用完。", retryable: false },
+} as const;
+
+export type ErrorCode = keyof typeof ERROR_DEFINITIONS;
+export type PortName = "identity" | "persistence" | "objects" | "capabilities" | "documents";
+const publicPorts = new Set<string>(["identity", "persistence", "objects", "capabilities", "documents"]);
+
+export class CloudError extends Error {
+  readonly status: number;
+  readonly retryable: boolean;
+  constructor(readonly code: ErrorCode, readonly port?: PortName) {
+    const definition = ERROR_DEFINITIONS[code];
+    super(definition.message);
+    this.name = "CloudError";
+    this.status = definition.status;
+    this.retryable = definition.retryable;
+  }
+}
+
+/** Only product-owned public messages cross this boundary; never echo a cause/token. */
+export function errorEnvelope(error: unknown, requestId: string) {
+  // TypeScript readonly does not protect an Error received from JavaScript.
+  // Read data fields only and derive public metadata from fixed definitions.
+  const candidateCode: unknown = error instanceof CloudError
+    ? Object.getOwnPropertyDescriptor(error, "code")?.value : undefined;
+  const known = typeof candidateCode === "string" && Object.hasOwn(ERROR_DEFINITIONS, candidateCode);
+  const code: ErrorCode = known ? candidateCode as ErrorCode : "INTERNAL_ERROR";
+  const definition = ERROR_DEFINITIONS[code];
+  const candidatePort: unknown = known ? Object.getOwnPropertyDescriptor(error, "port")?.value : undefined;
+  const port = typeof candidatePort === "string" && publicPorts.has(candidatePort) ? candidatePort as PortName : undefined;
+  return {
+    schemaVersion: 1 as const,
+    requestId: typeof requestId === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(requestId) ? requestId : "unavailable",
+    error: {
+      code,
+      message: definition.message,
+      retryable: definition.retryable,
+      ...(port ? { port } : {}),
+    },
+  };
+}

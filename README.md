@@ -1,30 +1,46 @@
 # Jadera
 
-Jadera is the Proposal Intelligence Agent, delivered as a Web application and
-a separate RUYIN desktop package. Both consume the original six-stage business
-application and shared project/workflow UI. Runtime adapters supply identity,
-files, persistence, background jobs, review and document layout.
+Repository: [vxture/vx-agent-jadera](https://github.com/vxture/vx-agent-jadera).
+The primary local checkout is D:/MyWebSite/vxtureagents/vx-agent-jadera.
+The repository rename leaves existing registered product and deployment IDs
+unchanged; see [rename verification](docs/60-operations/10-repository-rename.md).
 
-The registered commercial product code remains `bidproposal` while the target
-code is `jadera`. The Chinese brand and complete display name live in `BRAND`.
-Existing plans, subscriptions and usage must keep their original product ID.
-The live public origin is https://jadera.ruyin.work/. Its registered domain,
-callbacks and product-only runtime origin were switched together after the
-owner authorized one generated-map publication and graceful Nginx reload.
-See docs/70-workplan/170-jadera-brand-domain.md for the staged cutover.
+Jadera is an independent cloud agent product. It owns proposal workflows,
+background execution, tenant data and generated documents. Vxture supplies
+identity/subscriptions, Atlas and Runos supply capabilities, and ONLYOFFICE
+supplies the document service. The approved cloud candidate is [agent-server](agent-server/README.md),
+using PostgreSQL and private OSS without RUYIN runtime packages or SQLite.
 
-The current release and
-acceptance evidence are in docs/70-workplan/160-dual-surface-release.md. It uses the
-product's own verified session and workspace entitlement, with encrypted durable
-projects and versioned materials on Bid's worker02 volume. RUYIN is a zero-secret
-host; its session must never substitute for Bid product identity. Current signed
-desktop authentication/install acceptance remains open. Web persistence does not
-provide cross-environment project synchronization.
+RUYIN is a separate desktop Harness product, project and repository:
+[vxture/vxture-ruyin](https://github.com/vxture/vxture-ruyin). A future Jadera
+desktop client remains part of Jadera and its subscription; adapting it to a
+host is a separate workstream. The hostname https://jadera.ruyin.work/ does not
+make RUYIN the cloud runtime.
 
-Current acceptance and remaining feature gates:
-[Web/desktop release tracker](docs/70-workplan/160-dual-surface-release.md).
-Historical ADRs and inherited template sections below are not proof of current
-desktop delivery or commercial feature completion.
+R1 is owner-accepted. R2.1 A-F has passed local verification and awaits owner
+acceptance. [Current implementation](docs/40-implementation/140-cloud-execution-r21.md)
+and [product/repository boundaries](docs/30-design/120-product-repository-boundaries.md)
+separate delivered facts from future integration. Registered bidproposal keys
+still identify the existing Jadera commercial product until controlled migration.
+
+The portals directories and template instructions below describe retained legacy
+implementations. Their old Web/desktop dependencies are migration inputs, and
+remain distinct from the independent candidate. The proven desktop source and
+existing user modifications are preserved; production has not been switched to
+the new candidate. Historical release notes do not define its architecture.
+
+## Independent cloud candidate
+
+Use the agent-server directory for the current approved cloud candidate:
+pnpm --dir agent-server type-check, pnpm --dir agent-server build, and
+pnpm --dir agent-server test. Its explicit PostgreSQL fault suites require an
+owned isolated test instance; see its README. The default entry stays unconfigured
+and does not start production jobs.
+
+Run pnpm lint:product-boundary -- --local from this checkout to verify Jadera's
+Git identity and independent source/dependency boundary.
+
+## Retained legacy product and template interfaces
 
 能力面的四个端点（规格：`docs/20-specs/30-capability-surface.md`，实现：
 `portals/app/app/capability/`、`portals/app/app/api/products/[product]/`）：
@@ -79,7 +95,7 @@ standards rather than copying their text.
 
 ---
 
-## Running it locally
+## Running the retained legacy Web application locally
 
 ```bash
 pnpm install
@@ -116,7 +132,7 @@ pnpm lint:data-design
 ## Creating a new product from bidproposal
 
 ```bash
-git clone https://github.com/vxture/vxture-bidproposal.git vxture-<code>
+git clone https://github.com/vxture/vx-agent-jadera.git vxture-<code>
 cd vxture-<code>
 node scripts/init/rename-product.mjs <code>        # --dry-run to preview
 ```

@@ -6,7 +6,7 @@ one with the name cascade rewritten, not an instantiation of a skeleton.
 ## The procedure
 
 ```bash
-git clone https://github.com/vxture/vxture-bidproposal.git vxture-<code>
+git clone https://github.com/vxture/vx-agent-jadera.git vxture-<code>
 cd vxture-<code>
 rm -rf .git && git init            # start your own history
 node scripts/init/rename-product.mjs <code> --dry-run   # read the report first

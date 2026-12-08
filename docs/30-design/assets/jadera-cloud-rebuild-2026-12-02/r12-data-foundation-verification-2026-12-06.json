@@ -1,0 +1,1151 @@
+{
+  "schema": "jadera-r12-implementation-verification/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "observedAt": "2026-12-06T12:38:48.228Z",
+  "baseCommit": "770460a25118b869533d21da43bc74081a856aad",
+  "branch": "codex/jadera-r12-data-foundation",
+  "status": "locally implemented and verified; owner acceptance pending",
+  "authorization": "owner explicitly confirmed R1.2 implementation; R1.1 owner acceptance remains pending",
+  "environment": {
+    "platform": "win32",
+    "node": "v24.20.0",
+    "pnpm": "10.30.3",
+    "postgres": "16.11",
+    "nativeWindowsPortable": true,
+    "systemServiceInstalled": false,
+    "linuxNode22ContainerTested": false,
+    "remoteCiRun": false
+  },
+  "database": {
+    "schema": "jadera-r12-database-acceptance/1",
+    "date": "2026-12-06T12:35:28.036Z",
+    "environment": "postgres (PostgreSQL) 16.11",
+    "ownedCluster": true,
+    "tables": 50,
+    "columns": 713,
+    "foreignKeys": 142,
+    "checks": 171,
+    "policies": 150,
+    "indexes": 334,
+    "functions": 3,
+    "legacyOrmModels": 11,
+    "legacyOrmColumns": 67,
+    "clientUuidDefaults": "client generated; DDL UUID defaults retained",
+    "ddlOnlyObjects": "Domain model lists each raw-pg table; legacy CHECK/FK/partial indexes are catalog-validated through init/upgrade and actual SQL tests",
+    "scopeProbes": {
+      "crossScopeReads": 150,
+      "crossScopeInserts": 150,
+      "basisGuardInsertDenials": 3,
+      "missingScopeReads": 50,
+      "unfilteredReads": 50,
+      "unfilteredUpdates": 23,
+      "deniedDeletes": 50
+    },
+    "foreignKeyIsolationProbes": {
+      "count": 142,
+      "method": "Each installed catalog FK is tested alone in a rolled-back probe schema with a valid/absent control then a fully non-null invalid tuple; service-role RLS and combined-constraint checks are separate cases.",
+      "constraints": [
+        {
+          "table": "proposal.projects",
+          "constraint": "fk_projects_0"
+        },
+        {
+          "table": "proposal.compilation_versions",
+          "constraint": "fk_compilation_versions_0"
+        },
+        {
+          "table": "proposal.compilation_versions",
+          "constraint": "fk_compilation_versions_1"
+        },
+        {
+          "table": "proposal.compilation_versions",
+          "constraint": "fk_compilation_versions_2"
+        },
+        {
+          "table": "proposal.sources",
+          "constraint": "fk_sources_0"
+        },
+        {
+          "table": "proposal.sources",
+          "constraint": "fk_sources_1"
+        },
+        {
+          "table": "proposal.source_versions",
+          "constraint": "fk_source_versions_0"
+        },
+        {
+          "table": "proposal.source_versions",
+          "constraint": "fk_source_versions_1"
+        },
+        {
+          "table": "proposal.source_versions",
+          "constraint": "fk_source_versions_2"
+        },
+        {
+          "table": "proposal.source_versions",
+          "constraint": "fk_source_versions_3"
+        },
+        {
+          "table": "proposal.basis_revisions",
+          "constraint": "fk_basis_revisions_0"
+        },
+        {
+          "table": "proposal.basis_revisions",
+          "constraint": "fk_basis_revisions_1"
+        },
+        {
+          "table": "proposal.basis_revisions",
+          "constraint": "fk_basis_revisions_2"
+        },
+        {
+          "table": "proposal.basis_entries",
+          "constraint": "fk_basis_entries_0"
+        },
+        {
+          "table": "proposal.basis_entries",
+          "constraint": "fk_basis_entries_1"
+        },
+        {
+          "table": "proposal.basis_entries",
+          "constraint": "fk_basis_entries_2"
+        },
+        {
+          "table": "proposal.basis_entries",
+          "constraint": "fk_basis_entries_3"
+        },
+        {
+          "table": "proposal.source_units",
+          "constraint": "fk_source_units_0"
+        },
+        {
+          "table": "proposal.source_units",
+          "constraint": "fk_source_units_1"
+        },
+        {
+          "table": "proposal.requirements",
+          "constraint": "fk_requirements_0"
+        },
+        {
+          "table": "proposal.requirements",
+          "constraint": "fk_requirements_1"
+        },
+        {
+          "table": "proposal.requirements",
+          "constraint": "fk_requirements_2"
+        },
+        {
+          "table": "proposal.requirement_revisions",
+          "constraint": "fk_requirement_revisions_0"
+        },
+        {
+          "table": "proposal.requirement_revisions",
+          "constraint": "fk_requirement_revisions_1"
+        },
+        {
+          "table": "proposal.requirement_revisions",
+          "constraint": "fk_requirement_revisions_2"
+        },
+        {
+          "table": "proposal.requirement_revisions",
+          "constraint": "fk_requirement_revisions_3"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_0"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_1"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_2"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_3"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_4"
+        },
+        {
+          "table": "proposal.outline_revisions",
+          "constraint": "fk_outline_revisions_0"
+        },
+        {
+          "table": "proposal.outline_revisions",
+          "constraint": "fk_outline_revisions_1"
+        },
+        {
+          "table": "proposal.outline_revisions",
+          "constraint": "fk_outline_revisions_2"
+        },
+        {
+          "table": "proposal.outline_nodes",
+          "constraint": "fk_outline_nodes_0"
+        },
+        {
+          "table": "proposal.outline_nodes",
+          "constraint": "fk_outline_nodes_1"
+        },
+        {
+          "table": "proposal.outline_nodes",
+          "constraint": "fk_outline_nodes_2"
+        },
+        {
+          "table": "proposal.outline_nodes",
+          "constraint": "fk_outline_nodes_3"
+        },
+        {
+          "table": "proposal.requirement_links",
+          "constraint": "fk_requirement_links_0"
+        },
+        {
+          "table": "proposal.requirement_links",
+          "constraint": "fk_requirement_links_1"
+        },
+        {
+          "table": "proposal.requirement_links",
+          "constraint": "fk_requirement_links_2"
+        },
+        {
+          "table": "proposal.requirement_links",
+          "constraint": "fk_requirement_links_3"
+        },
+        {
+          "table": "proposal.chapters",
+          "constraint": "fk_chapters_0"
+        },
+        {
+          "table": "proposal.chapters",
+          "constraint": "fk_chapters_1"
+        },
+        {
+          "table": "proposal.chapters",
+          "constraint": "fk_chapters_2"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_0"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_1"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_2"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_3"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_4"
+        },
+        {
+          "table": "proposal.review_runs",
+          "constraint": "fk_review_runs_0"
+        },
+        {
+          "table": "proposal.review_runs",
+          "constraint": "fk_review_runs_1"
+        },
+        {
+          "table": "proposal.review_runs",
+          "constraint": "fk_review_runs_2"
+        },
+        {
+          "table": "proposal.findings",
+          "constraint": "fk_findings_0"
+        },
+        {
+          "table": "proposal.findings",
+          "constraint": "fk_findings_1"
+        },
+        {
+          "table": "proposal.findings",
+          "constraint": "fk_findings_2"
+        },
+        {
+          "table": "proposal.findings",
+          "constraint": "fk_findings_3"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_0"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_1"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_2"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_3"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_4"
+        },
+        {
+          "table": "document.file_versions",
+          "constraint": "fk_file_versions_0"
+        },
+        {
+          "table": "document.assets",
+          "constraint": "fk_assets_0"
+        },
+        {
+          "table": "document.asset_versions",
+          "constraint": "fk_asset_versions_0"
+        },
+        {
+          "table": "document.asset_versions",
+          "constraint": "fk_asset_versions_1"
+        },
+        {
+          "table": "document.office_sessions",
+          "constraint": "fk_office_sessions_0"
+        },
+        {
+          "table": "document.save_receipts",
+          "constraint": "fk_save_receipts_0"
+        },
+        {
+          "table": "document.save_receipts",
+          "constraint": "fk_save_receipts_1"
+        },
+        {
+          "table": "document.deliveries",
+          "constraint": "fk_deliveries_0"
+        },
+        {
+          "table": "document.deliveries",
+          "constraint": "fk_deliveries_1"
+        },
+        {
+          "table": "document.deliveries",
+          "constraint": "fk_deliveries_2"
+        },
+        {
+          "table": "document.deliveries",
+          "constraint": "fk_deliveries_3"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_0"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_1"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_2"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_3"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_4"
+        },
+        {
+          "table": "document.delivery_entries",
+          "constraint": "fk_delivery_entries_0"
+        },
+        {
+          "table": "document.delivery_entries",
+          "constraint": "fk_delivery_entries_1"
+        },
+        {
+          "table": "document.delivery_entries",
+          "constraint": "fk_delivery_entries_2"
+        },
+        {
+          "table": "document.delivery_entries",
+          "constraint": "fk_delivery_entries_3"
+        },
+        {
+          "table": "document.formal_approvals",
+          "constraint": "fk_formal_approvals_0"
+        },
+        {
+          "table": "document.formal_approvals",
+          "constraint": "fk_formal_approvals_1"
+        },
+        {
+          "table": "document.formal_approvals",
+          "constraint": "fk_formal_approvals_2"
+        },
+        {
+          "table": "document.formal_approvals",
+          "constraint": "fk_formal_approvals_3"
+        },
+        {
+          "table": "execution.goals",
+          "constraint": "fk_goals_0"
+        },
+        {
+          "table": "execution.goals",
+          "constraint": "fk_goals_1"
+        },
+        {
+          "table": "execution.goals",
+          "constraint": "fk_goals_2"
+        },
+        {
+          "table": "execution.runs",
+          "constraint": "fk_runs_0"
+        },
+        {
+          "table": "execution.runs",
+          "constraint": "fk_runs_1"
+        },
+        {
+          "table": "execution.runs",
+          "constraint": "fk_runs_2"
+        },
+        {
+          "table": "execution.runs",
+          "constraint": "fk_runs_3"
+        },
+        {
+          "table": "execution.plan_revisions",
+          "constraint": "fk_plan_revisions_0"
+        },
+        {
+          "table": "execution.plan_revisions",
+          "constraint": "fk_plan_revisions_1"
+        },
+        {
+          "table": "execution.plan_revisions",
+          "constraint": "fk_plan_revisions_2"
+        },
+        {
+          "table": "execution.steps",
+          "constraint": "fk_steps_0"
+        },
+        {
+          "table": "execution.steps",
+          "constraint": "fk_steps_1"
+        },
+        {
+          "table": "execution.step_dependencies",
+          "constraint": "fk_step_dependencies_0"
+        },
+        {
+          "table": "execution.step_dependencies",
+          "constraint": "fk_step_dependencies_1"
+        },
+        {
+          "table": "execution.step_dependencies",
+          "constraint": "fk_step_dependencies_2"
+        },
+        {
+          "table": "execution.attempts",
+          "constraint": "fk_attempts_0"
+        },
+        {
+          "table": "execution.attempts",
+          "constraint": "fk_attempts_1"
+        },
+        {
+          "table": "execution.attempts",
+          "constraint": "fk_attempts_2"
+        },
+        {
+          "table": "execution.tool_calls",
+          "constraint": "fk_tool_calls_0"
+        },
+        {
+          "table": "execution.tool_calls",
+          "constraint": "fk_tool_calls_1"
+        },
+        {
+          "table": "execution.artifacts",
+          "constraint": "fk_artifacts_0"
+        },
+        {
+          "table": "execution.artifacts",
+          "constraint": "fk_artifacts_1"
+        },
+        {
+          "table": "execution.artifacts",
+          "constraint": "fk_artifacts_2"
+        },
+        {
+          "table": "execution.input_manifests",
+          "constraint": "fk_input_manifests_0"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_0"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_1"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_2"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_3"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_4"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_5"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_6"
+        },
+        {
+          "table": "execution.checkpoints",
+          "constraint": "fk_checkpoints_0"
+        },
+        {
+          "table": "execution.checkpoints",
+          "constraint": "fk_checkpoints_1"
+        },
+        {
+          "table": "execution.authorizations",
+          "constraint": "fk_authorizations_0"
+        },
+        {
+          "table": "execution.authorizations",
+          "constraint": "fk_authorizations_1"
+        },
+        {
+          "table": "execution.human_requests",
+          "constraint": "fk_human_requests_0"
+        },
+        {
+          "table": "execution.human_requests",
+          "constraint": "fk_human_requests_1"
+        },
+        {
+          "table": "execution.human_requests",
+          "constraint": "fk_human_requests_2"
+        },
+        {
+          "table": "execution.decision_events",
+          "constraint": "fk_decision_events_0"
+        },
+        {
+          "table": "execution.decision_events",
+          "constraint": "fk_decision_events_1"
+        },
+        {
+          "table": "execution.decision_events",
+          "constraint": "fk_decision_events_2"
+        },
+        {
+          "table": "execution.decision_events",
+          "constraint": "fk_decision_events_3"
+        },
+        {
+          "table": "execution.leases",
+          "constraint": "fk_leases_0"
+        },
+        {
+          "table": "execution.leases",
+          "constraint": "fk_leases_1"
+        },
+        {
+          "table": "execution.command_receipts",
+          "constraint": "fk_command_receipts_0"
+        },
+        {
+          "table": "execution.execution_events",
+          "constraint": "fk_execution_events_0"
+        },
+        {
+          "table": "execution.execution_events",
+          "constraint": "fk_execution_events_1"
+        },
+        {
+          "table": "execution.outbox_entries",
+          "constraint": "fk_outbox_entries_0"
+        },
+        {
+          "table": "execution.outbox_entries",
+          "constraint": "fk_outbox_entries_1"
+        },
+        {
+          "table": "execution.projections",
+          "constraint": "fk_projections_0"
+        },
+        {
+          "table": "execution.projections",
+          "constraint": "fk_projections_1"
+        },
+        {
+          "table": "execution.dispatch_entries",
+          "constraint": "fk_dispatch_entries_0"
+        },
+        {
+          "table": "execution.dispatch_entries",
+          "constraint": "fk_dispatch_entries_1"
+        },
+        {
+          "table": "execution.budget_reservations",
+          "constraint": "fk_budget_reservations_0"
+        },
+        {
+          "table": "execution.budget_reservations",
+          "constraint": "fk_budget_reservations_1"
+        },
+        {
+          "table": "execution.budget_reservations",
+          "constraint": "fk_budget_reservations_2"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "id": "DB01",
+        "title": "personal tenant without org uses all 50 domain tables"
+      },
+      {
+        "id": "DB02",
+        "title": "cross tenant/workspace/product cannot read or insert"
+      },
+      {
+        "id": "DB03",
+        "title": "missing/malformed scope has no fallback and fake scopes reject"
+      },
+      {
+        "id": "DB04",
+        "title": "queries without WHERE remain scoped and historical rows cannot change"
+      },
+      {
+        "id": "DB05",
+        "title": "composite FKs reject cross scope/project/parent links"
+      },
+      {
+        "id": "DB06",
+        "title": "deferred current-head FKs retain same entity identity"
+      },
+      {
+        "id": "DB07",
+        "title": "runtime cannot update anchors or acquire owner/DDL privileges"
+      },
+      {
+        "id": "DB08",
+        "title": "all history/link records and source bytes are immutable"
+      },
+      {
+        "id": "DB09",
+        "title": "requirement confirmation locks project main and cannot undo it"
+      },
+      {
+        "id": "DB10",
+        "title": "attachment upload and adoption are distinct persisted facts"
+      },
+      {
+        "id": "DB11",
+        "title": "concurrent expectedRevision allows one update"
+      },
+      {
+        "id": "DB12",
+        "title": "lost-response replay returns same receipt and changed payload conflicts"
+      },
+      {
+        "id": "DB13",
+        "title": "single connection reuses A/B/no-scope after rollback and expiry"
+      },
+      {
+        "id": "DB14",
+        "title": "expired transaction handles and failed rollback never reuse unsafe client"
+      },
+      {
+        "id": "DB15",
+        "title": "row_security off errors rather than bypasses FORCE policy"
+      },
+      {
+        "id": "DB16",
+        "title": "invalid FK/check/unique values roll back and public errors are safe"
+      },
+      {
+        "id": "DB17",
+        "title": "lease uniqueness and fence records persist without starting a scheduler"
+      },
+      {
+        "id": "DB18",
+        "title": "event/outbox and business changes roll back atomically"
+      },
+      {
+        "id": "DB19",
+        "title": "BIGINT above 2^53 is exact through driver and command repository"
+      },
+      {
+        "id": "DB20",
+        "title": "JSON schema/size and typed manifest references reject malformed data"
+      },
+      {
+        "id": "DB21",
+        "title": "fresh install and old-contract upgrade give equal catalogs"
+      },
+      {
+        "id": "DB22",
+        "title": "replay preserves data and malformed ordered DDL cannot succeed"
+      },
+      {
+        "id": "DB23",
+        "title": "missing/invalid targets and required SQL inputs fail closed"
+      },
+      {
+        "id": "DB24",
+        "title": "catalog guard rejects column null/type/default/identity drift"
+      },
+      {
+        "id": "DB25",
+        "title": "catalog guard rejects FK/CHECK/index semantics drift"
+      },
+      {
+        "id": "DB26",
+        "title": "catalog guard rejects policy/role/table/column/function privilege expansion"
+      },
+      {
+        "id": "DB27",
+        "title": "adapter rejects implicit environment/admin authority; default idle remains separate"
+      },
+      {
+        "id": "DB28",
+        "title": "required DB checks have no skip and malformed DDL rolls back"
+      },
+      {
+        "id": "DB29",
+        "title": "driver errors and credentials never cross public envelope"
+      },
+      {
+        "id": "DB30",
+        "title": "final catalog"
+      }
+    ],
+    "paidCalls": 0,
+    "productionOperations": 0
+  },
+  "unitTests": {
+    "passed": 54,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "databaseSuite": {
+    "namedGroups": 30,
+    "nodeReportedTestsIncludingParent": 31,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "closure": {
+    "javascriptFiles": 9,
+    "artifactFiles": 18,
+    "runtimeDependencies": 1,
+    "installedPackages": {
+      "@types/node": "22.19.1",
+      "undici-types": "6.21.0",
+      "@types/pg": "8.23.1",
+      "pg-protocol": "1.16.1",
+      "pg-types": "2.2.0",
+      "pg-int8": "1.0.1",
+      "postgres-array": "2.0.0",
+      "postgres-bytea": "1.0.1",
+      "postgres-date": "1.0.7",
+      "postgres-interval": "1.2.0",
+      "xtend": "4.0.2",
+      "typescript": "5.9.3",
+      "pg": "8.23.1",
+      "pg-connection-string": "2.14.1",
+      "pg-pool": "3.14.0",
+      "pgpass": "1.0.5",
+      "split2": "4.2.0",
+      "pg-cloudflare": "1.4.1"
+    },
+    "lockSha256": "2efd51ca97110019dd565a9f43e1eac3d2eaed012baa1b3cc2254e9895051e30"
+  },
+  "auditObservation": {
+    "tool": "pnpm audit --json",
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "replacesOrgRequiredAudit": false
+  },
+  "checks": {
+    "frozenOfflineInstall": true,
+    "typeCheck": true,
+    "build": true,
+    "ddlManifestReproduction": true,
+    "actualPgInitUpgradeReplay": true,
+    "legacyOrmCatalog": true,
+    "scopePoolFaults": true,
+    "catalogMutations": true,
+    "workflowYamlParse": true,
+    "scaConsistency": true,
+    "requiredContextNamesPreserved": true
+  },
+  "protectedBaselinePaths": [
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc",
+    ".github/workflows/db-init.yml",
+    "deploy/database/ddl/00_baseline.sql",
+    "deploy/database/ddl/97_service_role.sql",
+    "deploy/database/ddl/98_column_locks.sql",
+    "deploy/database/ddl/incr/0001_bidproposal_game.sql",
+    "deploy/database/ddl/incr/0002_unbounded_score.sql",
+    "deploy/database/ddl/incr/0003_usage_end_user.sql",
+    "portals/app/prisma/schema.prisma"
+  ],
+  "sourceFiles": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "normalizedLfBytes": 13361,
+      "normalizedLfSha256": "67d2871d64bc419dc5c0a54a016f04d8adbc77bdc9fecabc0ef49467d7ecf311"
+    },
+    {
+      "path": ".github/workflows/sca-watch.yml",
+      "normalizedLfBytes": 7123,
+      "normalizedLfSha256": "033f439ee53e7a0bd0eff46889331f2033d245aece78dfe3b954e9546c068594"
+    },
+    {
+      "path": "agent-server/.npmrc",
+      "normalizedLfBytes": 76,
+      "normalizedLfSha256": "dd3febde4a0aed3adf01ac31d1b7d43c1a7afdd60dbd4bcf88bdfdf2acf8110b"
+    },
+    {
+      "path": "agent-server/AGENTS.md",
+      "normalizedLfBytes": 763,
+      "normalizedLfSha256": "6e652b0cba36507d5d185ded17896cbb12406313f65e7f57e7c0e3181741887d"
+    },
+    {
+      "path": "agent-server/README.md",
+      "normalizedLfBytes": 3111,
+      "normalizedLfSha256": "0b0e9e3a001621e5cfb2a0d31092fa6f6643b13da553b567c84f1377f0ffa6a7"
+    },
+    {
+      "path": "agent-server/package.json",
+      "normalizedLfBytes": 815,
+      "normalizedLfSha256": "eb67c5d636a74341afebc22162d51c9d50253752c052bbf872bf91f8ce5b686b"
+    },
+    {
+      "path": "agent-server/pnpm-lock.yaml",
+      "normalizedLfBytes": 4628,
+      "normalizedLfSha256": "2efd51ca97110019dd565a9f43e1eac3d2eaed012baa1b3cc2254e9895051e30"
+    },
+    {
+      "path": "agent-server/pnpm-workspace.yaml",
+      "normalizedLfBytes": 90,
+      "normalizedLfSha256": "61bbbe97cad7db4ac611ed9b26332e471120c0f764cf485a825ebe7be1d1586d"
+    },
+    {
+      "path": "agent-server/scripts/build.mjs",
+      "normalizedLfBytes": 1086,
+      "normalizedLfSha256": "69845fe427ed08d16a00288add27f137bda25e4c88864a3b7081a65263122d32"
+    },
+    {
+      "path": "agent-server/scripts/check-artifact.mjs",
+      "normalizedLfBytes": 6426,
+      "normalizedLfSha256": "8d76b8a97b4e77e41a7593fd458155368595516502422fbdeb2a9b7681ca5f03"
+    },
+    {
+      "path": "agent-server/scripts/check-database.mjs",
+      "normalizedLfBytes": 12370,
+      "normalizedLfSha256": "4dae953778ddc891a028493781e45679f69edb3f644ae41fe3ed28fb263af8c0"
+    },
+    {
+      "path": "agent-server/scripts/check-legacy-orm.mjs",
+      "normalizedLfBytes": 5699,
+      "normalizedLfSha256": "5bb26ac851ba34b1605ac9ff3a876ac1fc3d0a6f309243cfeed88512c43f15b1"
+    },
+    {
+      "path": "agent-server/scripts/data-model.mjs",
+      "normalizedLfBytes": 1736,
+      "normalizedLfSha256": "8f5dec9e813bf2db782c2ccf3f424f9b44c5521ca489afc047c291a2164824ac"
+    },
+    {
+      "path": "agent-server/scripts/generate-data-ddl.py",
+      "normalizedLfBytes": 9222,
+      "normalizedLfSha256": "429212bc06a48e4203aee620efbb601069da75b58957a42d21e255b1a816453f"
+    },
+    {
+      "path": "agent-server/src/contracts.ts",
+      "normalizedLfBytes": 5078,
+      "normalizedLfSha256": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521"
+    },
+    {
+      "path": "agent-server/src/errors.ts",
+      "normalizedLfBytes": 3200,
+      "normalizedLfSha256": "66f37304e08c9eb775d0dd4c4c667622d39c748f942924d0e5497ab2138b37eb"
+    },
+    {
+      "path": "agent-server/src/lifecycle.ts",
+      "normalizedLfBytes": 1524,
+      "normalizedLfSha256": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c"
+    },
+    {
+      "path": "agent-server/src/main.ts",
+      "normalizedLfBytes": 1266,
+      "normalizedLfSha256": "9328fc71936942c7e3f208f8c2eeec5d15738163640c238238ac5dc1f3237139"
+    },
+    {
+      "path": "agent-server/src/persistence/postgres.ts",
+      "normalizedLfBytes": 5485,
+      "normalizedLfSha256": "6c5769b182915e8b58047a290cbda3fabc68468cd54e5cad7a918b88561b036d"
+    },
+    {
+      "path": "agent-server/src/persistence/projects.ts",
+      "normalizedLfBytes": 3875,
+      "normalizedLfSha256": "ed93cab38ad52319a64a19b5417cf96ccf0c955ed1066ccc7ade953c6966577c"
+    },
+    {
+      "path": "agent-server/src/persistence/session.ts",
+      "normalizedLfBytes": 2758,
+      "normalizedLfSha256": "47cd00c4e89d04b632943e7913e91ffe88f8e996f69274a45b731f40f132e989"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "normalizedLfBytes": 2974,
+      "normalizedLfSha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "agent-server/src/scope.ts",
+      "normalizedLfBytes": 4789,
+      "normalizedLfSha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0"
+    },
+    {
+      "path": "agent-server/test-support/database-fixtures.mjs",
+      "normalizedLfBytes": 4670,
+      "normalizedLfSha256": "79c32498af5a2b8409e7f5e968c93c267363e0aef10cd1f4bb7ebfc5e07fa53a"
+    },
+    {
+      "path": "agent-server/test-support/pg-cluster.mjs",
+      "normalizedLfBytes": 4517,
+      "normalizedLfSha256": "1ad45cf7aac35e7c3c30248f25261573672ff4c48a250f58f9d8073d8a59a7b5"
+    },
+    {
+      "path": "agent-server/test-support/r12-database.test.mjs",
+      "normalizedLfBytes": 27547,
+      "normalizedLfSha256": "b8742bb8fab97b503724ff3ce50b75dff6e4cfba3b592e3da0535b301a632ec3"
+    },
+    {
+      "path": "agent-server/test/artifact-process.test.mjs",
+      "normalizedLfBytes": 5806,
+      "normalizedLfSha256": "efb91f498c29ca98d69e473d6eb940b887d648840ab189dba4ad049162b74db8"
+    },
+    {
+      "path": "agent-server/test/contracts.test.mjs",
+      "normalizedLfBytes": 5146,
+      "normalizedLfSha256": "ed8c0d53a6a07f30afb21dfd4b3bbef56657986ef43417916901391e1def5949"
+    },
+    {
+      "path": "agent-server/test/data-guard.test.mjs",
+      "normalizedLfBytes": 2834,
+      "normalizedLfSha256": "5f112e0c6edb92761279afb5545710ccdd15cae3919edf3a7f5104957a8cd3f8"
+    },
+    {
+      "path": "agent-server/test/fixtures.mjs",
+      "normalizedLfBytes": 1471,
+      "normalizedLfSha256": "3666503e9a0be8f5ce1ce04ddecd50f0ae0b3c5e5b4e759d3fc201886d5f2c56"
+    },
+    {
+      "path": "agent-server/test/no-egress.mjs",
+      "normalizedLfBytes": 1489,
+      "normalizedLfSha256": "0d0471a14e5fe2dc65fb27f52750622c5ddc7e6688f2ecfc6fa178e1384716fc"
+    },
+    {
+      "path": "agent-server/test/ports-lifecycle.test.mjs",
+      "normalizedLfBytes": 3012,
+      "normalizedLfSha256": "3bb1bb3d810e1e28eaeb8a0c373e3aaca6dc05127f4fc96b8d05f8da55f13d7b"
+    },
+    {
+      "path": "agent-server/test/scope.test.mjs",
+      "normalizedLfBytes": 5010,
+      "normalizedLfSha256": "21faaf5bcc1f38d761016578ec92f3b31c41bfab2b0cdb181bca15f1168929f3"
+    },
+    {
+      "path": "agent-server/tsconfig.json",
+      "normalizedLfBytes": 625,
+      "normalizedLfSha256": "7d6a56289911d68653f7987b0492402b84d8570aac1ce05a17338c00ff366ce0"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0004_jadera_data_foundation.sql",
+      "normalizedLfBytes": 250774,
+      "normalizedLfSha256": "95cdb5391e1034b31267f496684ae2fc5859106e67a5e4ab5a1767bf09d087e7"
+    },
+    {
+      "path": "docs/30-design/assets/r12-physical-model-2026-12-06.json",
+      "normalizedLfBytes": 267857,
+      "normalizedLfSha256": "bb805c8dfe4858bdc5dcacbd48bafb72cbb2545054736446dd548902369f5157"
+    },
+    {
+      "path": "scripts/guardrails/check-data-architecture.mjs",
+      "normalizedLfBytes": 3499,
+      "normalizedLfSha256": "9baf1f6f602309cec901e576e52ac8c1faba284ad8e8ac5e7525bc9e5b616721"
+    }
+  ],
+  "compiledFiles": [
+    {
+      "path": "agent-server/dist/contracts.d.ts",
+      "bytes": 2357,
+      "sha256": "15912b394674b2ae2eb23e2c9474854cb8ffb63a9351e7ed401c8268c11532fd"
+    },
+    {
+      "path": "agent-server/dist/contracts.js",
+      "bytes": 3082,
+      "sha256": "edf9615daa45f73b41c2ed3af1a32b6fb821d7d633cbd5a574b650d8b4dd49ea"
+    },
+    {
+      "path": "agent-server/dist/errors.d.ts",
+      "bytes": 3671,
+      "sha256": "950a98d81f6b7e08012b0408412749075b525759bd8691f31172bf1436d8f642"
+    },
+    {
+      "path": "agent-server/dist/errors.js",
+      "bytes": 3063,
+      "sha256": "76314b97fd0eaa1b100c930b8133221c6b63447d9b9930db4452959f302e7c26"
+    },
+    {
+      "path": "agent-server/dist/lifecycle.d.ts",
+      "bytes": 721,
+      "sha256": "15dbf07066b398007e90c75f7eed6fab324e35b1c04197777539da5d3dddb05d"
+    },
+    {
+      "path": "agent-server/dist/lifecycle.js",
+      "bytes": 1169,
+      "sha256": "74050b942bbde301de0ac01cc4bf504f16e02cb9cf4ab53e9eb47a7f55eb565f"
+    },
+    {
+      "path": "agent-server/dist/main.d.ts",
+      "bytes": 61,
+      "sha256": "20d05989371f8ea965cabd37b729435424b92ceae51827c8f3b5398125ce12b2"
+    },
+    {
+      "path": "agent-server/dist/main.js",
+      "bytes": 1308,
+      "sha256": "5924017e2d4f1a38bf2f77a8200e1ecb0111832cd76069bb871504f160d7826d"
+    },
+    {
+      "path": "agent-server/dist/persistence/postgres.d.ts",
+      "bytes": 1087,
+      "sha256": "8b2cc0081ad08d4cdfdb9e4c47c5dcb3f728b15e8a5f7c0b7cc236b3478564f7"
+    },
+    {
+      "path": "agent-server/dist/persistence/postgres.js",
+      "bytes": 5601,
+      "sha256": "75b7aabcfcfe4419f879053a9faab144a3b8cf53e53bea78d6e0ef134657b7a2"
+    },
+    {
+      "path": "agent-server/dist/persistence/projects.d.ts",
+      "bytes": 972,
+      "sha256": "559f7bacc5cdb085e1b2d60f738e0ebaf0120006d096b6a4471952f3756fba3c"
+    },
+    {
+      "path": "agent-server/dist/persistence/projects.js",
+      "bytes": 3514,
+      "sha256": "f3f5ed2ae0fcb554e4b2d1cfa0c7ba565314b45b729b8c396b33c77ce0b38fb4"
+    },
+    {
+      "path": "agent-server/dist/persistence/session.d.ts",
+      "bytes": 2003,
+      "sha256": "c155ca2b7114671e9459282ccd3818a85de18644de422f9c115cb037e5f36ba9"
+    },
+    {
+      "path": "agent-server/dist/persistence/session.js",
+      "bytes": 2435,
+      "sha256": "a3d4f7622254629c0bd9972182e7b7ca4f8cb0a09ced8fb7d103024ef38b32ae"
+    },
+    {
+      "path": "agent-server/dist/ports.d.ts",
+      "bytes": 1479,
+      "sha256": "17b6ff5ce976f0933709c0a4155528f8558156151ea3f9e92be066443e46e0ce"
+    },
+    {
+      "path": "agent-server/dist/ports.js",
+      "bytes": 1843,
+      "sha256": "53471e42a7b295e24188e336eaf50f643de0b20a2028f446ce817faa92eb98c0"
+    },
+    {
+      "path": "agent-server/dist/scope.d.ts",
+      "bytes": 1480,
+      "sha256": "f916daa83b1dc6fefa88fb5307b1e660168e6f95e38585136f196446fc4add81"
+    },
+    {
+      "path": "agent-server/dist/scope.js",
+      "bytes": 3880,
+      "sha256": "2aea34d13a603bc8e4641d0a1a6036049f5e37c4afc7d19e4940151fdf8d299b"
+    }
+  ],
+  "logHashes": {
+    "verifyDatabase": "35529b9f47f1d95e8355bb0ed5086fd134af0b4cf33a18e095a86415f9850868"
+  },
+  "boundaries": {
+    "productionDatabaseConnections": 0,
+    "productionWrites": 0,
+    "paidCalls": 0,
+    "productionDdlApplied": false,
+    "pushed": false,
+    "published": false,
+    "r11OwnerAcceptanceRecorded": false,
+    "r12OwnerAcceptanceRecorded": false,
+    "r13Started": false,
+    "aiOrchestrationImplemented": false,
+    "defaultScheduler": "disabled",
+    "defaultReadiness": false,
+    "realIdentity": false,
+    "realOSS": false,
+    "realAI": false,
+    "realOffice": false
+  },
+  "limitations": [
+    "Windows Node24.20 + actual PG16.11; no remote CI/Node22/Linux image claim",
+    "Domain schema/persistence foundation, not six-stage product parity",
+    "DB30 user acceptance remains pending; the DB suite checks final catalog only",
+    "RLS/GUC does not authenticate an already compromised database client",
+    "Index/empty-database tests do not establish production capacity"
+  ],
+  "browser": {
+    "status": "passed",
+    "date": "2026-12-06",
+    "timezone": "Asia/Shanghai",
+    "surface": "Codex in-app browser",
+    "pages": [
+      "http://127.0.0.1:56012/design/data-implementation-r12.html",
+      "http://127.0.0.1:56012/design/data-plan-r12.html",
+      "http://127.0.0.1:56012/r12-data-foundation-verification-2026-12-06.json"
+    ],
+    "viewportWidth": 1280,
+    "documentWidth": 1265,
+    "horizontalOverflow": false,
+    "pageErrors": [],
+    "implementationSections": 6,
+    "unit54AndDatabase30BadgesVerified": true,
+    "evidenceLinksAndModelCountsVerified": true,
+    "ownerAcceptancePendingVisible": true,
+    "visualInspection": "passed",
+    "businessOperations": 0,
+    "productionOperations": 0,
+    "scope": "Local design and evidence delivery only; no business UI acceptance claim."
+  }
+}

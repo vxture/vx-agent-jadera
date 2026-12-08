@@ -1,0 +1,357 @@
+{
+  "schema": "jadera-r21-delivery/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "implementationBase": "dae6bf8",
+  "branch": "codex/jadera-r21-durable-execution",
+  "ownerAuthorization": "R2.1 A-F full implementation and verification",
+  "state": "local technical delivery passed; owner acceptance pending",
+  "unitTests": 59,
+  "dataGroups": 30,
+  "fileGroups": 24,
+  "executionGroups": 30,
+  "catalog": {
+    "tables": 50,
+    "columns": 739,
+    "foreignKeys": 148,
+    "checks": 177
+  },
+  "providerTransport": "independent private local IPC; persistent provider disk ledger",
+  "realPostgres": true,
+  "realWorkerTermination": true,
+  "virtualLongStreamSeconds": 360,
+  "realAtlasRunosOffice": false,
+  "remoteCI": "not run; existing test-coverage wired",
+  "productionOperations": 0,
+  "paidCalls": 0,
+  "pushed": false,
+  "published": false,
+  "defaultScheduler": "disabled",
+  "runtimeDependencies": {
+    "pg": "8.23.1",
+    "ali-oss": "6.23.0"
+  },
+  "protectedBaselinePaths": [
+    "deploy/database/ddl/incr/0004_jadera_data_foundation.sql",
+    "deploy/database/ddl/incr/0005_jadera_file_access.sql",
+    "docs/30-design/assets/r12-physical-model-2026-12-06.json",
+    "docs/30-design/assets/r13-physical-model-2026-12-06.json",
+    "agent-server/pnpm-lock.yaml",
+    "agent-server/src/main.ts",
+    "agent-server/src/lifecycle.ts",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/jadera-system-architecture-2026-12-02.html"
+  ],
+  "protectedBaselineUnchanged": true,
+  "sources": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256CanonicalLF": "9a742ce4249b1e25cbf9c291dfbf45ed10919c472222b17db026f2c8261e4577"
+    },
+    {
+      "path": "agent-server/package.json",
+      "sha256CanonicalLF": "ffe00664f8652ba933160652cfa01ee695e513dc4c545e975c3e9e5d18cf66ba"
+    },
+    {
+      "path": "agent-server/scripts/archive-r21.py",
+      "sha256CanonicalLF": "23da7ff5b02e2d664000d8590ee496ceee24460b2148cae96f078a420746a48a"
+    },
+    {
+      "path": "agent-server/scripts/check-database.mjs",
+      "sha256CanonicalLF": "21c533c0bda3647c61f6805363c0f877d592ead3fb337bc534ad3ea7a5a9c0be"
+    },
+    {
+      "path": "agent-server/scripts/generate-execution-ddl.py",
+      "sha256CanonicalLF": "8eb95e4371ac700ee597a06e7e07ababace84894385452413f15f8b90f91b9f4"
+    },
+    {
+      "path": "agent-server/src/contracts.ts",
+      "sha256CanonicalLF": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521"
+    },
+    {
+      "path": "agent-server/src/errors.ts",
+      "sha256CanonicalLF": "bb6194240e39d0a0a6aa83cbf2b02f0ba5d9b1de79a1da17c2a82040385cc595"
+    },
+    {
+      "path": "agent-server/src/execution/artifacts.ts",
+      "sha256CanonicalLF": "32d3f1d26bd910cf141a37f9a5c2ad96801dd6d20f87a45688cb29085346361f"
+    },
+    {
+      "path": "agent-server/src/execution/contracts.ts",
+      "sha256CanonicalLF": "33f241b60a57eee3e0cf8620790cf4ee6c446b2c9bd673432bf4a228146d30db"
+    },
+    {
+      "path": "agent-server/src/execution/projection.ts",
+      "sha256CanonicalLF": "ca339eeab8aff4632817157c8aca519489776531d40d01668b6dd2259e2ea9d6"
+    },
+    {
+      "path": "agent-server/src/execution/repository.ts",
+      "sha256CanonicalLF": "e5a450251d2212a2aa0240aac2e43b3a2ac75f3c075549fb0160f11369a8af46"
+    },
+    {
+      "path": "agent-server/src/execution/sql.ts",
+      "sha256CanonicalLF": "3f7d9b28ec65983650ac143e5be2b421ae305d02137ad63f86cf556536642b22"
+    },
+    {
+      "path": "agent-server/src/execution/worker.ts",
+      "sha256CanonicalLF": "5b0bbf43425edc2bf33b0917895ee4177563f91bb2e87e1d19fac2d1b6e11716"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "sha256CanonicalLF": "cbaa2ac7bd18023773a696b049c8c435e7ea5939d45e8ce6c36ee386d461361b"
+    },
+    {
+      "path": "agent-server/src/lifecycle.ts",
+      "sha256CanonicalLF": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c"
+    },
+    {
+      "path": "agent-server/src/main.ts",
+      "sha256CanonicalLF": "9328fc71936942c7e3f208f8c2eeec5d15738163640c238238ac5dc1f3237139"
+    },
+    {
+      "path": "agent-server/src/objects/integrity.ts",
+      "sha256CanonicalLF": "93a04742469e7edf9905c0e89428d4c975fe4fb87ac6ca79a5ec2cccbc77e7ad"
+    },
+    {
+      "path": "agent-server/src/objects/oss.ts",
+      "sha256CanonicalLF": "fac29f5e0d5e75001df9e80ad317efb993c869d1a6afbefb1c39de50fb0dd208"
+    },
+    {
+      "path": "agent-server/src/persistence/postgres.ts",
+      "sha256CanonicalLF": "fdf527509cb94d2228d5e8781849512b50894220eb6fd262b4574bfb6180ba08"
+    },
+    {
+      "path": "agent-server/src/persistence/projects.ts",
+      "sha256CanonicalLF": "ed93cab38ad52319a64a19b5417cf96ccf0c955ed1066ccc7ade953c6966577c"
+    },
+    {
+      "path": "agent-server/src/persistence/session.ts",
+      "sha256CanonicalLF": "81fc6de6ef1f6d176fbe85d223222ff9156d6cf488df41a6eecc73961f14633b"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "sha256CanonicalLF": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "agent-server/src/scope.ts",
+      "sha256CanonicalLF": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0"
+    },
+    {
+      "path": "agent-server/test-support/r21-execution.test.mjs",
+      "sha256CanonicalLF": "dd0bb88e752b7bdf28eeb9c928562a12a44f436e39e3bf76206df5e010e3777a"
+    },
+    {
+      "path": "agent-server/test-support/r21-fixtures.mjs",
+      "sha256CanonicalLF": "94439430262ddaef91c6094cec90c3a3366ef6863309245af9aba02b5462a6f2"
+    },
+    {
+      "path": "agent-server/test-support/r21-process-harness.mjs",
+      "sha256CanonicalLF": "965bdfd13bbde63640a932af98a536bed172ec8268ace825daed272a1567ff20"
+    },
+    {
+      "path": "agent-server/test-support/r21-provider-process.mjs",
+      "sha256CanonicalLF": "b7b56c45f26360c0e0fcebea856ce030f883265dc4a0d3ca0d15c02776377352"
+    },
+    {
+      "path": "agent-server/test-support/r21-worker-process.mjs",
+      "sha256CanonicalLF": "3dff67c9f2e864a5f8bc29527d676a8e9b6cab6475ec496db00787c32f4f116d"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0006_jadera_durable_execution.sql",
+      "sha256CanonicalLF": "602ab390974de55f919c984ba74f9e542aed688b115ceed76f0eb4ada6737ebd"
+    },
+    {
+      "path": "docs/30-design/110-cloud-execution-r21.md",
+      "sha256CanonicalLF": "26bc9ad35e7e6ddcae58ec0db0180447718ed88007652fa85f36e6e49c98ba82"
+    },
+    {
+      "path": "docs/40-implementation/140-cloud-execution-r21.md",
+      "sha256CanonicalLF": "6d2968b1b805e0b440c7d2ae0ef2bf6e09773b38c633c2fdaf03ecc18f67ef95"
+    },
+    {
+      "path": "docs/70-workplan/460-cloud-execution-r21-plan.md",
+      "sha256CanonicalLF": "8211d47326749ac5e47561803bf31a58444bafc113bc4908ac86fa929092e762"
+    }
+  ],
+  "compiledFiles": [
+    {
+      "path": "agent-server/dist/contracts.d.ts",
+      "bytes": 2357,
+      "sha256": "15912b394674b2ae2eb23e2c9474854cb8ffb63a9351e7ed401c8268c11532fd"
+    },
+    {
+      "path": "agent-server/dist/contracts.js",
+      "bytes": 3082,
+      "sha256": "edf9615daa45f73b41c2ed3af1a32b6fb821d7d633cbd5a574b650d8b4dd49ea"
+    },
+    {
+      "path": "agent-server/dist/errors.d.ts",
+      "bytes": 5815,
+      "sha256": "d1bc15ddfb1e90ebf9d8bdee9e8c0da86b0f7e58137596456df2c3cd33538ec9"
+    },
+    {
+      "path": "agent-server/dist/errors.js",
+      "bytes": 4051,
+      "sha256": "81d54280e2efc2bd9760ba25dc167067b5809e02160fe00418037534d6192f1f"
+    },
+    {
+      "path": "agent-server/dist/execution/artifacts.d.ts",
+      "bytes": 517,
+      "sha256": "3cbb64c104a6a8c02e515b4f973bd43388ecf9a70b8bbea0505debb0ea57ff8c"
+    },
+    {
+      "path": "agent-server/dist/execution/artifacts.js",
+      "bytes": 1844,
+      "sha256": "6a4666a819207efc7f26bcb162f7c5504d4b60fa3c921ec0506d225f91888155"
+    },
+    {
+      "path": "agent-server/dist/execution/contracts.d.ts",
+      "bytes": 3541,
+      "sha256": "e72611f360a596a388ae346ab3046f7f92a3c2716bc81be65cebe906c0eb7478"
+    },
+    {
+      "path": "agent-server/dist/execution/contracts.js",
+      "bytes": 7387,
+      "sha256": "a66b0f746b5bab126ca2d4f6a763dc442d5a16fda155915f646e3c5f8bb5ab8c"
+    },
+    {
+      "path": "agent-server/dist/execution/projection.d.ts",
+      "bytes": 430,
+      "sha256": "8bbc3b51a4f71f44fbde352d3c43cadfc11e0c4d38c68fef808dee38dcf999d8"
+    },
+    {
+      "path": "agent-server/dist/execution/projection.js",
+      "bytes": 1041,
+      "sha256": "6ec65090117d035f742e218461843bf11a98b3a2e7e00a6c200ceb98bb4449dd"
+    },
+    {
+      "path": "agent-server/dist/execution/repository.d.ts",
+      "bytes": 4408,
+      "sha256": "9a46bce3feb89f5013111f0567b14357e216e68e8087aeb296c4512d432fd40f"
+    },
+    {
+      "path": "agent-server/dist/execution/repository.js",
+      "bytes": 21705,
+      "sha256": "c11c99c6942724d22575212250f9feec72ca32293e574793ca3c02fd496fb9ed"
+    },
+    {
+      "path": "agent-server/dist/execution/sql.d.ts",
+      "bytes": 143,
+      "sha256": "f43303943777d0ed92324d971f0ba6109e3496a2a1bd94295217d31637461f1a"
+    },
+    {
+      "path": "agent-server/dist/execution/sql.js",
+      "bytes": 10987,
+      "sha256": "f66508903c13b8666f25bd8f87e86d5e9ea87fde6fe51c856394bad9faa78eed"
+    },
+    {
+      "path": "agent-server/dist/execution/worker.d.ts",
+      "bytes": 1145,
+      "sha256": "c5f1ed1b723703096d1532c3c33c4376c869178888e4866844ce850551f02b53"
+    },
+    {
+      "path": "agent-server/dist/execution/worker.js",
+      "bytes": 22403,
+      "sha256": "b2d8e95424aaabbf12e590d559a2cbd10f7e79dd26ff035f19763347ada55261"
+    },
+    {
+      "path": "agent-server/dist/files/service.d.ts",
+      "bytes": 1581,
+      "sha256": "a0933f6492c2da941e28b30452e1d610187a53eeb9239ac0647ea54e888e36a7"
+    },
+    {
+      "path": "agent-server/dist/files/service.js",
+      "bytes": 7996,
+      "sha256": "94c9d3dbb145598716043123db7eda0e780e14df97e2f8a211aadfb88f590e6c"
+    },
+    {
+      "path": "agent-server/dist/lifecycle.d.ts",
+      "bytes": 721,
+      "sha256": "15dbf07066b398007e90c75f7eed6fab324e35b1c04197777539da5d3dddb05d"
+    },
+    {
+      "path": "agent-server/dist/lifecycle.js",
+      "bytes": 1169,
+      "sha256": "74050b942bbde301de0ac01cc4bf504f16e02cb9cf4ab53e9eb47a7f55eb565f"
+    },
+    {
+      "path": "agent-server/dist/main.d.ts",
+      "bytes": 61,
+      "sha256": "20d05989371f8ea965cabd37b729435424b92ceae51827c8f3b5398125ce12b2"
+    },
+    {
+      "path": "agent-server/dist/main.js",
+      "bytes": 1308,
+      "sha256": "5924017e2d4f1a38bf2f77a8200e1ecb0111832cd76069bb871504f160d7826d"
+    },
+    {
+      "path": "agent-server/dist/objects/integrity.d.ts",
+      "bytes": 267,
+      "sha256": "60993b5f37c067b1f04998a5e5b3a6944749965f2a1917b487673a52b4fdea47"
+    },
+    {
+      "path": "agent-server/dist/objects/integrity.js",
+      "bytes": 1800,
+      "sha256": "a877eb19b2e3e118127ec4d1b06698d186e9774686576ff16fd6210b8670c73e"
+    },
+    {
+      "path": "agent-server/dist/objects/oss.d.ts",
+      "bytes": 1069,
+      "sha256": "d2381b4ccf3219892ba6ea3f2ee491d0f33cf261bd181d3b504cc0f467fb1452"
+    },
+    {
+      "path": "agent-server/dist/objects/oss.js",
+      "bytes": 3765,
+      "sha256": "5b780fd62c049fbbb7b1d4a3514411dea870820953bd18a1c077d9ed1c88e9b2"
+    },
+    {
+      "path": "agent-server/dist/persistence/postgres.d.ts",
+      "bytes": 1087,
+      "sha256": "8b2cc0081ad08d4cdfdb9e4c47c5dcb3f728b15e8a5f7c0b7cc236b3478564f7"
+    },
+    {
+      "path": "agent-server/dist/persistence/postgres.js",
+      "bytes": 5723,
+      "sha256": "6584b42fa9b5e105db4bfdf9e28ac9b2be7b28b5b39037324a33582a4fac25ec"
+    },
+    {
+      "path": "agent-server/dist/persistence/projects.d.ts",
+      "bytes": 972,
+      "sha256": "559f7bacc5cdb085e1b2d60f738e0ebaf0120006d096b6a4471952f3756fba3c"
+    },
+    {
+      "path": "agent-server/dist/persistence/projects.js",
+      "bytes": 3514,
+      "sha256": "f3f5ed2ae0fcb554e4b2d1cfa0c7ba565314b45b729b8c396b33c77ce0b38fb4"
+    },
+    {
+      "path": "agent-server/dist/persistence/session.d.ts",
+      "bytes": 4192,
+      "sha256": "6e6049e6109e63b4daf56763940dc62e0733378fc0642802424f5194ad6e106f"
+    },
+    {
+      "path": "agent-server/dist/persistence/session.js",
+      "bytes": 5360,
+      "sha256": "011a57ebe7fbc19fdf47c8d54d9892c5134141230e7ba4c41b5d34627379a695"
+    },
+    {
+      "path": "agent-server/dist/ports.d.ts",
+      "bytes": 1479,
+      "sha256": "17b6ff5ce976f0933709c0a4155528f8558156151ea3f9e92be066443e46e0ce"
+    },
+    {
+      "path": "agent-server/dist/ports.js",
+      "bytes": 1843,
+      "sha256": "53471e42a7b295e24188e336eaf50f643de0b20a2028f446ce817faa92eb98c0"
+    },
+    {
+      "path": "agent-server/dist/scope.d.ts",
+      "bytes": 1480,
+      "sha256": "f916daa83b1dc6fefa88fb5307b1e660168e6f95e38585136f196446fc4add81"
+    },
+    {
+      "path": "agent-server/dist/scope.js",
+      "bytes": 3880,
+      "sha256": "2aea34d13a603bc8e4641d0a1a6036049f5e37c4afc7d19e4940151fdf8d299b"
+    }
+  ]
+}

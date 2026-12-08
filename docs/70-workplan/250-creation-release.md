@@ -65,11 +65,11 @@ chat; retain encrypted volumes and verify all accessible health/auth/artifact ga
 
 ## Publication evidence
 
-- PR: https://github.com/vxture/vx-agent-bidproposal/pull/65
-- PR CI: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46235414835
-- Exact-main CI: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46235619806
+- PR: https://github.com/vxture/vx-agent-jadera/pull/65
+- PR CI: https://github.com/vxture/vx-agent-jadera/actions/runs/46235414835
+- Exact-main CI: https://github.com/vxture/vx-agent-jadera/actions/runs/46235619806
 - Release source:3a0d51799c2896ff84d9dcfd7f0b3b50d59780da, tag v0.3.17.
-- Protected deployment: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46235834874
+- Protected deployment: https://github.com/vxture/vx-agent-jadera/actions/runs/46235834874
   The normal production reviewer gate was approved by stonesmoker under the owner's
   implementation/publication authorization. No protection was bypassed.
 - Image build ran all seven layout regressions successfully, including actual

@@ -1,0 +1,401 @@
+{
+  "schema": "jadera-r21-execution-acceptance/1",
+  "date": "2026-12-07T23:35:47.193Z",
+  "status": "passed",
+  "node": "v24.20.0",
+  "postgres": "postgres (PostgreSQL) 16.11",
+  "catalog": {
+    "tables": 50,
+    "columns": 739,
+    "foreignKeys": 148,
+    "checks": 177
+  },
+  "cases": [
+    {
+      "id": "EX01",
+      "title": "persistent command replay never duplicates run or dispatch"
+    },
+    {
+      "id": "EX02",
+      "title": "changed payload or stale revision cannot reuse a receipt"
+    },
+    {
+      "id": "EX03",
+      "title": "different start keys converge on one active target"
+    },
+    {
+      "id": "EX04",
+      "title": "invalid graph and handler roll back without dispatch"
+    },
+    {
+      "id": "EX05",
+      "title": "controller actually exits; independent worker finishes the durable goal"
+    },
+    {
+      "id": "EX06",
+      "title": "real prepared crash safely sends exactly once under a new fence"
+    },
+    {
+      "id": "EX07",
+      "title": "real dispatch-intent crash without provider ID queries and never blindly resends"
+    },
+    {
+      "id": "EX08",
+      "title": "real partial-output crash adopts only the provider complete result"
+    },
+    {
+      "id": "EX09",
+      "title": "lost success reply is queried using the original attempt identity"
+    },
+    {
+      "id": "EX10",
+      "title": "unqueryable unknown result blocks and retains its reservation"
+    },
+    {
+      "id": "EX11",
+      "title": "real result-durable crash restores verification without generation"
+    },
+    {
+      "id": "EX12",
+      "title": "verifier-only repair preserves result and has a finite repair limit"
+    },
+    {
+      "id": "EX13",
+      "title": "real verified crash applies one checkpoint with a fresh fence"
+    },
+    {
+      "id": "EX14",
+      "title": "applied crash and notification-sent crash redeliver without applying twice"
+    },
+    {
+      "id": "EX15",
+      "title": "two real workers fence a paused event loop and reject the late owner"
+    },
+    {
+      "id": "EX16",
+      "title": "pause before send and after durable result settles safely; resume executes only remaining work"
+    },
+    {
+      "id": "EX17",
+      "title": "cancel has its real actor; remote unknown stays queryable rather than claiming cancellation"
+    },
+    {
+      "id": "EX18",
+      "title": "restart creates lineage and reuses only checkpointed content with provenance"
+    },
+    {
+      "id": "EX19",
+      "title": "selected failed step retry never repeats successful independent branches"
+    },
+    {
+      "id": "EX20",
+      "title": "expiry revocation and actor takeover stop work; only renewed authority can continue"
+    },
+    {
+      "id": "EX21",
+      "title": "replan invalidates only changed descendants; old in-flight result cannot be adopted"
+    },
+    {
+      "id": "EX22",
+      "title": "typed human choices bind exact step/input; duplicate and late decisions do not replay work"
+    },
+    {
+      "id": "EX23",
+      "title": "virtual 360-second active stream completes without a 90/240-second total cutoff"
+    },
+    {
+      "id": "EX24",
+      "title": "empty frames do not refresh data clock; idle provider ignoring abort is bounded and unknown"
+    },
+    {
+      "id": "EX25",
+      "title": "Retry-After bounded attempts and renewed-authority budgets prevent infinite automatic repair"
+    },
+    {
+      "id": "EX26",
+      "title": "events and shared reducer reject duplicates/out-of-order/gaps and preserve last-known values"
+    },
+    {
+      "id": "EX27",
+      "title": "tenant/workspace/product read control dispatch event and max-one pool boundaries are enforced"
+    },
+    {
+      "id": "EX28",
+      "title": "commit reply loss replays committed receipt; precommit failure rolls back all execution rows"
+    },
+    {
+      "id": "EX29",
+      "title": "full catalog replay and new fence/active-slot guard mutations are detected"
+    },
+    {
+      "id": "EX30",
+      "title": "large artifact uses immutable FileService; safe projection/evidence have no provider body or thought content"
+    }
+  ],
+  "processEvidence": [
+    {
+      "pid": 21804,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 4400,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 7288,
+      "role": "controller-or-worker",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "pid": 22592,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 860,
+      "role": "controller-or-worker",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "pid": 17168,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 11444,
+      "role": "controller-or-worker",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "pid": 3948,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 3708,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 8088,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 13292,
+      "role": "controller-or-worker",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "pid": 5836,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 10436,
+      "role": "controller-or-worker",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "pid": 12496,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 1688,
+      "role": "controller-or-worker",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "pid": 23600,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 17976,
+      "role": "controller-or-worker",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "pid": 25816,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 1596,
+      "role": "controller-or-worker",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "pid": 748,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "pid": 21676,
+      "role": "controller-or-worker",
+      "code": 0,
+      "signal": null
+    }
+  ],
+  "providerEvidence": [
+    {
+      "scenario": "controller_exit",
+      "providerPid": 2044,
+      "ledger": [
+        {
+          "operation": "execute",
+          "attemptId": "e40e1616-ae2b-415a-a423-1449c6e073db",
+          "fingerprint": "0fe1d9e27a0185d2a1659ea2d61fda3ff4f3cc08676241eed5125001a564cc16",
+          "resultHash": "b5a7dcb1823f4fb6a801756a81b0779a48aa6a3678394da0a4e5d29e334cf69c"
+        }
+      ]
+    },
+    {
+      "scenario": "prepared",
+      "providerPid": 22808,
+      "ledger": [
+        {
+          "operation": "execute",
+          "attemptId": "70ac38f1-3463-4314-8512-e769566d9ed6",
+          "fingerprint": "0fe1d9e27a0185d2a1659ea2d61fda3ff4f3cc08676241eed5125001a564cc16",
+          "resultHash": "b5a7dcb1823f4fb6a801756a81b0779a48aa6a3678394da0a4e5d29e334cf69c"
+        }
+      ]
+    },
+    {
+      "scenario": "dispatch_intent",
+      "providerPid": 24784,
+      "ledger": [
+        {
+          "operation": "query",
+          "attemptId": "5ad95556-d310-4333-bb11-150701bcf835",
+          "fingerprint": null,
+          "resultHash": null
+        }
+      ]
+    },
+    {
+      "scenario": "receiving",
+      "providerPid": 25412,
+      "ledger": [
+        {
+          "operation": "execute",
+          "attemptId": "6ee911ac-5a77-4fa1-97d4-47bd211840a3",
+          "fingerprint": "0fe1d9e27a0185d2a1659ea2d61fda3ff4f3cc08676241eed5125001a564cc16",
+          "resultHash": "b5a7dcb1823f4fb6a801756a81b0779a48aa6a3678394da0a4e5d29e334cf69c"
+        },
+        {
+          "operation": "query",
+          "attemptId": "6ee911ac-5a77-4fa1-97d4-47bd211840a3",
+          "fingerprint": null,
+          "resultHash": null
+        }
+      ]
+    },
+    {
+      "scenario": "lost_reply",
+      "providerPid": 1096,
+      "ledger": [
+        {
+          "operation": "execute",
+          "attemptId": "116bada3-e9fe-4a5f-a7e2-e05352188d44",
+          "fingerprint": "0fe1d9e27a0185d2a1659ea2d61fda3ff4f3cc08676241eed5125001a564cc16",
+          "resultHash": "b5a7dcb1823f4fb6a801756a81b0779a48aa6a3678394da0a4e5d29e334cf69c"
+        },
+        {
+          "operation": "query",
+          "attemptId": "116bada3-e9fe-4a5f-a7e2-e05352188d44",
+          "fingerprint": null,
+          "resultHash": null
+        }
+      ]
+    },
+    {
+      "scenario": "dispatch_intent",
+      "providerPid": 4632,
+      "ledger": []
+    },
+    {
+      "scenario": "result_durable",
+      "providerPid": 17108,
+      "ledger": [
+        {
+          "operation": "execute",
+          "attemptId": "446e4cbf-0249-43c8-93fe-8a0d680b292e",
+          "fingerprint": "0fe1d9e27a0185d2a1659ea2d61fda3ff4f3cc08676241eed5125001a564cc16",
+          "resultHash": "b5a7dcb1823f4fb6a801756a81b0779a48aa6a3678394da0a4e5d29e334cf69c"
+        }
+      ]
+    },
+    {
+      "scenario": "verified",
+      "providerPid": 17144,
+      "ledger": [
+        {
+          "operation": "execute",
+          "attemptId": "ae56f240-6d4e-4c75-8b6d-1d6b9f4c6857",
+          "fingerprint": "0fe1d9e27a0185d2a1659ea2d61fda3ff4f3cc08676241eed5125001a564cc16",
+          "resultHash": "b5a7dcb1823f4fb6a801756a81b0779a48aa6a3678394da0a4e5d29e334cf69c"
+        }
+      ]
+    },
+    {
+      "scenario": "applied",
+      "providerPid": 11640,
+      "ledger": [
+        {
+          "operation": "execute",
+          "attemptId": "8ba5d4c0-55b1-4059-b3c7-f910dd845f08",
+          "fingerprint": "0fe1d9e27a0185d2a1659ea2d61fda3ff4f3cc08676241eed5125001a564cc16",
+          "resultHash": "b5a7dcb1823f4fb6a801756a81b0779a48aa6a3678394da0a4e5d29e334cf69c"
+        }
+      ]
+    },
+    {
+      "scenario": "late_fence",
+      "providerPid": 2636,
+      "ledger": [
+        {
+          "operation": "execute",
+          "attemptId": "3e6e44a3-1f87-4b2c-a86e-53e26913568f",
+          "fingerprint": "0fe1d9e27a0185d2a1659ea2d61fda3ff4f3cc08676241eed5125001a564cc16",
+          "resultHash": "b5a7dcb1823f4fb6a801756a81b0779a48aa6a3678394da0a4e5d29e334cf69c"
+        }
+      ]
+    }
+  ],
+  "largeEvidence": {
+    "sha256": "e449c68005cf3a0ae31335ff0c563d4a14b490ba81821cd126bb180ce13f6cea",
+    "bytes": 216027,
+    "privatePut": true
+  },
+  "stats": {
+    "attempts": 60,
+    "applied": 32
+  },
+  "paidCalls": 0,
+  "productionOperations": 0
+}

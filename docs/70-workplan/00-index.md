@@ -1,11 +1,52 @@
 # 70-workplan - Build plan and batch tracker
 
+Current2026-12-08: R1 owner-accepted; R2.1 A-F locally verified and awaiting owner
+acceptance; R2.2 not started. [Actual delivery140](../40-implementation/140-cloud-execution-r21.md).
+Jadera and RUYIN are separate products/projects/repositories; current boundary
+corrections are in [design120](../30-design/120-product-repository-boundaries.md).
+Earlier dated approval entries below retain their historical state.
+
+Current2026-12-06 owner decision: R1 accepted in full; [acceptance130](../40-implementation/130-cloud-foundation-r1-acceptance.md). Next R2.1 detailed planning authorized and delivered: [plan460](460-cloud-execution-r21-plan.md), [design110](../30-design/110-cloud-execution-r21.md). Implementation remains pending owner approval. Earlier acceptance-pending checkpoints below retain their history.
+
+Current2026-12-06 OSS stable delivery: dedicated identity, minimum policy, protected credentials and worker02 configuration installed. Actual OSS + isolated PG acceptance passed9 checks; worker02 Linux/Node22 stable acceptance passed8 checks, cleanupErrors0. Temporary grant detached and SDK access403 verified. [450 section6](450-cloud-oss-access-approval.md#6-后续授权stable对象存储可用) records final configuration and evidence. Stable storage foundation available; business application wiring remains a later batch.
+
+Current2026-12-06 R1.3/R1 consolidation: [440 plan](440-cloud-files-r13-plan.md), [120 delivery](../40-implementation/120-cloud-files-r13.md). Local59 unit /30 data /24 file groups retained; actual OSS and worker02 stable verified. R1 foundation owner-accepted. R2/business publication unapproved. Earlier date-specific entries below retain their original approval history.
+
+Current R1.2 implementation (2026-12-06):
+[110 actual delivery](../40-implementation/110-cloud-data-r12.md) records 54 unit
+tests and 30 actual PostgreSQL groups passed locally. Owner acceptance pending.
+Original design proposal:
+[430 detailed task plan](430-cloud-data-r12-plan.md) and
+[90 data/isolation design](../30-design/90-cloud-data-isolation.md).
+Owner will perform R1.1 systematic acceptance separately. R1.2 implementation
+was subsequently explicitly approved; R1.3+, production changes and publication
+remain unapproved.
+
+2026-12-06: [AI execution design review](420-ai-execution-design-review.md)
+adds source-backed workflow/recovery/skill/tool/decision detail to the existing
+program. Design-only review. R1.1 subsequently passed local technical walkthrough;
+owner confirmation is pending and R1.2+ is unapproved.
+
+Current2026-12-02: owner approved R1.0 read-only preflight and design updates.
+[R1.0 results](../40-implementation/70-cloud-rebuild-preflight-r10.md) are complete
+with explicit service/data gaps and passed the
+[owner-delegated walkthrough](../40-implementation/80-cloud-rebuild-r10-acceptance.md). The
+[independent cloud register](400-cloud-rebuild-program.md) and
+[R1.1 proposal](410-cloud-skeleton-r11-plan.md) record the bounded R1.1 scope and its separate approval.
+R1.1 was subsequently owner-approved and passed local technical walkthrough
+on 2026-12-06: [acceptance](../40-implementation/100-cloud-skeleton-r11-acceptance.md).
+Owner confirmation is pending.
+R1.2 and every later implementation/migration/publication step are unapproved.
+The earlier acceptance and release paragraphs below remain history;
+they do not authorize this rebuild or resuming paid production work.
+
 Active: [Live workflow walkthrough](390-live-workflow-walkthrough.md), owner
 authorized2026-12-02. Preserve the small-file project and paid results; implement
 selected-only recovery, informative failure groups and actual AI activity status.
-Livev0.3.34; scoped recovery passed real-model acceptance. Continued walkthrough
-records L14-L16 read recovery, linked evidence and dispatch status corrections;
-the next candidate remains pending protected checks and publication approval.
+Livev0.3.35 via PR95; main checks, protected deployment and real linked-evidence
+review passed. L14-L16 corrections are published; a genuine scoring conflict
+remains a human disposition. Full-document acceptance and measured stage-read
+latency remain open; existing paid results and Qinling are preserved.
 
 Active: [Q3 browser and delivery acceptance](370-browser-delivery-q3.md),
 approved2026-12-01. Integrated Q1+Q2 full-page/interaction/file validation.
@@ -286,3 +327,5 @@ silently disable the mock guard.
 What batch F does NOT deliver is a verified live call - that needs the
 platform-side rows in `docs/50-deployment/10-platform-registration-checklist.md`
 and is batch 3.
+
+Current OSS console review: existing private Beijing bucket is usable. Dedicated test identity/policy addition requires owner approval; see [450](450-cloud-oss-access-approval.md). No cloud additions or configuration changes executed.

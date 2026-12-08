@@ -3,6 +3,31 @@
 Design documents for this repo: architecture, architecture decision records
 (`decisions/`), domain design, and database schema docs.
 
+Current2026-12-06: owner accepted R1 in full; [acceptance130](../40-implementation/130-cloud-foundation-r1-acceptance.md).
+Next-batch planning: [110-cloud-execution-r21.md](110-cloud-execution-r21.md) and
+[460 task plan](../70-workplan/460-cloud-execution-r21-plan.md). R2.1 design only,
+implementation not approved. Earlier batch-status entries below are historical.
+
+Current owner-directed cloud rebuild (2026-12-02):
+[70-cloud-rebuild-architecture.md](70-cloud-rebuild-architecture.md) preserves the
+first inventory and the independent-cloud target plus linked module designs.
+Implementation follows [batch400](../70-workplan/400-cloud-rebuild-program.md),
+one separately approved sub-batch at a time. Older embedded-runtime storage
+statements below describe the historical implementation, not the cloud target.
+
+2026-12-06 design refinement:
+[80-cloud-ai-execution.md](80-cloud-ai-execution.md) describes AI across all six
+stages, durable jobs/recovery, skills/tools, policy adoption and acceptance.
+This is a design review draft, not new implementation approval.
+
+2026-12-06 R1.2 planning:
+[90-cloud-data-isolation.md](90-cloud-data-isolation.md) and
+[430 task plan](../70-workplan/430-cloud-data-r12-plan.md) define the proposed
+50-table model, RLS/FK/column grants, controlled transactions and 30 acceptance
+cases. R1.2 was subsequently owner-approved and locally implemented/verified:
+[110 delivery](../40-implementation/110-cloud-data-r12.md). R1.1/R1.2 owner
+acceptance and R1.3+ approval remain pending.
+
 bidproposal's domain is the platform integration surface itself, so its business-face
 database is the three contract schemas (`vx_provision` / `local_authz` /
 `local_usage`) and nothing more - those names are reserved org-wide and a product
@@ -25,3 +50,9 @@ domain code is registered in the taxonomy domain-code table
   stable outline identities, coverage, budgets and change impact.
 
 - `decisions/` - architecture decision records (`ADR-NNN`, append-only, stable IDs)
+
+Current foundation: R1 owner-accepted; R2.1 A-F locally verified, owner acceptance
+pending. [110-execution](110-cloud-execution-r21.md),
+[120-product/repository-boundaries](120-product-repository-boundaries.md) and
+[delivery140](../40-implementation/140-cloud-execution-r21.md) contain the current state.
+Older dated approval statements are historical; R2.2 has not started.
