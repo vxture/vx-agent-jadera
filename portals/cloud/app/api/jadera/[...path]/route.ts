@@ -46,7 +46,7 @@ async function handle(request:Request,context:Context){
   let raw;try{raw=data(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),path[0]==='assets'?3*1024*1024:65536);}catch{throw new CloudError('CONTRACT_INVALID');}
   if(resource==='setup-draft'&&request.method==='PUT')return json(await service.saveDraft(scope,raw.value,String(raw.expectedRevision),String(raw.key??'creation')));
   if(request.method!=='POST')throw new CloudError('CONTRACT_INVALID');
-  if(path[0]==='files'&&path[2]==='editor-sessions'&&path.length===3){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.create(scope,session.credentialRef,path[1]!,fileContext,String(raw.mode) as 'view'|'edit',String(raw.idempotencyKey)));}
+  if(path[0]==='files'&&path[2]==='editor-sessions'&&path.length===3){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');if(typeof raw.idempotencyKey!=='string')throw new CloudError('CONTRACT_INVALID');return json(await host.office.create(scope,session.credentialRef,path[1]!,fileContext,String(raw.mode) as 'view'|'edit',raw.idempotencyKey));}
   if(path[0]==='editor-sessions'&&path.length===3){
    if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');
    if(path[2]==='renew')return json(await host.office.renew(scope,path[1]!));

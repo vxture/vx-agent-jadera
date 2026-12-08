@@ -15,8 +15,9 @@
     "execution": 32,
     "capabilities": 18,
     "projects": 25,
-    "documentsAndOffice": 19,
-    "productionDependencyVulnerabilities": 0
+    "documentsAndOffice": 20,
+    "productionDependencyVulnerabilities": 0,
+    "totalBackendRelated": 227
   },
   "cases": [
     {
@@ -39,9 +40,9 @@
     },
     {
       "id": "J32-04",
-      "status": "partial",
+      "status": "local_pass",
       "requirement": "实际下载原字节/hash；200/206/416、Content-Range/If-Range/HEAD/ETag、单Range/多Range及大文件有界内存；OSS中断/损坏不返回伪成功",
-      "evidence": "Range/HEAD/hash通过；64MiB并发峰值内存未专测"
+      "evidence": "实际64MiB PG/OSS读取、hash、Range共用已校验缓冲区及内存预算通过；未宣称并发吞吐"
     },
     {
       "id": "J32-05",
@@ -51,9 +52,9 @@
     },
     {
       "id": "J32-06",
-      "status": "partial",
+      "status": "local_pass",
       "requirement": "PDF中文/分页/适宽缩放/缩略图/文本选择/搜索/page锚点真实工作；匹配worker/cmaps/font/wasm；损坏/加密/取消有状态",
-      "evidence": "中文实际渲染/文本层/搜索/页码通过；加密PDF专项样例未执行"
+      "evidence": "实际中文PDF渲染、文本层、搜索、页码/缩略图及加密样例密码提示通过"
     },
     {
       "id": "J32-07",
@@ -71,7 +72,7 @@
       "id": "J32-09",
       "status": "partial",
       "requirement": "未支持/空/超限/Office加密文件给明确中文原因及重试/原件下载；不无限loading、不默默转换PDF",
-      "evidence": "损坏/未支持格式和空输入状态已实现；加密Office真实引擎待验"
+      "evidence": "损坏PDF/图片、未支持格式/空文件、加密PDF及原件下载有明确状态；实际Office加密行为待F"
     },
     {
       "id": "J32-10",
@@ -258,5 +259,12 @@
   "designThemes": [
     "light",
     "dark"
-  ]
+  ],
+  "single64MiBRead": {
+    "bytes": 67108864,
+    "observedRssDelta": 288059392,
+    "assertedRssDeltaBudget": 536870912,
+    "rangeSharesVerifiedBuffer": true,
+    "concurrentThroughputClaim": false
+  }
 }

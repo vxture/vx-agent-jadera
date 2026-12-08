@@ -65,6 +65,7 @@ try{
  mediaValue.files.push({...await fixture.upload(pdfBytes(),'中文依据.pdf','attachment'),purpose:'attachment'});
  for(const [ext,b64] of Object.entries(media))mediaValue.files.push({...await fixture.upload(Buffer.from(b64 as string,'base64'),'sample.'+ext,'asset'),purpose:'asset'});
  mediaValue.files.push({...await fixture.upload('not pdf','broken.pdf','attachment'),purpose:'attachment'});
+ const encrypted=JSON.parse(fs.readFileSync('../../agent-server/test-support/r32-encrypted-pdf.json','utf8'));mediaValue.files.push({...await fixture.upload(Buffer.from(encrypted.encryptedPdf,'base64'),'encrypted.pdf','attachment'),purpose:'attachment'});
  const mediaProject=await fixture.start(mediaValue),mediaBase='/projects/'+mediaProject.projectId+'/files/';
  await page.setViewportSize({width:1655,height:881});
  await page.goto(origin+mediaBase+mediaValue.files[1].fileVersionId+'#page=2');
@@ -75,7 +76,9 @@ try{
   await page.goto(origin+mediaBase+file.fileVersionId);await expect.poll(()=>page.locator('.document-image img').evaluate(e=>(e as HTMLImageElement).naturalWidth)).toBe(32);await page.getByRole('button',{name:'放大',exact:true}).click();await page.getByRole('button',{name:'旋转',exact:true}).click();await screenshot('image-'+file.fileVersionId.slice(0,6));
   if(file===mediaValue.files[5]){await page.getByRole('button',{name:'暂停动画'}).click();await expect(page.getByRole('button',{name:'播放动画'})).toBeVisible();await page.getByRole('button',{name:'播放动画'}).click();}
  }
- await page.goto(origin+mediaBase+mediaValue.files.at(-1)!.fileVersionId);await expect(page.getByRole('region',{name:'文件工作台'}).getByRole('alert')).toContainText('PDF无法读取');
+ await page.goto(origin+mediaBase+mediaValue.files.at(-2)!.fileVersionId);await expect(page.getByRole('region',{name:'文件工作台'}).getByRole('alert')).toContainText('PDF无法读取');
+ const rawDownload=await context.request.get(origin+'/api/jadera/files/'+mediaValue.files.at(-2)!.fileVersionId+'?projectId='+mediaProject.projectId);assert.equal(rawDownload.status(),200);assert.equal((await rawDownload.body()).toString(),'not pdf');
+ await page.goto(origin+mediaBase+mediaValue.files.at(-1)!.fileVersionId);await expect(page.getByRole('region',{name:'文件工作台'}).getByRole('alert')).toContainText('密码');
  assert.equal(errors.length,0,errors.join('\n'));
  fs.writeFileSync(path.join(evidence,'browser-results.json'),JSON.stringify({status:'passed',cases:['J32-02','J32-04','J32-05','J32-06','J32-07','J32-08','J32-09','J32-10','J32-11','J32-12'],viewports:[614,1046,1655],productionBuild:true,consoleErrors:errors,paidCalls:0},null,2)+'\n');console.log(JSON.stringify({status:'passed',newId,errors}));
 }catch(e){await screenshot('failure').catch(()=>{});console.error(JSON.stringify({path:new URL(page.url()).pathname,counts:auth.counts,cookieNames:(await context.cookies()).map(c=>c.name),errors}));throw e;}

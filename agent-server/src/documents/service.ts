@@ -7,7 +7,7 @@ import {queryStatement} from '../persistence/session.js';
 import {id,revision,configuration} from '../proposals/contracts.js';
 import {data,digest} from '../execution/contracts.js';
 import type {createFileService} from '../files/service.js';
-import {bytesContent,collectBytes} from '../objects/integrity.js';
+import {bytesContent} from '../objects/integrity.js';
 import {formatOf,contentHeaders,utf8,verifyReadable} from './content.js';
 type Row=QueryResultRow;
 export type FileContext={projectId?:string;versionId?:string;draftKey?:string};
@@ -61,14 +61,16 @@ export function createDocumentService(persistence:PersistencePort,files:ReturnTy
  }
  async function meta(s:Scope,fileId:string,context:FileContext){
   const a=await info(s,fileId,context),format=formatOf(String(a.f.display_name)),size=Number(a.f.size),editable=a.editable&&['markdown','text','office'].includes(format)&&(!(a.d&&format==='office'))&&size<=(format==='office'?64:2)*1024*1024;
-  return {fileVersionId:fileId,name:String(a.f.display_name),size,sha256:String(a.f.sha256),format,editable,reason:editable?'':a.f.origin==='external'?'外部来源原件，仅可浏览':a.d&&format==='office'?'创建项目后可编辑内部Office文件':a.historical||a.binding&&a.binding.current_file_id!==fileId?'历史修订，仅可浏览':size>2*1024*1024&&['markdown','text'].includes(format)?'超过在线编辑大小范围':'此文件仅可浏览',assetId:a.binding?.asset_id??null,assetRevision:a.binding?.asset_revision??null,currentFileVersionId:a.binding?.current_file_id??fileId,versions:a.binding?await tx(s,false,t=>rows(t,'docVersionsRead',[a.binding!.asset_id])):[]};
+  const textTooLarge=['markdown','text'].includes(format)&&size>8*1024*1024,readable=format!=='unsupported'&&size>0&&!textTooLarge;
+  const readReason=size===0?'文件内容为空，可下载原件核对':textTooLarge?'文本超过8MiB在线浏览范围，请下载原件':format==='unsupported'?'此格式暂不支持在线浏览，请下载原件':'';
+  return {fileVersionId:fileId,name:String(a.f.display_name),size,sha256:String(a.f.sha256),format,readable,readReason,editable,reason:editable?'':a.f.origin==='external'?'外部来源原件，仅可浏览':a.d&&format==='office'?'创建项目后可编辑内部Office文件':a.historical||a.binding&&a.binding.current_file_id!==fileId?'历史修订，仅可浏览':size>2*1024*1024&&['markdown','text'].includes(format)?'超过在线编辑大小范围':'此文件仅可浏览',assetId:a.binding?.asset_id??null,assetRevision:a.binding?.asset_revision??null,currentFileVersionId:a.binding?.current_file_id??fileId,versions:a.binding?await tx(s,false,t=>rows(t,'docVersionsRead',[a.binding!.asset_id])):[]};
  }
  return Object.freeze({meta,register,
   async download(s:Scope,fileId:string,c:FileContext){await info(s,fileId,c);return files.read(s,id(fileId));},
-  async content(s:Scope,fileId:string,c:FileContext){await info(s,fileId,c);const f=await files.read(s,id(fileId));const bytes=await collectBytes(f.content,f.size,f.sha256);verifyReadable(f.name,bytes);return {...f,bytes,headers:contentHeaders(f.name,f.sha256)};},
+  async content(s:Scope,fileId:string,c:FileContext){await info(s,fileId,c);const f=await files.read(s,id(fileId));const bytes=f.verifiedBytes;verifyReadable(f.name,bytes);return {...f,bytes,headers:contentHeaders(f.name,f.sha256)};},
   async saveText(s:Scope,assetId:string,c:FileContext,raw:{baseFileVersionId:string;expectedRevision:string;idempotencyKey:string;text:string}){
    id(assetId);id(raw.baseFileVersionId);revision(raw.expectedRevision);
-   if(typeof raw.text!=='string'||!raw.idempotencyKey||!/^[A-Za-z0-9._:-]{1,200}$/.test(raw.idempotencyKey))throw new CloudError('CONTRACT_INVALID');
+   if(typeof raw.text!=='string'||typeof raw.idempotencyKey!=='string'||!/^[A-Za-z0-9._:-]{1,200}$/.test(raw.idempotencyKey))throw new CloudError('CONTRACT_INVALID');
    const bytes=new TextEncoder().encode(raw.text);if(bytes.length>2*1024*1024||utf8(bytes)!==raw.text)throw new CloudError('DOCUMENT_FORMAT_INVALID');
    const hash=createHash('sha256').update(bytes).digest('hex'),requestHash=digest({...raw,text:hash,context:c,assetId});
    const operation=await tx(s,true,async t=>{

@@ -67,4 +67,14 @@ test('R3.2 actual PG/OSS document authorization, immutable revisions and replay'
   await scoped(env.admin,f.binding,()=>env.admin.query("UPDATE proposal.projects SET status='archived',revision=revision+1 WHERE id=$1",[p.projectId]));
   const m=await docs.meta(s,fileId,ctx);assert.equal(m.editable,false);
  });
+ await t.test('authorized 64MiB legacy source stays bounded and Range creates no second body',async()=>{
+  const project=await f.start(),bytes=Buffer.alloc(64*1024*1024,65),before=process.memoryUsage().rss;
+  const source=await f.upload(bytes,'large-source.txt','attachment'),overview=await f.service.overview(s,project.projectId);
+  await f.service.addSource(s,cmd({projectId:project.projectId,source},overview.project.rev));
+  const file=await docs.content(s,source.fileVersionId,{projectId:project.projectId});
+  assert.equal((await docs.meta(s,source.fileVersionId,{projectId:project.projectId})).readable,false);assert.equal(file.bytes.length,bytes.length);assert.equal(file.sha256,createHash('sha256').update(bytes).digest('hex'));
+  const response=byteResponse(file.bytes,file.headers,{range:'bytes=1024-2047'});assert.equal(response.status,206);assert.equal(response.body.length,1024);assert.equal(response.body.buffer,file.bytes.buffer);
+  const rssDelta=process.memoryUsage().rss-before;assert(rssDelta<512*1024*1024,'Bounded request exceeded 512MiB RSS delta');
+  console.log(JSON.stringify({case:'J32-04',bytes:bytes.length,rssDelta,rangeSharesVerifiedBuffer:true}));
+ });
 });

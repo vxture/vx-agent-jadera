@@ -8,7 +8,7 @@
   "files": [
     {
       "path": "agent-server/src/documents/service.ts",
-      "normalizedLfSha256": "cc0b53322bc0434b8b692af8bc97c4814443cc5970d32c21c03f9bbc27e9ba08"
+      "normalizedLfSha256": "0d4dcfa566d780ac7f13abc28d5b30a2d8649766ca6f403760834aa1de115344"
     },
     {
       "path": "agent-server/src/documents/office.ts",
@@ -29,6 +29,18 @@
     {
       "path": "portals/cloud/pnpm-lock.yaml",
       "normalizedLfSha256": "0a8ed25861a9248157ac103369a3d9515307502c1eef6ce3d2782df6c80b73a4"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "normalizedLfSha256": "9ce179df1ea91323709b07c4090f8d3650c9b9b70fc6a1409684db67860a3dd2"
+    },
+    {
+      "path": "portals/cloud/ui/documents/pdf.tsx",
+      "normalizedLfSha256": "d2b9c06e349555993b0c7a3c9799207b74e43de46623e1c22d4e24463ed54e57"
+    },
+    {
+      "path": "portals/cloud/ui/documents/workspace.tsx",
+      "normalizedLfSha256": "06c5d728440f12ff7eec3a786406d9238c083e8ee09308baeb72bee044bdf95f"
     }
   ]
 }

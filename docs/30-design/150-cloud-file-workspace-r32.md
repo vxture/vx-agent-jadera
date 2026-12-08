@@ -170,3 +170,6 @@ R2与C1的一个实际承接问题已处理：C1可信Scope很短，不能直接
 草稿内部MD/TXT可先保存新修订，提交项目时资产绑定同事务转入首版；版本配置pin仍指原修订，显式采用走R3.1 preview/commit。项目内已保存的新assetVersion加入原R3.1文件归属核验，其他合法成员可显式采用，不能因上传actor不同而误拒。
 
 正式开发证据见[实施170](../40-implementation/170-cloud-file-workspace-r32.md)，外部启用/缺失转换合同见[联调审批500](../70-workplan/500-cloud-office-r32-integration-approval.md)。Fixture及杀进程恢复测试不等于实际ONLYOFFICE已上线；尚未执行真实Officeview/edit/save/read-back、真实8小时边界或DOCX→PDF。0009未在生产执行，默认云端候选未切换线上。
+
+
+边界补验：文本阅读上限8MiB、编辑2MiB，由后端meta返回readable/readReason；更大的合法文件仍可按原授权下载。损坏/加密文件的“下载原件”独立使用授权原始字节入口，不受预览格式校验阻断。加密PDF真实样例已覆盖中文密码提示。FileService在server-only返回verifiedBytes，Range适配器复用该已校验缓冲区；UTF8验证按块进行，不构造整份巨大字符串。实际64MiB PG/OSS文件上传确认→内容读取→单Range验证通过，观测RSS增量约275MiB，未为Range复制第二份正文。该数字为单次本地用例，不宣称多请求吞吐或生产容量。

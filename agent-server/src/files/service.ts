@@ -99,7 +99,9 @@ export function createFileService(persistence: PersistencePort, objects: Private
       assertScope(scope, "file.read");
       return Object.freeze({ versionId, name: row.display_name, mime: row.mime_type, size: Number(row.size), sha256: row.sha256,
         headers: Object.freeze({ "content-type": row.mime_type, "content-length": row.size, "content-disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(row.display_name), "x-content-type-options": "nosniff", "cache-control": "private, no-store" }),
-        content: bytesContent(bytes) });
+        // Server-only verified bytes let Range adapters share the existing
+        // bounded buffer instead of collecting the same stream a second time.
+        verifiedBytes:bytes,content: bytesContent(bytes) });
     },
     async cleanup(scope: Scope, id: string) {
       assertScope(scope, "file.cleanup"); validId(id);

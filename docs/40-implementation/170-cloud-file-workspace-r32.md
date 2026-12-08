@@ -31,7 +31,7 @@ R3.1采用配置pin保留旧fileVersion。新asset修订可通过原preview/comm
 
 ## 3. 开发验证与证据界限
 
-本地执行过：后端unit76项、R1实际PG/OSS56项、R2执行32项、R2能力18项、R3.1领域25项；新增文档/Office19项与三组生产构建浏览器结果见[验收矩阵](assets/r32-acceptance-2026-12-08.json)。生产模型/工具调用0、生产DDL0、生产业务写入0。
+本地执行过：后端unit76项、R1实际PG/OSS56项、R2执行32项、R2能力18项、R3.1领域25项；新增文档/Office20项与三组生产构建浏览器结果见[验收矩阵](assets/r32-acceptance-2026-12-08.json)。生产模型/工具调用0、生产DDL0、生产业务写入0。
 
 真实浏览器基于生产构建、隔离PostgreSQL和实际HTTP/JWKS/OIDC，614/1046/1655px通过。PDF使用实际三页中文CID文本、匹配CMaps/字体/worker，画布渲染、文本层、搜索定位通过；4种小图片真实解码，GIF暂停/播放，MD脚本/危险链接/远端图片反例通过。Windows使用Next start；Linux standalone/真实Redis结果由CI单列，不把本机RESP fixture称为真实Redis。
 
@@ -47,10 +47,13 @@ R3.1采用配置pin保留旧fileVersion。新asset修订可通过原preview/comm
 
 R0/R1完成（R1用户已验收）；R2开发/CI通过，AC05真实用户撤权/目录和AC19技能信任保留；R3.1通过。当前R3.2在本仓验证、真实Office/转换待验；R4/R5待推进。仍剩3个总批次/8个子批次：R3.2–R3.5、R4.1–4.2、R5.1–5.2，D桌面端独立。
 
-实施代码提交57982baa（远端等树414f21e8，tree3c6cbe61）；草稿[PR97](https://github.com/vxture/vx-agent-jadera/pull/97)。独立备份位于D:/MyWebSite/backups/jadera/2026-12-02-desktop-preservation-154546/r32-cloud-2026-12-08-review，含Git bundle、source/design/evidence及逐文件SHA256校验，后续修复采用追加文件保留各版。完整CI与本次文档交付提交以PR最新检查和备份manifest/CI附录为准。本记录不把实现代码存在等同于用户上线验收。
+初轮实施代码提交57982baa（远端等树414f21e8，tree3c6cbe61）；草稿[PR97](https://github.com/vxture/vx-agent-jadera/pull/97)。独立备份位于D:/MyWebSite/backups/jadera/2026-12-02-desktop-preservation-154546/r32-cloud-2026-12-08-review，含Git bundle、source/design/evidence及逐文件SHA256校验，后续修复采用追加文件保留各版。完整CI与本次文档交付提交以PR最新检查和备份manifest/CI附录为准。本记录不把实现代码存在等同于用户上线验收。
 
 
-本地最终回归：后端76 + 数据库/OSS56 + 执行32 + 能力18 + 项目25 + 文件/Office19 = 226项，全部通过；三组浏览器（原R3.1、R3.2阅读/文本修订、合成DocsAPI后台保存）通过，consoleErrors=0。Office宿主测试在关闭编辑后离开文件页，由Next后台Runner完成新字节保存；此证据仍标记realOfficeEngine=false。本机真实PG、官方OSS SDK经HTTPfixture，Windows生产编译启动；CI负责Linux standalone/真实Redis。远端完整CI与Sonar以[PR97最新检查](https://github.com/vxture/vx-agent-jadera/pull/97/checks)为准，确证结果另存独立备份CI附录。
+本地回归：后端76 + 数据库/OSS56 + 执行32 + 能力18 + 项目25 + 文件/Office20 = 227项，全部通过；三组浏览器（原R3.1、R3.2阅读/文本修订、合成DocsAPI后台保存）通过，consoleErrors=0。Office宿主测试在关闭编辑后离开文件页，由Next后台Runner完成新字节保存；此证据仍标记realOfficeEngine=false。本机真实PG、官方OSS SDK经HTTPfixture，Windows生产编译启动；CI负责Linux standalone/真实Redis。远端完整CI与Sonar以[PR97最新检查](https://github.com/vxture/vx-agent-jadera/pull/97/checks)为准，确证结果另存独立备份CI附录。
 
 
 Sonar联测修复：Office后台宿主用例改为独立身份origin与独立平台/Office origin，直接通过现有固定origin客户端接入；删除fixture中的HTTP请求转发，不保留一个可接收外部路径的代理。专项真实Next/OIDC/PG后台收件复测通过，实际Office引擎仍未启用。设计三页在614/1046/1655px及明暗主题全部通过，36项实际状态可见、链接及两份冻结架构hash验证通过。
+
+
+补充独立边界验收已完成：加密PDF提示与原始字节下载、后端meta的readable/readReason、超过8MiB文本下载降级、64MiB实际PG/OSS读取/Range缓冲区共用。消除二次收集和整串UTF8验证后，本地单用例RSS增量由423120896降至288059392字节；预算断言为512MiB，未宣称并发容量。R1数据库/OSS56项回归、新文档/Office20项及相关浏览器复测通过，累计后端相关227项。最新字节与PDF边界修订、完整CI以PR97当前HEAD和独立备份CI附录为准。

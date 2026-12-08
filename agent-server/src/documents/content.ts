@@ -21,12 +21,16 @@ export function byteResponse(bytes:Uint8Array,headers:Record<string,string>,requ
  return {status,headers:h,body:request.head?null:bytes.subarray(start,end+1)};
 }
 export function utf8(bytes:Uint8Array){try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw new CloudError('DOCUMENT_FORMAT_INVALID');}}
+function validateUtf8(bytes:Uint8Array){
+ try{const decoder=new TextDecoder('utf-8',{fatal:true});for(let offset=0;offset<bytes.length;offset+=1048576)decoder.decode(bytes.subarray(offset,offset+1048576),{stream:true});decoder.decode();}
+ catch{throw new CloudError('DOCUMENT_FORMAT_INVALID');}
+}
 export function verifyReadable(name:string,bytes:Uint8Array){
  const format=formatOf(name),ext=name.split('.').at(-1)?.toLowerCase(),head=bytes.subarray(0,16),ascii=new TextDecoder('latin1').decode(head);
  const fail=()=>{throw new CloudError('DOCUMENT_FORMAT_INVALID');};
  if(!bytes.length)fail();
  if(format==='pdf'&&!ascii.startsWith('%PDF-'))fail();
- if(format==='text'||format==='markdown')utf8(bytes);
+ if(format==='text'||format==='markdown')validateUtf8(bytes);
  if(format==='image'){
   let width=0,height=0;const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   if(ext==='png'){if(bytes.length<24||!head.subarray(0,8).every((v,i)=>v===[137,80,78,71,13,10,26,10][i]))fail();width=view.getUint32(16);height=view.getUint32(20);}
