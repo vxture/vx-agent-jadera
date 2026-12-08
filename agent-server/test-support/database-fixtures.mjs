@@ -9,6 +9,7 @@ export async function scope(binding=A,overrides={}){
 export const args=s=>[s.tenantId,s.workspaceId,s.productId];
 export async function sqlScope(client,s){
  await client.query("SELECT set_config('jadera.tenant_id',$1,true),set_config('jadera.workspace_id',$2,true),set_config('jadera.product_id',$3,true)",args(s));
+ await client.query("SELECT set_config('jadera.actor_kind',$1,true),set_config('jadera.actor_ref',$2,true)",[s.actor?.kind??'user',s.actor?.id??'usr_fixture']);
 }
 export async function scoped(client,s,work){
  await client.query('BEGIN');
@@ -65,6 +66,10 @@ export async function seedAll(client,model,s=A){
   const insert=async(full,row)=>{const names=Object.keys(row);return client.query('INSERT INTO '+full+' ('+names.join(',')+') VALUES ('+names.map((_,i)=>'$'+(i+1)).join(',')+')',names.map(n=>row[n]));};
   const early=['proposal.projects','proposal.compilation_versions','proposal.sources','document.file_objects','document.file_versions','proposal.source_versions'];
   for(const full of early)await insert(full,rows.get(full));
+  if(rows.has('proposal.source_relations')){
+   const other={...rows.get('proposal.source_versions'),id:randomUUID(),revision_no:'999'};
+   await insert('proposal.source_versions',other);rows.get('proposal.source_relations').to_source_version_id=other.id;
+  }
   await client.query('UPDATE proposal.projects SET current_main_source_version_id=$1,revision=revision+1 WHERE id=$2',[ids.get('proposal.source_versions'),project]);
   for(const t of model.tables){const full=t.schema+'.'+t.name;if(early.includes(full)||full==='execution.step_dependencies'){continue;}await insert(full,rows.get(full));}
   const dep={...rows.get('execution.steps'),id:randomUUID(),step_no:'999'};await insert('execution.steps',dep);

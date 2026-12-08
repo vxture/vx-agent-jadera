@@ -29,5 +29,5 @@ export async function startOssFixture(){
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const sdk=new OSS({region:'oss-cn-beijing',bucket:'r13-test-only',endpoint:'http://127.0.0.1:'+server.address().port,cname:true,authorizationV4:true,accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential',timeout:1500,retryMax:0});
- return {store:createStoreWithClient(sdk,'r13-acceptance/fixture/'),records,requests,fault,async close(){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}};
+ return {origin:'http://127.0.0.1:'+server.address().port,store:createStoreWithClient(sdk,'r13-acceptance/fixture/'),records,requests,fault,async close(){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}};
 }

@@ -1,0 +1,36 @@
+{
+  "schema": "jadera-r31-plan-validation/1",
+  "date": "2026-12-08",
+  "status": "passed",
+  "htmlPages": 36,
+  "localHtmlLinksVerified": 1690,
+  "localMarkdownAndHtmlLinksVerified": 1828,
+  "workPackages": 8,
+  "plannedAcceptanceCases": 30,
+  "plannedCasesExecuted": false,
+  "sourceFingerprints": 19,
+  "originalArchitectureUnchanged": true,
+  "runtimeCodeChanged": false,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "implementationApproval": "pending",
+  "developmentAcceptance": "agent executes after implementation approval",
+  "ownerAcceptance": "consolidated at launch",
+  "remainingOverall": 3,
+  "remainingSubBatches": 9,
+  "browserDocumentChecks": {
+    "status": "passed",
+    "pages": 3,
+    "widths": [
+      1655,
+      614
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "visiblePlannedCases": 30,
+    "evidenceDownloads": "HTTP200",
+    "businessCasesExecuted": false
+  }
+}

@@ -39,7 +39,7 @@ export function inspectArtifact(root = candidate) {
         const adapterPg = specifier === "pg" && relativeModule === "persistence/postgres.js";
         const adapterOss = specifier === "ali-oss" && relativeModule === "objects/oss.js";
         assert(!["node:http","node:https"].includes(specifier)||relativeModule==="platform/http.js","Network builtin escaped transport adapter");
-        assert(!["node:async_hooks", "node:crypto"].includes(specifier) || relativeModule.startsWith("persistence/") || relativeModule === "objects/integrity.js" || specifier==="node:crypto"&&(relativeModule==="integration.js"||["execution/","platform/","capabilities/"].some(prefix=>relativeModule.startsWith(prefix))), "Backend-only builtin escaped adapter");
+        assert(!["node:async_hooks", "node:crypto"].includes(specifier) || relativeModule.startsWith("persistence/") || relativeModule === "objects/integrity.js" || specifier==="node:crypto"&&(relativeModule==="integration.js"||["execution/","platform/","capabilities/","proposals/"].some(prefix=>relativeModule.startsWith(prefix))), "Backend-only builtin escaped adapter");
         if (!allowedBuiltins.has(specifier) && !adapterPg && !adapterOss) {
           assert(specifier.startsWith("./") || specifier.startsWith("../"), "External runtime dependency");
           const resolved = path.resolve(path.dirname(name), specifier);

@@ -1,0 +1,6 @@
+packages:
+  - .
+
+# Match the published DS closure supported by Next 15 bundled React.
+overrides:
+  react-resizable-panels: 4.12.3

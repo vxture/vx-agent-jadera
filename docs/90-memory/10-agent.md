@@ -1,3 +1,28 @@
+CURRENT R3.1 IMPLEMENTATION2026-12-08: owner approved A-H. Local implementation
+and development acceptance passed; final CI/archive in progress. Read delivery160.
+Only Jadera cloud: portals/cloud + agent-server, independent lock/Scope/PG/OSS;
+never edit the RUYIN checkout. No production or paid calls. Same explicit
+historical checkout remains. Still3 overall/9 sub-batches until final closure;
+then8, next R3.2 planning. Retain AC05 real-user revoke/team directory integration
+and AC19 external skill trust. Earlier planning-only instructions are historical.
+
+OWNER WORKFLOW2026-12-08: agent executes per-batch development acceptance and
+fixes/records evidence autonomously; owner acceptance consolidated at launch.
+User can log in normally when needed. Do not repeatedly wait for R2 owner
+acceptance before next approved work. Batch implementation approval and final
+production/publication approval still apply. Current request authorizes R3.1
+PLANNING only: plan480/design140, A-H/J31-01..30; no business code/DDL yet.
+Next proposed action is R3.1 A-H implementation approval. Preserve same checkout.
+
+OWNER REPORTING REQUIREMENT2026-12-08: every progress/final round must show the
+overall batch table, remaining overall/sub-batch count and next approval gate.
+Read program400 sections2/3/6. Current cloud MVP remaining: R3-R5 =3 overall,
+9 sub-batches (R3.1-3.5, R4.1-4.2, R5.1-5.2). R2.1/R2.2 development/finalCI
+passed, owner acceptance at launch; R2.2 AC05 real-user revoke and AC19 skill trust
+remain explicit. D desktop is separate/unplanned, excluded from cloud MVP count.
+Do not silently add batches or reset implemented work to planning. Scope changes
+must explain the reason and update the count. R3.1 planning is now delivered.
+
 CURRENT2026-12-08 R2.2 CONTINUATION: owner requests continued implementation.
 C2 scope/bundled-only/session failure and optional Runos feedback isolation fixed;
 75 unit and17 realPG/HTTP integration cases passed locally. Feedback follows

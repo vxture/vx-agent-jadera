@@ -34,7 +34,11 @@ Current authority: docs/30-design/70-cloud-rebuild-architecture.md and
 120-product-repository-boundaries.md in that directory. R1 is owner-accepted;
 R2.1 A-F is locally/CI verified and awaits owner acceptance; R2.2 A-H is
 implemented and locally verified, including a bounded real capability chain.
-R2.2 owner acceptance and production business cutover remain pending. See
+Owner acceptance is consolidated at launch; the agent performs and records
+per-batch development acceptance. Ask for normal login when necessary. R3.1
+implementation was approved A-H and is locally verified; final CI/archive is
+in progress. Read delivery160. Earlier planning checkpoints are historical. Production
+business cutover remains pending. See
 docs/40-implementation/140-cloud-execution-r21.md and
 docs/40-implementation/150-cloud-capability-r22.md for evidence and limits.
 Do not infer a production version from old release notes or mix a historical

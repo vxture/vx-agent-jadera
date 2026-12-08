@@ -91,7 +91,7 @@ jobs:
           # reporting step below rather than end the job here.
           set -uo pipefail
           rc=0
-          /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml -L agent-server/pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles \
+          /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml -L agent-server/pnpm-lock.yaml -L portals/cloud/pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles \
             > /tmp/osv-report.txt 2>&1 || rc=$?
           cat /tmp/osv-report.txt
           echo "rc=${rc}" >> "$GITHUB_OUTPUT"

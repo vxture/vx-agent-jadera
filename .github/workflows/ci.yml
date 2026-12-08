@@ -80,7 +80,7 @@ jobs:
           # dependencies, so the lockfile lists 0 packages; without this flag
           # osv-scanner exits 128 ("no package sources"). Once batch 2 adds real
           # dependencies the flag is a no-op and this becomes a real scan.
-          /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml -L agent-server/pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles
+          /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml -L agent-server/pnpm-lock.yaml -L portals/cloud/pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles
 
   # -- Static checks (feed quality-gate) --------------------------------------
   # Pure-node, zero-dependency checks that run without a pnpm install: the docs
@@ -114,6 +114,9 @@ jobs:
 
       - name: Reviewed cloud data manifest matches DDL
         run: python3 agent-server/scripts/generate-data-ddl.py --check
+
+      - name: Reviewed R3.1 project configuration increment
+        run: python3 agent-server/scripts/generate-project-ddl.py --check
 
       - name: Reviewed durable execution increment matches final manifest
         run: python3 agent-server/scripts/generate-execution-ddl.py --check
@@ -254,7 +257,15 @@ jobs:
   test-coverage:
     name: test-coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -305,6 +316,20 @@ jobs:
         working-directory: agent-server
         run: pnpm install --frozen-lockfile && pnpm verify:database
 
+      - name: Build and accept independent Jadera cloud artifact
+        working-directory: portals/cloud
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+          R31_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm type-check
+          pnpm build
+          pnpm check:boundary
+          pnpm exec playwright install --with-deps chromium
+          pnpm test
+          pnpm test:browser
+
       - name: Retain PostgreSQL acceptance evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -315,6 +340,7 @@ jobs:
             out/r13-evidence
             out/r21-evidence
             out/r22-evidence
+            out/r31-evidence
           retention-days: 7
 
       - name: Remove owned PostgreSQL container

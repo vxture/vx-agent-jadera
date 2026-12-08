@@ -24,6 +24,11 @@ export const ERROR_DEFINITIONS = {
   CAPABILITY_UNAVAILABLE: { status: 409, message: "所需能力或信任契约尚未就绪。", retryable: false },
   CAPABILITY_OUTCOME_UNKNOWN: { status: 409, message: "已发调用的结果暂不可确认，已停止自动重发。", retryable: false },
   CAPABILITY_RETRY_LATER: { status: 429, message: "能力服务在执行前限流，稍后继续剩余操作。", retryable: false },
+  CONFIGURATION_INCOMPLETE: {status:422,message:"请补齐项目、版本和主招标文件后提交。",retryable:false},
+  PROJECT_NOT_FOUND: {status:404,message:"项目或版本不存在，或当前没有访问权限。",retryable:false},
+  SOURCE_LOCKED: {status:409,message:"主招标文件已锁定。更换主文件请新建标书项目。",retryable:false},
+  PROJECT_READ_ONLY: {status:409,message:"项目或版本已归档或正式交付，请新建版本继续。",retryable:false},
+  INPUT_STALE: {status:409,message:"编写依据已变化，旧结果已保留，请按当前依据继续。",retryable:false},
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_DEFINITIONS;

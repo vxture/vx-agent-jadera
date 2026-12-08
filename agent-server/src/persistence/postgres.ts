@@ -62,6 +62,7 @@ export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, t
         if (!identity || identity.name !== "bidproposal_svc" || identity.rolsuper || identity.rolbypassrls) throw new CloudError("FORBIDDEN");
         await client.query("BEGIN"); began = true;
         await client.query("SELECT set_config('jadera.tenant_id',$1,true),set_config('jadera.workspace_id',$2,true),set_config('jadera.product_id',$3,true),set_config('search_path','pg_catalog',true),set_config('row_security','on',true),set_config('statement_timeout',$4,true),set_config('lock_timeout',$4,true),set_config('idle_in_transaction_session_timeout',$4,true)", [scope.tenantId, scope.workspaceId, scope.productId, String(timeout)]);
+        await client.query("SELECT set_config('jadera.actor_kind',$1,true),set_config('jadera.actor_ref',$2,true)",[scope.actor.kind,scope.actor.id]);
         issueTransaction(context, client, action);
         const result = await current.run(context, () => work(context));
         if (broken) throw new CloudError("PERSISTENCE_FAILED");

@@ -9,6 +9,7 @@ import { parseExecutionCommand,type Registry,type ProviderRequest,type Data } fr
 import { createCapabilityProvider,type CapabilityBinding,type CapabilityServices,type ToolBinding } from "./capabilities/provider.js";
 import { randomUUID } from "node:crypto";
 import { CloudError,errorEnvelope,type ErrorCode } from "./errors.js";
+import { assertProposalInput } from "./proposals/service.js";
 
 export interface OutcomeObservation {readonly runId:string;readonly stepId:string;readonly state:"reported"|"unconfirmed";readonly code?:ErrorCode}
 function record(value:unknown):value is Data{return !!value&&typeof value==="object"&&!Array.isArray(value);}
@@ -29,7 +30,7 @@ export function createIntegration(options:{persistence:PersistencePort;artifacts
   const ledger=createCallLedger(persistence,getScope,artifacts,Object.freeze({...options.budget}));
   const provider=createCapabilityProvider(getScope,ledger,options.services,options.binding,options.context,options.authorizeTool);
   const repository=createExecutionRepository(persistence,options.registry);
-  const worker=createExecutionWorker(persistence,provider,options.registry,options.worker,{refreshScope:getScope},artifacts);
+  const worker=createExecutionWorker(persistence,provider,options.registry,options.worker,{refreshScope:getScope,validateInput:assertProposalInput},artifacts);
   const reportStepOutcome=async(runId:string,stepId:string)=>{
     let report:OutcomeObservation={runId,stepId,state:"reported"};
     try{

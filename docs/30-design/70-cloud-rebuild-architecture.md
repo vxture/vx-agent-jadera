@@ -1,17 +1,26 @@
 # Jadera cloud rebuild architecture and permanent design archive
 
 Recorded: 2026-12-02 (Asia/Shanghai).
-Current status (2026-12-08): R1 is owner-accepted. R2.1 A-F implementation and
-local verification are complete; owner acceptance remains pending. R2.2,
-production migration/cutover and publication have not started. Earlier evidence
+Current status (2026-12-08): R1 is owner-accepted. R2.1/R2.2 implementation and
+final CI are complete; owner acceptance is consolidated at launch. R3.1 detailed
+planning is delivered; R3 business implementation,
+production cutover and publication have not started. Earlier evidence
 records keep their dated state. Product/repository boundary corrections are in
 [design120](120-product-repository-boundaries.md); actual R2.1 delivery is in
 [implementation140](../40-implementation/140-cloud-execution-r21.md).
 
-R2.2 planning is now documented in [design130](130-cloud-capability-integration-r22.md)
-and [plan470](../70-workplan/470-cloud-capability-r22-plan.md), with explicit
-R1/R2.1 continuity and joint acceptance. This is planning authorization only;
-R2.1 owner acceptance and R2.2 implementation approval are separate gates.
+R2.2 is documented in [design130](130-cloud-capability-integration-r22.md),
+[plan470](../70-workplan/470-cloud-capability-r22-plan.md) and
+[delivery150](../40-implementation/150-cloud-capability-r22.md), with explicit
+R1/R2.1 continuity and joint acceptance. Real-user revocation rehearsal and
+external skill trust remain retained validations. The cloud MVP has R3-R5
+remaining:3 overall batches/9 sub-batches, tracked in
+[program400](../70-workplan/400-cloud-rebuild-program.md#2-overall-batches).
+Every progress report includes this remaining scope; future desktop D is separate.
+The agent now executes per-batch development acceptance; normal owner login can
+assist when needed. See [R3.1 design140](140-cloud-project-version-source-r31.md)
+and [plan480](../70-workplan/480-cloud-project-version-source-r31-plan.md).
+This workflow change does not approve unplanned implementation or publication.
 
 ## 1. Durable entry points
 

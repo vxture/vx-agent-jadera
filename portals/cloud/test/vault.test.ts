@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import Redis from 'ioredis';
+import {randomBytes} from 'node:crypto';
+import {createVault} from '../server/vault';
+import {localResp} from '../test-support/resp';
+test('encrypted sessions are scoped, one-use, and cannot resurrect after logout',async()=>{
+ const fixture=process.env.R31_REDIS_URL?null:await localResp(),redis=new Redis(process.env.R31_REDIS_URL??fixture!.url),key=randomBytes(32),vault=createVault(redis,key,'jadera:test_'+randomBytes(6).toString('hex')+':');
+ try{
+  await vault.put('login','state',{nonce:'synthetic-private'},60);const taken=await Promise.all([vault.take('login','state'),vault.take('login','state')]);assert.equal(taken.filter(Boolean).length,1);
+  await vault.put('session','user',{refresh:'synthetic-private'},60);const snapshot=await vault.snapshot<{refresh:string}>('session','user');assert(snapshot);assert(!snapshot.raw.includes('synthetic-private'));
+  assert.equal(await vault.replace('session','user','incorrect',{refresh:'replacement'},60),false);
+  await vault.remove('session','user');assert.equal(await vault.replace('session','user',snapshot.raw,{refresh:'replacement'},60),false);assert.equal(await vault.read('session','user'),null);
+  let entered!:()=>void,release!:()=>void;const started=new Promise<void>(r=>entered=r),hold=new Promise<void>(r=>release=r);const work=vault.locked('rotation',async()=>{entered();await hold;return 1;});await started;await assert.rejects(vault.locked('rotation',async()=>2));release();assert.equal(await work,1);
+ }finally{await redis.quit();await fixture?.close();}
+});

@@ -13,7 +13,7 @@ test('ordered DDL inputs fail closed on missing files and increment gaps',t=>{
  fs.mkdirSync(path.join(dir,'.github/workflows'),{recursive:true});fs.mkdirSync(path.join(dir,'deploy/database/ddl/incr'),{recursive:true});
  fs.copyFileSync(path.join(repositoryRoot,'.github/workflows/db-init.yml'),path.join(dir,'.github/workflows/db-init.yml'));
  for(const f of readDdlPlan())fs.writeFileSync(path.join(dir,'deploy/database/ddl',f.name),f.sql);
- assert.equal(readDdlPlan(dir).length,10);
+ assert.equal(readDdlPlan(dir).length,11);
  fs.unlinkSync(path.join(dir,'deploy/database/ddl/incr/0002_unbounded_score.sql'));
  assert.throws(()=>readDdlPlan(dir),/Missing .*increment/);
  assert.throws(()=>readDdlPlan(path.join(dir,'missing')));
@@ -29,7 +29,7 @@ test('ORM parser maps physical names, excludes relation fields and rejects unkno
 });
 
 test('raw-pg table registry covers each named table and full immutable Scope columns',()=>{
- const model=readModel();assert.equal(model.tables.length,51);
+ const model=readModel();assert.equal(model.tables.length,57);
  for(const table of model.tables){
   for(const key of model.scopeColumns){const col=table.columns.find(c=>c.name===key);assert(col&&!col.mutable&&!col.nullable&&col.type==='uuid');}
   const uniqueKeys=table.unique.map(c=>c.join(','));assert.equal(new Set(uniqueKeys).size,uniqueKeys.length);

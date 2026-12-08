@@ -3,6 +3,12 @@
 Design documents for this repo: architecture, architecture decision records
 (`decisions/`), domain design, and database schema docs.
 
+Current2026-12-08 R3.1 planning: [140 project/version/source design](140-cloud-project-version-source-r31.md)
+and [480 task/development acceptance plan](../70-workplan/480-cloud-project-version-source-r31-plan.md)
+continue R1/R2. R3.1 implementation is unapproved. Owner now consolidates user
+acceptance at launch; agent performs development acceptance and asks for normal
+login only when necessary. Earlier dated acceptance gates below are historical.
+
 Current2026-12-08 R2.2 implementation: [delivery150](../40-implementation/150-cloud-capability-r22.md)
 records actual Scope/PG/Worker/Atlas/Runos integration and bounded prod synthetic
 acceptance (two model calls, one read-only tool). External skill trust remains

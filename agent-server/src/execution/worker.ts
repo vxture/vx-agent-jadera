@@ -19,6 +19,7 @@ export interface ExecutionHooks {
   boundary?(phase:string,attemptId:string):Promise<void>;
   now?():number;
   refreshScope?(previous:Scope):Promise<Scope>;
+  validateInput?(transaction:Tx,input:import("./contracts.js").Data):Promise<void>;
 }
 function optionsValid(o:WorkerOptions):void{
   for(const v of Object.values(o))if(!Number.isInteger(v)||v<1||v>3600000)throw new CloudError("CONTRACT_INVALID");
@@ -164,6 +165,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       if(typeof choice==="string")Object.assign(request,{decision:choice});
       if(!a.result_artifact_id){
         if(c.recovery){
+          await tx(scope,async t=>{await check(t,c);await hooks.validateInput?.(t,s.artifact_contract.input);});
           try{result=provider.querySupported?providerResult(await bounded(()=>provider.query(request,abort.signal,progress))):{kind:"unknown",code:"QUERY_UNAVAILABLE"};}
           catch{result={kind:"unknown",code:abort.signal.aborted?"DATA_IDLE":"QUERY_UNKNOWN"};}
         }else{
@@ -173,7 +175,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
             await phase(t,a,"dispatch_intent");await record(t,r,"dispatch_intent");
           });
           await boundary("dispatch_intent");
-          await tx(scope,async t=>{const r=await check(t,c);if(r.desired_state!=="running"||signal?.aborted){throw new CloudError("EXECUTION_STATE_INVALID");}});
+          await tx(scope,async t=>{const r=await check(t,c);if(r.desired_state!=="running"||signal?.aborted){throw new CloudError("EXECUTION_STATE_INVALID");}await hooks.validateInput?.(t,s.artifact_contract.input);});
           try{result=providerResult(await bounded(()=>provider.execute(request,progress,abort.signal)));}
           catch{result={kind:"unknown",code:abort.signal.aborted?"DATA_IDLE":"TRANSPORT_UNKNOWN"};}
         }
@@ -239,6 +241,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       }
       await tx(scope,async t=>{
         const r=await check(t,c);
+        await hooks.validateInput?.(t,s.artifact_contract.input);
         if(r.desired_state!=="running"){
           await stepState(t,s,r.desired_state);await rows(t,"exDispatch",[s.id,"paused",null]);await rows(t,"exRelease",[s.id,owner,c.fence]);
           await derive(t,r);await record(t,r,"control_settled");return;
@@ -251,6 +254,12 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       });
       await boundary("applied");return true;
     }catch(error){
+      if(error instanceof CloudError&&error.code==="INPUT_STALE"){
+        await tx(scope,async t=>{
+          const r=await check(t,c);await stepState(t,s,"stale");await rows(t,"exDispatch",[s.id,"paused",null]);
+          await rows(t,"exRelease",[s.id,owner,c.fence]);r.control_reason="input_changed";await derive(t,r);await record(t,r,"input_stale");
+        });return true;
+      }
       if(error instanceof CloudError&&error.code==="AUTH_EXPIRED"){
         // A live service Scope may record the revoked Goal's stop state, but it
         // cannot adopt its result or bypass the Goal grant for another action.

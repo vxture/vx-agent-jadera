@@ -1,0 +1,202 @@
+{
+  "schema": "jadera-r31-development-acceptance/1",
+  "date": "2026-12-08",
+  "status": "local-passed-ci-pending",
+  "product": "jadera",
+  "repository": "vxture/vx-agent-jadera",
+  "candidate": "portals/cloud",
+  "backend": "agent-server",
+  "database": {
+    "tables": 57,
+    "columns": 851
+  },
+  "paidCalls": 0,
+  "productionOperations": 0,
+  "remainingOverallBatches": 3,
+  "remainingSubBatches": 9,
+  "retained": [
+    "R2 AC05 real-user revocation and team directory integration",
+    "R2 AC19 Runos skill trust #145",
+    "Linux standalone/full CI and independent archive pending"
+  ],
+  "domain": {
+    "schema": "jadera-r31-domain-acceptance/1",
+    "date": "2026-12-08T07:25:43.171Z",
+    "status": "passed",
+    "cases": [
+      {
+        "id": "J31-02",
+        "title": "private drafts reject other actors and tenant/workspace/product pool reuse"
+      },
+      {
+        "id": "J31-03",
+        "title": "incomplete draft persists without projects or execution"
+      },
+      {
+        "id": "J31-04",
+        "title": "concurrent draft CAS allows one save and a submitted draft cannot resurrect"
+      },
+      {
+        "id": "J31-05",
+        "title": "unconfirmed and another private uploader cannot bind originals"
+      },
+      {
+        "id": "J31-06",
+        "title": "project first version settings main and basis commit atomically"
+      },
+      {
+        "id": "J31-07",
+        "title": "independent processes and lost-response retry share one creation receipt"
+      },
+      {
+        "id": "J31-08",
+        "title": "changed payload conflicts and mid-transaction failure leaves no half-project"
+      },
+      {
+        "id": "J31-09",
+        "title": "project fields member validity business uniqueness and timezone are enforced"
+      },
+      {
+        "id": "J31-10",
+        "title": "version settings preserve shared project and immutable old snapshots"
+      },
+      {
+        "id": "J31-11",
+        "title": "new versions have project-local numbers and no execution inheritance"
+      },
+      {
+        "id": "J31-12",
+        "title": "new versions cannot select another main original or cross-project evidence"
+      },
+      {
+        "id": "J31-13",
+        "title": "unlocked main replacement changes all active version bases and preserves old bytes"
+      },
+      {
+        "id": "J31-14",
+        "title": "project lock serializes source replacement against first requirements confirmation"
+      },
+      {
+        "id": "J31-15",
+        "title": "confirmation locks permanently and empty confirmations have no bypass"
+      },
+      {
+        "id": "J31-16",
+        "title": "external originals retain immutable bytes name hash and ordinary-role rows"
+      },
+      {
+        "id": "J31-17",
+        "title": "new attachments do not change adopted basis until explicitly committed"
+      },
+      {
+        "id": "J31-18",
+        "title": "source relationships retain unknown dates and reject invalid cyclic references"
+      },
+      {
+        "id": "J31-19",
+        "title": "formal approval tied to a real manifest freezes version configuration and adoption"
+      },
+      {
+        "id": "J31-20",
+        "title": "impact preview writes nothing and stale revision vectors cannot commit"
+      },
+      {
+        "id": "J31-21",
+        "title": "format-only changes preserve basis while selected-version scope changes remain isolated"
+      },
+      {
+        "id": "J31-22",
+        "title": "actual Worker preserves late result but rejects adoption against changed proposal inputs"
+      },
+      {
+        "id": "J31-24",
+        "title": "draft and project file access checks relationships and returns exact original hash"
+      },
+      {
+        "id": "J31-28",
+        "title": "complete catalog replay plus actor-policy and lock mutations are detected"
+      }
+    ],
+    "productionChanges": 0,
+    "paidCalls": 0
+  },
+  "browser": {
+    "schema": "jadera-r31-browser-acceptance/1",
+    "status": "passed",
+    "cases": [
+      "J31-23",
+      "J31-26",
+      "J31-25",
+      "J31-27"
+    ],
+    "viewports": [
+      614,
+      1046,
+      1655
+    ],
+    "normalOidc": true,
+    "productionBuild": true,
+    "standalone": false,
+    "originalSha256": "dbcb9c4cfd60c757c902b49ba8eb2091ac85a88f9d344c15f3e14ba8166026d6",
+    "additionalSource": "3dd95d80-9d25-48ed-b288-80505c04935f",
+    "consoleErrors": [],
+    "paidCalls": 0,
+    "productionOperations": 0
+  },
+  "checks": {
+    "verify": {
+      "lfSha256": "e235ef5c27cb69daa952eb0be78d0b7077404ac4c08bde71cd6242233ef3068a"
+    },
+    "database": {
+      "lfSha256": "28cd489c90d5aec06e71fb579a2c43f154b3a220931f7d14343a192e3ae945b1"
+    },
+    "execution": {
+      "lfSha256": "c26e8ef4cf1e2868835bf034996153117f54fb25f2e50fb02cc5ab7bcaeaae41"
+    },
+    "capabilities": {
+      "lfSha256": "1fd58ad8fd98812f1e170b8e8b497648c7868e6fd67abe4301b1035289ab3528"
+    },
+    "domain": {
+      "lfSha256": "3e36568d44b8c8a0c139895208afc239b62dbfef71b401e060aab279caad3bdc"
+    },
+    "cloud-build": {
+      "lfSha256": "69322a03d9fd3869591494ca1583c7452a7a4d0eeee4f591633144cc49e3981d"
+    },
+    "cloud-unit": {
+      "lfSha256": "e3a3895a0e6dc034fdda744b3960d9bbac2032ece8b06ed1e3616f2efd565fc7"
+    },
+    "boundary": {
+      "lfSha256": "7eeeb23ead7473ec64513f17c68fa221c7779a8567210dc7ac3e7088b9660def"
+    }
+  },
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/proposals/contracts.ts",
+      "lfSha256": "b546da42c4d75981c036999b5fd12050fbf3ced020fd5d30aa2674d4a2b535b3"
+    },
+    {
+      "path": "agent-server/src/proposals/service.ts",
+      "lfSha256": "de9ab30e27045b1dd0437fc237d9ee55787a5c261ca7f6ab8ff6b9b1a64489a3"
+    },
+    {
+      "path": "agent-server/src/proposals/sql.ts",
+      "lfSha256": "6ea6b9fd6b0f0b64dd10b80c4c62811807b54fe0c2450ac25a64d15f801e90d1"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0008_jadera_project_configuration.sql",
+      "lfSha256": "6b3b891c700980149c4a26af3e876b605efb317f0d4ac69c0980e36f809aaa19"
+    },
+    {
+      "path": "portals/cloud/pnpm-lock.yaml",
+      "lfSha256": "7c863da7ed1358eff675978590e4c08c76c3246dd6a99a0c1317dc11d4be1bf2"
+    },
+    {
+      "path": "portals/cloud/server/runtime.ts",
+      "lfSha256": "b1889f96ddfc7ab334f398d1644f3f27d85fd9550c4504a52ab262a389692588"
+    },
+    {
+      "path": "portals/cloud/server/vault.ts",
+      "lfSha256": "2f6fd23dea99095d471a868451ff3cce6cd6139515abe9c4b132443269c547c5"
+    }
+  ]
+}

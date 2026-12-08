@@ -1,5 +1,17 @@
 # 70-workplan - Build plan and batch tracker
 
+Current workflow2026-12-08: agent performs development acceptance, owner acceptance
+is at launch; user can log in when needed. R2 is not blocked on separate owner
+acceptance. [R3.1 detailed plan480](480-cloud-project-version-source-r31-plan.md)
+and [design140](../30-design/140-cloud-project-version-source-r31.md) are delivered
+for implementation approval. Cloud MVP remaining count stays3 overall/9 sub-batches.
+Earlier checkpoints below preserve their original authorization/acceptance state.
+
+Reporting/roadmap2026-12-08: every round shows overall states and remaining count.
+Cloud MVP has R3-R5 remaining:3 overall/9 sub-batches; R2.1/R2.2 finalCI passed,
+owner acceptance at launch and AC05/AC19 retained. D is separate. The current
+authoritative list and reporting format are [program400](400-cloud-rebuild-program.md#2-overall-batches).
+
 R2.2 continuation2026-12-08: [delivery150 section9](../40-implementation/150-cloud-capability-r22.md#9-r22续进权益边界与反馈隔离)
 records current C2/session and optional-feedback hardening. Local75unit/17joint
 checks passed; implementation797cbbcf CI47986851976 passed all checks.

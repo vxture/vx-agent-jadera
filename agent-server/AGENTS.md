@@ -41,3 +41,10 @@ Keep the same Scope/PG/files/execution chain. Only isolated PG and synthetic
 service fixtures by default. Real tests are bounded by plan470 section5, existing
 authorized identities, verified contracts and cost limits. No productionDDL,
 Worker/cutover, Office, R3 business work or publication. Preserve prior baselines.
+
+Owner approved R3.1 A-H implementation on2026-12-08. Follow plan480/design140;
+the earlier R2-only restriction is superseded within this scope. Implement the
+independent project/version/source domain, necessary0008, private actor drafts,
+cloud UI/C1 composition and30joint cases. Agent performs development acceptance;
+owner acceptance is at launch, normal login assistance when needed. Keep prior
+models/DDL and desktop baselines. No productionDDL/cutover or added paid calls.

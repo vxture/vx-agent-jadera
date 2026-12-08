@@ -7,6 +7,7 @@ export function createJwtVerifier(http:HttpPort,issuer:string,jwksPath:string,no
   let keys:Record<string,unknown>[]=[];let loaded=0;
   const reload=async()=>{
     const response=await http.send(jwksPath);
+    if(response.status>=500)throw new CloudError("DEPENDENCY_UNAVAILABLE","identity");
     if(response.status!==200)throw new CloudError("AUTH_EXPIRED");
     const body=await readJson(response);
     if(!Array.isArray(body.keys)||body.keys.length>32)throw new CloudError("SCOPE_INVALID");
@@ -30,6 +31,6 @@ export function createJwtVerifier(http:HttpPort,issuer:string,jwksPath:string,no
       if(claims.iss!==issuer||claims.aud!==audience||!Number.isSafeInteger(claims.exp)||Number(claims.exp)<=seconds
         ||(claims.nbf!==undefined&&(!Number.isSafeInteger(claims.nbf)||Number(claims.nbf)>seconds)))throw Error();
       return claims;
-    }catch{throw new CloudError("SCOPE_INVALID");}
+    }catch(error){if(error instanceof CloudError&&["DEPENDENCY_UNAVAILABLE","CAPABILITY_TRANSPORT"].includes(error.code))throw error;throw new CloudError("SCOPE_INVALID");}
   };
 }

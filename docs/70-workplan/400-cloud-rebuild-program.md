@@ -1,4 +1,19 @@
+Current R3.1 approved implementation2026-12-08: owner approved A-H. Independent
+cloud project/version/source code and local PG/browser development acceptance
+passed. Final CI and archive are in progress; see [delivery160](../40-implementation/160-cloud-project-version-source-r31.md).
+No production operation. Remaining3 overall/9 sub-batches until R3.1 closes;
+next is R3.2 planning. Earlier planning checkpoints below are historical.
+
 # Jadera independent cloud rebuild - incremental implementation register
+
+Current owner workflow2026-12-08: the agent performs each batch's development
+acceptance, records evidence and fixes issues; owner acceptance is consolidated
+at launch. The owner can complete normal login when needed. Do not block the
+next approved batch waiting for separate R2 owner acceptance. Specific batch
+implementation approval and final production publication approval still apply.
+R3.1 detailed planning is authorized: [plan480](480-cloud-project-version-source-r31-plan.md),
+[design140](../30-design/140-cloud-project-version-source-r31.md). No R3.1
+implementation is implied by this planning request.
 
 Current2026-12-08 R2.2 checkpoint: owner approved A-H implementation and subsequently
 permits using prod for bounded synthetic acceptance, prioritizing MVP delivery.
@@ -35,8 +50,10 @@ Readable multipage plan:
    before proposing the next step. Do not run broad parallel implementation.
 2. Each sub-batch has an explicit file/interface/data impact list, entry conditions,
    outputs, meaningful verification and a stop point.
-3. Implementation approval, user acceptance and production approval are separate
-   facts. Completing local tests is not user acceptance or publication approval.
+3. The agent executes per-batch development acceptance and records actual checks,
+   gaps and fixes. Owner acceptance is consolidated at launch; request normal
+   login only when needed. Implementation scope and publication approval remain
+   separate facts; tests alone are not publication or business sign-off.
 4. Keep production and protected user data intact. Never reset original checkouts,
    paid results or desktop archives. Use isolated fixtures and approved test scopes.
 5. Record a material design change before implementing it. A necessary local
@@ -50,16 +67,41 @@ Readable multipage plan:
 | --- | --- | --- |
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
-| R2 | Durable execution and AI service integration | R2.1 technical/CI passed, owner acceptance pending; R2.2 A-H planned, implementation unapproved |
-| R3 | Six-stage business and file delivery | Not started; approval required |
+| R2 | Durable execution and AI service integration | R2.1/R2.2 development/CI passed; owner acceptance at launch; two retained validations listed below |
+| R3 | Six-stage business and file delivery | R3.1 locally implemented/verified, final CI/archive in progress; 5 sub-batches unfinished |
 | R4 | Migration compatibility and recovery | Not started; approval required |
 | R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
 | D | Future Jadera desktop adaptation | Independently archived; separately planned |
 
+### Current remaining scope (2026-12-08)
+
+The cloud MVP has **3 remaining overall batches and9 planned implementation
+sub-batches**, listed in order below. R0/R1 and the implemented R2.1/R2.2 are not
+counted again as new work. R2 owner acceptance is consolidated at launch and is
+not a per-batch blocking gate. Future desktop
+adaptation D is outside this cloud MVP and has no agreed sub-batch count.
+
+| Overall batch | Remaining sub-batches | Acceptance outcome |
+| --- | --- | --- |
+| R3 Business workflow and files | R3.1 project/version/source; R3.2 ONLYOFFICE/file workspace; R3.3 analysis/requirements/planning; R3.4 writing/review; R3.5 export/full-chain verification | The small real tender proceeds through AI assistance to usable DOCX/PDF |
+| R4 Migration and cutover preparation | R4.1 isolated migration/restore rehearsal; R4.2 concrete production change/rollback plan | Tenant data reconciles and the production proposal is executable/reviewable |
+| R5 Release and online acceptance | R5.1 verified release candidate; R5.2 approved cutover/online verification | Approved release works online with actual files, tenant isolation and recovery |
+
+R2.2 retained items are AC05 real-user removal/revocation rehearsal and AC19
+external skill trust (Runos145). Their protocol protections exist; they are not
+fully accepted real-service outcomes. They stay visible in every report, attach
+to the dependent release scope, and do not silently become new numbered batches.
+R3.1 detailed planning is delivered in plan480/design140; its implementation has
+not been approved. Office, business and release details remain proposals until each
+batch receives its own approval. Do not infer fixed duration or completion
+percentages from batch counts. Any new/split/cancelled batch must state the
+reason and update this remaining count explicitly.
+
 ## 3. Ordered sub-batches
 
-R1.0–R1.3 is implemented and owner-accepted. R2.1 A-F is locally verified;
-R2.2 and later implementation rows remain proposed and unapproved. Approval of
+R1.0–R1.3 is implemented and owner-accepted. R2.1/R2.2 development and CI
+are verified; owner acceptance is at launch. R3 and later implementation
+rows remain proposed and unapproved. Approval of
 one row does not approve the subsequent rows. The order can change only through an explicit
 record of dependencies and scope; do not silently start a later row.
 
@@ -148,6 +190,25 @@ Report these fields at each stop:
 4. Checks, evidence locations, real-vs-synthetic boundaries and untested items.
 5. Material design differences and whether they need further approval.
 6. Recommended single next sub-batch; do not start it automatically.
+7. Always show the overall batch status table and the remaining scope count:
+   currently R3-R5,3 overall batches/9 sub-batches. List the remaining IDs and
+   scope; distinguish planned, approved, implemented, verified, owner-accepted
+   and published. Include acceptance-at-launch and the two R2 retained validations.
+   This applies to every round's progress and final report, not only completion.
+
+Fixed user-facing closing block:
+
+| Overall batch | Status | Remaining sub-batches / next gate |
+| --- | --- | --- |
+| R0 Architecture/preservation | Complete | None |
+| R1 Cloud foundation/isolation | Owner accepted | None |
+| R2 Execution/AI integration | Development/CI passed; owner acceptance at launch | AC05/AC19 retained validations |
+| R3 Business/files | R3.1 detailed planning complete; implementation unapproved | R3.1-R3.5 (5) |
+| R4 Migration/cutover preparation | Planned; implementation unapproved | R4.1-R4.2 (2) |
+| R5 Release/online acceptance | Planned; implementation unapproved | R5.1-R5.2 (2) |
+
+State what this round completed/verified, then the single next step. Keep the
+9-sub-batch list available inline or by a stable roadmap link. D is separate.
 
 | Date | Entry | Status |
 | --- | --- | --- |
