@@ -93,3 +93,7 @@ Sonar报告的5项可靠性问题已修正：3处字符串排序缺少比较器�
 本轮本地复验：61单元、DB01–30、F01–24、EX01–30全部通过；Edge实际执行DOMPurify3.5.0恶意标记过滤，cross-spawn7.1.1保留含空格/特殊字符的字面参数；CI YAML及6段多行shell语法通过。Linux CI负责再确认全量冻结安装、随机PG容器启动和远端审计。当前头部结果以[PR97检查](https://github.com/vxture/vx-agent-jadera/pull/97/checks)为准，不把首次失败或待运行写成通过。
 
 本轮证据独立保存：[质量修复复验](assets/r21-quality-hardening-2026-12-08.json)，原R1/R2.1历史验收JSON和冻结DDL/模型不覆盖。
+
+代码提交75ee0b5对应远端467ce3c（代码树完全相同），GitHub运行47963112065全部通过：quality-gate、build、test-coverage、audit、gitleaks、static-checks、browser-delivery及Sonar。Linux实际PG证据已下载核对，DB30/F24/EX30通过；随机凭据容器和冻结全量安装得到真实CI验证。Sonar可靠性、安全、可维护性均为A，新增重复率1.3%，0漏洞/0缺陷；仍有227条非阻断可维护性建议，未声称全部清零。
+
+后续整理优先级：拆分执行控制/Worker复杂函数，并保持EX故障证据；逐项审核事务循环await，不破坏锁序和依赖顺序；独立处理活动页面表格语义和归档脚本可读性。冻结SQL中的重复常量保持原始迁移记录，不为消除分析建议改写历史DDL。本轮只完成获批质量阻断项与必要回归。

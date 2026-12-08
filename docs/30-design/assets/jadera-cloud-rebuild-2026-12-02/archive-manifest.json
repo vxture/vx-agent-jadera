@@ -6,7 +6,7 @@
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
-  "localHtmlLinksVerified": 1358,
+  "localHtmlLinksVerified": 1361,
   "files": [
     {
       "path": "cloud-ai-execution-2026-12-06.sources.json",
@@ -90,13 +90,13 @@
     },
     {
       "path": "design/execution-acceptance-r21.html",
-      "bytes": 22154,
-      "sha256": "02065814c8d7e5eaefd00788d1ad03bdc8fb5b093afa9eee04bf29aecc30ce35"
+      "bytes": 22224,
+      "sha256": "f66276a75e2aae0e030570fe8d3065dee36139a04f7916af8dee1313505fe257"
     },
     {
       "path": "design/execution-r21.html",
-      "bytes": 16626,
-      "sha256": "763947b9b45bd695aa2a6accf2b588899e9896f55dc4863d36815f4680430b60"
+      "bytes": 16696,
+      "sha256": "5c714660651b4fdce166cca97ac73a6fdba60b423ac649f78cb0385542518b4c"
     },
     {
       "path": "design/execution.html",
@@ -140,8 +140,8 @@
     },
     {
       "path": "design/recovery-r21.html",
-      "bytes": 11572,
-      "sha256": "e03b0abf038af85873825d4af017762b0f935a56422c3bfbe05068566a77da35"
+      "bytes": 11642,
+      "sha256": "93b9ee4070be78d3d311e2939c7fc7818647c5930586a437f654a5f9ae0d236b"
     },
     {
       "path": "design/site.js",
@@ -320,8 +320,8 @@
     },
     {
       "path": "r21-quality-hardening-2026-12-08.json",
-      "bytes": 2527,
-      "sha256": "a7e18be9bb3c814f2507f2b60fe46564e04d818067a4ac94a48effcc279de6be"
+      "bytes": 8140,
+      "sha256": "6ead0f7b80d211d3ebfbfe593b9d0ad4d2de2cafeacaa0a177b4188139022a26"
     },
     {
       "path": "r21-r1-data-regression-2026-12-08.json",
