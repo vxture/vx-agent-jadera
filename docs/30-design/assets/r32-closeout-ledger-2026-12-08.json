@@ -3,10 +3,10 @@
   "date": "2026-12-08",
   "timezone": "Asia/Shanghai",
   "batchComplete": false,
-  "localDevelopmentComplete": true,
+  "localDevelopmentComplete": false,
   "caseCounts": {
-    "local_pass": 24,
-    "partial": 7,
+    "local_pass": 23,
+    "partial": 8,
     "external_pending": 5
   },
   "backendRelatedTests": 236,
@@ -60,6 +60,12 @@
       "scope": "受控DOCX→PDF异步执行/查询/幂等/完整性与未知结果语义",
       "state": "formal_platform_contract_gap",
       "gate": "平台正式提供契约与授权；Jadera按现有R2/文件链实现并真实验收，不使用fleet key或LibreOffice替代"
+    },
+    {
+      "id": "local-run-recovery",
+      "scope": "定位隔离恢复验收中candidate_downloaded:TARGET_FAILED的底层错误",
+      "state": "local_acceptance_issue_open",
+      "gate": "捕获尝试/操作失败事实或匹配证据的确定性复现，修复后定向与完整CI通过；不得仅重跑或放宽断言"
     }
   ],
   "remainingCases": [
@@ -120,6 +126,13 @@
       "acceptanceEvidence": "正式核定64窗口/截断/序号或终态/重复与临时源生命周期，歧义不误提交"
     },
     {
+      "id": "J32-27",
+      "status": "partial",
+      "dependency": "local-run-recovery",
+      "unverified": "间歇TARGET_FAILED底层原因与确定性修复",
+      "acceptanceEvidence": "捕获安全诊断、修正确定原因，保留五切点/唯一修订回执并通过定向及完整CI"
+    },
+    {
       "id": "J32-28",
       "status": "partial",
       "dependency": "office-engine",
@@ -157,6 +170,7 @@
     "subBatches": 8
   },
   "resumeOrder": [
+    "local-run-recovery",
     "office-enrollment",
     "office-engine",
     "identity-and-callback",
@@ -165,6 +179,8 @@
   ],
   "rule": "F and J32-29/J32-35 must pass before declaring R3.2 complete; docs/fixtures/HTTP200 alone are insufficient",
   "currentRuntimeEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json",
-  "currentChange": "Text save snapshot/input lock and stale success/error isolation locally browser-verified; prior process recovery full CI48060364528 passed; current-head CI pending",
-  "processRecoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json"
+  "currentChange": "Text save races and hidden-navigation keyboard trap locally reproduced/fixed; safe recovery diagnostics retained; intermittent TARGET_FAILED remains unresolved; latest full CI required",
+  "processRecoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json",
+  "recoveryOpenIssue": "docs/30-design/assets/r32-recovery-open-2026-12-08.json",
+  "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json"
 }

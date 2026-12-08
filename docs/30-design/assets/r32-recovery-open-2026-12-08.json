@@ -1,0 +1,42 @@
+{
+  "schema": "jadera-r32-recovery-open-issue/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "unresolved_intermittent_acceptance_failure",
+  "failedRun": 48072942765,
+  "failedHead": "538debf8f0af1d1ace82b504649839da8fbe513e",
+  "cut": "candidate_downloaded",
+  "error": "TARGET_FAILED",
+  "originalAttemptErrorCaptured": false,
+  "rootCauseConfirmed": false,
+  "productionIncidentClaimed": false,
+  "localDiagnosticRuns": {
+    "runs": 3,
+    "checksPerRun": 25,
+    "failedChecks": 0
+  },
+  "diagnosticChange": "retain before-kill/recovery phase, run state/control reason, attempts phase/outcome/error code/kind, operation status/error/candidate presence, and provider code; no URLs/tokens/bodies",
+  "closureEvidenceRequired": [
+    "capture the underlying failed attempt or reproduce a mechanism with matching scoped evidence",
+    "fix the confirmed cause without weakening five barriers or unique revision/receipt assertions",
+    "pass targeted regression and exact-head full CI"
+  ],
+  "sourceFiles": [
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "normalizedLfSha256": "a4a0d3d072613923c5f2b196115a628af52f588a97d2cb6ba57d227bfd38b1f3"
+    },
+    {
+      "path": "agent-server/test-support/r32-office-process.mjs",
+      "normalizedLfSha256": "d81c70dee7304d7c8695b3c480e5306cdd6572e907113b8c69e14ed721213fa6"
+    }
+  ],
+  "productionWorkerChanged": false,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "currentHeadChecks": "https://github.com/vxture/vx-agent-jadera/pull/97/checks",
+  "remaining": [
+    3,
+    8
+  ]
+}

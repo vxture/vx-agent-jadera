@@ -1,7 +1,7 @@
 {
   "schema": "jadera-r32-development-acceptance/1",
   "date": "2026-12-08",
-  "status": "local_development_complete_external_acceptance_deferred",
+  "status": "local_recovery_acceptance_issue_open_external_integration_deferred",
   "schemaTables": 60,
   "schemaColumns": 922,
   "paidCalls": 0,
@@ -78,7 +78,7 @@
       "id": "J32-10",
       "status": "local_pass",
       "requirement": "DocumentWorkspace与列表共用壳；48px单行header、正确内容滚动、专注和小瑜/导航持续；614/1046/1655px、键盘/focus、重要链接无下划线",
-      "evidence": "文件壳/48px header/多宽度本地通过；新增Office与文本统一dirty保护，取消返回/修订切换保留原URL、编辑器、会话及文字"
+      "evidence": "文件壳/48px header/多宽度及Office统一dirty保护本地通过；历史恢复后从确定起点验证Tab，收起/窄屏隐藏导航不截获焦点，展开入口可达"
     },
     {
       "id": "J32-11",
@@ -178,9 +178,9 @@
     },
     {
       "id": "J32-27",
-      "status": "local_pass",
+      "status": "partial",
       "requirement": "接到event后杀Worker，在下载后/confirm后/CAS前后逐切点重启，复用同操作和回执，未确认孤儿按R1封闭清理，已确认文件不误删",
-      "evidence": "五个目标operation切点杀进程/PG实际租约失效后恢复通过；含延迟调度反例、目标Run成功和一份修订/回执断言，不将空闲tick当完成"
+      "evidence": "本地五切点/三轮25项通过，但CI48072942765报candidate_downloaded:TARGET_FAILED且底层原因未捕获；新增安全诊断，根因和匹配回归未完成，后续绿灯不关闭此问题"
     },
     {
       "id": "J32-28",
@@ -276,5 +276,7 @@
   "closeoutLedger": "docs/30-design/assets/r32-closeout-ledger-2026-12-08.json",
   "navigationEvidence": "docs/30-design/assets/r32-navigation-closeout-2026-12-08.json",
   "recoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json",
-  "textSaveEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json"
+  "textSaveEvidence": "docs/30-design/assets/r32-text-save-closeout-2026-12-08.json",
+  "recoveryOpenIssue": "docs/30-design/assets/r32-recovery-open-2026-12-08.json",
+  "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json"
 }

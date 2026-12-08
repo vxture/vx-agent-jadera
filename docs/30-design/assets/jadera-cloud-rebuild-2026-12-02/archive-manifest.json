@@ -2,7 +2,7 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R3.2 local development verified;24 local/7 partial/5 external; integration deferred by owner",
+  "status": "R3.2 text save verified; intermittent recovery acceptance issue remains;23 local/8 partial/5 external; production integration deferred",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
@@ -440,18 +440,18 @@
     },
     {
       "path": "design/files-r32.html",
-      "bytes": 20019,
-      "sha256": "2f5020e11b286f261e943b8236a145b6afe2282a3c096e00efe448d95df21eff"
+      "bytes": 20034,
+      "sha256": "df46767590960ef608851d0f85efb22872439a216a576e05d257c74fd4799524"
     },
     {
       "path": "design/office-r32.html",
-      "bytes": 31947,
-      "sha256": "33a8b5e884fae64f8a8c5eb3780dc6170210d0213f1b0eff8b4ff91d046d3a9d"
+      "bytes": 32257,
+      "sha256": "6bcad0ae76808983911cbc006ba43a3276e4b0d3bc1b46950109057f2c856ed9"
     },
     {
       "path": "design/acceptance-r32.html",
-      "bytes": 31073,
-      "sha256": "c46aec865f1377ef9a9baccafafa9f45c8ef63df96f9887df119b3d68e18585b"
+      "bytes": 33702,
+      "sha256": "bf1b4829a1a3aad467ef3242ed5ea36c66551527d2f7ff394bafefe619030c3e"
     },
     {
       "path": "r32-plan-sources-2026-12-08.json",
