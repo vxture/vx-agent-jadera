@@ -111,10 +111,10 @@ test('R2.2 actual PG + HTTP + inherited execution integration',{timeout:180000},
  await run('AC22','known pre-execution refusal retries only the tool and caps attempts at three',async()=>{
   const f=await fixture();f.wire.flags.tool=true;f.wire.flags.runosError=true;const started=await f.start();
   await f.worker().tick(f.scope,'ac22_first');assert.equal((await f.repository.read(f.scope,started.runId)).state,'waiting_retry');assert.equal(f.wire.counts.atlas,1);
-  f.wire.flags.runosError=false;await env.admin.query('UPDATE execution.steps SET next_run_at=clock_timestamp(),revision=revision+1 WHERE run_id=$1',[started.runId]);
-  await env.admin.query('UPDATE execution.dispatch_entries SET next_run_at=clock_timestamp(),revision=revision+1 WHERE run_id=$1',[started.runId]);await f.worker().tick(f.scope,'ac22_next');assert.equal((await f.repository.read(f.scope,started.runId)).state,'succeeded');assert.equal(f.wire.counts.atlas,2);assert.equal(f.wire.counts.runos,2);
+  f.wire.flags.runosError=false;await env.admin.query('UPDATE execution.steps SET next_run_at=clock_timestamp()-interval \'1 second\',revision=revision+1 WHERE run_id=$1',[started.runId]);
+  await env.admin.query('UPDATE execution.dispatch_entries SET next_run_at=clock_timestamp()-interval \'1 second\',revision=revision+1 WHERE run_id=$1',[started.runId]);const ticked=await f.worker().tick(f.scope,'ac22_next'),diagnostic=await f.repository.read(f.scope,started.runId);assert.equal(diagnostic.state,'succeeded',JSON.stringify({ticked,diagnostic,counts:f.wire.counts}));assert.equal(f.wire.counts.atlas,2);assert.equal(f.wire.counts.runos,2);
   const limit=await fixture();limit.wire.flags.tool=true;limit.wire.flags.runosError=true;const r=await limit.start();
-  for(let i=0;i<4;i++){await env.admin.query('UPDATE execution.steps SET next_run_at=clock_timestamp(),revision=revision+1 WHERE run_id=$1',[r.runId]);await env.admin.query('UPDATE execution.dispatch_entries SET next_run_at=clock_timestamp(),revision=revision+1 WHERE run_id=$1',[r.runId]);await limit.worker().tick(limit.scope,'ac22_limit_'+i);}
+  for(let i=0;i<4;i++){await env.admin.query('UPDATE execution.steps SET next_run_at=clock_timestamp()-interval \'1 second\',revision=revision+1 WHERE run_id=$1',[r.runId]);await env.admin.query('UPDATE execution.dispatch_entries SET next_run_at=clock_timestamp()-interval \'1 second\',revision=revision+1 WHERE run_id=$1',[r.runId]);await limit.worker().tick(limit.scope,'ac22_limit_'+i);}
   assert.equal(limit.wire.counts.atlas,1);assert.equal(limit.wire.counts.runos,3);assert.equal((await limit.repository.read(limit.scope,r.runId)).state,'failed');
  });
  await run('AC27','one Run goes from model to read-only tool to model, checkpoint and outbox',async()=>{

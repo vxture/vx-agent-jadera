@@ -82,6 +82,7 @@ export async function snapshot(tx:Tx,r:Run,sequence?:string):Promise<Data>{
     revision:r.rev,sourceSequence:latest,desiredState:r.desired_state,state:r.observed_state,
     label:r.observed_state==="unknown_outcome"?labels.unknown_outcome:r.desired_state==="paused"&&r.observed_state!=="paused"?"正在暂停":r.desired_state==="cancelled"&&r.observed_state!=="cancelled"?"正在取消":labels[r.observed_state],
     reason:r.control_reason,stateActions:actions,observedAt:new Date().toISOString(),completed:steps.filter(x=>x.status==="succeeded").length,total:steps.length,
+    requests:(await rows<Human>(tx,'exHumans',[r.id])).filter(h=>h.status==='open').map(h=>({id:h.id,stepId:h.step_id,fingerprint:h.input_fingerprint,choices:h.allowed_choices})),
     calls:calls.map(c=>({id:c.id,stepId:c.step_id,provider:c.provider,operation:c.operation,status:c.status,requestId:c.request_ref,receipt:c.provider_receipt_ref??null,usageKnown:c.usage!==null,errorCode:c.error_code??null})),
     steps:steps.map(step=>{
       const a=attempts.find(x=>x.id===step.current_attempt_id),l=leases.find(x=>x.step_id===step.id);
@@ -147,7 +148,7 @@ async function grant(tx:Tx,r:Run,maxUnits:number):Promise<void>{
     actions:{execute:true},resources:{...previous?.resources,maxUnits},policy_revision:tx.scope.authzRevision,expires_at:new Date(tx.scope.expiresAtMs).toISOString()});
   await rows(tx,"exSetAuthorization",[r.goal_id,auth.id]);
 }
-export function createExecutionRepository(persistence:PersistencePort,registry:Registry){
+export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{accepted?(tx:Tx,run:Run):Promise<void>}={}){
   const control=async(scope:Scope,value:unknown):Promise<Data>=>{
     assertScope(scope,"execution.control");const command=parseExecutionCommand(value);
     return persistence.transaction(scope,"execution.control",async tx=>{
@@ -183,6 +184,7 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
       }else{
         await mutate(tx,r!,command,receipt.id,registry);
       }
+      await hooks.accepted?.(tx,r!);
       await derive(tx,r!);
       const result=await record(tx,r!,command.operation);
       await rows(tx,"exReceiptFinish",[receipt.id,JSON.stringify(result)]);

@@ -1,0 +1,248 @@
+{
+  "schema": "jadera-r33-implementation-design-browser/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "scope": "Documentation layout only; not business implementation acceptance",
+  "results": [
+    {
+      "width": 614,
+      "name": "analysis-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "从原件到可追溯需求 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "analysis-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "从原件到可追溯需求 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "requirements-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "把人工参与集中在实质选择 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "requirements-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "把人工参与集中在实质选择 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "planning-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "目录、覆盖与篇幅形成同一规划 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "planning-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "目录、覆盖与篇幅形成同一规划 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "acceptance-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "R3.3实施与实际验收 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "acceptance-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "R3.3实施与实际验收 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "analysis-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "从原件到可追溯需求 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "analysis-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "从原件到可追溯需求 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "requirements-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "把人工参与集中在实质选择 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "requirements-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "把人工参与集中在实质选择 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "planning-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "目录、覆盖与篇幅形成同一规划 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "planning-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "目录、覆盖与篇幅形成同一规划 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "acceptance-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "R3.3实施与实际验收 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "acceptance-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "R3.3实施与实际验收 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "analysis-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "从原件到可追溯需求 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "analysis-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "从原件到可追溯需求 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "requirements-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "把人工参与集中在实质选择 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "requirements-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "把人工参与集中在实质选择 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "planning-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "目录、覆盖与篇幅形成同一规划 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "planning-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "目录、覆盖与篇幅形成同一规划 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "acceptance-r33",
+      "theme": "light",
+      "overflow": false,
+      "title": "R3.3实施与实际验收 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "acceptance-r33",
+      "theme": "dark",
+      "overflow": false,
+      "title": "R3.3实施与实际验收 · Jadera R3.3",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    }
+  ]
+}

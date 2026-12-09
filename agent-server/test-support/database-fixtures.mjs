@@ -35,6 +35,8 @@ export async function seedAll(client,model,s=A){
    else if(c.type==='uuid')row[n]=randomUUID();
    else if(n.endsWith('_no'))continue;
    else if(c.type==='timestamp with time zone')row[n]=new Date(Date.now()+60_000);
+   else if(c.type==='jsonb')row[n]={};
+   else if(c.type==='integer')row[n]=0;
    else if(c.type==='character varying(64)')row[n]='a'.repeat(64);
    else row[n]='fixture';
   }
@@ -50,6 +52,7 @@ export async function seedAll(client,model,s=A){
   if(full==='execution.artifacts'){row.inline_result={fixture:true};row.file_version_id=null;}
   if(full==='execution.manifest_entries'){row.entry_kind='source';row.source_version_id=ids.get('proposal.source_versions');}
   if(full==='execution.leases'){row.fence='1';row.owner_ref='fixture';}
+  if(full==='proposal.tender_decisions'){row.choice=0;}
   if(full==='execution.step_dependencies')row.depends_on_step_id=null; // Insert after a distinct dependency step is created.
   rows.set(full,row);
  }

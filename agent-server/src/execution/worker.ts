@@ -16,10 +16,13 @@ export interface WorkerOptions {
 export const defaultWorkerOptions:WorkerOptions=Object.freeze({leaseMs:30000,heartbeatMs:5000,pollMs:250,idleMs:120000,firstDataMs:120000,maxConcurrentPerScope:2,retryBaseMs:1000});
 interface Claim {run:Run;step:Step;attempt:Attempt;fence:string;owner:string;recovery:boolean}
 export interface ExecutionHooks {
+  readonly kinds?:readonly string[];
   boundary?(phase:string,attemptId:string):Promise<void>;
   now?():number;
   refreshScope?(previous:Scope):Promise<Scope>;
   validateInput?(transaction:Tx,input:import("./contracts.js").Data):Promise<void>;
+  /** Trusted domain adoption shares the fenced checkpoint transaction. */
+  applyResult?(transaction:Tx,value:import('./contracts.js').Data,spec:import('./contracts.js').StepSpec,runId:string):Promise<void>;
   /** Trusted host reasserts the same bounded delegation from fresh identity.
    * Never supplied by an execution command or a model. */
   renewAuthorization?(transaction:Tx,runId:string):Promise<void>;
@@ -50,7 +53,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
   const claim=async(scope:Scope,owner:string):Promise<Claim|undefined>=>tx(scope,async t=>{
     if(!(await first(t,"exScopeLock"))?.acquired)return undefined;
     if(Number((await first(t,"exLiveLeases"))?.count)>=options.maxConcurrentPerScope)return undefined;
-    const r=await first<Run>(t,"exClaimRun");if(!r)return undefined;
+    const r=await first<Run>(t,hooks.kinds?'exClaimRunOfKinds':'exClaimRun',hooks.kinds?[hooks.kinds,scope.actor.kind,scope.actor.id]:[]);if(!r)return undefined;
     try{
       await hooks.renewAuthorization?.(t,r.id);
       const auth=await authorization(t,r);
@@ -243,6 +246,9 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
         await tx(scope,async t=>{const r=await check(t,c);await phase(t,a,"verified");await record(t,r,"verified");});
         await boundary("verified");
       }
+      const appliedArtifact=hooks.applyResult?await tx(scope,async t=>(await rows<Artifact>(t,'exArtifacts',[c.run.id])).find(x=>x.id===a.result_artifact_id)):undefined;
+      const appliedValue=appliedArtifact?.inline_result??(appliedArtifact?.file_version_id&&artifacts?await artifacts.load(await refreshed(scope),appliedArtifact.file_version_id,appliedArtifact.sha256):null);
+      if(hooks.applyResult&&(!appliedValue||digest(appliedValue)!==appliedArtifact?.sha256))throw new CloudError('CONTRACT_INVALID');
       await tx(scope,async t=>{
         const r=await check(t,c);
         await hooks.validateInput?.(t,s.artifact_contract.input);
@@ -251,6 +257,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
           await derive(t,r);await record(t,r,"control_settled");return;
         }
         const cp=(await rows(t,"exCheckpoints",[r.id])).find(x=>x.step_id===s.id);
+        if(!cp&&appliedValue)await hooks.applyResult?.(t,appliedValue,s.artifact_contract,r.id);
         if(!cp)await insert(t,"checkpoint",r.project_id,{run_id:r.id,step_id:s.id,artifact_id:a.result_artifact_id,input_fingerprint:s.input_fingerprint,
           verified_revision:a.rev,applied_revision:r.rev,fence:c.fence});
         await phase(t,a,"applied","succeeded");await stepState(t,s,"succeeded");await rows(t,"exDispatch",[s.id,"completed",null]);

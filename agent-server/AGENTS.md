@@ -55,3 +55,8 @@ DDL/models/desktop. Implement documents/Office OBO/immutable saves and shared
 readers. No paid AI. Existing authorized services may be verified read-only;
 new platform client/profile/security configuration or production release requires
 a concrete reviewable approval proposal. Do not edit the platform repo.
+
+Owner approved R3.3 A-H implementation and bounded verification on2026-12-09.
+Follow design160/plan510. Reuse existing execution/Call/FileService/PG chain,
+preserve0004-0009, add minimal0010 if needed. No production/platform mutation,
+Qinling changes, R3.4 or publication. Real smallDOCX limits in plan510 apply.

@@ -8,12 +8,12 @@ import { authorization,first,locked,record,rows,sargs,type Lease,type Step,type 
 import type { ArtifactStore } from "./artifacts.js";
 import { ProviderWireError } from "../platform/http.js";
 
-export interface CallSpec {readonly slot:string;readonly provider:string;readonly operation:string;readonly version:string;readonly input:Data;readonly inputLimit:number;readonly outputLimit:number}
+export interface CallSpec {readonly slot:string;readonly provider:string;readonly operation:string;readonly version:string;readonly input:Data;readonly inputLimit:number;readonly outputLimit:number;readonly reuseKnown?:boolean}
 interface Call {id:string;status:string;request_hash:string;request_ref:string;file_version_id:string|null;result_hash:string|null;fence:string}
 export interface CallResult {readonly value:Data;readonly receipt:string;readonly usage:Data|null;readonly state?:"not_sent"|"failed"}
 export interface CallLedger {call(request:ProviderRequest,spec:CallSpec,send:(requestId:string)=>Promise<CallResult>):Promise<Data>}
 /** Local durable recovery does not claim remote provider result retrieval. */
-export function createCallLedger(persistence:PersistencePort,getScope:()=>Promise<Scope>,store:ArtifactStore,budget:{calls:number;input:number;output:number},hooks:{boundary?(stage:string):Promise<void>}={}):CallLedger{
+export function createCallLedger(persistence:PersistencePort,getScope:()=>Promise<Scope>,store:ArtifactStore,budget:{calls:number;input:number;output:number;providers?:Readonly<Record<string,number>>},hooks:{boundary?(stage:string):Promise<void>}={}):CallLedger{
   const transaction=async<T>(request:ProviderRequest,work:(tx:Tx)=>Promise<T>)=>{
     const scope=await getScope();assertScope(scope,"capability.invoke");
     return persistence.transaction(scope,"execution.work",async tx=>{
@@ -34,6 +34,7 @@ export function createCallLedger(persistence:PersistencePort,getScope:()=>Promis
     if(!/^[a-z0-9_-]{1,64}$/.test(spec.slot)||![spec.inputLimit,spec.outputLimit].every(n=>Number.isSafeInteger(n)&&n>=0))throw new CloudError("CONTRACT_INVALID");
     const hash=digest({input:spec.input,provider:spec.provider,operation:spec.operation,version:spec.version,inputLimit:spec.inputLimit,outputLimit:spec.outputLimit});
     const call=await transaction(request,async tx=>{
+      if(spec.reuseKnown){const cached=await first<Call>(tx,'exKnownCall',[request.execution!.runId,request.stepId,hash]);if(cached)return cached;}
       let slot=spec.slot;
       for(let retry=0;retry<3;retry++){
         slot=spec.slot+(retry?"-r"+retry:"");
@@ -44,6 +45,8 @@ export function createCallLedger(persistence:PersistencePort,getScope:()=>Promis
         if(retry===2)throw new CloudError("EXECUTION_BUDGET_EXHAUSTED");
       }
       const run=await locked(tx,request.execution!.runId),totals=await first(tx,"exCallBudget",[run.goal_id]);
+      const providerLimit=budget.providers?.[spec.provider];
+      if(providerLimit!==undefined&&(!Number.isSafeInteger(providerLimit)||providerLimit<0||Number((await first(tx,'exCallProviderCount',[run.goal_id,spec.provider]))?.count)>=providerLimit))throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
       if(Number(totals?.calls)>=budget.calls||Number(totals?.input)+spec.inputLimit>budget.input||Number(totals?.output)+spec.outputLimit>budget.output)throw new CloudError("EXECUTION_BUDGET_EXHAUSTED");
       return (await first<Call>(tx,"exPrepareCall",[...sargs(tx.scope),tx.scope.orgId??null,run.project_id,run.id,request.stepId,request.attemptId,spec.provider,spec.operation,spec.version,slot,hash,request.execution!.fence,spec.inputLimit,spec.outputLimit]))!;
     });

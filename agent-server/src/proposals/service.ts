@@ -95,7 +95,11 @@ async function currentInput(t:Tx,pid:string,vid:string):Promise<Data>{
 export async function assertProposalInput(t:Tx,input:Data):Promise<void>{
  if(input.proposalBinding===undefined)return;
  const b=data(input.proposalBinding);const actual=await currentInput(t,id(b.projectId),id(b.versionId));
- if(digest(actual)!==digest(b))throw new CloudError("INPUT_STALE");
+ if(b.domain==='tender'){
+  const v=requireRow((await rows(t,'prVersionsRead',[b.projectId])).find(v=>v.id===b.versionId)),config=data(data(v.configuration).version);
+  const precise=data({projectId:actual.projectId,versionId:actual.versionId,mainSourceVersionId:actual.mainSourceVersionId,basisRevisionId:actual.basisRevisionId,domain:'tender',scope:{mode:config.scopeMode,lot:config.lot}});
+  if(digest(precise)!==digest(b))throw new CloudError('INPUT_STALE');
+ }else if(digest(actual)!==digest(b))throw new CloudError("INPUT_STALE");
 }
 /** Internal requirements boundary; never exposed as a public empty-confirm endpoint. */
 export async function confirmRequirements(persistence:PersistencePort,scope:Scope,pid:string,vid:string,expected:string,requirementIds:readonly string[]):Promise<void>{
@@ -117,15 +121,16 @@ async function changePreview(t:Tx,copy:Changes):Promise<Data>{
  const vector={project:p.rev,versions:Object.fromEntries(versions.map(v=>[v.id,v.rev]))};
  const basisChanged=copy.kind==="main"||copy.kind==="adoption"||copy.kind==="version"&&targets.some(v=>{
   const old=data(data(v.configuration).version),next=data(copy.value);
-  return digest({mode:old.scopeMode,lot:old.lot,requirements:old.requirements,bidder:old.bidder,authorizedRepresentative:old.authorizedRepresentative})!==digest({mode:next.scopeMode,lot:next.lot,requirements:next.requirements,bidder:next.bidder,authorizedRepresentative:next.authorizedRepresentative});
+  return digest({mode:old.scopeMode,lot:old.lot})!==digest({mode:next.scopeMode,lot:next.lot});
  });
- return data({change:copy,vector,changeHash:digest({change:copy,vector}),impact:copy.kind==="project"?"display":basisChanged?"basis":"format",affectedVersions:targets.map(v=>v.id),preservesHistory:true});
+ const planningChanged=copy.kind==='version'&&targets.some(v=>{const old=data(data(v.configuration).version),next=data(copy.value);return digest({requirements:old.requirements,bidder:old.bidder,authorizedRepresentative:old.authorizedRepresentative})!==digest({requirements:next.requirements,bidder:next.bidder,authorizedRepresentative:next.authorizedRepresentative});});
+ return data({change:copy,vector,changeHash:digest({change:copy,vector}),impact:copy.kind==="project"?"display":basisChanged?"basis":planningChanged?'planning':"format",affectedVersions:targets.map(v=>v.id),preservesHistory:true});
 }
-async function invalidate(t:Tx,pid:string,vid:string,kind:"basis"|"format"){
+async function invalidate(t:Tx,pid:string,vid:string,kind:"basis"|"planning"|"format"){
  const runs=await rows(t,"prRunsRead",[pid,vid]);
  for(const r of runs){
   const steps=await executionRows(t,"exSteps",[r.id]);
-  const affected=kind==="basis"?steps:steps.filter(s=>["render","export","delivery"].includes(String(s.kind)));
+  const affected=kind==="basis"?steps:steps.filter(s=>(kind==='planning'?['tender_plan','planning','writing','review','render','export','delivery']:['render','export','delivery']).includes(String(s.kind)));
   if(!affected.length)continue;
   for(const step of affected){await executionRows(t,"exUpdateStep",[step.id,"stale",null,step.current_attempt_id]);await executionRows(t,"exDispatch",[step.id,"paused",null]);}
   r.observed_state="stale";r.active_slot=false;r.control_reason="input_changed";await record(t,r as Run,"input_changed");
@@ -252,7 +257,7 @@ export function createProposalService(persistence:PersistencePort,files:ReturnTy
      if(!Array.isArray(ids)||ids.length>15)throw new CloudError("CONTRACT_INVALID");
      await basis(t,p,v,String(p.current_main_source_version_id),ids.map(id));
     }
-    if(preview.impact!=="display")for(const vid of preview.affectedVersions as string[])await invalidate(t,p.id,vid,preview.impact==="basis"?"basis":"format");
+    if(preview.impact!=="display")for(const vid of preview.affectedVersions as string[])await invalidate(t,p.id,vid,preview.impact==="basis"?"basis":preview.impact==='planning'?'planning':"format");
     await audit(t,p.id,change.versionId??null,"change_committed",preview);return data({projectId:p.id,affectedVersions:preview.affectedVersions});
    });
   },

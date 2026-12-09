@@ -5,6 +5,7 @@ import { assertScope } from "../scope.js";
 import { executionSql, executionAction } from "../execution/sql.js";
 import { proposalSql,proposalAction } from "../proposals/sql.js";
 import {documentSql,documentAction} from '../documents/sql.js';
+import {tenderSql,tenderAction} from '../tender/sql.js';
 
 // Backend-only SQL registry. No statement or driver is accepted from a request.
 const statements = {
@@ -36,22 +37,23 @@ export function revokeTransaction(context: TransactionContext): void {
 }
 // Project changes can invalidate existing execution rows and emit the existing
 // safe projection, never start/control/lease/dispatch an external operation.
-const proposalInvalidationKeys=new Set(["exSteps","exUpdateStep","exDispatch","exUpdateRun","exAllEvents","exAttempts","exLeases","exGoal","exReadGrant","exCalls","exInsert_event","exInsert_outbox","exProjection"]);
+const proposalInvalidationKeys=new Set(["exSteps","exUpdateStep","exDispatch","exUpdateRun","exAllEvents","exAttempts","exLeases","exGoal","exReadGrant","exCalls","exHumans","exInsert_event","exInsert_outbox","exProjection"]);
 export async function queryStatement<T extends QueryResultRow>(context: TransactionContext, key: keyof typeof statements | string, values: readonly unknown[]) {
   const session = sessions.get(context);
   if (!session?.active) throw new CloudError("TRANSACTION_INVALID");
   const exAction=executionAction(key);
   const prAction=proposalAction(key);
   const docAction=documentAction(key);
-  if (!Object.hasOwn(statements, key) && !exAction && !prAction && !docAction) throw new CloudError("CONTRACT_INVALID");
-  const action = docAction ?? prAction ?? exAction ?? (key === "readProject" ? "project.read" : key === "readConfirmedFile" ? "file.read"
+  const tdAction=tenderAction(key);
+  if (!Object.hasOwn(statements, key) && !exAction && !prAction && !docAction&&!tdAction) throw new CloudError("CONTRACT_INVALID");
+  const action = tdAction??docAction ?? prAction ?? exAction ?? (key === "readProject" ? "project.read" : key === "readConfirmedFile" ? "file.read"
     : key === "cleanupLock" || key === "cleanupSeal" ? "file.cleanup"
     : ["prepareUpload", "lockUpload", "markUploaded", "confirmUpload", "insertObject", "insertFileVersion"].includes(key) ? "file.write" : "project.write");
   assertScope(context.scope, exAction ? session.action : action);
   // Execution commands/work use a single short transaction but may read their own
   // rows. Control may mutate only execution SQL, never project/file statements.
-  if (session.action !== action && !(docAction==='document.view'&&session.action==='document.edit') && !(key==='docDraftTransfer'&&session.action==='project.write') && !(prAction==="project.read"&&["project.write","execution.work","document.view","document.edit"].includes(session.action)) && !(exAction && session.action==="project.write"&&proposalInvalidationKeys.has(key)) && !(exAction && ["execution.control","execution.work"].includes(session.action)
+  if (session.action !== action && !(tdAction&&(session.action==='execution.work'||session.action==='execution.control'&&['tdWorkflowSet','tdLock'].includes(key)||tdAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(docAction==='document.view'&&session.action==='document.edit') && !(key==='docDraftTransfer'&&session.action==='project.write') && !(prAction==="project.read"&&["project.write","execution.work","execution.control","document.view","document.edit"].includes(session.action)) && !(exAction && session.action==="project.write"&&proposalInvalidationKeys.has(key)) && !(exAction && ["execution.control","execution.work"].includes(session.action)
     && (action==="execution.read" || session.action==="execution.control"&&action==="execution.work")))
     throw new CloudError("FORBIDDEN");
-  return session.client.query<T>(docAction?documentSql[key]!:prAction?proposalSql[key]!:exAction ? executionSql[key]! : statements[key as keyof typeof statements], [...values]);
+  return session.client.query<T>(tdAction?tenderSql[key]!:docAction?documentSql[key]!:prAction?proposalSql[key]!:exAction ? executionSql[key]! : statements[key as keyof typeof statements], [...values]);
 }

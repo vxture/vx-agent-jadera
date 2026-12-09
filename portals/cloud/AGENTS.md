@@ -12,3 +12,7 @@ Owner approved R3.2 A-H on2026-12-08, plan490/design150. Add the same cloud file
 workspace and reviewed pure reader components, independent dependencies only.
 No old shared/workbench graph. Real Office uses platform OBO and signed config;
 never sign Document Server JWTs in the product or expose credentials.
+
+Owner approved R3.3 A-H implementation and bounded verification on2026-12-09,
+design160/plan510. Implement analysis/requirements/planning in this same shell,
+shared real task projection and server-owned actions. No production cutover.

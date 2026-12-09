@@ -15,7 +15,8 @@
     "prebuild": "node scripts/prepare-readers.mjs",
     "predev": "node scripts/prepare-readers.mjs",
     "test:documents": "node --import tsx test-support/r32-browser.ts",
-    "test:office": "node --import tsx test-support/r32-office-browser.ts"
+    "test:office": "node --import tsx test-support/r32-office-browser.ts",
+    "test:workflow": "node --import tsx test-support/r33-browser.ts"
   },
   "dependencies": {
     "@vxture/design-system": "15.11.0",

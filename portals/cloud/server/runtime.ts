@@ -16,10 +16,13 @@ import {createOfficeWorkspace} from '../../../agent-server/dist/documents/office
 import {createOfficeClient} from '../../../agent-server/dist/capabilities/office.js';
 import {createTokenExchange} from '../../../agent-server/dist/platform/identity.js';
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
+import {createTenderWorkflow} from '../../../agent-server/dist/tender/workflow.js';
+import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
+import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
 import {createVault} from './vault';
 
 const productCode='bidproposal';
-const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control'];
+const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control','capability.invoke'];
 export const sessionCookie='jadera_cloud_session',stateCookie='jadera_cloud_login';
 type Session={accessToken:string;refreshToken?:string;subject:string;name:string;expires:number;authorityChecked:number};
 type AuthState={verifier:string;nonce:string;returnTo:string};
@@ -103,7 +106,10 @@ function createRuntime(){
    const getScope=()=>authorizeScope(identity,{value:currentSession.accessToken},{workspaceId:String(claims.active_workspace),productId,action:'project.read'});
    const scope=await getScope();
    const directory=async(s:Scope)=>{if(s.actor.id!==currentSession.subject)throw new CloudError('SCOPE_MISMATCH');return [{id:s.actor.id,name:currentSession.name,active:true}];};
-   return {scope,getScope,files,credentialRef:sid,officeToken:async()=>{
+   return {scope,getScope,files,credentialRef:sid,capabilityToken:async(audience:'atlas'|'runos')=>{
+    const exchange=createTokenExchange(identityHttp,{clientId,clientSecret,productCode},verify);
+    return (await exchange(audience,{mode:'obo',scope:await getScope(),subjectToken:currentSession.accessToken})).value;
+   },officeToken:async()=>{
     const exchange=createTokenExchange(identityHttp,{clientId,clientSecret,productCode},verify);
     return (await exchange('office',{mode:'obo',scope,subjectToken:currentSession.accessToken})).value;
    },documents:createDocumentService(persistence,files),service:createProposalService(persistence,files,directory),profile:{id:scope.actor.id,name:currentSession.name,workspaceId:scope.workspaceId},request};
@@ -115,7 +121,28 @@ function createRuntime(){
  const office=officeOrigin&&callbackOrigin?createOfficeWorkspace({persistence,files,vault,origin:fetchBase.replace(/\/$/,''),office:createOfficeClient(platformHttp,createHttpPort(officeOrigin,{loopbackTest:loopback(officeOrigin)&&loopback(appOrigin())}),{documentOrigin:officeOrigin,callbackOrigin}),authority:async ref=>{const resolved=await api.resolveReference(ref);return {scope:resolved.scope,token:resolved.officeToken};}}):null;
  const wakeKey='jadera:cloud:office-wake';
  const wake=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('office-wake',key,{reference},9*3600);await redis.sadd(wakeKey,key);};
- return {...api,office:office?{...office,async create(...args:Parameters<typeof office.create>){
+ const tenderWakeKey='jadera:cloud:tender-wake';
+ const tender=async(reference:string)=>{
+  const atlasOrigin=configured('JADERA_CLOUD_ATLAS_ORIGIN'),runosOrigin=configured('JADERA_CLOUD_RUNOS_ORIGIN');
+  const atlas=createAtlas(createHttpPort(atlasOrigin,{loopbackTest:loopback(atlasOrigin)&&loopback(appOrigin())})),runos=createRunos(createHttpPort(runosOrigin,{loopbackTest:loopback(runosOrigin)&&loopback(appOrigin())}));
+  return createTenderWorkflow({persistence,files,getScope:async()=> (await api.resolveReference(reference)).scope,
+   services:{atlas,runos,token:async audience=>(await api.resolveReference(reference)).capabilityToken(audience)},
+   endpointCode:configured('JADERA_CLOUD_AI_ENDPOINT'),providerVersion:configured('JADERA_CLOUD_AI_POLICY_REVISION'),purpose:'business',
+   authorizeCost:async()=>{
+    const p=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as {revision:string;validUntil:string;inputPerMillion:number;outputPerMillion:number;maxTotalCny:number};
+    const bound=(65536*p.inputPerMillion+8192*p.outputPerMillion)/1000000;
+    if(p.revision!==configured('JADERA_CLOUD_AI_POLICY_REVISION')||![p.inputPerMillion,p.outputPerMillion,p.maxTotalCny].every(n=>Number.isFinite(n)&&n>=0)||!Number.isFinite(bound)||bound>p.maxTotalCny||!Number.isFinite(Date.parse(p.validUntil))||Date.parse(p.validUntil)<=Date.now())throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+   }});
+ };
+ const wakeTender=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('tender-wake',key,{reference},9*3600);await redis.sadd(tenderWakeKey,key);};
+ return {...api,tender,wakeTender,
+ async tenderWork(owner:string,cursor='0',signal?:AbortSignal){
+  const [next,keys]=await redis.sscan(tenderWakeKey,cursor,'COUNT',16);let processed=0;
+  for(const key of keys){if(signal?.aborted)break;const saved=await vault.read<{reference:string}>('tender-wake',key);if(!saved){await redis.srem(tenderWakeKey,key);continue;}
+   try{const worker=await tender(saved.reference),worked=await worker.tick(owner,signal);processed++;if(!worked&&!await worker.pending()){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}}
+   catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}else throw error;}
+  }return {cursor:next,processed};
+ },office:office?{...office,async create(...args:Parameters<typeof office.create>){
   const reference=args[1];
   // Only a protected reference is indexed. Tokens remain in the existing vault;
   // the PG dispatch/lease remains the authority for every save operation.

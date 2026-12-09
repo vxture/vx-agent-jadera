@@ -43,7 +43,7 @@ export async function readAtlas(response:WireResponse,progress:(value:Progress)=
       if(ended)break;
     }
     decoder.decode();signal.throwIfAborted();
-    if(!ended||!done||typeof done.modelCode!=="string"||!done.modelCode||!["stop","tool_calls"].includes(String(done.finishReason)))throw new CloudError("CAPABILITY_PROTOCOL");
+    if(!ended||!done||typeof done.modelCode!=="string"||!done.modelCode||!["stop","tool_calls","length"].includes(String(done.finishReason)))throw new CloudError("CAPABILITY_PROTOCOL");
     if(done.finishReason==="tool_calls"&&!tools.length||done.finishReason==="stop"&&!text.trim())throw new CloudError("CAPABILITY_PROTOCOL");
     let usage:Data|null=null;
     if(done.usage!==undefined){const u=object(done.usage);if(!["promptTokens","completionTokens","totalTokens"].every(k=>Number.isSafeInteger(u[k])&&Number(u[k])>=0)){throw new CloudError("CAPABILITY_PROTOCOL");}usage=data(u);}

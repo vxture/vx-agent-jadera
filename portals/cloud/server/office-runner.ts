@@ -11,3 +11,13 @@ export function startOfficeRunner(){
  }finally{if(!stopping)setTimeout(()=>void cycle(),2000).unref();}};
  void cycle();
 }
+
+export function startTenderRunner(){
+ if(process.env.JADERA_CLOUD_TENDER_WORKER_ENABLED!=='true')return;
+ const state=globalThis as typeof globalThis&{jaderaTenderRunner?:boolean};if(state.jaderaTenderRunner)return;state.jaderaTenderRunner=true;
+ const abort=new AbortController(),owner='tender-'+crypto.randomUUID();let cursor='0';
+ const stop=()=>abort.abort();process.once('SIGTERM',stop);process.once('SIGINT',stop);
+ const cycle=async()=>{try{const result=await runtime().tenderWork(owner,cursor,abort.signal);cursor=result.cursor;}catch{console.error('JADERA_TENDER_WORK_UNAVAILABLE');}
+  finally{if(!abort.signal.aborted)setTimeout(()=>void cycle(),1000).unref();}};
+ void cycle();
+}

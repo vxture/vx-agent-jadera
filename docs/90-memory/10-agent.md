@@ -1,4 +1,23 @@
-CURRENT2026-12-09 R3.3 PLANNING: owner says platform Office is being corrected
+CURRENT2026-12-09 R3.3 IMPLEMENTED/REAL INCOMPLETE: delivery180 is current.
+264backend local passes; actual Next suites retained.4Atlas/1Runos parse budget
+is exhausted (64871B/8192configured).33requirements43exact citations retained;
+no valid real baseline/outline. length terminal retained, compact aliases added
+locally only. Real completeness findings Q33-01..05 remain; do not pretend all36
+cases passed. No hidden fifth call. Preserve private paid checkpoints in ignored
+out/r33-evidence and separate controlled local backup. Current source/DDL/design
+in PR97, no merge/release. R32 real Office and AC05/19 remain; remaining3/8.
+
+CURRENT2026-12-09 R3.3 APPROVED: owner explicitly approves R3.3 A-H overall
+implementation and the bounded verification in plan510. Continue A-H without
+asking the same authorization again. Scope includes minimal0010, independent
+cloud stages and at most4Atlas calls/maxTokens2048/total8192/context64KiB and
+1Runos parse invoke on the owner's smallDOCX. Confirm actual cost enforcement
+before paid calls; unknown results never blind retry. No production/platform
+config, migration, Qinling edits, R3.4 or publication authorized. Keep R3.2 real
+Office/conversion gates and R2 AC05/AC19. Same explicit historical checkout,
+no new worktree/subagents. Remaining3overall/8sub until verified closure.
+
+HISTORICAL2026-12-09 R3.3 PLANNING: owner says platform Office is being corrected
 and asks for the next task plan. Design160/plan510 and four HTML pages deliver
 A-H/J33-01..36; implementation and bounded real test are NOT approved. Existing
 R3.2 baseline locald56466c/remotee18bb64/fullCI48207272704 passed9checks,240backend.

@@ -208,7 +208,7 @@ export function createOfficeWorkspace(options:{persistence:PersistencePort;files
     return {kind:'known_failed',code:'OFFICE_SAVE_FAILED'};
    }};
    const provider:Provider={querySupported:true,execute,query:(r,sg,p)=>execute(r,p??(async()=>{}),sg)};
-   const worker=createExecutionWorker(persistence,provider,registry,options.worker,{refreshScope:async()=> (await options.authority(ref)).scope,renewAuthorization:async(t,runId)=>{
+   const worker=createExecutionWorker(persistence,provider,registry,options.worker,{kinds:['office_poll','office_collect'],refreshScope:async()=> (await options.authority(ref)).scope,renewAuthorization:async(t,runId)=>{
     const steps=await rows(t,'exSteps',[runId]);if(!steps.length||steps.some(step=>!['office_poll','office_collect'].includes(step.kind)))throw new CloudError('CAPABILITY_UNAVAILABLE');
     const run=required(await first(t,'exReadRun',[runId])),goal=required(await first(t,'exGoal',[run.goal_id])),grant=required(await first(t,'exReadGrant',[goal.authorization_id]));
     if(grant.revoked_at||grant.subject_kind!==t.scope.actor.kind||grant.subject_ref!==t.scope.actor.id||t.scope.mode!=='obo')throw new CloudError('FORBIDDEN');

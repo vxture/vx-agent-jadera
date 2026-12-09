@@ -19,6 +19,8 @@ async function handle(request:Request,context:Context){
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
   const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})};
   if(['GET','HEAD'].includes(request.method)){
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='history'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.service.history(scope,path[1]!,path[3]!,u.searchParams.get('kind')??'',u.searchParams.get('revision')??''));}
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===5){const workflow=await host.tender(session.credentialRef);return json(await workflow.read(path[1]!,path[3]!));}
    if(path[0]==='editor-sessions'&&path.length===2){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.read(scope,path[1]!));}
    if(resource==='bootstrap')return json({profile:session.profile,members:await service.members(scope),canWrite:scope.allowedActions.includes('project.write')});
    if(resource==='setup-draft')return json(await service.draft(scope,u.searchParams.get('key')??'creation'));
@@ -46,6 +48,17 @@ async function handle(request:Request,context:Context){
   let raw;try{raw=data(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),path[0]==='assets'?3*1024*1024:65536);}catch{throw new CloudError('CONTRACT_INVALID');}
   if(resource==='setup-draft'&&request.method==='PUT')return json(await service.saveDraft(scope,raw.value,String(raw.expectedRevision),String(raw.key??'creation')));
   if(request.method!=='POST')throw new CloudError('CONTRACT_INVALID');
+  if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===6){
+   const workflow=await host.tender(session.credentialRef),pid=path[1]!,vid=path[3]!;
+   let result;
+   if(path[5]==='start')result=await workflow.start(pid,vid,data(raw.policy),String(raw.expectedRevision));
+   else if(path[5]==='decision')result=await workflow.service.decide(scope,pid,vid,raw);
+   else if(path[5]==='requirement')result=await workflow.service.editRequirement(scope,pid,vid,raw);
+   else if(path[5]==='planning')result=await workflow.service.editPlanning(scope,pid,vid,raw);
+   else if(path[5]==='control')result=await workflow.control(pid,vid,raw);
+   else throw new CloudError('CONTRACT_INVALID');
+   await host.wakeTender(session.credentialRef);return json(result);
+  }
   if(path[0]==='files'&&path[2]==='editor-sessions'&&path.length===3){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');if(typeof raw.idempotencyKey!=='string')throw new CloudError('CONTRACT_INVALID');return json(await host.office.create(scope,session.credentialRef,path[1]!,fileContext,String(raw.mode) as 'view'|'edit',raw.idempotencyKey));}
   if(path[0]==='editor-sessions'&&path.length===3){
    if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');
