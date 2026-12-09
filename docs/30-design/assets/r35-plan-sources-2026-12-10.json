@@ -1,0 +1,151 @@
+{
+  "schema": "jadera-r35-plan-sources/1",
+  "date": "2026-12-10",
+  "localBaseline": "dd36b4b4259864c0dce61ee159993f094b4c819e",
+  "remoteBaseline": "501de1479c2c3e92f6c64419cd6dd24ca1e08640",
+  "tree": "e7efcba2f6399e4efc92d68ae955c410c9c4d98a",
+  "finalCodeCi": 48351460192,
+  "sources": [
+    {
+      "path": "agent-server/src/writing/service.ts",
+      "sha256": "e1c612b6168eac53b2c03d7b725c53d344fd1674b71e960795e2268c58050a52"
+    },
+    {
+      "path": "agent-server/src/writing/content.ts",
+      "sha256": "7a0ca946dc865be1121ada1b35da2a08a1e149ebacf4ef3bc1856cbc13781ad2"
+    },
+    {
+      "path": "agent-server/src/writing/workflow.ts",
+      "sha256": "00301c42f8634ab5c0fdb01a3938c7e4c0bc422cc17c1e805500748afb112c3f"
+    },
+    {
+      "path": "agent-server/src/documents/service.ts",
+      "sha256": "0d4dcfa566d780ac7f13abc28d5b30a2d8649766ca6f403760834aa1de115344"
+    },
+    {
+      "path": "agent-server/src/documents/office.ts",
+      "sha256": "1a133c593e3bf592ea7c207e81024a08fc3769cb59ccd8cd2944f55a7a30f488"
+    },
+    {
+      "path": "agent-server/src/capabilities/office.ts",
+      "sha256": "cd30a341439f1d6745d1d1d7c614cf184e19926df91d08e1b1d66878ebacba71"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "sha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "agent-server/src/execution/worker.ts",
+      "sha256": "595757e6171a40c7aa165254ea520de7af4230dd3836f616b63a5d73f8b6a3be"
+    },
+    {
+      "path": "agent-server/src/execution/calls.ts",
+      "sha256": "8d7bc972220108e5a30cd0105386c34fe0a74b66129bb378a3fe1e0fdba2e51f"
+    },
+    {
+      "path": "agent-server/src/proposals/contracts.ts",
+      "sha256": "b546da42c4d75981c036999b5fd12050fbf3ced020fd5d30aa2674d4a2b535b3"
+    },
+    {
+      "path": "agent-server/src/proposals/sql.ts",
+      "sha256": "e5b9dd07ef8a8b84fb443fdbbb4df37728d64e97eaae31242d6998a62170548b"
+    },
+    {
+      "path": "agent-server/scripts/data-model.mjs",
+      "sha256": "525bd73855faa357ededc492bd9349e07e4477f94f1407853824802c30286ccf"
+    },
+    {
+      "path": "agent-server/package.json",
+      "sha256": "675b8bb6e9473e9dead03292b50612fada0d7852b2da41aea3f61dd9f55ef2d1"
+    },
+    {
+      "path": "portals/cloud/package.json",
+      "sha256": "5dcf24475d1ea058d427e74da9b9a219a5eb77ddb956ad5f9d4d44334254ac12"
+    },
+    {
+      "path": "portals/cloud/server/runtime.ts",
+      "sha256": "9ca65210b963d9f20ddaa579292391342ff90a88c02c936f155c28e92f5786a9"
+    },
+    {
+      "path": "portals/cloud/ui/workspace.tsx",
+      "sha256": "4d2ae649f8e3a63b6bdaac86d619323a9cbb36518a3c799368ef415a3a3fa615"
+    },
+    {
+      "path": "portals/cloud/ui/writing.tsx",
+      "sha256": "8d61e3cf893f7593aa303ec0684c204be988964ae025ff8e141ac172e01abc6a"
+    },
+    {
+      "path": "portals/cloud/ui/documents/workspace.tsx",
+      "sha256": "8c9fec11ea6697bab216483d58ae8d661ab3112a6152dbaa7b8f6384037a8b78"
+    },
+    {
+      "path": "portals/app/app/workbench-server/layout-engine.ts",
+      "sha256": "4197ce34e9e7991d0c47274c346459f8c72cb09d5ddcc6e3f5b3cdda20fec74e"
+    },
+    {
+      "path": "portals/app/test-support/browser/check-delivery.py",
+      "sha256": "43ad4c97ef3c2611f31286a296c28ffb1c6fe22fa74b8fc564715af6c1e2ef88"
+    },
+    {
+      "path": "docs/30-design/assets/r34-physical-model-2026-12-09.json",
+      "sha256": "af07b8d68f4fe9ce1ad37b649f2001fdbfc1d49d54df30f0f9fa62f5ec702b60"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0004_jadera_data_foundation.sql",
+      "sha256": "95cdb5391e1034b31267f496684ae2fc5859106e67a5e4ab5a1767bf09d087e7"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0005_jadera_file_access.sql",
+      "sha256": "af3c46d3355e962b79bf5eebbe0748a80f029b05ff0a5f13eb6ce299b849147a"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0006_jadera_durable_execution.sql",
+      "sha256": "602ab390974de55f919c984ba74f9e542aed688b115ceed76f0eb4ada6737ebd"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0007_jadera_provider_calls.sql",
+      "sha256": "8589ab17a7cda5af15e4e5c1f92bc28131b11431e776117aec3eb1c0261b00d7"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0008_jadera_project_configuration.sql",
+      "sha256": "6b3b891c700980149c4a26af3e876b605efb317f0d4ac69c0980e36f809aaa19"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0009_jadera_document_workspace.sql",
+      "sha256": "0aedc0a0d498ffb735ed92b1cad9b8e0b7c0395d955a28adb520f5ea16be2416"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0010_jadera_tender_planning.sql",
+      "sha256": "5d7286ada775ca5027c27f8b44191c37546670ab318d5c317e5b5a474b9367fe"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0011_jadera_tender_closeout.sql",
+      "sha256": "c7bf42c09a086e31dcfb6560da0ffb16459b78d1d02bbdbcca9293b0d88b9dda"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0012_jadera_writing_review.sql",
+      "sha256": "4211681c24b1081ea76aee3965af01e57ac6201d06452658845370eee9ae5713"
+    }
+  ],
+  "facts": {
+    "physicalTables": 77,
+    "physicalColumns": 1184,
+    "existingDeliveryTables": [
+      "document.deliveries",
+      "document.delivery_manifests",
+      "document.delivery_entries",
+      "document.formal_approvals"
+    ],
+    "writingHandoffImplemented": true,
+    "cloudDeliveryImplemented": false,
+    "officeConvertAdapterImplemented": false,
+    "ruyinLayoutAllowed": false,
+    "legacyWriterOnlyHistorical": true
+  },
+  "platformEvidence": {
+    "retainedSourceReview": "docs/30-design/assets/r32-platform-recheck-2026-12-09.json",
+    "noNewProductionProbe": true,
+    "localCheckoutHead": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+    "localCheckoutDoesNotEstablishDeployedOfficeContract": true
+  }
+}

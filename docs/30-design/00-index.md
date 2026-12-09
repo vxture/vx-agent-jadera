@@ -1,5 +1,7 @@
 # 30-design - Architecture, ADRs, domain design, DB schema
 
+Current2026-12-10: [R3.5 design190](../30-design/190-cloud-layout-delivery-r35.md) and [plan540](../70-workplan/540-cloud-layout-delivery-r35-plan.md), local validation only; implementation pending approval. [Multipage review](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r35.html). Remaining3overall/6sub. Earlier checkpoints are historical.
+
 Design documents for this repo: architecture, architecture decision records
 (`decisions/`), domain design, and database schema docs.
 

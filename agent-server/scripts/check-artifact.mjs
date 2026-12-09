@@ -40,8 +40,9 @@ export function inspectArtifact(root = candidate) {
         const adapterPg = specifier === "pg" && relativeModule === "persistence/postgres.js";
         const adapterOss = specifier === "ali-oss" && relativeModule === "objects/oss.js";
         assert(!["node:http","node:https"].includes(specifier)||relativeModule==="platform/http.js","Network builtin escaped transport adapter");
-        assert(!["node:async_hooks", "node:crypto"].includes(specifier) || relativeModule.startsWith("persistence/") || relativeModule === "objects/integrity.js" || specifier==="node:crypto"&&(relativeModule==="integration.js"||relativeModule==="writing/service.js"||["execution/","platform/","capabilities/","proposals/","documents/","tender/"].some(prefix=>relativeModule.startsWith(prefix))), "Backend-only builtin escaped adapter");
-        if (!allowedBuiltins.has(specifier) && !adapterPg && !adapterOss) {
+        assert(!["node:async_hooks", "node:crypto"].includes(specifier) || relativeModule.startsWith("persistence/") || relativeModule === "objects/integrity.js" || specifier==="node:crypto"&&(relativeModule==="integration.js"||relativeModule==="writing/service.js"||["execution/","platform/","capabilities/","proposals/","documents/","tender/","delivery/"].some(prefix=>relativeModule.startsWith(prefix))), "Backend-only builtin escaped adapter");
+        const documentLibrary = ({docx:"delivery/assemble.js",fflate:"delivery/package.js","@xmldom/xmldom":"delivery/package.js"})[specifier] === relativeModule;
+        if (!allowedBuiltins.has(specifier) && !adapterPg && !adapterOss && !documentLibrary) {
           assert(specifier.startsWith("./") || specifier.startsWith("../"), "External runtime dependency");
           const resolved = path.resolve(path.dirname(name), specifier);
           const relative = path.relative(dist, resolved);
@@ -61,12 +62,12 @@ export function inspectArtifact(root = candidate) {
     };
     visit(source);
   }
-  return { javascriptFiles: javascript.length, artifactFiles: artifact.length, runtimeDependencies: 2 };
+  return { javascriptFiles: javascript.length, artifactFiles: artifact.length, runtimeDependencies: 5 };
 }
 
 export function inspectInstalledGraph(root = candidate) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
-  assert.deepEqual(manifest.dependencies, { "ali-oss": "6.23.0", pg: "8.23.1" }, "Only reviewed SQL and OSS drivers are allowed");
+  assert.deepEqual(manifest.dependencies, { "@xmldom/xmldom":"0.9.12", "ali-oss": "6.23.0", docx:"9.16.2", fflate:"0.8.4", pg: "8.23.1" }, "Only reviewed SQL, OSS and OOXML libraries are allowed");
   for (const key of ["optionalDependencies", "peerDependencies"]) {
     assert.equal(Object.keys(manifest[key] ?? {}).length, 0, `Candidate ${key} must be empty`);
   }

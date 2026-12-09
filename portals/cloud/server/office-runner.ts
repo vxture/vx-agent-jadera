@@ -23,3 +23,10 @@ export function startTenderRunner(){
   finally{if(!abort.signal.aborted)setTimeout(()=>void cycle(),1000).unref();}};
  void cycle();
 }
+
+export function startDeliveryRunner(){
+ if(process.env.JADERA_CLOUD_DELIVERY_WORKER_ENABLED!=='true')return;
+ const state=globalThis as typeof globalThis&{jaderaDeliveryRunner?:boolean};if(state.jaderaDeliveryRunner)return;state.jaderaDeliveryRunner=true;
+ const abort=new AbortController(),owner='delivery-'+crypto.randomUUID();let cursor='0';const stop=()=>abort.abort();process.once('SIGTERM',stop);process.once('SIGINT',stop);
+ const cycle=async()=>{try{const result=await runtime().deliveryWork(owner,cursor,abort.signal);cursor=result.cursor;}catch(error){console.error('JADERA_DELIVERY_WORK_UNAVAILABLE',safeWorkerError(error));}finally{if(!abort.signal.aborted)setTimeout(()=>void cycle(),1000).unref();}};void cycle();
+}

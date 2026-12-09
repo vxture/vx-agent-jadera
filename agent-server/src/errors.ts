@@ -1,4 +1,5 @@
 export const ERROR_DEFINITIONS = {
+  DELIVERY_NOT_READY:{status:409,message:'成果尚未满足正式交付条件，请先处理正文、格式或真实分页核验缺口。',retryable:false},
   CAPABILITY_OUTPUT_LIMIT:{status:422,message:'模型输出达到本次上限，完整回执已保留，截断内容未采纳。请缩小处理单元后继续。',retryable:false},
   DOCUMENT_SAVE_UNAVAILABLE:{status:409,message:'编辑服务的临时保存文件已不可用，本次修改尚未采用。请保留编辑内容并核对保存记录。',retryable:false},
   DOCUMENT_READ_ONLY:{status:409,message:'此文件为外部依据、历史修订或已封存成果，仅可浏览。',retryable:false},

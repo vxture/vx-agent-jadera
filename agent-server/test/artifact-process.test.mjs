@@ -27,19 +27,20 @@ function environment() {
   // These synthetic destinations must never be read or contacted by the candidate.
   return { ...env, DATABASE_URL: "postgresql://not-used.invalid/no-database", ATLAS_BASE_URL: "https://not-used.invalid", NODE_ENV: "production" };
 }
-test("installed graph contains only pinned SQL/OSS drivers and reviewed closure", () => {
+test("installed graph contains only pinned SQL/OSS/OOXML dependencies and reviewed closure", () => {
   const result = inspectInstalledGraph(root);
   assert.equal(result.installedPackages["pg@8.23.1"], "8.23.1");
   assert.equal(result.installedPackages["ali-oss@6.23.0"], "6.23.0");
+  for(const [name,version] of [["docx","9.16.2"],["fflate","0.8.4"],["@xmldom/xmldom","0.9.12"]])assert.equal(result.installedPackages[name+"@"+version],version);
   assert.equal(result.lockSha256.length, 64);
-  assert.equal(inspectArtifact(root).runtimeDependencies, 2);
+  assert.equal(inspectArtifact(root).runtimeDependencies, 5);
 });
 
 test("artifact guard rejects external, parent, network and dynamic execution regressions", t => {
   const dir = artifact(t), entry = path.join(dir, "dist/main.js");
   const original = fs.readFileSync(entry, "utf8");
   for (const injected of [
-    'import "node:fs";', 'import "outside-package";', 'import "../../outside.js";',
+    'import "docx";', 'import "fflate";', 'import "@xmldom/xmldom";', 'import "node:fs";', 'import "outside-package";', 'import "../../outside.js";',
     'await import("node:net");', 'await fetch("https://not-used.invalid");',
     'globalThis.fetch("https://not-used.invalid");', 'process.env.DATABASE_URL;', 'process.getBuiltinModule("node:net");',
     'new Function("return 1")();',
@@ -48,7 +49,7 @@ test("artifact guard rejects external, parent, network and dynamic execution reg
     assert.throws(() => inspectArtifact(dir), undefined, injected);
   }
   fs.writeFileSync(entry, original);
-  assert.equal(inspectArtifact(dir).runtimeDependencies, 2);
+  assert.equal(inspectArtifact(dir).runtimeDependencies, 5);
 });
 
 test("standalone CLI fails readiness with no node_modules, network or filesystem writes", t => {

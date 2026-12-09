@@ -19,12 +19,19 @@ async function handle(request:Request,context:Context){
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
   const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})};
   if(['GET','HEAD'].includes(request.method)){
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
+    const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;
+    if(path.length===5)return json(await w.read(pid,vid));
+    if(path[5]==='preview'&&path.length===6)return json(await w.service.preview(scope,pid,vid,(u.searchParams.get('mode')??'draft') as 'draft'|'candidate'));
+    if(path.length===8&&path[6]==='downloads'&&['docx','pdf'].includes(path[7]!)){const f=await w.service.download(scope,pid,vid,path[5]!,path[7] as 'docx'|'pdf'),r=byteResponse(f.bytes,f.headers,{range:request.headers.get('range'),ifRange:request.headers.get('if-range'),head:request.method==='HEAD'});return new Response(r.body as BodyInit|null,{status:r.status,headers:r.headers});}
+    throw new CloudError('PROJECT_NOT_FOUND');
+   }
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='writing'&&[5,6].includes(path.length)){const workflow=await host.writing(session.credentialRef),pid=path[1]!,vid=path[3]!;if(path.length===5)return json(await workflow.read(pid,vid));if(path[5]==='candidate')return json(await workflow.service.candidate(scope,pid,vid,u.searchParams.get('candidateId')??''));if(path[5]==='history')return json(await workflow.service.history(scope,pid,vid,u.searchParams.get('chapterId')??''));if(path[5]==='handoff')return json(await workflow.service.exportHandoff(scope,pid,vid));throw new CloudError('PROJECT_NOT_FOUND');}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='handoff'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.handoff(path[1]!,path[3]!));}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='history'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.service.history(scope,path[1]!,path[3]!,u.searchParams.get('kind')??'',u.searchParams.get('revision')??''));}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===5){const workflow=await host.tender(session.credentialRef);return json(await workflow.read(path[1]!,path[3]!));}
    if(path[0]==='editor-sessions'&&path.length===2){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.read(scope,path[1]!));}
-   if(resource==='bootstrap')return json({profile:session.profile,members:await service.members(scope),canWrite:scope.allowedActions.includes('project.write')});
+   if(resource==='bootstrap')return json({profile:session.profile,members:await service.members(scope),canWrite:scope.allowedActions.includes('project.write'),canApprove:scope.allowedActions.includes('document.approve')});
    if(resource==='setup-draft')return json(await service.draft(scope,u.searchParams.get('key')??'creation'));
    if(resource==='projects')return json(await service.list(scope,Number(u.searchParams.get('limit')??50),Number(u.searchParams.get('offset')??0)));
    if(path[0]==='projects'&&path[2]==='overview'&&path.length===3)return json(await service.overview(scope,path[1]!));
@@ -50,6 +57,13 @@ async function handle(request:Request,context:Context){
   let raw;try{raw=data(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),path[0]==='assets'?3*1024*1024:65536);}catch{throw new CloudError('CONTRACT_INVALID');}
   if(resource==='setup-draft'&&request.method==='PUT')return json(await service.saveDraft(scope,raw.value,String(raw.expectedRevision),String(raw.key??'creation')));
   if(request.method!=='POST')throw new CloudError('CONTRACT_INVALID');
+  if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
+   const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;let result;
+   if(path.length===6&&path[5]==='start')result=await w.start(pid,vid,raw);
+   else if(path.length===6&&path[5]==='control')result=await w.control(pid,vid,raw);
+   else if(path.length===7&&path[6]==='approve')return json(await w.service.approve(scope,pid,vid,path[5]!,raw));
+   else throw new CloudError('CONTRACT_INVALID');await host.wakeDelivery(session.credentialRef);return json(result);
+  }
   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='writing'&&path.length===6){
    const workflow=await host.writing(session.credentialRef),pid=path[1]!,vid=path[3]!,action=path[5];let result;
    if(action==='start'||action==='manual')result=await workflow.start(pid,vid,raw,action==='manual');
@@ -83,6 +97,7 @@ async function handle(request:Request,context:Context){
    if(path[2]==='collect')return json(await host.office.collect(scope,path[1]!));
    if(path[2]==='resume')return json(await host.office.resume(scope,path[1]!,session.credentialRef));
   }
+  if(path[0]==='files'&&path[2]==='delivery-copy'&&path.length===3)return json(await documents.copyDelivery(scope,path[1]!,fileContext,String(raw.idempotencyKey)));
   if(path[0]==='files'&&path[2]==='register'&&path.length===3)return json(await documents.register(scope,path[1]!,fileContext));
   if(path[0]==='assets'&&path[2]==='revisions'&&path.length===3)return json(await documents.saveText(scope,path[1]!,fileContext,raw as unknown as Parameters<typeof documents.saveText>[3]));
   if(resource==='setup-draft/abandon')return json(await service.abandonDraft(scope,String(raw.expectedRevision),String(raw.key??'creation')));

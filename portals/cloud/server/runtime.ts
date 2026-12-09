@@ -16,6 +16,7 @@ import {createOfficeWorkspace} from '../../../agent-server/dist/documents/office
 import {createOfficeClient} from '../../../agent-server/dist/capabilities/office.js';
 import {createTokenExchange} from '../../../agent-server/dist/platform/identity.js';
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
+import {createDeliveryWorkflow} from '../../../agent-server/dist/delivery/workflow.js';
 import {createWritingWorkflow,writingPolicy} from '../../../agent-server/dist/writing/workflow.js';
 import {createTenderWorkflow} from '../../../agent-server/dist/tender/workflow.js';
 import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
@@ -101,7 +102,7 @@ function createRuntime(){
     await readEntitlement(platformHttp,ticket.access_token,String(bound.workspace_id),productCode);
     const roles=Array.isArray(verified.roles)?verified.roles:[],member=roles.some(r=>['workspace:owner','workspace:manager','workspace:member','workspace:readonly'].includes(String(r)));
     const allowed=roles.includes('workspace:readonly')&&!roles.some(r=>['workspace:owner','workspace:manager','workspace:member'].includes(String(r)))?['project.read','file.read','document.view']:actions;
-    return {tenantId:String(bound.tenant_id),workspaceId:String(bound.workspace_id),productId,orgId:typeof bound.org_id==='string'?bound.org_id:null,memberActive:member,accountActive:verified.account_status==='active',authzRevision:1,actions:allowed,validUntil:Math.min(Date.now()+30000,Number(bound.exp)*1000)};
+    return {tenantId:String(bound.tenant_id),workspaceId:String(bound.workspace_id),productId,orgId:typeof bound.org_id==='string'?bound.org_id:null,memberActive:member,accountActive:verified.account_status==='active',authzRevision:1,actions:roles.some(r=>['workspace:owner','workspace:manager'].includes(String(r)))?[...allowed,'document.approve']:allowed,validUntil:Math.min(Date.now()+30000,Number(bound.exp)*1000)};
    });
    const identity=createPlatformIdentity(verify,clientId,policy);
    const getScope=()=>authorizeScope(identity,{value:currentSession.accessToken},{workspaceId:String(claims.active_workspace),productId,action:'project.read'});
@@ -138,8 +139,12 @@ function createRuntime(){
  };
  const tender=async(reference:string)=>createTenderWorkflow(await workflowOptions(reference));
  const writing=async(reference:string)=>createWritingWorkflow(await workflowOptions(reference,true));
+ const delivery=async(reference:string)=>createDeliveryWorkflow({persistence,files,getScope:async()=> (await api.resolveReference(reference)).scope});
  const wakeTender=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('tender-wake',key,{reference},9*3600);await redis.sadd(tenderWakeKey,key);};
- return {...api,tender,writing,wakeTender,
+ const deliveryWakeKey='jadera:cloud:delivery-wake';
+ const wakeDelivery=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('delivery-wake',key,{reference},9*3600);await redis.sadd(deliveryWakeKey,key);};
+ return {...api,tender,writing,delivery,wakeDelivery,wakeTender,
+ async deliveryWork(owner:string,cursor='0',signal?:AbortSignal){const [next,keys]=await redis.sscan(deliveryWakeKey,cursor,'COUNT',16);let processed=0;for(const key of keys){if(signal?.aborted)break;const snapshot=await vault.inspect<{reference:string}>('delivery-wake',key);try{const saved=snapshot.value;if(!saved){await vault.discard('delivery-wake',key,snapshot.raw,deliveryWakeKey,key);continue;}const worker=await delivery(saved.reference),worked=await worker.tick(owner,signal),pending=await worker.pending();processed++;if(!worked&&!pending)await vault.discard('delivery-wake',key,snapshot.raw,deliveryWakeKey,key);}catch(e){if(e instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(e.code))await vault.discard('delivery-wake',key,snapshot.raw,deliveryWakeKey,key);else throw e;}}return {cursor:next,processed};},
  async tenderWork(owner:string,cursor='0',signal?:AbortSignal){
   const [next,keys]=await redis.sscan(tenderWakeKey,cursor,'COUNT',16);let processed=0;
   for(const key of keys){if(signal?.aborted)break;const snapshot=await vault.inspect<{reference:string}>('tender-wake',key);

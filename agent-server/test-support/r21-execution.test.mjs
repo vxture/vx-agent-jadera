@@ -401,7 +401,7 @@ test('R2.1 real PostgreSQL durable execution acceptance',{timeout:180000},async 
    assert(!serialized.includes('合成正文'));assert(!serialized.includes('inline_result'));assert(!serialized.includes('private_locator'));
    const safe=JSON.stringify(errorEnvelope(Error('secret-token-and-provider-body'),'acceptance'));assert(!safe.includes('secret-token'));
    const artifactGuard=inspectArtifact(),dependencies=inspectInstalledGraph();
-   assert.equal(artifactGuard.runtimeDependencies,2);assert(dependencies.lockSha256);
+   assert.equal(artifactGuard.runtimeDependencies,5);assert(dependencies.lockSha256);
    Object.assign(largeEvidence,{sha256:hash,bytes:new TextEncoder().encode(JSON.stringify(value)).length,privatePut:oss.requests.filter(x=>x.method==='PUT').every(x=>x.v4&&x.acl==='private'&&x.forbidOverwrite==='true')});
   }finally{await oss.close();}
  });

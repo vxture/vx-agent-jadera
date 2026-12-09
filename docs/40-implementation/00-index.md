@@ -33,3 +33,5 @@ the substantive guidance lives in this decade under `NN-slug.md`.
 - [170-cloud-file-workspace-r32.md](170-cloud-file-workspace-r32.md) - Independent file readers, immutable revisions and durable Office saves; real Office/conversion gates remain.
 
 - [180-cloud-analysis-requirements-planning-r33.md](180-cloud-analysis-requirements-planning-r33.md) - R3.3 implemented, local verification and real bounded quality gaps; no release.
+
+- [R3.5 local layout and delivery200](200-cloud-layout-delivery-r35.md) - approved plan540 implementation; not released.

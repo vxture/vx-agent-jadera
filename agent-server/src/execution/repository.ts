@@ -242,7 +242,7 @@ async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:R
     if(auth.revoked_at&&scope.authzRevision<=Number(auth.policy_revision))throw new CloudError("FORBIDDEN");
     if(!auth.live){await grant(tx,r,Number(auth.resources.maxUnits));}
     r.desired_state="running";r.control_reason=null;
-    for(const s of current)if(["paused","authorization_required","unknown_outcome"].includes(s.status)){await stepState(tx,s,"queued");await rows(tx,"exDispatch",[s.id,"ready",null]);}
+    for(const s of current)if(["paused","authorization_required","unknown_outcome","waiting_capability"].includes(s.status)){await stepState(tx,s,"queued");await rows(tx,"exDispatch",[s.id,"ready",null]);}
   }else if(c.operation==="retrySelected"){
     const selected=p.stepIds;if(!Array.isArray(selected)||!selected.length||selected.length>32||new Set(selected).size!==selected.length)throw new CloudError("CONTRACT_INVALID");
     if(r.desired_state!=="running"||!auth.live){throw new CloudError("EXECUTION_STATE_INVALID");}await reacquire();

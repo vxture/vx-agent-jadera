@@ -29,7 +29,7 @@ export async function authorizeDocument(t:TransactionContext,fileId:string,conte
   const includes=(row:Row)=>Array.isArray(data(row.configuration).files)&&(data(row.configuration).files as Row[]).some(x=>x.fileVersionId===f.id);
   v=versions.find(row=>context.versionId?row.id===id(context.versionId):binding?row.id===binding.compilation_version_id:includes(row));
   if(context.versionId&&!v)throw new CloudError('FILE_NOT_FOUND');
-  listed=(await rows(t,'prSourcesRead',[p.id])).some(s=>s.file_version_id===f.id)||!!v&&includes(v)||!!binding;
+  listed=!!await first(t,'docDeliveryBinding',[p.id,context.versionId?id(context.versionId):null,f.id])||(await rows(t,'prSourcesRead',[p.id])).some(s=>s.file_version_id===f.id)||!!v&&includes(v)||!!binding;
   if(!listed){historical=(await rows(t,'prFileBindings',[f.id])).some(b=>b.project_id===p!.id);listed=historical;}
  }else{
   if(!/^[A-Za-z0-9_-]{1,100}$/.test(context.draftKey!))throw new CloudError('CONTRACT_INVALID');
@@ -66,6 +66,13 @@ export function createDocumentService(persistence:PersistencePort,files:ReturnTy
   return {fileVersionId:fileId,name:String(a.f.display_name),size,sha256:String(a.f.sha256),format,readable,readReason,editable,reason:editable?'':a.f.origin==='external'?'外部来源原件，仅可浏览':a.d&&format==='office'?'创建项目后可编辑内部Office文件':a.historical||a.binding&&a.binding.current_file_id!==fileId?'历史修订，仅可浏览':size>2*1024*1024&&['markdown','text'].includes(format)?'超过在线编辑大小范围':'此文件仅可浏览',assetId:a.binding?.asset_id??null,assetRevision:a.binding?.asset_revision??null,currentFileVersionId:a.binding?.current_file_id??fileId,versions:a.binding?await tx(s,false,t=>rows(t,'docVersionsRead',[a.binding!.asset_id])):[]};
  }
  return Object.freeze({meta,register,
+  async copyDelivery(s:Scope,fileId:string,c:FileContext,key:string){
+   assertScope(s,'document.edit');if(!c.projectId||!c.versionId||c.draftKey||typeof key!=='string'||!/^[A-Za-z0-9._:-]{1,100}$/.test(key))throw new CloudError('CONTRACT_INVALID');
+   const source=await info(s,fileId,c);if(source.f.origin!=='generated'||source.locked||!String(source.f.display_name).endsWith('.docx'))throw new CloudError('DOCUMENT_READ_ONLY');
+   const h=digest({scope:common(s),fileId,context:c,key}),copyId=h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32),original=await files.read(s,fileId),bytes=original.verifiedBytes;
+   const prepared=await files.prepare(s,{id:copyId,name:String(source.f.display_name).replace(/\.docx$/,'（编辑副本，待重新核验）.docx'),mime:original.mime,sha256:original.sha256,size:original.size,purpose:'asset',origin:'internal'});if(prepared.status!=='confirmed'){await files.upload(s,copyId,bytesContent(bytes));await files.confirm(s,copyId);}
+   return tx(s,true,async t=>{await rows(t,'prProjectLock',[c.projectId]);await rows(t,'prVersionLock',[c.projectId,c.versionId]);const a=await authorizeDocument(t,fileId,c);if(a.locked)throw new CloudError('DOCUMENT_READ_ONLY');await rows(t,'docContextLock',[digest({scope:common(s),copyId})]);const old=await first(t,'docProjectBinding',[c.projectId,c.versionId,copyId]);if(old)return {fileVersionId:copyId,assetId:old.asset_id,revalidated:false};const asset=await insert(t,'asset',{kind:'enterprise_material',status:'active'}),version=await insert(t,'version',{asset_id:asset.id,file_version_id:copyId,metadata:{deliveryCopy:{sourceFileVersionId:fileId,sourceHash:original.sha256,revalidated:false}}});await rows(t,'docAssetCurrent',[asset.id,version.id,'0']);await insert(t,'binding',{asset_id:asset.id,initial_file_version_id:copyId,context_hash:a.contextHash,project_id:c.projectId,compilation_version_id:c.versionId,draft_id:null});return {fileVersionId:copyId,assetId:asset.id,revalidated:false};});
+  },
   async download(s:Scope,fileId:string,c:FileContext){await info(s,fileId,c);return files.read(s,id(fileId));},
   async content(s:Scope,fileId:string,c:FileContext){await info(s,fileId,c);const f=await files.read(s,id(fileId));const bytes=f.verifiedBytes;verifyReadable(f.name,bytes);return {...f,bytes,headers:contentHeaders(f.name,f.sha256)};},
   async saveText(s:Scope,assetId:string,c:FileContext,raw:{baseFileVersionId:string;expectedRevision:string;idempotencyKey:string;text:string}){

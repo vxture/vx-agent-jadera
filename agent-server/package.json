@@ -14,7 +14,7 @@
     "test": "node --test test/*.test.mjs",
     "test:database": "node --test --test-concurrency=1 test-support/r12-database.test.mjs test-support/r13-files.test.mjs",
     "test:execution": "node --test --test-concurrency=1 test-support/r21-execution.test.mjs",
-    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution && pnpm test:capabilities && pnpm test:projects && pnpm test:documents && pnpm test:tender && pnpm test:writing",
+    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution && pnpm test:capabilities && pnpm test:projects && pnpm test:documents && pnpm test:tender && pnpm test:writing && pnpm test:delivery",
     "start": "node dist/main.js",
     "check": "node dist/main.js --check",
     "verify": "pnpm type-check && pnpm build && pnpm test",
@@ -22,7 +22,8 @@
     "test:projects": "node --test --test-concurrency=1 test-support/r31-projects.test.mjs",
     "test:documents": "node --test --test-concurrency=1 test-support/r32-documents.test.mjs test-support/r32-office.test.mjs",
     "test:tender": "node --test --test-concurrency=1 test-support/r33-tender.test.mjs test-support/r33-closeout.test.mjs",
-    "test:writing": "node --test --test-concurrency=1 test-support/r34-writing.test.mjs test-support/r34-continuity.test.mjs"
+    "test:writing": "node --test --test-concurrency=1 test-support/r34-writing.test.mjs test-support/r34-continuity.test.mjs",
+    "test:delivery": "node --test --test-concurrency=1 test-support/r35-delivery.test.mjs test-support/r35-acceptance.test.mjs test-support/r35-inputs.test.mjs"
   },
   "devDependencies": {
     "@types/ali-oss": "6.23.5",
@@ -31,7 +32,10 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
     "ali-oss": "6.23.0",
+    "docx": "9.16.2",
+    "fflate": "0.8.4",
     "pg": "8.23.1"
   }
 }

@@ -1,3 +1,9 @@
+CURRENT2026-12-10 R4-R5 CONTINUATION AUTHORIZED: owner explicitly authorizes continuous R4-R5 progress while resting, with results for morning review. Read plan550/design200 before implementation. This supersedes prior no-R4/no-release statements only within the reviewed Jadera migration/release scope. Keep original data, RUYIN repo, desktops and historical DDL intact; same explicit checkout, no subagents/new worktree. R35 local6/6 and R33/R34 paid budgets remain exhausted, never reset. Production/release must obey exact candidate checks, truthful Office/convert gates, verified backup/restore, explicit tenant mapping and unique-writer/rollback; never bypass GitHub reviewer protection or modify the separate platform without a reviewed authorized need. Complete independent work through gates; do not ask repeated batch approval.
+
+Current2026-12-10 R3.5 PLANNING: owner requests continued local validation, no publication. Design190/plan540 A-H/D35-01..36 delivered for approval. R34 exact finalCI48351460192 passed at localdd36b4b/remote501de14.77tables1184columns;0004-0012 frozen. Planning adds0model/0parse/0conversion; R33/R34 paid budgets remain exhausted. Default proposed implementation0newAtlas/Runos/external paid conversions, max6bounded local engine conversions only with approved configuration. No production/platform/Office change or release. Remaining3overall/6sub:R3.2,R3.5,R4.1,R4.2,R5.1,R5.2.
+
+Earlier checkpoints below retain their historical approval states.
+
 Current2026-12-09 R3.4 DEVELOPMENT-ACCEPTED: plan530 A-H/W34-01..36 passed.335backend/47workflowBrowser/24design; codeCI48343396782 all9checks/Sonar/audit/secrets passed.7Atlas0parse/10240output/31528contextB; budget exhausted. Read delivery190. Remaining3overall/6sub:R3.2,R3.5,R4.1,R4.2,R5.1,R5.2. No production/platform/Office change.
 
 Earlier dated checkpoints below are historical; the current R34 record supersedes their next-step and remaining counts.
@@ -10,7 +16,7 @@ Paid0/parse0, original33requirements48citations12nodes replayed offline.
 0011 additive68tables1047columns; prior65/997 and0004-0010 frozen.
 Private checkpoint+bundle backup verified. No production/platform changes,
 Office restore,R3.4 writing,merge or release. External R32/AC05/AC19 retained.
-Remaining3overall/6sub: R3.2,R3.4,R3.5,R4.1,R4.2,R5.1,R5.2. Next R3.4
+Remaining3overall/7sub: R3.2,R3.4,R3.5,R4.1,R4.2,R5.1,R5.2. Next R3.4
 detailed planning/approval; user system acceptance remains at launch.
 
 CURRENT2026-12-09 plan520 closeout: owner approved A-H/RC01-24; implementation
@@ -132,7 +138,7 @@ Readable multipage plan:
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
 | R2 | Durable execution and AI service integration | R2.1/R2.2 development/CI passed; owner acceptance at launch; two retained validations listed below |
-| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 locally verified, real Office pending platform correction; R3.3 plan520 development-accepted with finalCI48304541645; R3.4 plan530 development-accepted; 3 sub-batches unfinished |
+| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 locally verified, real Office pending platform correction; R3.3 plan520 development-accepted with finalCI48304541645; R3.4 plan530 development-accepted; 2 sub-batches unfinished |
 | R4 | Migration compatibility and recovery | Not started; approval required |
 | R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
 | D | Future Jadera desktop adaptation | Independently archived; separately planned |
@@ -185,8 +191,8 @@ record of dependencies and scope; do not silently start a later row.
 | R3.1 | Project/version/source foundation | Shared create/edit, private drafts, immutable originals, project-wide main-file lock, adoption and invalidation. Atomic creation, idempotency, multi-version invariants pass. |
 | R3.2 | ONLYOFFICE and shared file workspace | Direct view/edit/save-new-version/reopen plus PDF/MD/images. Verify single-service conversion, read-only rejection, scope, expired/stale/replayed callbacks. Old LibreOffice remains only in the uncut old system. |
 | R3.3 | Analysis/requirements/planning | Xiaoyu extraction/verification/scope decisions and outline coverage on the user's small DOCX. Validate actual model/citations and preserve the scoring conflict with the selected detailed-table test policy. |
-| R3.4 | [Writing/review plan530](530-cloud-writing-review-r34-plan.md) | Proposed A-H/W34-01..36: chapter evidence/generation/review/adoption, private drafts, bounded windows/repair, recovery and R35 handoff. Approved implementation; bounded real sample passed, final regression/CI/archive closing. |
-| R3.5 | Export and complete small-file chain | Assemble DOCX, convert using ONLYOFFICE, validate manifests, drafts/formal delivery and actual downloads. Verify fonts/TOC/page fields/long tables; target image excludes LibreOffice. |
+| R3.4 | [Writing/review plan530](530-cloud-writing-review-r34-plan.md) | Proposed A-H/W34-01..36: chapter evidence/generation/review/adoption, private drafts, bounded windows/repair, recovery and R35 handoff. Development-accepted A-H/W34-01..36; exact finalCI48351460192 passed; sample and archive complete. |
+| R3.5 | [Local layout and delivery plan540](540-cloud-layout-delivery-r35-plan.md) | A-H/D35-01..36 planned; implementation pending approval. Fixed snapshot, native DOCX, ONLYOFFICE/PDF, formal manifest/authorized download and recovery. Default0newAI/parse/external paid conversion; no production. |
 | R4.1 | Offline migration and restore rehearsal | Read-only legacy export, explicit scope/ID/revision mapping, isolated PG/object import and restore. Per-tenant counts/hashes/relations/decisions/outputs reconcile; no production mutation. |
 | R4.2 | Concrete production change/cutover proposal | Propose exact DDL, backup/capacity/task checkpoints, cutover window, unique writer, rollback and new-write handling. This row prepares approval materials; it does not execute production changes. |
 | R5.1 | Verified release candidate | Exact source/CI five contexts, image/dependency checks, browser/small real-file acceptance and migration/recovery evidence. Stop for candidate acceptance and explicit migration/publication approval. |

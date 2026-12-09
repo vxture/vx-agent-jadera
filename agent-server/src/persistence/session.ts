@@ -7,6 +7,7 @@ import { proposalSql,proposalAction } from "../proposals/sql.js";
 import {documentSql,documentAction} from '../documents/sql.js';
 import {writingSql,writingAction} from '../writing/sql.js';
 import {tenderSql,tenderAction} from '../tender/sql.js';
+import {deliverySql,deliveryAction} from '../delivery/sql.js';
 
 // Backend-only SQL registry. No statement or driver is accepted from a request.
 const statements = {
@@ -38,7 +39,7 @@ export function revokeTransaction(context: TransactionContext): void {
 }
 // Project changes can invalidate existing execution rows and emit the existing
 // safe projection, never start/control/lease/dispatch an external operation.
-const proposalInvalidationKeys=new Set(["exSteps","exUpdateStep","exDispatch","exUpdateRun","exAllEvents","exAttempts","exLeases","exGoal","exReadGrant","exCalls","exHumans","exInsert_event","exInsert_outbox","exProjection"]);
+const proposalInvalidationKeys=new Set(["exReadRunUnlocked","exSteps","exUpdateStep","exDispatch","exUpdateRun","exAllEvents","exAttempts","exLeases","exGoal","exReadGrant","exCalls","exHumans","exInsert_event","exInsert_outbox","exProjection"]);
 export async function queryStatement<T extends QueryResultRow>(context: TransactionContext, key: keyof typeof statements | string, values: readonly unknown[]) {
   const session = sessions.get(context);
   if (!session?.active) throw new CloudError("TRANSACTION_INVALID");
@@ -47,15 +48,16 @@ export async function queryStatement<T extends QueryResultRow>(context: Transact
   const docAction=documentAction(key);
   const tdAction=tenderAction(key);
   const wrAction=writingAction(key);
-  if (!Object.hasOwn(statements, key) && !exAction && !prAction && !docAction&&!tdAction&&!wrAction) throw new CloudError("CONTRACT_INVALID");
-  const action = wrAction??tdAction??docAction ?? prAction ?? exAction ?? (key === "readProject" ? "project.read" : key === "readConfirmedFile" ? "file.read"
+  const dlAction=deliveryAction(key);
+  if (!Object.hasOwn(statements, key) && !exAction && !prAction && !docAction&&!tdAction&&!wrAction&&!dlAction) throw new CloudError("CONTRACT_INVALID");
+  const action = dlAction??wrAction??tdAction??docAction ?? prAction ?? exAction ?? (key === "readProject" ? "project.read" : key === "readConfirmedFile" ? "file.read"
     : key === "cleanupLock" || key === "cleanupSeal" ? "file.cleanup"
     : ["prepareUpload", "lockUpload", "markUploaded", "confirmUpload", "insertObject", "insertFileVersion"].includes(key) ? "file.write" : "project.write");
   assertScope(context.scope, exAction ? session.action : action);
   // Execution commands/work use a single short transaction but may read their own
   // rows. Control may mutate only execution SQL, never project/file statements.
-  if (session.action !== action && !(wrAction&&(session.action==='execution.work'||session.action==='execution.control'&&['wrAttach','wrLock','wrRead'].includes(key)||wrAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(tdAction&&(session.action==='execution.work'||session.action==='execution.control'&&['tdWorkflowSet','tdLock'].includes(key)||tdAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(docAction==='document.view'&&session.action==='document.edit') && !(key==='docDraftTransfer'&&session.action==='project.write') && !(prAction==="project.read"&&["project.write","execution.work","execution.control","document.view","document.edit"].includes(session.action)) && !(exAction && session.action==="project.write"&&proposalInvalidationKeys.has(key)) && !(exAction && ["execution.control","execution.work"].includes(session.action)
+  if (session.action !== action && !(dlAction&&(session.action==='execution.work'||session.action==='execution.control'&&key==='dlInsert_delivery'||dlAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(wrAction&&(session.action==='execution.work'||session.action==='execution.control'&&['wrAttach','wrLock','wrRead'].includes(key)||wrAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(tdAction&&(session.action==='execution.work'||session.action==='execution.control'&&['tdWorkflowSet','tdLock'].includes(key)||tdAction==='project.read'&&['project.write','execution.control','execution.work'].includes(session.action))) && !(docAction==='document.view'&&session.action==='document.edit') && !(key==='docDraftTransfer'&&session.action==='project.write') && !(prAction==="project.read"&&["project.write","execution.work","execution.control","document.view","document.edit"].includes(session.action)) && !(exAction && session.action==="project.write"&&proposalInvalidationKeys.has(key)) && !(exAction && ["execution.control","execution.work"].includes(session.action)
     && (action==="execution.read" || session.action==="execution.control"&&action==="execution.work")))
     throw new CloudError("FORBIDDEN");
-  return session.client.query<T>(wrAction?writingSql[key]!:tdAction?tenderSql[key]!:docAction?documentSql[key]!:prAction?proposalSql[key]!:exAction ? executionSql[key]! : statements[key as keyof typeof statements], [...values]);
+  return session.client.query<T>(dlAction?deliverySql[key]!:wrAction?writingSql[key]!:tdAction?tenderSql[key]!:docAction?documentSql[key]!:prAction?proposalSql[key]!:exAction ? executionSql[key]! : statements[key as keyof typeof statements], [...values]);
 }

@@ -20,7 +20,7 @@ assert(read("AGENTS.md").includes("separate products, projects and repositories"
 assert(read("AGENTS.md").includes("Current independent cloud target: agent-server"));
 const manifest=json("agent-server/package.json");
 assert.equal(manifest.name,"@jadera/agent-server");
-assert.deepEqual(manifest.dependencies,{"ali-oss":"6.23.0",pg:"8.23.1"});
+assert.deepEqual(manifest.dependencies,{"@xmldom/xmldom":"0.9.12","ali-oss":"6.23.0",docx:"9.16.2",fflate:"0.8.4",pg:"8.23.1"});
 assert(!/ruyin|sqlite|libreoffice/i.test(read("agent-server/pnpm-lock.yaml")),"Host dependency in candidate lock");
 function files(dir){
  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{

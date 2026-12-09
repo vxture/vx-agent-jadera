@@ -1,0 +1,9 @@
+import OSS from 'ali-oss';
+import {createPostgresPersistence} from '../dist/persistence/postgres.js';
+import {createFileService} from '../dist/files/service.js';
+import {createStoreWithClient} from '../dist/objects/oss.js';
+import {createDeliveryWorkflow} from '../dist/delivery/workflow.js';
+import {scope} from './database-fixtures.mjs';import {actions} from './r31-fixtures.mjs';import {settings} from './r21-fixtures.mjs';import {conversionFixture} from './r35-fixtures.mjs';
+import {queryStatement} from '../dist/persistence/session.js';
+process.on('message',async c=>{const persistence=createPostgresPersistence({connectionString:c.url}),converter=conversionFixture(),getScope=()=>scope(c.binding,{allowedActions:actions}),files=createFileService(persistence,createStoreWithClient(new OSS({region:'oss-cn-beijing',bucket:'r13-test-only',endpoint:c.oss,cname:true,authorizationV4:true,accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential',retryMax:0}),'r13-acceptance/fixture/'));
+ try{const workflow=createDeliveryWorkflow({persistence,files,getScope,converter,worker:settings,boundary:async(phase,attemptId)=>{if(phase!==c.stopAt)return;if(c.stepKind&&attemptId!=='call'){const kind=await persistence.transaction(await getScope(),'execution.read',async t=>{const attempts=(await queryStatement(t,'exAttempts',[c.runId])).rows,a=attempts.find(a=>a.id===attemptId),steps=(await queryStatement(t,'exSteps',[c.runId])).rows;return steps.find(s=>s.id===a?.step_id)?.kind;});if(kind!==c.stepKind)return;}process.send({kind:'boundary',phase,calls:converter.calls.length});await new Promise(()=>{});}});for(let i=0;i<10;i++)if(!await workflow.tick('r35_child'))break;process.send({kind:'done'});}catch(e){process.send({kind:'error',code:e.code??'UNEXPECTED'});}finally{await persistence.close();process.disconnect();}});

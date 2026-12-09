@@ -1,5 +1,7 @@
 # 00-meta - Documentation map
 
+Current2026-12-10: [R3.5 design190](../30-design/190-cloud-layout-delivery-r35.md) and [plan540](../70-workplan/540-cloud-layout-delivery-r35-plan.md), local validation only; implementation pending approval. [Multipage review](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r35.html). Remaining3overall/6sub. Earlier checkpoints are historical.
+
 Top-level index for this repository's `docs/`. The tree follows the org docs
 taxonomy (`070-docs-taxonomy.md`): ten decade-numbered top directories,
 `00-index.md` in every directory, `NN-slug.md` files with 10-step gaps, and the
@@ -35,3 +37,5 @@ A gap not covered by those standards is fixed in the platform repo first and
 mirrored here - never invented in a product repo, including this one.
 
 - [R3.4 cloud writing/review delivery190](../40-implementation/190-cloud-writing-review-r34.md) - plan530 approved implementation and bounded real sample evidence.
+
+- [R3.5 local layout and delivery implementation200](../40-implementation/200-cloud-layout-delivery-r35.md) - local evidence, license/conversion gates retained.
