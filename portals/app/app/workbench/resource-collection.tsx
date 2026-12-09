@@ -21,7 +21,9 @@ export const fileAccess = {
     const response = await productFetch("/api/office/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, version, editable }), credentials: "same-origin" });
     const result = await response.json();
     if (!response.ok) throw Error(result.message || "Office unavailable");
-    return result;
+    if (typeof result.serverUrl !== "string" || !result.config || typeof result.config !== "object")
+      throw Error("Office returned an invalid editor configuration");
+    return { serverUrl: result.serverUrl, config: result.config as Record<string, unknown> };
   },
 };
 

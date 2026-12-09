@@ -1,9 +1,19 @@
+/**
+ * Existing resource metadata, versions and product-owned Office persistence.
+ * @package @bidproposal/app
+ * @layer Application
+ * @category ResourceManagement
+ * @author AI-Generated
+ * @date 2026-12-09
+ */
 import type { BidRuntime } from "./service";
 import { WorkbenchError } from "./identity";
 import { isTemplate, type ResourceData, type ResourceChangeSource, type ResourceReference } from "@bidproposal/shared/resources";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { fileFormat } from "@bidproposal/shared/file-formats";
 import { assertResourceType, resourceTypes, resourceMembers } from "./resource-configuration";
+import type { OfficeTicket } from "./office-session";
+import type { OfficeSaveEvent } from "./office-contract";
 
 const UUID = /^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i;
 /** Reverse the existing immutable pins; never infer use from names or text. */
@@ -64,6 +74,7 @@ export async function importResource(service: BidRuntime, input: Record<string, 
       createdBy: prior.createdBy || (!old ? actor : undefined), updatedBy: actor,
       createdVia: prior.createdVia || (!old ? source : undefined), updatedVia: source,
       metadataHistory: prior.metadataHistory || [],
+      ...(prior.officeSaves ? { officeSaves: prior.officeSaves } : {}),
       versions: current.versions.map((entry: ResourceData["versions"][number], index: number) => ({ ...entry,
         uploadedBy: prior.versions?.[index]?.uploadedBy || (index >= (old?.versions.length || 0) ? actor : undefined),
         source: prior.versions?.[index]?.source || (index >= (old?.versions.length || 0) ? source : undefined) })) };
@@ -179,4 +190,430 @@ export function updateResource(service: BidRuntime, id: string, input: Record<st
   if (!store.putProductDocument(scope.productId, "library_item_" + id, JSON.stringify(next), saved.revision))
     throw new WorkbenchError(409, "RESOURCE_CONFLICT", "Resource changed; reload before saving");
   return managedResource(service, id);
+}
+
+// --- Office grants over the existing encrypted resource store -------------
+export interface OfficeGrant {
+  ticket: OfficeTicket;
+  name: string;
+  mediaType: string;
+  sessionId?: string;
+  documentKey?: string;
+  serverOrigin?: string;
+}
+export interface OfficeSaveReceipt {
+  saved: true;
+  eventId: string;
+  resourceId: string;
+  version: string;
+}
+interface OfficeSaveState {
+  version: number;
+  hash: string;
+  finalized: boolean;
+  lastsave: number | null;
+  checkpoints: Record<
+    string,
+    {
+      hash: string;
+      bytes: number;
+      name: string;
+      receivedAt: string;
+      lastsave: number | null;
+    }
+  >;
+  receipts: Record<
+    string,
+    OfficeSaveReceipt & { hash: string; status: number }
+  >;
+}
+function officeStore(service: BidRuntime) {
+  const scope = service.scope();
+  return {
+    scope,
+    ...service.storage.openLibraryStore(scope.workspaceId, scope.productId),
+  };
+}
+function grantKey(grantId: string) {
+  return "office_grant_" + grantId;
+}
+/** Ticket meaning is stable across JSON/JWE decoding and object key order. */
+function sameOfficeTicket(a: OfficeTicket, b: OfficeTicket): boolean {
+  return (
+    a.grantId === b.grantId &&
+    a.resourceId === b.resourceId &&
+    a.version === b.version &&
+    a.hash === b.hash &&
+    a.editable === b.editable &&
+    a.scope.sub === b.scope.sub &&
+    a.scope.orgId === b.scope.orgId &&
+    a.scope.workspaceId === b.scope.workspaceId
+  );
+}
+function resourceConflict(): never {
+  throw new WorkbenchError(
+    409,
+    "OFFICE_RESOURCE_CONFLICT",
+    "Document changed; the Office result was retained for recovery",
+  );
+}
+
+/** Product authorization has already run before creating a narrowly bound file grant. */
+export function createOfficeGrant(
+  service: BidRuntime,
+  ticket: OfficeTicket,
+): OfficeGrant {
+  const { scope, store } = officeStore(service);
+  const item = service.library.get(scope, ticket.resourceId);
+  const version = item?.versions.find(
+    (entry) => entry.version === ticket.version,
+  );
+  if (
+    !item ||
+    !version ||
+    version.hash !== ticket.hash ||
+    (ticket.editable && item.versions.at(-1)?.version !== ticket.version)
+  )
+    throw new WorkbenchError(
+      409,
+      "RESOURCE_CONFLICT",
+      "Reload the current file before editing",
+    );
+  const extension = version.name.split(".").at(-1)?.toLowerCase();
+  if (!["docx", "xlsx", "pptx"].includes(extension || ""))
+    throw new WorkbenchError(
+      400,
+      "OFFICE_FORMAT_UNSUPPORTED",
+      "This file format is not supported by Office",
+    );
+  const mediaTypes = {
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  };
+  const grant: OfficeGrant = {
+    ticket,
+    name: version.name,
+    mediaType: mediaTypes[extension as keyof typeof mediaTypes],
+  };
+  if (
+    !store.putProductDocument(
+      scope.productId,
+      grantKey(ticket.grantId),
+      JSON.stringify(grant),
+      0,
+    )
+  )
+    throw new WorkbenchError(
+      409,
+      "OFFICE_GRANT_CONFLICT",
+      "Office document setup conflicted; retry explicitly",
+    );
+  return grant;
+}
+
+/** Bind the authenticated platform result before exposing the editor to the browser. */
+export function bindOfficeGrant(
+  service: BidRuntime,
+  ticket: OfficeTicket,
+  binding: { sessionId: string; documentKey: string; serverOrigin: string },
+) {
+  const { scope, store } = officeStore(service);
+  const row = store.getProductDocument(
+    scope.productId,
+    grantKey(ticket.grantId),
+  );
+  if (!row)
+    throw new WorkbenchError(
+      404,
+      "OFFICE_GRANT_NOT_FOUND",
+      "Office grant unavailable",
+    );
+  const grant = JSON.parse(row.markdown) as OfficeGrant;
+  if (!sameOfficeTicket(grant.ticket, ticket) || grant.sessionId)
+    throw new WorkbenchError(
+      409,
+      "OFFICE_GRANT_CONFLICT",
+      "Office grant already bound",
+    );
+  if (
+    !store.putProductDocument(
+      scope.productId,
+      row.id,
+      JSON.stringify({ ...grant, ...binding }),
+      row.revision,
+    )
+  )
+    throw new WorkbenchError(
+      409,
+      "OFFICE_GRANT_CONFLICT",
+      "Office grant changed",
+    );
+}
+
+/** Tickets are resource capabilities; callbacks do not revive the original user session. */
+export function readOfficeGrant(
+  service: BidRuntime,
+  ticket: OfficeTicket,
+): OfficeGrant {
+  const { scope, store } = officeStore(service);
+  const row = store.getProductDocument(
+    scope.productId,
+    grantKey(ticket.grantId),
+  );
+  const grant = row ? (JSON.parse(row.markdown) as OfficeGrant) : undefined;
+  if (
+    !grant ||
+    !sameOfficeTicket(grant.ticket, ticket) ||
+    !grant.sessionId ||
+    !grant.documentKey ||
+    !grant.serverOrigin
+  )
+    throw new WorkbenchError(
+      404,
+      "OFFICE_GRANT_NOT_FOUND",
+      "Office grant unavailable",
+    );
+  return grant;
+}
+
+export async function officeFile(service: BidRuntime, ticket: OfficeTicket) {
+  const grant = readOfficeGrant(service, ticket),
+    { files } = officeStore(service);
+  const bytes = Buffer.from(await files.read(ticket.hash));
+  if (createHash("sha256").update(bytes).digest("hex") !== ticket.hash)
+    throw new WorkbenchError(
+      409,
+      "FILE_CHANGED",
+      "Original file hash mismatch",
+    );
+  return { grant, bytes };
+}
+
+/** A retry after a lost response does not need the temporary DS URL to remain live. */
+export function officeSaveReceipt(
+  service: BidRuntime,
+  ticket: OfficeTicket,
+  event: OfficeSaveEvent,
+): OfficeSaveReceipt | undefined {
+  const grant = readOfficeGrant(service, ticket),
+    { scope, store } = officeStore(service);
+  const row = store.getProductDocument(
+    scope.productId,
+    "library_item_" + ticket.resourceId,
+  );
+  if (!row) return;
+  const item = JSON.parse(row.markdown) as ResourceData & {
+    officeSaves?: Record<string, OfficeSaveState>;
+  };
+  const receipt = item.officeSaves?.[grant.documentKey!]?.receipts[event.id];
+  if (!receipt) return;
+  if (
+    receipt.status !== event.status ||
+    event.sessionId !== grant.sessionId ||
+    event.documentKey !== grant.documentKey
+  )
+    return resourceConflict();
+  return {
+    saved: true,
+    eventId: receipt.eventId,
+    resourceId: receipt.resourceId,
+    version: receipt.version,
+  };
+}
+
+async function retainOfficeConflict(
+  service: BidRuntime,
+  ticket: OfficeTicket,
+  grant: OfficeGrant,
+  event: OfficeSaveEvent,
+  stored: { hash: string; bytes: number },
+) {
+  const { scope, store } = officeStore(service);
+  const suffix = createHash("sha256")
+    .update(ticket.grantId + event.id)
+    .digest("hex");
+  const key = "office_conflict_" + suffix,
+    fileId = "file_office_conflict_" + suffix;
+  if (!store.getFile(fileId))
+    store.addFile({
+      id: fileId,
+      ...stored,
+      name: grant.name,
+      mediaType: grant.mediaType,
+      addedAt: new Date().toISOString(),
+    });
+  if (!store.getProductDocument(scope.productId, key))
+    store.putProductDocument(
+      scope.productId,
+      key,
+      JSON.stringify({
+        resourceId: ticket.resourceId,
+        grantId: ticket.grantId,
+        eventId: event.id,
+        baseVersion: ticket.version,
+        documentKey: grant.documentKey,
+        ...stored,
+        status: event.status,
+        receivedAt: new Date().toISOString(),
+      }),
+      0,
+    );
+  await service.observeStorage();
+}
+
+/** Persist bytes, resource version and replay receipt in the same existing metadata CAS. */
+export async function saveOfficeResource(
+  service: BidRuntime,
+  ticket: OfficeTicket,
+  event: OfficeSaveEvent,
+  bytes: Buffer,
+): Promise<OfficeSaveReceipt> {
+  const grant = readOfficeGrant(service, ticket);
+  if (
+    !ticket.editable ||
+    ![2, 6].includes(event.status) ||
+    event.sessionId !== grant.sessionId ||
+    event.documentKey !== grant.documentKey
+  )
+    throw new WorkbenchError(
+      403,
+      "OFFICE_SAVE_SCOPE_INVALID",
+      "Office result does not match the product grant",
+    );
+  if (
+    !bytes.length ||
+    bytes.length > 20 * 1024 * 1024 ||
+    bytes[0] !== 80 ||
+    bytes[1] !== 75
+  )
+    throw new WorkbenchError(
+      400,
+      "OFFICE_FILE_INVALID",
+      "Office result has an invalid format or size",
+    );
+  const { scope, store, files } = officeStore(service);
+  const stored = await files.putBytes(bytes);
+  const row = store.getProductDocument(
+    scope.productId,
+    "library_item_" + ticket.resourceId,
+  );
+  if (!row) {
+    await retainOfficeConflict(service, ticket, grant, event, stored);
+    return resourceConflict();
+  }
+  const item = JSON.parse(row.markdown) as ResourceData & {
+    officeSaves?: Record<string, OfficeSaveState>;
+  };
+  const state = item.officeSaves?.[grant.documentKey!] ?? {
+    version: ticket.version,
+    hash: ticket.hash,
+    finalized: false,
+    lastsave: null,
+    checkpoints: {},
+    receipts: {},
+  };
+  const previous = state.receipts[event.id];
+  if (previous) {
+    if (previous.hash !== stored.hash || previous.status !== event.status)
+      return resourceConflict();
+    return {
+      saved: true,
+      eventId: previous.eventId,
+      resourceId: previous.resourceId,
+      version: previous.version,
+    };
+  }
+  const latest = item.versions.at(-1);
+  const stale =
+    latest?.version !== state.version ||
+    latest.hash !== state.hash ||
+    (state.finalized && (event.status === 6 || stored.hash !== state.hash));
+  if (stale) {
+    await retainOfficeConflict(service, ticket, grant, event, stored);
+    return resourceConflict();
+  }
+  // Force-save snapshots have no guaranteed ordering. Persist every checkpoint,
+  // but only the final native save advances the product's formal file version.
+  const checkpoint = event.status === 6;
+  const changed = !checkpoint && latest.hash !== stored.hash;
+  const nextVersion = changed ? latest.version + 1 : latest.version;
+  const at = new Date().toISOString();
+  const receipt: OfficeSaveReceipt = {
+    saved: true,
+    eventId: event.id,
+    resourceId: ticket.resourceId,
+    version: String(nextVersion),
+  };
+  const version = {
+    ...stored,
+    fileId: "file_" + randomUUID().replaceAll("-", ""),
+    readingId: "",
+    name: grant.name,
+    mediaType: grant.mediaType,
+    addedAt: at,
+    uploadedBy: { id: ticket.scope.sub },
+    source: "office" as const,
+    version: nextVersion,
+  };
+  if (changed || checkpoint)
+    store.addFile({
+      id: version.fileId,
+      hash: version.hash,
+      bytes: version.bytes,
+      name: version.name,
+      mediaType: version.mediaType,
+      addedAt: at,
+    });
+  const nextState: OfficeSaveState = {
+    version: nextVersion,
+    hash: checkpoint ? state.hash : stored.hash,
+    finalized: state.finalized || event.status === 2,
+    lastsave:
+      event.lastsave == null
+        ? state.lastsave
+        : Math.max(event.lastsave, state.lastsave ?? 0),
+    checkpoints: {
+      ...state.checkpoints,
+      ...(checkpoint
+        ? {
+            [event.id]: {
+              ...stored,
+              name: grant.name,
+              receivedAt: at,
+              lastsave: event.lastsave ?? null,
+            },
+          }
+        : {}),
+    },
+    receipts: {
+      ...state.receipts,
+      [event.id]: { ...receipt, hash: stored.hash, status: event.status },
+    },
+  };
+  const next = {
+    ...item,
+    versions: changed ? [...item.versions, version] : item.versions,
+    ...(changed
+      ? {
+          updatedAt: at,
+          updatedBy: { id: ticket.scope.sub },
+          updatedVia: "office",
+        }
+      : {}),
+    officeSaves: { ...item.officeSaves, [grant.documentKey!]: nextState },
+  };
+  if (
+    !store.putProductDocument(
+      scope.productId,
+      row.id,
+      JSON.stringify(next),
+      row.revision,
+    )
+  ) {
+    await retainOfficeConflict(service, ticket, grant, event, stored);
+    return resourceConflict();
+  }
+  await service.observeStorage();
+  return receipt;
 }

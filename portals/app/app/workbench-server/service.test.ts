@@ -27,7 +27,8 @@ import type { StorageObservation } from "../usage/lib/gauge";
 import { DEFAULT_REQUIREMENTS } from "@bidproposal/shared/compilations";
 import { EMPTY_PROPOSAL, firstVersion, proposalCreationIssues, versionBidIdentity } from "@bidproposal/shared/proposal-configuration";
 import { validateVersion, normalizeProposalDraft } from "./proposal-configuration";
-import { importResource, managedResource, updateResource } from "./resource-management";
+import { importResource, managedResource, updateResource, createOfficeGrant, bindOfficeGrant, readOfficeGrant, officeFile, officeSaveReceipt, saveOfficeResource } from "./resource-management";
+import { sealOfficeTicket, openOfficeTicket } from "./office-session";
 
 const principal: Principal = {
   sessionId: "opaque-own-product-session",
@@ -2112,6 +2113,202 @@ test("page furniture persists per version and draft, pins render inputs and inva
       ).value.pageFurniture.pageNumberFormat,
       "page-total",
     );
+  } finally {
+    service.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// --- Office saves reuse product resource versions and encrypted storage ----
+test("Office checkpoints survive reordering and only final save advances the formal version", async () => {
+  const root = mkdtempSync(join(tmpdir(), "bid-office-save-"));
+  let service = make(root);
+  try {
+    const original = await service.run(access(), () =>
+      importResource(
+        service,
+        {
+          name: "source.xlsx",
+          category: "reference",
+          base64: Buffer.from("PK-original").toString("base64"),
+        },
+        principal.sub,
+      ),
+    );
+    const ticket = {
+      grantId: "11111111-1111-4111-8111-111111111111",
+      scope: {
+        sub: principal.sub,
+        orgId: principal.orgId,
+        workspaceId: principal.workspaceId,
+      },
+      resourceId: original.id,
+      version: 1,
+      hash: original.versions[0]!.hash,
+      editable: true,
+    };
+    createOfficeGrant(service, ticket);
+    const downloadTicket = await openOfficeTicket(
+      await sealOfficeTicket(ticket, "ab".repeat(32), "download"),
+      "ab".repeat(32),
+      "download",
+    );
+    const saveTicket = await openOfficeTicket(
+      await sealOfficeTicket(ticket, "ab".repeat(32), "save"),
+      "ab".repeat(32),
+      "save",
+    );
+    assert.notEqual(
+      JSON.stringify(downloadTicket),
+      JSON.stringify(ticket),
+      "decoder changes object key order",
+    );
+    const key = "ef".repeat(32);
+    bindOfficeGrant(service, downloadTicket, {
+      sessionId: "session-1",
+      documentKey: key,
+      serverOrigin: "https://office.test",
+    });
+    assert.equal(readOfficeGrant(service, saveTicket).sessionId, "session-1");
+    assert.equal(
+      (await officeFile(service, downloadTicket)).bytes.toString(),
+      "PK-original",
+    );
+    assert.throws(() =>
+      readOfficeGrant(service, { ...saveTicket, hash: "00".repeat(32) }),
+    );
+    assert.throws(() =>
+      readOfficeGrant(service, {
+        ...saveTicket,
+        scope: { ...saveTicket.scope, workspaceId: "another-workspace" },
+      }),
+    );
+    const event = (id: string, status: number, lastsave: number | null) => ({
+      type: "office.document.save" as const,
+      id,
+      sessionId: "session-1",
+      documentKey: key,
+      resourceId: original.id,
+      version: "1",
+      status,
+      saveUrl: "https://office.test/cache/" + id,
+      workspace_id: principal.workspaceId,
+      tenant_id: principal.orgId,
+      product: "bidproposal",
+      release_channel: "stable" as const,
+      occurred_at: Date.now(),
+      lastsave,
+    });
+    const first = event("save-1", 6, null),
+      second = event("save-2", 6, null),
+      final = event("save-3", 2, null);
+    assert.equal(
+      (
+        await service.configurationMutation(() =>
+          saveOfficeResource(
+            service,
+            saveTicket,
+            second,
+            Buffer.from("PK-second"),
+          ),
+        )
+      ).version,
+      "1",
+    );
+    assert.equal(
+      (
+        await service.configurationMutation(() =>
+          saveOfficeResource(
+            service,
+            saveTicket,
+            first,
+            Buffer.from("PK-first"),
+          ),
+        )
+      ).version,
+      "1",
+    );
+    assert.equal(managedResource(service, original.id).versions.length, 1);
+    const checkpointArea = service.storage.openLibraryStore(
+      service.scope().workspaceId,
+      service.scope().productId,
+    );
+    const checkpointRow = checkpointArea.store.getProductDocument(
+      "bidproposal",
+      "library_item_" + original.id,
+    )!;
+    const checkpoints = JSON.parse(checkpointRow.markdown).officeSaves[key]
+      .checkpoints;
+    assert.equal(Object.keys(checkpoints).length, 2);
+    assert.equal(
+      Buffer.from(
+        await checkpointArea.files.read(checkpoints["save-1"].hash),
+      ).toString(),
+      "PK-first",
+    );
+    assert.equal(
+      Buffer.from(
+        await checkpointArea.files.read(checkpoints["save-2"].hash),
+      ).toString(),
+      "PK-second",
+    );
+    assert.equal(
+      (
+        await service.configurationMutation(() =>
+          saveOfficeResource(
+            service,
+            saveTicket,
+            final,
+            Buffer.from("PK-final"),
+          ),
+        )
+      ).version,
+      "2",
+    );
+    assert.equal(managedResource(service, original.id).versions.length, 2);
+    service.close();
+    service = make(root);
+    assert.equal(officeSaveReceipt(service, saveTicket, second)?.version, "1");
+    assert.equal(
+      (
+        await service.configurationMutation(() =>
+          saveOfficeResource(
+            service,
+            saveTicket,
+            final,
+            Buffer.from("PK-final"),
+          ),
+        )
+      ).version,
+      "2",
+    );
+    await assert.rejects(
+      service.configurationMutation(() =>
+        saveOfficeResource(
+          service,
+          saveTicket,
+          event("late-save", 6, 1),
+          Buffer.from("PK-older"),
+        ),
+      ),
+    );
+    const latest = managedResource(service, original.id);
+    assert.equal(latest.versions.length, 2);
+    const area = service.storage.openLibraryStore(
+      service.scope().workspaceId,
+      service.scope().productId,
+    );
+    const conflicts = area.store.listProductDocuments(
+      "bidproposal",
+      "office_conflict_",
+    );
+    assert.equal(conflicts.length, 1);
+    const conflict = JSON.parse(conflicts[0]!.markdown);
+    assert.equal(
+      Buffer.from(await area.files.read(conflict.hash)).toString(),
+      "PK-older",
+    );
+    assert.equal(latest.versions[0]!.hash, ticket.hash);
   } finally {
     service.close();
     rmSync(root, { recursive: true, force: true });
