@@ -30,6 +30,7 @@ export async function localResp() {
     }
     if (name === "EVAL") {
       const script=args[0]!, location=args[2]!, expected=args[3]!;
+      if(args[1]==='2'&&script.includes("redis.call('srem'")){const index=args[3]!,revision=args[4]!,member=args[5]!;if((get(location)?.value??'')!==revision)return 0;(get(index)?.value as Set<string>|undefined)?.delete(member);values.delete(location);return 1;}
       if (get(location)?.value !== expected) return 0;
       if (script.includes("redis.call('set'")) { values.set(location,{value:args[4]!,expires:Date.now()+Number(args[5])*1000});return 1; }
       return Number(values.delete(location));

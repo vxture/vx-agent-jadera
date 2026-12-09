@@ -15,3 +15,14 @@ test('encrypted sessions are scoped, one-use, and cannot resurrect after logout'
   const oldPrefix='jadera:rotation_'+randomBytes(6).toString('hex')+':',stale=createVault(redis,randomBytes(32),oldPrefix),replacement=createVault(redis,randomBytes(32),oldPrefix);await stale.put('session','old',{reference:'old-key'},60);await assert.rejects(replacement.read('session','old'),{code:'AUTH_EXPIRED'});await replacement.put('session','fresh',{reference:'current-key'},60);assert.deepEqual(await replacement.read('session','fresh'),{reference:'current-key'});await replacement.remove('session','old');await replacement.remove('session','fresh');
  }finally{await redis.quit();await fixture?.close();}
 });
+
+test('wake cleanup compares the inspected encryption revision atomically',async()=>{
+ const fixture=process.env.R31_REDIS_URL?null:await localResp(),redis=new Redis(process.env.R31_REDIS_URL??fixture!.url),prefix='jadera:wake_'+randomBytes(6).toString('hex')+':',vault=createVault(redis,randomBytes(32),prefix),index=prefix+'index';
+ try{
+  await vault.put('tender-wake','reference',{reference:'old'},60);await redis.sadd(index,'reference');const old=await vault.inspect<{reference:string}>('tender-wake','reference');assert(old.raw);
+  await vault.put('tender-wake','reference',{reference:'new'},60);await redis.sadd(index,'reference');assert.equal(await vault.discard('tender-wake','reference',old.raw,index,'reference'),false);assert.deepEqual(await vault.read('tender-wake','reference'),{reference:'new'});assert((await redis.smembers(index)).includes('reference'));
+  const current=await vault.inspect<{reference:string}>('tender-wake','reference');assert.equal(await vault.discard('tender-wake','reference',current.raw,index,'reference'),true);assert.equal(await vault.read('tender-wake','reference'),null);
+  const absent=await vault.inspect('tender-wake','reference');await vault.put('tender-wake','reference',{reference:'restarted'},60);await redis.sadd(index,'reference');assert.equal(await vault.discard('tender-wake','reference',absent.raw,index,'reference'),false);
+  const otherKey=createVault(redis,randomBytes(32),prefix),invalid=await otherKey.inspect('tender-wake','reference');assert.equal(invalid.value,null);assert(invalid.raw);assert.equal(await otherKey.discard('tender-wake','reference',invalid.raw,index,'reference'),true);await vault.put('tender-wake','reference',{wrong:'shape'},60);assert.equal((await vault.inspect('tender-wake','reference')).value,null);await vault.remove('tender-wake','reference');
+ }finally{await redis.del(index);await redis.quit();await fixture?.close();}
+});

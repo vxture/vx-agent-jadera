@@ -12,6 +12,11 @@ export function createVault(redis:Redis,key:Buffer,prefix:string){
   async put(kind:string,id:string,value:unknown,seconds:number){const name=location(kind,id);await redis.set(name,seal(name,value),'EX',seconds);},
   async read<T>(kind:string,id:string):Promise<T|null>{const name=location(kind,id),raw=await redis.get(name);return raw?open<T>(name,raw):null;},
   async snapshot<T>(kind:string,id:string){const name=location(kind,id),raw=await redis.get(name);return raw?{raw,value:open<T>(name,raw)}:null;},
+  async inspect<T>(kind:'office-wake'|'tender-wake',id:string){const name=location(kind,id),raw=await redis.get(name);if(!raw)return {raw:null,value:null};try{const value=open<T>(name,raw);if(!value||typeof value!=='object'||!('reference' in value)||typeof value.reference!=='string'||!value.reference||value.reference.length>256)return {raw,value:null};return {raw,value};}catch(error){if(error instanceof CloudError&&error.code==='AUTH_EXPIRED')return {raw,value:null};throw error;}},
+  async discard(kind:'office-wake'|'tender-wake',id:string,expected:string|null,index:string,member:string){
+   if(!index.startsWith(prefix))throw Error('Wake index escapes protected namespace');
+   return Number(await redis.eval("if (redis.call('get',KEYS[1]) or '') ~= ARGV[1] then return 0 end; redis.call('srem',KEYS[2],ARGV[2]); redis.call('del',KEYS[1]); return 1",2,location(kind,id),index,expected??'',member))===1;
+  },
   async replace(kind:string,id:string,expected:string,value:unknown,seconds:number){
    const name=location(kind,id);
    return Number(await redis.eval("if redis.call('get',KEYS[1]) == ARGV[1] then redis.call('set',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 else return 0 end",1,name,expected,seal(name,value),seconds))===1;

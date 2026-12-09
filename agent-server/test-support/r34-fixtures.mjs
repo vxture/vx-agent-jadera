@@ -16,9 +16,10 @@ export function writingServices(flags={}){
   return {message:{role:'assistant',content},modelCode:'fixture',usage:{promptTokens:20,completionTokens:40,totalTokens:60},finishReason:flags.length?'length':'stop',counts:{textChars:content.length,reasoningChars:0}};
  }};
 }
-export async function writingFixture(env,{chapters=2,flags={},options={},waiting=false,material=false}={}){
+export async function writingFixture(env,{chapters=2,flags={},options={},waiting=false,material=false,requirementCount=1}={}){
  const f=await env.fixture(),value=await f.setup();value.version.requirements.targetPages=Math.max(4,chapters);if(material){value.version.bidder='合成测试企业';value.files.push(await f.upload('合成测试企业已形成内部实施记录。仅供开发验收。','enterprise-fixture.md','asset'));}const project=await f.start(value);
- const tender=createTenderWorkflow({persistence:f.persistence,files:f.files,getScope:f.getScope,services:syntheticServices(),endpointCode:'fixture',providerVersion:'fixture-1',purpose:'acceptance',worker:settings,authorizeCost:async()=>{}});
+ const tenderServices=syntheticServices(),extract=tenderServices.atlas;tenderServices.atlas=async(...args)=>{const response=await extract(...args);if(requirementCount===1||!JSON.parse(args[0].messages[1].content).units)return response;const value=JSON.parse(response.message.content);value.requirements=Array.from({length:requirementCount},(_,i)=>({...value.requirements[0],key:'implementation-'+i}));return {...response,message:{...response.message,content:JSON.stringify(value)}};};
+ const tender=createTenderWorkflow({persistence:f.persistence,files:f.files,getScope:f.getScope,services:tenderServices,endpointCode:'fixture',providerVersion:'fixture-1',purpose:'acceptance',worker:settings,authorizeCost:async()=>{}});
  await tender.start(project.projectId,project.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');for(let i=0;i<4;i++)await tender.tick('prepare');
  let v=await tender.read(project.projectId,project.versionId);const n=v.nodes[0],spec=n.section_spec;
  const nodes=Array.from({length:chapters},(_,i)=>({key:chapters===1?spec.logicalKey:'part-'+i,parent:null,title:'实施单元'+i,role:'content',minPages:1,purpose:spec.purpose,pages:i===0?value.version.requirements.targetPages-chapters+1:1,requirements:v.requirements.map(r=>r.id),responses:spec.responses.map(r=>({...r,detail:r.detail+'，负责单元'+i})),gaps:waiting&&i===0?[{key:'fact',kind:'fact',detail:'需要企业履历证明',blockingStage:'writing',requirements:v.requirements.map(r=>r.id),materialVersionId:null}]:[]}));

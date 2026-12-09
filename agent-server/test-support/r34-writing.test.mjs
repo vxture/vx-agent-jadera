@@ -53,3 +53,10 @@ test('R34 review adoption and window process cuts retain their exact effects',{t
   await env.closeFixtures();
  });
 });
+
+test('W34-12 same chapter multipart adoption stays complete under two workers',{timeout:90000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await writingFixture(env,{chapters:1,requirementCount:5});await f.prepare();let v=await f.read();assert.equal(v.units.length,2);
+ const {queryStatement}=await import('../dist/persistence/session.js');const steps=await f.persistence.transaction(f.scope,'execution.read',async tx=>(await queryStatement(tx,'exSteps',[v.execution.runId])).rows),adoptions=steps.filter(s=>s.kind==='writing_adopt');assert(adoptions[1].artifact_contract.dependencies.includes(adoptions[0].artifact_contract.key));
+ for(let i=0;i<20;i++){const worked=await Promise.all([f.workflow.tick('worker_a'),f.workflow.tick('worker_b')]);if(worked.every(x=>!x))break;}
+ v=await f.read();assert.equal(v.execution.state,'succeeded',JSON.stringify(v.execution));assert.equal(v.adoptions.length,2);assert.equal(v.chapters[0].status,'adopted');assert.equal((await f.workflow.service.history(f.scope,f.projectId,f.versionId,v.chapters[0].id)).length,1);assert.equal(f.services.calls.length,5);
+});

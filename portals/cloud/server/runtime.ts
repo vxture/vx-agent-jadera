@@ -142,9 +142,9 @@ function createRuntime(){
  return {...api,tender,writing,wakeTender,
  async tenderWork(owner:string,cursor='0',signal?:AbortSignal){
   const [next,keys]=await redis.sscan(tenderWakeKey,cursor,'COUNT',16);let processed=0;
-  for(const key of keys){if(signal?.aborted)break;
-   try{const saved=await vault.read<{reference:string}>('tender-wake',key);if(!saved){await redis.srem(tenderWakeKey,key);continue;}const workers=[await tender(saved.reference),await writing(saved.reference)];let worked=false,pending=false;for(const worker of workers){worked=await worker.tick(owner,signal)||worked;pending=await worker.pending()||pending;}processed++;if(!worked&&!pending){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}}
-   catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}else throw error;}
+  for(const key of keys){if(signal?.aborted)break;const snapshot=await vault.inspect<{reference:string}>('tender-wake',key);
+   try{const saved=snapshot.value;if(!saved){await vault.discard('tender-wake',key,snapshot.raw,tenderWakeKey,key);continue;}const workers=[await tender(saved.reference),await writing(saved.reference)];let worked=false,pending=false;for(const worker of workers){worked=await worker.tick(owner,signal)||worked;pending=await worker.pending()||pending;}processed++;if(!worked&&!pending){await vault.discard('tender-wake',key,snapshot.raw,tenderWakeKey,key);}}
+   catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){await vault.discard('tender-wake',key,snapshot.raw,tenderWakeKey,key);}else throw error;}
   }return {cursor:next,processed};
  },office:office?{...office,async create(...args:Parameters<typeof office.create>){
   const reference=args[1];
@@ -155,14 +155,14 @@ function createRuntime(){
  },async resume(...args:Parameters<typeof office.resume>){const result=await office.resume(...args);if(result.mode==='edit')await wake(args[2]);return result;}}:null,
  async officeWork(owner:string,cursor='0'){
   if(!office)return {cursor:'0',processed:0};const [next,keys]=await redis.sscan(wakeKey,cursor,'COUNT',32);let processed=0;
-  for(const key of keys){
-   try{const saved=await vault.read<{reference:string}>('office-wake',key);if(!saved){await redis.srem(wakeKey,key);continue;}const pending=await office.sweep(saved.reference),worked=await office.tick(saved.reference,owner);processed++;
-    if(!pending&&!worked){await redis.srem(wakeKey,key);await vault.remove('office-wake',key);}
+  for(const key of keys){const snapshot=await vault.inspect<{reference:string}>('office-wake',key);
+   try{const saved=snapshot.value;if(!saved){await vault.discard('office-wake',key,snapshot.raw,wakeKey,key);continue;}const pending=await office.sweep(saved.reference),worked=await office.tick(saved.reference,owner);processed++;
+    if(!pending&&!worked){await vault.discard('office-wake',key,snapshot.raw,wakeKey,key);}
    }
    catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){
     // PG retains the task and original subject for explicit user restoration.
     // A stale wake index must not rotate credentials after work has ended.
-    await redis.srem(wakeKey,key);await vault.remove('office-wake',key);
+    await vault.discard('office-wake',key,snapshot.raw,wakeKey,key);
    }else throw error;}
   }return {cursor:next,processed};
  }};

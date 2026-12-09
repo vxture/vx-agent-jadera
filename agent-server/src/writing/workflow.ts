@@ -241,7 +241,13 @@ export function createWritingWorkflow(options: {
             const sequence = ['writing_generate', 'writing_review', 'writing_repair', 'writing_recheck', 'writing_adopt'];
             for (const [j, kind] of sequence.entries()) {
                 const key = 'w' + windowNo + 'u' + i + 's' + j;
-                steps.push({ key, kind, handlerVersion: '1', validatorVersion: '1', dependencies: j ? ['w' + windowNo + 'u' + i + 's' + (j - 1)] : [], input: data({ ...base, unit: u, ...(['writing_review', 'writing_recheck'].includes(kind) ? { rulesVersion: REVIEW_RULES } : {}) }), maxAttempts: 2 });
+                const dependencies = j ? ['w' + windowNo + 'u' + i + 's' + (j - 1)] : [];
+                const previousPart = group.slice(0, i).map(part => part.chapterId).lastIndexOf(u.chapterId);
+                // Generation/review may overlap. Adoption of one chapter's parts
+                // observes the preceding committed part before assembling its head.
+                if (kind === 'writing_adopt' && previousPart >= 0)
+                    dependencies.push('w' + windowNo + 'u' + previousPart + 's4');
+                steps.push({ key, kind, handlerVersion: '1', validatorVersion: '1', dependencies, input: data({ ...base, unit: u, ...(['writing_review', 'writing_recheck'].includes(kind) ? { rulesVersion: REVIEW_RULES } : {}) }), maxAttempts: 2 });
             }
         }
         const final = windowNo >= groups.length - 1;
