@@ -1,0 +1,57 @@
+{
+  "schema": "jadera-r33-closeout-ci/1",
+  "date": "2026-12-09",
+  "localHead": "9e70e9a91eb7b20898f3ba1f93aa3242562a71a6",
+  "remoteHead": "06c798baf796f7c77e8c0016c0e196aec4867862",
+  "ci": 48302611806,
+  "checks": [
+    {
+      "name": "audit",
+      "state": "SUCCESS",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48302611806/job/148298803905"
+    },
+    {
+      "name": "gitleaks",
+      "state": "SUCCESS",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48302611831/job/148298596603"
+    },
+    {
+      "name": "gitleaks",
+      "state": "SUCCESS",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48302600323/job/148298556978"
+    },
+    {
+      "name": "static-checks",
+      "state": "SUCCESS",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48302611806/job/148298803100"
+    },
+    {
+      "name": "build",
+      "state": "SUCCESS",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48302611806/job/148298803891"
+    },
+    {
+      "name": "browser-delivery",
+      "state": "SUCCESS",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48302611806/job/148298804654"
+    },
+    {
+      "name": "test-coverage",
+      "state": "SUCCESS",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48302611806/job/148298803626"
+    },
+    {
+      "name": "quality-gate",
+      "state": "SUCCESS",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48302611806/job/148298917275"
+    },
+    {
+      "name": "SonarCloud Code Analysis",
+      "state": "SUCCESS",
+      "url": "https://sonarcloud.io/dashboard?id=vxture_vx-agent-bid&pullRequest=97"
+    }
+  ],
+  "status": "passed",
+  "paidCalls": 0,
+  "productionChanges": 0
+}

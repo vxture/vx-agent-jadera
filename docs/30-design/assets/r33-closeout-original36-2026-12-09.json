@@ -1,7 +1,7 @@
 {
   "schema": "jadera-r33-closeout-original36/1",
   "date": "2026-12-09",
-  "status": "development_verified_pending_current_ci",
+  "status": "development_accepted_with_explicit_external_gates",
   "historicalPlan": "r33-acceptance-plan-2026-12-09.json",
   "cases": [
     {
@@ -352,7 +352,7 @@
     },
     {
       "id": "J33-33",
-      "status": "pending_current_ci",
+      "status": "local_and_ci_pass",
       "evidence": "Runtime1fd7a3d/remote0f9ad6a CI48285721110 passed all9 checks including Sonar/audit/secrets.268backend/23workflow browser and inherited suites passed, no exclusions/skips broadened. Subsequent planning-only changes are separate. Closeout: RC01,RC02,RC24. Current precise limits/evidence are in plan520 actual matrix.",
       "plannedRequirement": "前序240项后端与原R31/R32浏览器保留；当前完整CI/审计/Sonar/secret检查不删、不扩大排除、不skip",
       "closeoutCases": [
@@ -408,5 +408,6 @@
     "backendCases": 268,
     "browserCases": 23
   },
-  "historicalActual": "r33-implementation-acceptance-2026-12-09.json"
+  "historicalActual": "r33-implementation-acceptance-2026-12-09.json",
+  "ciEvidence": "r33-closeout-ci-2026-12-09.json"
 }

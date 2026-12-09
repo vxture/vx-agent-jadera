@@ -2,7 +2,7 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "Plan520 owner-approved; closeout implementation/development verification; currentCI pending; remaining3/8",
+  "status": "R3.3 plan520 development accepted; runtimeCI48302611806 all9 passed; remaining3/7; external gates retained",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
@@ -465,28 +465,28 @@
     },
     {
       "path": "design/analysis-r33.html",
-      "bytes": 20062,
-      "sha256": "7f4566253980e55221a41e0c5013be70122b1677f23fb92b34991d0808fbf7f1"
+      "bytes": 20975,
+      "sha256": "c89d6b8d5a1aca1c5b4f463e3602c14100e120640db4d2fe44d91eeb63739838"
     },
     {
       "path": "design/requirements-r33.html",
-      "bytes": 18415,
-      "sha256": "97ab5de9a7a939b1f544a3d7d41044f940091f41262e341a36fc21336550d8d7"
+      "bytes": 19328,
+      "sha256": "1936af8c33b71043dcd0eecf663b699c71530cb8b34f378be1d8b222916edd2d"
     },
     {
       "path": "design/planning-r33.html",
-      "bytes": 19831,
-      "sha256": "f6ad7ccead5020ff7e7cca1f67a38a50238115a54baa024b37b3f4aaf5a8df80"
+      "bytes": 20744,
+      "sha256": "3656845ca6eb666667e11894c8ce90e0628102439e95e4747e9dd2111428db56"
     },
     {
       "path": "design/acceptance-r33.html",
-      "bytes": 13482,
-      "sha256": "ead3132991d01cba9592c1843e5214b9883bc74ff9ffbbdad1d78e7a1b6dc40f"
+      "bytes": 14395,
+      "sha256": "0235b4c6e3d82542dc858106145a4701db5e5b3b7cfe04db9709a965e0b8909b"
     },
     {
       "path": "design/r33-closeout-plan.html",
-      "bytes": 31553,
-      "sha256": "e5b13d1946544a919a89d5a761d7be7e4ceb0610347302cba8e22ebf88de59e1"
+      "bytes": 33430,
+      "sha256": "9e4f5350ee27ac5c1f810133ee8b4712984a0d45b3ff38f974b00f3b7612e2a6"
     }
   ],
   "latestBatch": "R2.2",
