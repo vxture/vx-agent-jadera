@@ -1,0 +1,248 @@
+{
+  "schema": "jadera-r34-implementation-design-browser/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "scope": "Documentation layout only; not business implementation acceptance",
+  "results": [
+    {
+      "width": 614,
+      "name": "writing-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "让小瑜从证据写到可采纳章节 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "writing-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "让小瑜从证据写到可采纳章节 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "review-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "审核有依据，修复有边界 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "review-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "审核有依据，修复有边界 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "recovery-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "正文不丢，执行可恢复 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "recovery-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "正文不丢，执行可恢复 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "acceptance-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "R3.4 A–H与36项开发验收 · Jadera R3.4",
+      "cases": 36,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 614,
+      "name": "acceptance-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "R3.4 A–H与36项开发验收 · Jadera R3.4",
+      "cases": 36,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "writing-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "让小瑜从证据写到可采纳章节 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "writing-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "让小瑜从证据写到可采纳章节 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "review-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "审核有依据，修复有边界 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "review-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "审核有依据，修复有边界 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "recovery-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "正文不丢，执行可恢复 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "recovery-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "正文不丢，执行可恢复 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "acceptance-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "R3.4 A–H与36项开发验收 · Jadera R3.4",
+      "cases": 36,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1046,
+      "name": "acceptance-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "R3.4 A–H与36项开发验收 · Jadera R3.4",
+      "cases": 36,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "writing-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "让小瑜从证据写到可采纳章节 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "writing-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "让小瑜从证据写到可采纳章节 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "review-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "审核有依据，修复有边界 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "review-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "审核有依据，修复有边界 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "recovery-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "正文不丢，执行可恢复 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "recovery-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "正文不丢，执行可恢复 · Jadera R3.4",
+      "cases": 0,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "acceptance-r34",
+      "theme": "light",
+      "overflow": false,
+      "title": "R3.4 A–H与36项开发验收 · Jadera R3.4",
+      "cases": 36,
+      "activeLinks": 1,
+      "bodyVisible": true
+    },
+    {
+      "width": 1655,
+      "name": "acceptance-r34",
+      "theme": "dark",
+      "overflow": false,
+      "title": "R3.4 A–H与36项开发验收 · Jadera R3.4",
+      "cases": 36,
+      "activeLinks": 1,
+      "bodyVisible": true
+    }
+  ]
+}

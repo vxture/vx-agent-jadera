@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {writingFixture,writingServices} from '../../../agent-server/test-support/r34-fixtures.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {chromium,expect,type BrowserContext,type Page} from '@playwright/test';
+import Redis from 'ioredis';
+import {localResp} from './resp';
+import {oidcFixture} from './oidc.mjs';
+import {r31Environment} from '../../../agent-server/test-support/r31-fixtures.mjs';
+import {pdfBytes} from '../../../agent-server/test-support/r32-pdf-fixture.mjs';
+import {createVault} from '../server/vault';
+
+const evidence=path.resolve('../../out/r34-evidence/browser');fs.mkdirSync(evidence,{recursive:true});
+const env=await r31Environment(),fixture=await writingFixture(env);
+const auth=await oidcFixture(fixture.binding),resp=process.env.R31_REDIS_URL?null:await localResp();
+const redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl),sessionKey=randomBytes(32);
+const port=await new Promise<number>(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=(s.address() as net.AddressInfo).port;s.close(()=>r(p));});});
+const origin='http://127.0.0.1:'+port,cases:string[]=[],errors:string[]=[];
+const logs=fs.createWriteStream(path.join(evidence,'web-server.log'));
+const standalone=path.resolve('.next/standalone/portals/cloud/server.js');
+// Linux CI launches the deployable artifact, including static assets. Windows
+// checks the same production compilation through next start (no symlink grant).
+if(process.platform!=='win32'){
+ assert(fs.existsSync(standalone));fs.cpSync('.next/static',path.join(path.dirname(standalone),'.next/static'),{recursive:true});fs.cpSync('public',path.join(path.dirname(standalone),'public'),{recursive:true});
+}
+let releaseModel!:()=>void;const held=new Promise<void>(r=>{releaseModel=r;});let hold=true;
+const serviceFlags:{duplicates?:boolean}={};const services=writingServices(serviceFlags),capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(const c of req)raw+=c;const body=JSON.parse(raw);assert.equal(req.url,'/v1/chat');assert.equal(body.tenantId,fixture.binding.tenantId);assert([1024,2048].includes(body.maxTokens));assert.equal(body.thinking,'off');assert.equal(body.usageType,'normal');assert(req.headers.authorization?.startsWith('Bearer '));
+res.writeHead(200,{'content-type':'text/event-stream'});const event=(v:unknown)=>res.write('data: '+JSON.stringify(v)+'\n\n');
+const answer=await services.atlas(body,async()=>{event({type:'reasoning',delta:'仅计数的测试输出'});},new AbortController().signal);
+event({type:'text',delta:answer.message.content});if(hold){hold=false;await held;}
+event({type:'done',modelCode:'fixture',finishReason:'stop',usage:answer.usage});res.end('data: [DONE]\n\n');
+}catch{res.writeHead(500);res.end();}});await new Promise<void>(r=>capabilities.listen(0,'127.0.0.1',r));const capabilityOrigin='http://127.0.0.1:'+(capabilities.address() as net.AddressInfo).port;
+const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{
+ cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',
+ JADERA_CLOUD_TENDER_WORKER_ENABLED:'true',JADERA_CLOUD_ATLAS_ORIGIN:capabilityOrigin,JADERA_CLOUD_RUNOS_ORIGIN:capabilityOrigin,JADERA_CLOUD_AI_ENDPOINT:'fixture',JADERA_CLOUD_AI_POLICY_REVISION:'fixture-1',JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({revision:'fixture-1',validUntil:new Date(Date.now()+3600000).toISOString(),inputPerMillion:0,outputPerMillion:0,maxTotalCny:0}),
+ JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,
+ JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,
+ JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:sessionKey.toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,
+ JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
+child.stdout.pipe(logs);child.stderr.pipe(logs);
+const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'}:{})});
+const context=await browser.newContext({viewport:{width:1655,height:881}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+const vault=createVault(redis,sessionKey,'jadera:cloud:');
+const json=async(resource:string,body?:unknown)=>{const response=await context.request.fetch(origin+'/api/jadera/'+resource,{method:body===undefined?'GET':'POST',headers:{origin},...(body===undefined?{}:{data:body})});assert.equal(response.status(),200,await response.text());return response.json();};
+try{
+ await expect.poll(async()=>{try{return (await fetch(origin+'/projects')).status;}catch{return 0;}},{timeout:60000}).toBe(200);
+ await page.goto(origin+'/projects');await page.getByRole('link',{name:'登录工作空间',exact:true}).click();await expect(page.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();
+ const root='projects/'+fixture.projectId+'/versions/'+fixture.versionId+'/writing',url='/projects/'+fixture.projectId+'/versions/'+fixture.versionId;
+ await page.goto(origin+url+'/writing');await expect(page.getByRole('button',{name:'交给小瑜编写',exact:true})).toBeVisible();assert(!(await json(root)).workflow);assert.equal(services.calls.length,0);cases.push('W34-02-reading-does-not-start');
+ await page.getByRole('button',{name:'交给小瑜编写',exact:true}).click();await expect(page.getByRole('button',{name:'收起小瑜'})).toBeVisible();await expect(page.locator('.tender-live').first()).toContainText('已收到正文');
+ await page.locator('.cloud-brand').click();await expect(page.locator('.cloud-project-card').filter({hasText:'合成标书项目'}).last()).toContainText('正在处理');releaseModel();await expect.poll(async()=>(await json(root)).execution?.state,{timeout:45000}).toBe('succeeded');assert.equal(services.calls.length,5);cases.push('W34-09/11/28-background-and-real-stream-counters');
+ await page.goto(origin+url+'/writing');await expect(page.locator('.writing-paper')).toContainText('逐项核对');await page.getByRole('button',{name:'AI 候选',exact:true}).click();await expect(page.locator('.writing-context')).toContainText('AI 候选 · 核验');cases.push('W34-30-candidate-and-evidence');
+ await page.getByRole('button',{name:'编辑',exact:true}).click();const editor=page.getByRole('textbox',{name:/段落 /}).first();await editor.fill('人工修订：先核对材料和需求，再开展逐项调试并形成实施记录。');await page.getByRole('button',{name:'保存私有草稿',exact:true}).click();await page.reload();await expect(page.locator('.writing-paper')).toContainText('人工修订');await expect(page.getByRole('button',{name:'继续编辑',exact:true})).toBeVisible();await page.getByRole('button',{name:'继续编辑',exact:true}).click();await editor.fill('人工修订：核对材料、需求清单及实施计划，开展逐项调试，记录验证结果并形成完整交付记录。');await page.getByRole('button',{name:'保存新修订',exact:true}).click();await expect.poll(async()=>(await json(root)).chapters[0].origin).toBe('user');cases.push('W34-14/15-private-draft-reload-and-user-revision');
+ await page.getByRole('button',{name:'按当前修订继续核验',exact:true}).click();await expect.poll(async()=>(await json(root)).execution.state,{timeout:45000}).toBe('succeeded');const current=await json(root);assert.equal(current.chapters[0].is_user_locked,true);assert.equal(current.chapters[0].origin,'user');await expect.poll(async()=>(await json(root)).reviews.length,{timeout:45000}).toBe(5);assert.equal(services.calls.length,7);assert.equal((await json(root+'/handoff')).ready,true);await page.getByRole('button',{name:'历史修订',exact:true}).click();await expect(page.locator('.writing-context')).toContainText('人工修订');cases.push('W34-17/31-exact-user-review-and-handoff');
+ for(const width of [614,1046,1655])for(const stage of ['writing','review'])for(const theme of ['light','dark']){
+  await page.setViewportSize({width,height:881});await page.goto(origin+url+'/'+stage);await expect(page.locator('.writing-workspace')).toBeVisible();await expect(page.locator('.writing-paper')).toContainText('人工修订');await page.evaluate(t=>{document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',t==='dark');},theme);
+  if(width<=860&&await page.getByRole('button',{name:'收起小瑜'}).isVisible())await page.getByRole('button',{name:'收起小瑜'}).click();
+  const layout=await page.evaluate(()=>({width:innerWidth,body:document.documentElement.scrollWidth,headers:[...document.querySelectorAll('.cloud-header,.cloud-assistant>header,.tender-context')].map(e=>e.getBoundingClientRect().height),underlines:[...document.querySelectorAll('a')].filter(e=>getComputedStyle(e).textDecorationLine.includes('underline')).length}));assert(layout.body<=layout.width,JSON.stringify(layout));assert(layout.headers.every(h=>h===48));assert.equal(layout.underlines,0);
+  await page.keyboard.press('Tab');if(theme==='dark')await page.screenshot({path:path.join(evidence,stage+'-'+width+'.png')});cases.push('W34-29-layout-'+width+'-'+stage+'-'+theme);
+ }
+ assert.equal(errors.length,0,errors.join('\n'));fs.writeFileSync(path.join(evidence,'results.json'),JSON.stringify({status:'passed',cases,modelCalls:services.calls.length,paidCalls:0,normalOidc:true,actualNext:true,postgres:true,errors},null,2)+'\n');console.log(JSON.stringify({status:'passed',cases:cases.length,modelCalls:services.calls.length}));
+}catch(e){await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{});throw e;}
+finally{releaseModel();await browser.close();if(child.exitCode===null){child.kill();await once(child,'exit').catch(()=>{});}logs.end();capabilities.closeAllConnections();await new Promise<void>(r=>capabilities.close(()=>r()));await redis.quit();await resp?.close();await auth.close();await env.close();}

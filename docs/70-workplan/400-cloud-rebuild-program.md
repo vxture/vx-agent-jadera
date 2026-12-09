@@ -1,3 +1,5 @@
+Current2026-12-09 R3.4 APPROVED and implemented under plan530 A-H/W34-01..36. Two-unit bounded real verification passed7Atlas/0parse/10240output/31528contextB; full regression, CI and archive remain in closeout. Read [delivery190](../40-implementation/190-cloud-writing-review-r34.md). Remaining3overall/7sub; no production/platform/Office change.
+
 CURRENT2026-12-09 R3.3 CLOSEOUT DEVELOPMENT-ACCEPTED: plan520 A-H/RC01-24
 passed,294backend/28workflowBrowser/30design checks; exact runtimeCI48302611806
 all9checks/Sonar/audit/secrets passed. See design170/delivery180 section12.
@@ -127,14 +129,14 @@ Readable multipage plan:
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
 | R2 | Durable execution and AI service integration | R2.1/R2.2 development/CI passed; owner acceptance at launch; two retained validations listed below |
-| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 locally verified, real Office pending platform correction; R3.3 real bounded chain passed; broader partial cases open; 4 sub-batches unfinished |
+| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 locally verified, real Office pending platform correction; R3.3 plan520 development-accepted with finalCI48304541645; R3.4 plan530 implementation/development acceptance in progress; 3 sub-batches unfinished |
 | R4 | Migration compatibility and recovery | Not started; approval required |
 | R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
 | D | Future Jadera desktop adaptation | Independently archived; separately planned |
 
 ### Current remaining scope (2026-12-09)
 
-The cloud MVP has **3 remaining overall batches and8 planned implementation
+The cloud MVP has **3 remaining overall batches and7 planned implementation
 sub-batches**, listed in order below. R0/R1 and the implemented R2.1/R2.2 are not
 counted again as new work. R2 owner acceptance is consolidated at launch and is
 not a per-batch blocking gate. Future desktop
@@ -142,7 +144,7 @@ adaptation D is outside this cloud MVP and has no agreed sub-batch count.
 
 | Overall batch | Remaining sub-batches | Acceptance outcome |
 | --- | --- | --- |
-| R3 Business workflow and files | R3.2 ONLYOFFICE/file workspace; R3.3 analysis/requirements/planning; R3.4 writing/review; R3.5 export/full-chain verification | The small real tender proceeds through AI assistance to usable DOCX/PDF |
+| R3 Business workflow and files | R3.2 ONLYOFFICE/file workspace; R3.4 writing/review; R3.5 export/full-chain verification | The small real tender proceeds through AI assistance to usable DOCX/PDF |
 | R4 Migration and cutover preparation | R4.1 isolated migration/restore rehearsal; R4.2 concrete production change/rollback plan | Tenant data reconciles and the production proposal is executable/reviewable |
 | R5 Release and online acceptance | R5.1 verified release candidate; R5.2 approved cutover/online verification | Approved release works online with actual files, tenant isolation and recovery |
 
@@ -153,8 +155,8 @@ to the dependent release scope, and do not silently become new numbered batches.
 R3.1 A-H was approved and development-accepted; see delivery160. R3.2 A-H was
 approved and locally verified; see delivery170. Its real Office/conversion gate
 is retained while the platform is corrected. R3.3 implementation and its bounded real supplement are approved and verified
-within the recorded scope. Plan520 proposes its remaining closeout; approval is
-pending for that scope. Later business and release details remain proposals
+within the recorded scope. Plan520 closeout is development-accepted; plan530
+proposes R3.4 writing/review A-H and bounded verification, awaiting approval. Later business and release details remain proposals
 until each batch receives its own approval. Do not infer fixed duration or completion
 percentages from batch counts. Any new/split/cancelled batch must state the
 reason and update this remaining count explicitly.
@@ -164,8 +166,8 @@ reason and update this remaining count explicitly.
 R1.0–R1.3 is implemented and owner-accepted. R2.1/R2.2 development and CI
 are verified; owner acceptance is at launch. R3.1 is development-accepted;
 R3.2 is approved/locally verified with external gates open. R3.3 bounded real
-analysis/confirmation/planning passed; its closeout plan520 awaits approval.
-R3.4 and later rows remain proposed and unapproved. Approval of
+analysis/confirmation/planning and plan520 closeout are development-accepted.
+R3.4 plan530 is approved; later rows remain proposed and unapproved. Approval of
 one row does not approve the subsequent rows. The order can change only through an explicit
 record of dependencies and scope; do not silently start a later row.
 
@@ -180,7 +182,7 @@ record of dependencies and scope; do not silently start a later row.
 | R3.1 | Project/version/source foundation | Shared create/edit, private drafts, immutable originals, project-wide main-file lock, adoption and invalidation. Atomic creation, idempotency, multi-version invariants pass. |
 | R3.2 | ONLYOFFICE and shared file workspace | Direct view/edit/save-new-version/reopen plus PDF/MD/images. Verify single-service conversion, read-only rejection, scope, expired/stale/replayed callbacks. Old LibreOffice remains only in the uncut old system. |
 | R3.3 | Analysis/requirements/planning | Xiaoyu extraction/verification/scope decisions and outline coverage on the user's small DOCX. Validate actual model/citations and preserve the scoring conflict with the selected detailed-table test policy. |
-| R3.4 | Writing/review | Chapter generation/adoption, valid enterprise evidence, revision/history, coverage/review and bounded repair. Editing invalidation and re-verification pass; no fictitious issue closure. |
+| R3.4 | [Writing/review plan530](530-cloud-writing-review-r34-plan.md) | Proposed A-H/W34-01..36: chapter evidence/generation/review/adoption, private drafts, bounded windows/repair, recovery and R35 handoff. Approved implementation; bounded real sample passed, final regression/CI/archive closing. |
 | R3.5 | Export and complete small-file chain | Assemble DOCX, convert using ONLYOFFICE, validate manifests, drafts/formal delivery and actual downloads. Verify fonts/TOC/page fields/long tables; target image excludes LibreOffice. |
 | R4.1 | Offline migration and restore rehearsal | Read-only legacy export, explicit scope/ID/revision mapping, isolated PG/object import and restore. Per-tenant counts/hashes/relations/decisions/outputs reconcile; no production mutation. |
 | R4.2 | Concrete production change/cutover proposal | Propose exact DDL, backup/capacity/task checkpoints, cutover window, unique writer, rollback and new-write handling. This row prepares approval materials; it does not execute production changes. |
@@ -255,7 +257,7 @@ Report these fields at each stop:
 5. Material design differences and whether they need further approval.
 6. Recommended single next sub-batch; do not start it automatically.
 7. Always show the overall batch status table and the remaining scope count:
-   currently R3-R5,3 overall batches/8 sub-batches. List the remaining IDs and
+   currently R3-R5,3 overall batches/7 sub-batches. List the remaining IDs and
    scope; distinguish planned, approved, implemented, verified, owner-accepted
    and published. Include acceptance-at-launch and the two R2 retained validations.
    This applies to every round's progress and final report, not only completion.
@@ -267,12 +269,12 @@ Fixed user-facing closing block:
 | R0 Architecture/preservation | Complete | None |
 | R1 Cloud foundation/isolation | Owner accepted | None |
 | R2 Execution/AI integration | Development/CI passed; owner acceptance at launch | AC05/AC19 retained validations |
-| R3 Business/files | R3.1 passed; R3.2 local passed/Office pending; R3.3 real bounded chain passed; broader partial cases open | R3.2-R3.5 (4) |
+| R3 Business/files | R3.1/R3.3 development-accepted; R3.2 Office pending; R3.4 plan530 implementation/development acceptance in progress | R3.2/R3.4/R3.5 (3) |
 | R4 Migration/cutover preparation | Planned; implementation unapproved | R4.1-R4.2 (2) |
 | R5 Release/online acceptance | Planned; implementation unapproved | R5.1-R5.2 (2) |
 
 State what this round completed/verified, then the single next step. Keep the
-8-sub-batch list available inline or by a stable roadmap link. D is separate.
+7-sub-batch list available inline or by a stable roadmap link. D is separate.
 
 | Date | Entry | Status |
 | --- | --- | --- |

@@ -14,14 +14,15 @@
     "test": "node --test test/*.test.mjs",
     "test:database": "node --test --test-concurrency=1 test-support/r12-database.test.mjs test-support/r13-files.test.mjs",
     "test:execution": "node --test --test-concurrency=1 test-support/r21-execution.test.mjs",
-    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution && pnpm test:capabilities && pnpm test:projects && pnpm test:documents && pnpm test:tender",
+    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution && pnpm test:capabilities && pnpm test:projects && pnpm test:documents && pnpm test:tender && pnpm test:writing",
     "start": "node dist/main.js",
     "check": "node dist/main.js --check",
     "verify": "pnpm type-check && pnpm build && pnpm test",
     "test:capabilities": "node --test --test-concurrency=1 test-support/r22-capabilities.test.mjs",
     "test:projects": "node --test --test-concurrency=1 test-support/r31-projects.test.mjs",
     "test:documents": "node --test --test-concurrency=1 test-support/r32-documents.test.mjs test-support/r32-office.test.mjs",
-    "test:tender": "node --test --test-concurrency=1 test-support/r33-tender.test.mjs test-support/r33-closeout.test.mjs"
+    "test:tender": "node --test --test-concurrency=1 test-support/r33-tender.test.mjs test-support/r33-closeout.test.mjs",
+    "test:writing": "node --test --test-concurrency=1 test-support/r34-writing.test.mjs test-support/r34-continuity.test.mjs"
   },
   "devDependencies": {
     "@types/ali-oss": "6.23.5",

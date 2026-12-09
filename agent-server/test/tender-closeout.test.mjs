@@ -13,7 +13,7 @@ const n=(key='n',refs=['a'],extra={})=>({key,parent:null,title:'资格证明',ro
 test('RC01/02 frozen 0004-0010 and previous65-table model survive additive0011',()=>{
  const frozen=JSON.parse(fs.readFileSync(path.join(repositoryRoot,'docs/30-design/assets/r33-closeout-frozen-baseline-2026-12-09.json'),'utf8'));
  for(const f of frozen.files){const bytes=fs.readFileSync(path.join(repositoryRoot,f.path),'utf8').replaceAll('\r\n','\n');assert.equal(createHash('sha256').update(bytes).digest('hex'),f.sha256,f.path);}
- const old=readModel(path.join(repositoryRoot,'docs/30-design/assets/r33-physical-model-2026-12-09.json'));assert.deepEqual(readModel().tables.slice(0,65),old.tables);assert.equal(readModel().tables.length,68);
+ const old=readModel(path.join(repositoryRoot,'docs/30-design/assets/r33-physical-model-2026-12-09.json'));assert.deepEqual(readModel().tables.slice(0,65),old.tables);assert.equal(readModel().tables.length,77);
 });
 test('RC03 exact duplicate grouping retains independent revisions and all citations; near synonym stays separate',()=>{
  assert.equal(automaticCandidates([a,b],'basis').length,1);assert.equal(a.citations.length+b.citations.length,2);

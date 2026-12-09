@@ -2,7 +2,7 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R3.3 plan520 development accepted; runtimeCI48302611806 all9 passed; remaining3/7; external gates retained",
+  "status": "R34 developer checks passed333backend/45workflowBrowser/24design;7Atlas0parse;CI/backup pending;remaining3/7",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
@@ -50,8 +50,8 @@
     },
     {
       "path": "design/ai-workflow.html",
-      "bytes": 15985,
-      "sha256": "ca3a2263aefaf0b6d96db57275fc1d729089ee17038b6c6be232c0788e340dd6"
+      "bytes": 16760,
+      "sha256": "7d02a231ae490b8461e2483e8f4a809300b710456dcd1e1862d8af5c4980b89d"
     },
     {
       "path": "design/ai.html",
@@ -135,13 +135,13 @@
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 12953,
-      "sha256": "90265b4f09d0fb67071e240aeaafc60675825378277b953e6b576cb8e6156d28"
+      "bytes": 13728,
+      "sha256": "2357f1bc081344f9378c75a2971785c12dcea3d0fe19addba82c2b17de9b31bc"
     },
     {
       "path": "design/index.html",
-      "bytes": 14859,
-      "sha256": "7a9aa6951258cfea41c600d17e138d36b5633a7bfa49ccd7a13ac68737fb2150"
+      "bytes": 15634,
+      "sha256": "aa5d59368827a0211ff11e24640e030f72edbf6e97a7dce30bde69d79ac1fc0f"
     },
     {
       "path": "design/migration.html",
@@ -200,8 +200,8 @@
     },
     {
       "path": "design/task-recovery.html",
-      "bytes": 20379,
-      "sha256": "db3fe2c79fae7d48d45d18094811ca379e495b7b334ca431c086b79aac79d02c"
+      "bytes": 21154,
+      "sha256": "74b7b5ba3f896d6360eb34d3c108525b607136df5bb4b89c48c5c436ff138d33"
     },
     {
       "path": "design/tenancy.html",
@@ -475,18 +475,38 @@
     },
     {
       "path": "design/planning-r33.html",
-      "bytes": 20744,
-      "sha256": "3656845ca6eb666667e11894c8ce90e0628102439e95e4747e9dd2111428db56"
+      "bytes": 21519,
+      "sha256": "5e00014d1e73f0a62f85ab30705cacef9d5f3e9a59da8155d4bb860ac5dacab4"
     },
     {
       "path": "design/acceptance-r33.html",
-      "bytes": 14395,
-      "sha256": "0235b4c6e3d82542dc858106145a4701db5e5b3b7cfe04db9709a965e0b8909b"
+      "bytes": 15170,
+      "sha256": "a291e94aa5a22ab90d47c9b217fbf26685a5d4931ca78636dd9c6fca214b8755"
     },
     {
       "path": "design/r33-closeout-plan.html",
-      "bytes": 33430,
-      "sha256": "9e4f5350ee27ac5c1f810133ee8b4712984a0d45b3ff38f974b00f3b7612e2a6"
+      "bytes": 33469,
+      "sha256": "44d44022cbb42f10d8219aa1139aef56b00274664839ac668162e26de59ffc8a"
+    },
+    {
+      "path": "design/writing-r34.html",
+      "bytes": 17238,
+      "sha256": "e2c4860a710f13e5cc7bb37b01ae9386048755e756ed2f8f6369c55f370befa2"
+    },
+    {
+      "path": "design/review-r34.html",
+      "bytes": 11616,
+      "sha256": "c3eb49a036048ffef7979b92bd2d8ac207a87df62cf2173b2ecae7d6e8b6475d"
+    },
+    {
+      "path": "design/recovery-r34.html",
+      "bytes": 12402,
+      "sha256": "3cc15b8229ec8db2edf709f794708db877b2f32ea0fca27ee420e7630fbb4e3b"
+    },
+    {
+      "path": "design/acceptance-r34.html",
+      "bytes": 27842,
+      "sha256": "ed3f77bbd143e1f1116e1d4b9a6394e2e3581410a5fe475375c6b19cbff0d0b0"
     }
   ],
   "latestBatch": "R2.2",

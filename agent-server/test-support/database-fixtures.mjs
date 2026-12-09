@@ -53,6 +53,8 @@ export async function seedAll(client,model,s=A){
   if(full==='execution.manifest_entries'){row.entry_kind='source';row.source_version_id=ids.get('proposal.source_versions');}
   if(full==='execution.leases'){row.fence='1';row.owner_ref='fixture';}
   if(['proposal.tender_decisions','proposal.tender_decision_revisions'].includes(full)){row.choice=0;}
+  if(full==='proposal.writing_candidates'){row.unit_index=0;row.unit_count=1;}
+  if(full==='proposal.writing_evidence'){row.fact_id=null;row.source_unit_id=ids.get('proposal.source_units');}
   if(full==='execution.step_dependencies')row.depends_on_step_id=null; // Insert after a distinct dependency step is created.
   rows.set(full,row);
  }

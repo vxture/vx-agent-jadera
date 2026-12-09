@@ -35,3 +35,15 @@ Private checkpoint+bundle backup verified. No production/platform changes,
 Office restore,R3.4 writing,merge or release. External R32/AC05/AC19 retained.
 Remaining3overall/7sub: R3.2,R3.4,R3.5,R4.1,R4.2,R5.1,R5.2. Next R3.4
 detailed planning/approval; user system acceptance remains at launch.
+
+CURRENT2026-12-09 R3.4 APPROVED: owner explicitly approved plan530 A-H and
+W34-01..36 development acceptance INCLUDING bounded real validation. Max7Atlas,
+0parse,10240configuredOutput,65536totalContextB/16384perCall,0.25CNY. Reuse old
+small-file parsed checkpoint; separate durable cumulative R34 budget, never
+reset R33 budgets. Verify current formal price/enforcement before paid calls.
+Implement independent cloud writing/review/manual drafts/recovery/R35 handoff,
+minimal0012 if needed, preserve68tables/1047columns/0004-0011 and architectures.
+No production/platform/Office config, Qinling changes,R35 export,merge or
+publication. Agent completes development acceptance, docs/PR97/backup. No new
+worktree or subagents. Same explicit checkout. Remaining3overall/7sub until
+R34 truly closes. User system acceptance is at launch.

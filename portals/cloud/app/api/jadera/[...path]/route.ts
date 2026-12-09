@@ -19,6 +19,7 @@ async function handle(request:Request,context:Context){
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
   const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})};
   if(['GET','HEAD'].includes(request.method)){
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='writing'&&[5,6].includes(path.length)){const workflow=await host.writing(session.credentialRef),pid=path[1]!,vid=path[3]!;if(path.length===5)return json(await workflow.read(pid,vid));if(path[5]==='candidate')return json(await workflow.service.candidate(scope,pid,vid,u.searchParams.get('candidateId')??''));if(path[5]==='history')return json(await workflow.service.history(scope,pid,vid,u.searchParams.get('chapterId')??''));if(path[5]==='handoff')return json(await workflow.service.exportHandoff(scope,pid,vid));throw new CloudError('PROJECT_NOT_FOUND');}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='handoff'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.handoff(path[1]!,path[3]!));}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='history'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.service.history(scope,path[1]!,path[3]!,u.searchParams.get('kind')??'',u.searchParams.get('revision')??''));}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===5){const workflow=await host.tender(session.credentialRef);return json(await workflow.read(path[1]!,path[3]!));}
@@ -49,6 +50,19 @@ async function handle(request:Request,context:Context){
   let raw;try{raw=data(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),path[0]==='assets'?3*1024*1024:65536);}catch{throw new CloudError('CONTRACT_INVALID');}
   if(resource==='setup-draft'&&request.method==='PUT')return json(await service.saveDraft(scope,raw.value,String(raw.expectedRevision),String(raw.key??'creation')));
   if(request.method!=='POST')throw new CloudError('CONTRACT_INVALID');
+  if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='writing'&&path.length===6){
+   const workflow=await host.writing(session.credentialRef),pid=path[1]!,vid=path[3]!,action=path[5];let result;
+   if(action==='start'||action==='manual')result=await workflow.start(pid,vid,raw,action==='manual');
+   else if(action==='control')result=await workflow.control(pid,vid,raw);
+   else if(action==='adopt')result=await workflow.adopt(pid,vid,raw);
+   else if(action==='save')result=await workflow.service.save(scope,pid,vid,raw);
+   else if(action==='draft')result=await workflow.service.draft(scope,pid,vid,raw);
+   else if(action==='lock')result=await workflow.service.lock(scope,pid,vid,raw);
+   else if(action==='fact')result=await workflow.service.fact(scope,pid,vid,raw);
+   else if(action==='disposition')result=await workflow.service.disposition(scope,pid,vid,raw);
+   else throw new CloudError('CONTRACT_INVALID');
+   if(['start','control','adopt'].includes(action!))await host.wakeTender(session.credentialRef);return json(result);
+  }
   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===6){
    const workflow=await host.tender(session.credentialRef),pid=path[1]!,vid=path[3]!;
    let result;

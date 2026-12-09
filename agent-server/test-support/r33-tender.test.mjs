@@ -15,7 +15,7 @@ test('R33 real PG domain workflow and bounded model ledger',{timeout:180000},asy
  async function fixture(flags={}){const f=await env.fixture(),value=await f.setup();value.version.requirements.targetPages=4;const result=await f.start(value),services=syntheticServices(flags);
   const workflow=createTenderWorkflow({persistence:f.persistence,files:f.files,getScope:f.getScope,services,endpointCode:'fixture',providerVersion:'fixture-1',purpose:'acceptance',worker:settings,authorizeCost:async()=>{}});return {...f,...result,workflow,services};}
  const run=async(title,fn)=>t.test(title,async()=>{await fn();cases.push(title);await env.closeFixtures();});
- await run('J33-32 0010 physical catalog preserves inherited privileges and deferred scope FKs',async()=>{const x=await inspectDatabase(env.admin);assert.equal(x.tables,68);assert.equal(x.columns,1047);});
+ await run('J33-32 0010 physical catalog preserves inherited privileges and deferred scope FKs',async()=>{const x=await inspectDatabase(env.admin);assert.equal(x.tables,77);assert.equal(x.columns,1184);});
  await run('J33-03/06/15/16/20/21 actual chain adopts exact citations, locks main and covers confirmed requirements',async()=>{
   const f=await fixture();await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');
   for(let n=0;n<4;n++)assert.equal(await f.workflow.tick('r33'),true);

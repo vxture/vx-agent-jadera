@@ -16,6 +16,7 @@ import {createOfficeWorkspace} from '../../../agent-server/dist/documents/office
 import {createOfficeClient} from '../../../agent-server/dist/capabilities/office.js';
 import {createTokenExchange} from '../../../agent-server/dist/platform/identity.js';
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
+import {createWritingWorkflow,writingPolicy} from '../../../agent-server/dist/writing/workflow.js';
 import {createTenderWorkflow} from '../../../agent-server/dist/tender/workflow.js';
 import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
 import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
@@ -122,24 +123,27 @@ function createRuntime(){
  const wakeKey='jadera:cloud:office-wake';
  const wake=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('office-wake',key,{reference},9*3600);await redis.sadd(wakeKey,key);};
  const tenderWakeKey='jadera:cloud:tender-wake';
- const tender=async(reference:string)=>{
+ const workflowOptions=async(reference:string,writing=false)=>{
   const atlasOrigin=configured('JADERA_CLOUD_ATLAS_ORIGIN'),runosOrigin=configured('JADERA_CLOUD_RUNOS_ORIGIN');
   const atlas=createAtlas(createHttpPort(atlasOrigin,{loopbackTest:loopback(atlasOrigin)&&loopback(appOrigin())})),runos=createRunos(createHttpPort(runosOrigin,{loopbackTest:loopback(runosOrigin)&&loopback(appOrigin())}));
-  return createTenderWorkflow({persistence,files,getScope:async()=> (await api.resolveReference(reference)).scope,
-   services:{atlas,runos,token:async audience=>(await api.resolveReference(reference)).capabilityToken(audience)},
-   endpointCode:configured('JADERA_CLOUD_AI_ENDPOINT'),providerVersion:configured('JADERA_CLOUD_AI_POLICY_REVISION'),purpose:'business',
+  const protectedPolicy=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as {writingBudget?:unknown};const budget=writing?writingPolicy(protectedPolicy.writingBudget):undefined;
+  return {persistence,files,...(budget?{budget}:{}),getScope:async()=> (await api.resolveReference(reference)).scope,
+   services:{atlas,runos,token:async(audience:'atlas'|'runos')=>(await api.resolveReference(reference)).capabilityToken(audience)},
+   endpointCode:configured('JADERA_CLOUD_AI_ENDPOINT'),providerVersion:configured('JADERA_CLOUD_AI_POLICY_REVISION'),purpose:'business' as const,
    authorizeCost:async()=>{
     const p=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as {revision:string;validUntil:string;inputPerMillion:number;outputPerMillion:number;maxTotalCny:number};
-    const bound=(65536*p.inputPerMillion+8192*p.outputPerMillion)/1000000;
+    const bound=((budget?budget.input+budget.calls*1024:65536)*p.inputPerMillion+(budget?budget.output:8192)*p.outputPerMillion)/1000000;
     if(p.revision!==configured('JADERA_CLOUD_AI_POLICY_REVISION')||![p.inputPerMillion,p.outputPerMillion,p.maxTotalCny].every(n=>Number.isFinite(n)&&n>=0)||!Number.isFinite(bound)||bound>p.maxTotalCny||!Number.isFinite(Date.parse(p.validUntil))||Date.parse(p.validUntil)<=Date.now())throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
-   }});
+   }};
  };
+ const tender=async(reference:string)=>createTenderWorkflow(await workflowOptions(reference));
+ const writing=async(reference:string)=>createWritingWorkflow(await workflowOptions(reference,true));
  const wakeTender=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('tender-wake',key,{reference},9*3600);await redis.sadd(tenderWakeKey,key);};
- return {...api,tender,wakeTender,
+ return {...api,tender,writing,wakeTender,
  async tenderWork(owner:string,cursor='0',signal?:AbortSignal){
   const [next,keys]=await redis.sscan(tenderWakeKey,cursor,'COUNT',16);let processed=0;
   for(const key of keys){if(signal?.aborted)break;const saved=await vault.read<{reference:string}>('tender-wake',key);if(!saved){await redis.srem(tenderWakeKey,key);continue;}
-   try{const worker=await tender(saved.reference),worked=await worker.tick(owner,signal);processed++;if(!worked&&!await worker.pending()){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}}
+   try{const workers=[await tender(saved.reference),await writing(saved.reference)];let worked=false,pending=false;for(const worker of workers){worked=await worker.tick(owner,signal)||worked;pending=await worker.pending()||pending;}processed++;if(!worked&&!pending){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}}
    catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}else throw error;}
   }return {cursor:next,processed};
  },office:office?{...office,async create(...args:Parameters<typeof office.create>){

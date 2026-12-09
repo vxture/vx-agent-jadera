@@ -1,3 +1,35 @@
+CURRENT2026-12-09 R34 IMPLEMENTATION: plan530 A-H approved incl7Atlas/0parse.
+Two real units adopted;7calls/10240configuredOutput/31528contextB, formal worst
+price0.227328CNY; all7Atlas receipts success. Budget EXHAUSTED; no new paid calls.
+Read delivery190 and writing modules. Final full regression/CI/PR97/backup pending.
+77tables1184columns minimal0012;68/1047 and0004-0011 frozen. Same checkout,
+no subagents/new worktree/production/platform/Office changes. Remaining3/7.
+Private real checkpoint out/r34-evidence/live, never commit it. Complete paid
+responses restored offline. Local source and dist may differ during testing;
+never rebuild backend dist while cloud/process tests use it.
+
+CURRENT2026-12-09 R3.4 APPROVED: owner explicitly approved plan530 A-H and
+W34-01..36 development acceptance INCLUDING bounded real validation. Max7Atlas,
+0parse,10240configuredOutput,65536totalContextB/16384perCall,0.25CNY. Reuse old
+small-file parsed checkpoint; separate durable cumulative R34 budget, never
+reset R33 budgets. Verify current formal price/enforcement before paid calls.
+Implement independent cloud writing/review/manual drafts/recovery/R35 handoff,
+minimal0012 if needed, preserve68tables/1047columns/0004-0011 and architectures.
+No production/platform/Office config, Qinling changes,R35 export,merge or
+publication. Agent completes development acceptance, docs/PR97/backup. No new
+worktree or subagents. Same explicit checkout. Remaining3overall/7sub until
+R34 truly closes. User system acceptance is at launch.
+
+CURRENT2026-12-09 R3.4 PLANNING ONLY: user requests next-batch planning.
+Design180/plan530 define A-H/W34-01..36 for Xiaoyu chapter writing/review,
+manual draft protection, bounded repair/recovery and R35 handoff. No runtime,
+DDL, production/platform, model/parse, merge or publication action approved.
+Proposed future small test max7Atlas/0parse/10240output/65536contextB/0.25CNY
+is NOT authorized until the owner approves that plan. Previous paid budgets
+stay exhausted. R33 archiveCI48304541645 also passed all9checks at remote
+99aad2b/localf037874. Remaining3overall/7sub unchanged; R32/AC05/AC19 retained.
+Same explicit historical Jadera checkout; no new worktree or subagents.
+
 CURRENT2026-12-09 R3.3 CLOSEOUT DEVELOPMENT-ACCEPTED: plan520 A-H/RC01-24
 passed,294backend/28workflowBrowser/30design checks; exact runtimeCI48302611806
 all9checks/Sonar/audit/secrets passed. See design170/delivery180 section12.

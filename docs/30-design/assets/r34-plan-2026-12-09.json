@@ -1,0 +1,253 @@
+{
+  "schema": "jadera-r34-plan/1",
+  "date": "2026-12-09",
+  "status": "planned_not_approved",
+  "implementationApproved": false,
+  "workPackages": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "newPaidCalls": 0,
+  "newParseInvokes": 0,
+  "runtimeChanges": 0,
+  "productionChanges": 0,
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 7
+  },
+  "cases": [
+    {
+      "id": "W34-01",
+      "package": "A",
+      "requirement": "当前代码/CI/68表1047列、0004–0011及原两份架构指纹锁定；旧付费检查点可读",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-02",
+      "package": "A",
+      "requirement": "handoff hash/Scope/项目/版本/basis/baseline/outline/材料版本篡改或陈旧拒绝；GET无副作用",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-03",
+      "package": "A",
+      "requirement": "旧legacy规划通过显式质量修订承接，旧产物不重写；正文节点和容器分开，不重跑R3.3",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-04",
+      "package": "A",
+      "requirement": "最小0012空库/有数据升级/重放/catalog验证；所有新FK/RLS/列grant/不可变关系反例通过",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-05",
+      "package": "B",
+      "requirement": "只装本章必要条款/证据和固定修订摘要；别租户/工作区/产品/项目/版本猜ID均拒绝",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-06",
+      "package": "B",
+      "requirement": "招标事实、企业事实、技术建议、实质承诺区分；模板例文/模型自述不当企业证明",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-07",
+      "package": "B",
+      "requirement": "引文/跨度/hash/主体/日期/有效期不符、企业材料撤回或替换按依赖失效，不泄漏私有材料",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-08",
+      "package": "B",
+      "requirement": "缺写作事实的章节等待，独立章继续；release缺口保留；报价/资质/法律缺口不能降为普通占位",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-09",
+      "package": "C",
+      "requirement": "一个目标自动驱动至少2个写作单元的生成/审核/采纳，无需逐章人工启动",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-10",
+      "package": "C",
+      "requirement": "正文schema/blockId/层级/列表/表格/引用完整；空集、截断、坏JSON、HTML脚本及远端素材拒绝",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-11",
+      "package": "C",
+      "requirement": "真实流计数与最近合法数据可见；模型完成、候选已存、审核中、已采纳分别显示",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-12",
+      "package": "C",
+      "requirement": "只有授权且当前输入/审核/人工锁/CAS均通过才能自动采纳；丢响应/重复键只产生一次采纳",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-13",
+      "package": "C/F",
+      "requirement": "超32步目录分窗口≤32步，窗口切换不漏章、不重复采纳、不重置同Goal预算；有限并发不越界",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-14",
+      "package": "D",
+      "requirement": "人工编辑保存user修订；AI在途/迟到结果不能覆盖人工锁或新稿；同章并发一个CAS成功",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-15",
+      "package": "D",
+      "requirement": "Actor私有未存稿在刷新/跳页/断开/重开后可恢复；另一Actor不可读取或抢占；冲突保留输入",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-16",
+      "package": "D",
+      "requirement": "标题/顺序保留逻辑章身份；拆并按精确谱系形成迁移候选并重新审查，旧正文/引用仍可读",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-17",
+      "package": "D/E",
+      "requirement": "人工改动只失效相关审核/依赖；展示格式变更不重写正文；旧通过结果不能套到新revision",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-18",
+      "package": "E",
+      "requirement": "规则核对数字/单位/否定/必需表单、资料与实际响应；仅挂需求ID或高分自评不能关缺口",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-19",
+      "package": "E",
+      "requirement": "独立审核Step绑定精确候选/输入，问题定位到章/block/需求/证据，不能只给评分或泛化评价",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-20",
+      "package": "E",
+      "requirement": "同根因事实/材料/实质选择集中一次请求；条件不变的既有决定复用，条件变更不误用",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-21",
+      "package": "E",
+      "requirement": "授权内最多一次局部修复且必须复核；不重写无关/锁定块，不重生成已有完整候选",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-22",
+      "package": "E",
+      "requirement": "AI修复、用户风险接受和真正关闭分开留痕；缺事实/不满足资格/未授权承诺不能自动关闭",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-23",
+      "package": "E",
+      "requirement": "跨章称谓/数字/期限/依赖/重复承诺/覆盖按当前修订集合核对；窗口完成不是全稿通过",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-24",
+      "package": "F",
+      "requirement": "发送前/已发送/流中/候选已存/审核已存/采纳前后/人工等待/窗口切换真实故障恢复，完整已付费调用不重发",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-25",
+      "package": "F",
+      "requirement": "无正式查询的未知调用停办；本地费用/权限拒绝not_sent；取消、超时、撤权来源准确",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-26",
+      "package": "F",
+      "requirement": "票据失效同主体续权或等待，跨Actor/伪service不能接管；授权/预算/租约fence不能越过",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-27",
+      "package": "F",
+      "requirement": "有效长流不受90/240秒总限时误杀，空帧不续时钟；停止及迟到结果不得采纳",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-28",
+      "package": "F",
+      "requirement": "主区/小瑜/首页/任务投影同序号；关页后台继续，重连/乱序/旧Run不归零、不倒灌",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-29",
+      "package": "G",
+      "requirement": "48px单行头/独立可收起导航/全局小瑜状态，614/1046/1655明暗、键盘、滚动、长表、抽屉焦点及重要链接无下划线",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-30",
+      "package": "G",
+      "requirement": "用户可侧看原文、企业材料、AI候选差异和定位问题；外部依据只读；编辑/AI/资料互不遮挡关键动作",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-31",
+      "package": "G",
+      "requirement": "R3.5交接含精确正文集合/hash/证据/素材/审核/未决及阻塞阶段，读包无外呼，不冒称正式成果",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-32",
+      "package": "B/F",
+      "requirement": "原文/模板/工具提示注入不能改变allowlist/预算/Actor/Scope/URL，坏解析缓存和跨项目材料拒绝",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-33",
+      "package": "H",
+      "requirement": "前序294后端及R31/R32/R33浏览器完整回归保留；当前CI/Sonar/审计/密钥检查不跳过或扩大排除",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-34",
+      "package": "H",
+      "requirement": "已解析小文件的2个短单元完成真实生成→独立审核→授权采纳；证据/数字/无虚构事实及可读修订对照通过",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-35",
+      "package": "H",
+      "requirement": "新授权累计≤7Atlas、0解析、配置输出≤10240token、上下文总≤65536B/单次≤16384B、费用≤0.25元；旧额度不重置，未知不停表冒称免费",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "W34-36",
+      "package": "H",
+      "requirement": "设计分页面、实际矩阵/样本限制/源代码/模型/CI与独立备份一致；Office/AC05/AC19及R3.5出口有明确归属",
+      "status": "planned_not_executed"
+    }
+  ],
+  "proposedRealVerification": {
+    "requiresApproval": true,
+    "atlasCalls": 7,
+    "parseInvokes": 0,
+    "configuredOutputTokens": 10240,
+    "totalContextBytes": 65536,
+    "perCallContextBytes": 16384,
+    "maxCostCny": 0.25,
+    "shortWritingUnits": 2,
+    "formalPriceAndEnforcementPreflight": true
+  }
+}

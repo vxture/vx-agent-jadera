@@ -1,3 +1,5 @@
+Current2026-12-09 R3.4 APPROVED and implemented under plan530 A-H/W34-01..36. Two-unit bounded real verification passed7Atlas/0parse/10240output/31528contextB; full regression, CI and archive remain in closeout. Read [delivery190](../40-implementation/190-cloud-writing-review-r34.md). Remaining3overall/7sub; no production/platform/Office change.
+
 CURRENT2026-12-09 R3.3 CLOSEOUT DEVELOPMENT-ACCEPTED: plan520 A-H/RC01-24
 passed,294backend/28workflowBrowser/30design checks; exact runtimeCI48302611806
 all9checks/Sonar/audit/secrets passed. See design170/delivery180 section12.

@@ -127,6 +127,9 @@ jobs:
       - name: Reviewed R3.3 closeout increment
         run: python3 agent-server/scripts/generate-tender-closeout-ddl.py --check
 
+      - name: Reviewed R3.4 writing review increment
+        run: python3 agent-server/scripts/generate-writing-ddl.py --check
+
       - name: Reviewed durable execution increment matches final manifest
         run: python3 agent-server/scripts/generate-execution-ddl.py --check
 
@@ -342,6 +345,7 @@ jobs:
           pnpm test:documents
           pnpm test:office
           pnpm test:workflow
+          pnpm test:writing
 
       - name: Retain PostgreSQL acceptance evidence
         if: always()
@@ -356,6 +360,7 @@ jobs:
             out/r31-evidence
             out/r32-evidence
             out/r33-evidence/browser
+            out/r34-evidence/browser
             out/r33-evidence/domain-results.json
             out/r33-closeout/domain-results.json
           retention-days: 7

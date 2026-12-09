@@ -1,0 +1,41 @@
+{
+  "schema": "jadera-r34-sources/1",
+  "files": [
+    {
+      "path": "agent-server/src/writing/content.ts",
+      "sha256": "a1322437f4dae693220ffa2d362037aead46e27566c8273e55ac159d7c62bb90"
+    },
+    {
+      "path": "agent-server/src/writing/context.ts",
+      "sha256": "f2b526e777d44c54e4833b033bbc86fe3b5c12cebf08b4ef66275405702731a2"
+    },
+    {
+      "path": "agent-server/src/writing/prompts.ts",
+      "sha256": "24bb370b214de0c8ea1756673c2025af5588e1fd21025a6609d2614ecdffea57"
+    },
+    {
+      "path": "agent-server/src/writing/service.ts",
+      "sha256": "7b659b417d5d94b1ac0d2068d4adea0a9648c9d78cba523eac58b3e99472dbf9"
+    },
+    {
+      "path": "agent-server/src/writing/sql.ts",
+      "sha256": "fc3c628878acca0df9728c6e3497765a86b21b59530464dd3cddf05506385a06"
+    },
+    {
+      "path": "agent-server/src/writing/workflow.ts",
+      "sha256": "f1e2600312fc91f078a61f584657869a02329433d3d913b4737c866ea2d869b0"
+    },
+    {
+      "path": "portals/cloud/ui/writing.tsx",
+      "sha256": "8d61e3cf893f7593aa303ec0684c204be988964ae025ff8e141ac172e01abc6a"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0012_jadera_writing_review.sql",
+      "sha256": "4211681c24b1081ea76aee3965af01e57ac6201d06452658845370eee9ae5713"
+    },
+    {
+      "path": "docs/40-implementation/190-cloud-writing-review-r34.md",
+      "sha256": "883379574ec56cf9e2191c05e46240b1565dfdbf03710a5fbd38c53f8a85142c"
+    }
+  ]
+}

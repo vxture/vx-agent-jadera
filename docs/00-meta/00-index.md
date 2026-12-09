@@ -33,3 +33,5 @@ from. The governing standards are NOT copied here; they live in the platform rep
 
 A gap not covered by those standards is fixed in the platform repo first and
 mirrored here - never invented in a product repo, including this one.
+
+- [R3.4 cloud writing/review delivery190](../40-implementation/190-cloud-writing-review-r34.md) - plan530 approved implementation and bounded real sample evidence.
