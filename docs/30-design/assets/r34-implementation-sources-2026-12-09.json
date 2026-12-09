@@ -15,7 +15,7 @@
     },
     {
       "path": "agent-server/src/writing/service.ts",
-      "sha256": "7b659b417d5d94b1ac0d2068d4adea0a9648c9d78cba523eac58b3e99472dbf9"
+      "sha256": "44eea412022f44bb9991ca1bef95d41500f41c1d64fcbc195a48baf6a2f8152f"
     },
     {
       "path": "agent-server/src/writing/sql.ts",
@@ -35,7 +35,7 @@
     },
     {
       "path": "docs/40-implementation/190-cloud-writing-review-r34.md",
-      "sha256": "883379574ec56cf9e2191c05e46240b1565dfdbf03710a5fbd38c53f8a85142c"
+      "sha256": "1f9604095b359c583283365b253b6f52fafb8030c6a42bac24735516524e6df4"
     }
   ]
 }
