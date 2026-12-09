@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {derivedUnits,extraction,planning,textHash} from '../dist/tender/rules.js';
+import {derivedUnits,extraction,planning,textHash,reviewedRequirements,reconcilePlanningBudget} from '../dist/tender/rules.js';
 import {extractionGroups,mergeExtraction,decodePlanning} from '../dist/tender/batching.js';
 import {tenderCommand} from '../dist/tender/service.js';
 import {readAtlas} from '../dist/capabilities/atlas.js';
@@ -39,4 +39,14 @@ test('R33 compact planning aliases bind exact server identities and reject inven
 test('R33 domain commands require explicit immutable envelopes and reject model authority fields',()=>{
  const c={schemaVersion:1,requestId:'request-1',idempotencyKey:'key-1',expectedRevision:'1',payload:{text:'待审修订'}};assert.equal(tenderCommand(c).expectedRevision,'1');
  for(const bad of [{...c,tools:['execute_script']},{...c,schemaVersion:2},{...c,idempotencyKey:''},{...c,expectedRevision:-1}])assert.throws(()=>tenderCommand(bad));
+});
+test('R33 review corrections require current identities and exact evidence without changing scope or choices',()=>{
+ const repair={requirementId:'rev1',text:'提交详细方案',citations:item.citations},review={issueId:'issue1',disposition:'source_warning',reason:'原文可核',citations:item.citations},read=v=>reviewedRequirements(v,[{id:'issue1'}],[unit],[{id:'rev1'}],new Map());
+ assert.equal(read({repairs:[repair],reviews:[review]}).repairs[0].requirementId,'rev1');
+ for(const bad of [{repairs:[{...repair,scope:'excluded'}],reviews:[review]},{repairs:[{...repair,requirementId:'stale'}],reviews:[review]},{repairs:[repair,repair],reviews:[review]},{repairs:[{...repair,citations:[{unitId:unit.id,quote:'编造'}]}],reviews:[review]},{repairs:[],reviews:[{...review,choice:1}]},{repairs:[],reviews:[]}])assert.throws(()=>read(bad));
+});
+test('R33 page repair removes exact parent rollups and rejects arbitrary allocation changes',()=>{
+ const n=(key,parent,pages)=>({key,parent,pages,title:key,purpose:'原规划',requirements:['r1']}),raw={nodes:[n('p',null,4),n('a','p',1),n('b','p',3)]};
+ const fixed=reconcilePlanningBudget(raw,4);assert.equal(fixed.value.nodes[0].pages,0);assert.equal(fixed.value.nodes[2].pages,3);assert.equal(fixed.correction.originalTotal,8);planning(fixed.value,[{id:'r1'}],4);assert.equal(raw.nodes[0].pages,4);
+ assert.throws(()=>reconcilePlanningBudget({nodes:[n('p',null,5),n('a','p',1),n('b','p',3)]},4));assert.throws(()=>reconcilePlanningBudget(raw,3));
 });

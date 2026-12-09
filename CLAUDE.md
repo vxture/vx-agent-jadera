@@ -47,8 +47,9 @@ remain unclosed gates. Read delivery170 for current evidence and limits.
 Its Office create/read/renew/callback contract is verified against platform source;
 production enrollment and conversion remain explicit external gates.
 R3.3 design160/plan510 A-H implementation is owner-approved and locally verified.
-Read delivery180: real quality/confirmation/planning remain incomplete; approved
-4Atlas/1parse budget is exhausted. No further paid calls without new bounded
+Read delivery180: the approved2Atlas/0parse supplement passed the real bounded
+confirmation/planning chain. Broader partial acceptance cases remain. Both
+authorized paid budgets are exhausted; no more paid calls without new bounded
 authorization. Platform Office correction stays separate; see the current memory
 entry and program400. Remaining3 overall/8 sub-batches is unchanged.
 Do not infer a production version from old release notes or mix a historical

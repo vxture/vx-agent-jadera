@@ -127,7 +127,7 @@
     {
       "id": "J33-21",
       "status": "partial",
-      "evidence": "Integer bounds and exact sum enforced; actual returned plans synthetically verified. Minimum feasible chapter pages and semantic impossibility detection remain limited.",
+      "evidence": "Integer bounds and exact sum enforced; actual returned plans synthetically verified. Minimum feasible chapter pages and semantic impossibility detection remain limited. Exact parent/leaf double counting now deterministically repaired with provenance; allocation sum12 validated against actual model output.",
       "plannedRequirement": "整数页数/分节目标有界，章节预算合计等于版本目标；不可行目标需决策，不舍弃义务凑数"
     },
     {
@@ -145,7 +145,7 @@
     {
       "id": "J33-24",
       "status": "partial",
-      "evidence": "Actual killed tender worker after durable extraction resumes without resend; inherited execution/Office crash cuts pass. Not every cut repeated with real tender service.",
+      "evidence": "Actual killed tender worker after durable extraction resumes without resend; inherited execution/Office crash cuts pass. Not every cut repeated with real tender service. Complete paid review and planning artifact restoration in owned fixture succeeded with exact hashes and zero new inference.",
       "plannedRequirement": "Worker死于发送前/已发送/结果持久化/核验/采纳切点，新进程按原账本恢复；已持久调用不重发"
     },
     {
@@ -204,20 +204,20 @@
     },
     {
       "id": "J33-34",
-      "status": "real_partial",
-      "evidence": "Actual DOCX1parse/4Atlas;33requirements43quotes and scoring choice retained. No valid real confirmation baseline or plan; quality findings Q33-01..05 remain.",
+      "status": "real_pass",
+      "evidence": "Owner-approved2Atlas/0parse supplement passed:33requirements/48current exact citations, valid baseline/sethash,12nodes/33covered/12pages. Targeted missing details repaired; deferred dates, source warnings and broader semantic limitations remain documented.",
       "plannedRequirement": "用户小DOCX真实读取/模型链，正文40/30/30与细则20/50/30冲突和本测试选择留痕；引用/需求/规划人工对照走查"
     },
     {
       "id": "J33-35",
       "status": "real_pass",
-      "evidence": "4Atlas/1parse/8192configured/64871B; authoritative4receipts17903input7401output,0.09476312CNY upstream. No extra invocation.",
+      "evidence": "Original4Atlas/1parse cap retained. Approved delta2Atlas/0parse,4096configured/30874B,7244input1946output;2officialstopreceipts,0.015028CNY upstream. No third supplementary invocation.",
       "plannedRequirement": "总模型≤4、单次maxTokens≤2048、总配置输出≤8192、规范化外发上下文≤64KiB、解析invoke≤1；真实用量/费用/未知不伪造，超额停办"
     },
     {
       "id": "J33-36",
       "status": "partial",
-      "evidence": "Synthetic planning package/history and durable designs delivered; real planning package missing; current CI/backup recorded at handoff. R32/AC05/AC19 retained.",
+      "evidence": "Real bounded planning package now contains exact baseline,33current requirements/48refs,12nodes/coverage/page allocations; user choice and deferred/warnings retained. Generic split/merge and broader quality gates are still partial; current CI/backup tracked at PR97.",
       "plannedRequirement": "R34规划包精确版本/覆盖/预算/缺口及历史可读；实施记录/四页/源码模型CI指纹/独立备份和R32/AC05/AC19保持一致"
     }
   ],
@@ -226,5 +226,6 @@
   "remaining": {
     "overallBatches": 3,
     "subBatches": 8
-  }
+  },
+  "supplementEvidence": "r33-supplement-acceptance-2026-12-09.json"
 }

@@ -2,7 +2,7 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R3.3 local implementation verified; real quality/confirmation/planning incomplete; R3.2 real Office pending; remaining3/8",
+  "status": "R3.3 bounded real supplement passed, broader partial cases remain; R3.2 real Office pending; remaining3/8",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
@@ -135,13 +135,13 @@
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 12513,
-      "sha256": "2ee67ecf4f39828229ed46cf7de9d4823accbfdcfef41ce07b5d4feb546e4197"
+      "bytes": 12616,
+      "sha256": "d6cb7656d1ad766bb7c3b8f9df8525fede714fd971c146300abce564596cdea0"
     },
     {
       "path": "design/index.html",
-      "bytes": 14463,
-      "sha256": "307224e2007bd34561939876b49ae0a5b29252b2ed6a7293740d00e8936fe848"
+      "bytes": 14522,
+      "sha256": "4813a72ab5130ae4f064ab802cf78af0c50a4fcc4b5bd1cfe3a471dde91629e6"
     },
     {
       "path": "design/migration.html",
@@ -450,8 +450,8 @@
     },
     {
       "path": "design/acceptance-r32.html",
-      "bytes": 43249,
-      "sha256": "79a6af47e7f2e5ee2afcc0716fbfa33eeb5622d02021e4c5df8195b9a9257402"
+      "bytes": 43308,
+      "sha256": "99ff4d5f62b1b1c834292666bde03bd01abf7dbea8b5046b886864ec614d6d2e"
     },
     {
       "path": "r32-plan-sources-2026-12-08.json",
@@ -465,23 +465,23 @@
     },
     {
       "path": "design/analysis-r33.html",
-      "bytes": 16690,
-      "sha256": "3c1f55b782b7bdc7b7e3bc27a75324a520158897dc5530a4a9dfc329bfea0ced"
+      "bytes": 15734,
+      "sha256": "c392df97a0bddd4336da2eb2c5444bdd6375736a53088c040321235fe0b07df1"
     },
     {
       "path": "design/requirements-r33.html",
-      "bytes": 17154,
-      "sha256": "7e3eb6e2f7504e36a7e8a0023d462dabd7845ae3d4bb0d568ba6969d778c24cd"
+      "bytes": 16190,
+      "sha256": "6f4ef6d22d37fd8351f2a9ae0d8dc827ce3a19025cea9eb60625b44b0a1dd9e2"
     },
     {
       "path": "design/planning-r33.html",
-      "bytes": 16279,
-      "sha256": "03e4f9fc5b150e11a53fe8732779e0fec53ef0015d537a9d692803675c834794"
+      "bytes": 15309,
+      "sha256": "9600ed37a7be0c64f3012999eb6369008ba69a725323ef8548483afa2536854c"
     },
     {
       "path": "design/acceptance-r33.html",
-      "bytes": 19142,
-      "sha256": "f61bb5cae5fe84281076bac5fb32cc29629b8b0ea0aa1cd1249034c4e1d6d774"
+      "bytes": 12187,
+      "sha256": "538939a3a41499cffd3c581f13b34af0c5f59a281355d8c12728df3de0c0358c"
     }
   ],
   "latestBatch": "R2.2",

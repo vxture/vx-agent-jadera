@@ -1,0 +1,83 @@
+{
+  "schema": "jadera-r33-supplement-acceptance/1",
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "status": "bounded_workflow_passed",
+  "r33Complete": false,
+  "scope": "Existing real Atlas service identity; isolated owned business PostgreSQL/OSS SDK fixture. Not production or normal-user Office acceptance.",
+  "sourceSha256": "846bc6e4aaae8c8039c4b3bdc33f75a4eac30898950858bde5db57e037407dcf",
+  "approvedDelta": {
+    "atlasCalls": 2,
+    "maxTokensPerCall": 2048,
+    "configuredOutput": 4096,
+    "normalizedContextBytes": 32768,
+    "runosParseInvokes": 0,
+    "upstreamCnyBound": 0.098304
+  },
+  "actualDelta": {
+    "atlasCalls": 2,
+    "configuredOutput": 4096,
+    "normalizedContextBytes": 30874,
+    "runosParseInvokes": 0,
+    "inputTokens": 7244,
+    "outputTokens": 1946,
+    "upstreamCny": 0.015028,
+    "atlasBilledRaw": 9190,
+    "billingRawUnit": "Not inferred as CNY"
+  },
+  "receipts": [
+    {
+      "requestId": "b534456b-9af7-4cac-877d-4b1fb51144c9",
+      "status": "success",
+      "finishReason": "stop",
+      "inputTokens": 5370,
+      "outputTokens": 1012,
+      "latencyMs": 3467,
+      "upstreamCny": 0.009418
+    },
+    {
+      "requestId": "8b4b9624-c939-4715-89c8-ea33d40cd444",
+      "status": "success",
+      "finishReason": "stop",
+      "inputTokens": 1874,
+      "outputTokens": 934,
+      "latencyMs": 4242,
+      "upstreamCny": 0.00561
+    }
+  ],
+  "result": {
+    "requirements": 33,
+    "sourceUnits": 95,
+    "currentCitations": 48,
+    "citationsIncludingHistory": 55,
+    "quoteSpanHashChecksPassed": true,
+    "baselineCreated": true,
+    "baselineSetHash": "f3a1979bf52303a48ef4f550b621d940866812eebdb5eb9e1cf530578e6ac2a9",
+    "outlineNodes": 12,
+    "requirementsCovered": 33,
+    "allocatedPages": 12,
+    "rawModelPageSum": 16,
+    "budgetCorrection": "Exact parent roll-up4 already equals4 child pages; parent allocation becomes0, child pages unchanged",
+    "deferredInformation": 1,
+    "sourceWarnings": 2,
+    "priorTestSelections": 2
+  },
+  "criticalCorrections": [
+    "Appended immutable revisions for qualification attachments and submission details",
+    "Retained exact original pricing paragraph/formula/bands with original wording",
+    "Applied existing owner detailed-scoring test choice to duplicate missing-scoring prompt; no new commercial choice",
+    "Persisted objective review corrections before human pause; no audit resend after decision",
+    "Reused complete paid provider artifacts after exact request/result hash checks; page repair used no inference"
+  ],
+  "limitations": [
+    "Full semantic completeness/equivalence is not established by33 identities or exact quote checks",
+    "Dates and bidder factual documents remain unfilled; warnings carry into R3.4/R3.5",
+    "This verifies isolated business acceptance and paid-result reuse, not a production migration or real Office engine",
+    "A local output-repair attempt was denied by the supplemental cap before Atlas dispatch; the checked request id has no Atlas record, so2 actual calls remain authoritative"
+  ],
+  "productionChanges": 0,
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  }
+}

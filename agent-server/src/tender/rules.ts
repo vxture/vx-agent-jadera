@@ -223,13 +223,49 @@ export function basisFingerprint(binding: Data, version: Data) {
 export function planningFingerprint(config: Data) {
     return digest({ requirements: config.requirements, bidder: config.bidder, authorizedRepresentative: config.authorizedRepresentative });
 }
+/** Remove only a provably duplicated parent roll-up; leaf budgets never change. */
+export function reconcilePlanningBudget(raw: Data, targetPages: number) {
+    const value = fields(raw, ['nodes']), nodes = list(value.nodes, 100).map(v => fields(v, ['key', 'parent', 'title', 'pages', 'requirements', 'purpose']));
+    if (nodes.some(n => typeof n.key !== 'string' || !Number.isSafeInteger(n.pages) || Number(n.pages) < 0)) {
+        return fail();
+    }
+    const originalTotal = nodes.reduce((sum, n) => sum + Number(n.pages), 0);
+    if (originalTotal === targetPages) {
+        return { value, correction: null };
+    }
+    const branches = nodes.filter(n => nodes.some(child => child.parent === n.key)), leaves = nodes.filter(n => !branches.includes(n));
+    if (!branches.length || new Set(nodes.map(n => n.key)).size !== nodes.length || leaves.reduce((sum, n) => sum + Number(n.pages), 0) !== targetPages) {
+        return fail();
+    }
+    function descendants(n: Data, seen: Set<unknown>): number {
+        if (seen.has(n.key)) {
+            return fail();
+        }
+        const next = new Set(seen);
+        next.add(n.key);
+        const children = nodes.filter(child => child.parent === n.key);
+        return children.length ? children.reduce((sum, child) => sum + descendants(child, next), 0) : Number(n.pages);
+    }
+    if (branches.some(n => Number(n.pages) !== 0 && Number(n.pages) !== descendants(n, new Set()))) {
+        return fail();
+    }
+    return { value: data({ nodes: nodes.map(n => branches.includes(n) ? { ...n, pages: 0 } : n) }), correction: data({ kind: 'duplicate_parent_rollup', originalTotal, targetPages, parents: branches.filter(n => Number(n.pages) > 0).map(n => ({ key: n.key, originalPages: n.pages, allocatedPages: 0 })) }) };
+}
 export function reviewedPlanning(raw: unknown, issues: readonly {
     id: string;
 }[], units: readonly Unit[], requirements: readonly {
     id: string;
 }[], pages: number, aliases: ReadonlyMap<string, string>) {
-    const value = fields(raw, ['reviews', 'nodes']), seen = new Set<string>();
-    const reviews = list(value.reviews, 30).map(v => {
+    const value = fields(raw, ['reviews', 'nodes']);
+    const reviews = reviewDecisions(value.reviews, issues, units, aliases);
+    const nodes = planning({ nodes: value.nodes }, requirements, pages);
+    return { reviews, nodes };
+}
+function reviewDecisions(raw: unknown, issues: readonly {
+    id: string;
+}[], units: readonly Unit[], aliases: ReadonlyMap<string, string>) {
+    const seen = new Set<string>();
+    const reviews = list(raw, 30).map(v => {
         const r = fields(v, ['issueId', 'disposition', 'reason', 'citations']), issueId = text(r.issueId, 64);
         if (seen.has(issueId) || !issues.some(i => i.id === issueId) || !['source_warning', 'deferred', 'needs_input'].includes(String(r.disposition))) {
             return fail();
@@ -247,6 +283,29 @@ export function reviewedPlanning(raw: unknown, issues: readonly {
     if (issues.some(i => !seen.has(i.id))) {
         return fail();
     }
-    const nodes = planning({ nodes: value.nodes }, requirements, pages);
-    return { reviews, nodes };
+    return reviews;
+}
+/** Corrections append revisions; they cannot alter scope, category or business choices. */
+export function reviewedRequirements(raw: unknown, issues: readonly {
+    id: string;
+}[], units: readonly Unit[], requirements: readonly {
+    id: string;
+}[], aliases: ReadonlyMap<string, string>) {
+    const value = fields(raw, ['repairs', 'reviews']), seen = new Set<string>();
+    const repairs = list(value.repairs, 8).map(v => {
+        const r = fields(v, ['requirementId', 'text', 'citations']), requirementId = text(r.requirementId, 64);
+        if (seen.has(requirementId) || !requirements.some(x => x.id === requirementId)) {
+            return fail();
+        }
+        seen.add(requirementId);
+        const citations = list(r.citations, 8).map(v => {
+            const c = fields(v, ['unitId', 'quote']);
+            return cite({ unitId: aliases.get(String(c.unitId)) ?? c.unitId, quote: c.quote }, units);
+        });
+        if (!citations.length) {
+            return fail();
+        }
+        return { requirementId, text: text(r.text, 1200), citations };
+    });
+    return { repairs, reviews: reviewDecisions(value.reviews, issues, units, aliases) };
 }

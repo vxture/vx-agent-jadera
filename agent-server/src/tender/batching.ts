@@ -76,3 +76,21 @@ export function decodePlanning(raw: Data, requirements: ReadonlyMap<string, stri
     });
     return data({ ...raw, nodes, reviews });
 }
+export function decodeRequirementReview(raw: Data, requirements: ReadonlyMap<string, string>, issues: ReadonlyMap<string, string>): Data {
+    if (!Array.isArray(raw.repairs) || !Array.isArray(raw.reviews)) {
+        throw new CloudError('CAPABILITY_PROTOCOL');
+    }
+    return data({ ...raw, repairs: raw.repairs.map(v => {
+            const r = data(v);
+            if (typeof r.requirementId !== 'string') {
+                throw new CloudError('CAPABILITY_PROTOCOL');
+            }
+            return { ...r, requirementId: requirements.get(r.requirementId) ?? r.requirementId };
+        }), reviews: raw.reviews.map(v => {
+            const r = data(v);
+            if (typeof r.issueId !== 'string') {
+                throw new CloudError('CAPABILITY_PROTOCOL');
+            }
+            return { ...r, issueId: issues.get(r.issueId) ?? r.issueId };
+        }) });
+}

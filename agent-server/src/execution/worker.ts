@@ -22,7 +22,7 @@ export interface ExecutionHooks {
   refreshScope?(previous:Scope):Promise<Scope>;
   validateInput?(transaction:Tx,input:import("./contracts.js").Data):Promise<void>;
   /** Trusted domain adoption shares the fenced checkpoint transaction. */
-  applyResult?(transaction:Tx,value:import('./contracts.js').Data,spec:import('./contracts.js').StepSpec,runId:string):Promise<void>;
+  applyResult?(transaction:Tx,value:import('./contracts.js').Data,spec:import('./contracts.js').StepSpec,runId:string):Promise<void|{kind:'needs_input';choices:readonly string[]}>;
   /** Trusted host reasserts the same bounded delegation from fresh identity.
    * Never supplied by an execution command or a model. */
   renewAuthorization?(transaction:Tx,runId:string):Promise<void>;
@@ -257,7 +257,13 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
           await derive(t,r);await record(t,r,"control_settled");return;
         }
         const cp=(await rows(t,"exCheckpoints",[r.id])).find(x=>x.step_id===s.id);
-        if(!cp&&appliedValue)await hooks.applyResult?.(t,appliedValue,s.artifact_contract,r.id);
+        const adoption=!cp&&appliedValue?await hooks.applyResult?.(t,appliedValue,s.artifact_contract,r.id):undefined;
+        if(adoption?.kind==='needs_input'){
+          const plan=await first(t,'exPlan',[r.current_plan_revision_id]);
+          await insert(t,'human',r.project_id,{run_id:r.id,step_id:s.id,allowed_choices:[...adoption.choices],root_cause:'domain_decision',input_fingerprint:s.input_fingerprint,affected_set_manifest_id:plan!.input_manifest_id,status:'open'});
+          await phase(t,a,'verified','failed',a.result_artifact_id,'INPUT_REQUIRED','known_failed');
+          await stepState(t,s,'needs_input');await rows(t,'exDispatch',[s.id,'completed',null]);await rows(t,'exRelease',[s.id,owner,c.fence]);await derive(t,r);await record(t,r,'domain_input_required');return;
+        }
         if(!cp)await insert(t,"checkpoint",r.project_id,{run_id:r.id,step_id:s.id,artifact_id:a.result_artifact_id,input_fingerprint:s.input_fingerprint,
           verified_revision:a.rev,applied_revision:r.rev,fence:c.fence});
         await phase(t,a,"applied","succeeded");await stepState(t,s,"succeeded");await rows(t,"exDispatch",[s.id,"completed",null]);
