@@ -15,7 +15,7 @@ const steps=['招标解读','需求确认','编制规划'],paths=['analysis','re
 const names:Record<string,string>={tender_read:'读取采用原文',tender_extract:'提取与核验要求',tender_confirm:'确认需求基线',tender_plan:'生成编制规划'};
 const states:Record<string,string>={queued:'等待执行',running:'正在处理',verifying:'正在核验',succeeded:'已完成',failed:'执行失败',needs_input:'需要你参与',unknown_outcome:'调用结果待核对',paused:'已暂停',cancelled:'已取消',stale:'依据已变化',authorization_required:'需要重新授权',waiting_capability:'等待能力补齐',reconciling:'正在核对已发调用',waiting_retry:'等待重试'};
 class TenderApiError extends Error{constructor(message:string,readonly status:number){super(message);}}
-async function api<T>(path:string,body?:unknown):Promise<T>{let r:Response;try{r=await fetch('/api/jadera/'+path,{method:body===undefined?'GET':'POST',cache:'no-store',headers:body===undefined?{}:{'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});}catch{throw Error('网络暂未连接，已保留填写内容，请稍后重试');}const v=await r.json();if(!r.ok)throw new TenderApiError(v.error?.message??'暂时无法读取当前进展',r.status);return v;}
+async function api<T>(path:string,body?:unknown):Promise<T>{let r:Response;try{r=await fetch('/api/jadera/'+path,{method:body===undefined?'GET':'POST',signal:AbortSignal.timeout(15000),cache:'no-store',headers:body===undefined?{}:{'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});}catch{throw Error('网络暂未连接，已保留填写内容，请稍后重试');}const v=await r.json();if(!r.ok)throw new TenderApiError(v.error?.message??'暂时无法读取当前进展',r.status);return v;}
 export function TenderProgress({view,detailed=false}:{view:TenderView|null;detailed?:boolean}){
  const execution=view?.execution,current=execution?.steps.find(s=>['running','verifying','reconciling'].includes(s.state)),a=current?.attempt;
  const stopped=execution?.steps.find(s=>s.attempt?.errorCode),code=stopped?.attempt?.errorCode,error=code&&Object.hasOwn(ERROR_DEFINITIONS,code)?ERROR_DEFINITIONS[code as keyof typeof ERROR_DEFINITIONS].message:null;
@@ -38,10 +38,11 @@ export function TenderWorkspace({projectId,versionId,stage,canWrite,onSnapshot,o
  }
  const read=useCallback(async()=>{const g=generation.current;try{const next=await api<TenderView>(root);if(g!==generation.current)return;const previous=viewRef.current;
   if(previous?.execution&&next.execution?.runId===previous.execution.runId&&BigInt(next.execution.sourceSequence)<BigInt(previous.execution.sourceSequence))return;
+  if(previous?.workflow&&next.workflow?.analysis_id===previous.workflow.analysis_id&&BigInt(next.workflow.rev)<BigInt(previous.workflow.rev))return;
   viewRef.current=next;setView(next);onSnapshot(next);setStale(false);setError(current=>current.startsWith('进度暂未同步：')?'':current);
  }catch(e){if(g!==generation.current)return;setStale(true);setError('进度暂未同步：'+(e as Error).message);}},[root,onSnapshot]);
  useEffect(()=>{generation.current++;viewRef.current=null;setView(null);onSnapshot(null);void read();const timer=setInterval(()=>void read(),2500);return()=>{generation.current++;clearInterval(timer);};},[read,onSnapshot]);
- async function mutate(work:()=>Promise<unknown>){if(mutating.current)return false;mutating.current=true;setBusy(true);setError('');try{await work();await read();return true;}catch(e){setError((e as Error).message);await read();return false;}finally{mutating.current=false;setBusy(false);}}
+ async function mutate(work:()=>Promise<unknown>){if(mutating.current)return false;mutating.current=true;setBusy(true);setError('');try{await work();void read();return true;}catch(e){setError((e as Error).message);void read();return false;}finally{mutating.current=false;setBusy(false);}}
  async function control(operation:string){const e=viewRef.current?.execution;if(!e)return;let payload:Record<string,unknown>={runId:e.runId};if(operation==='confirm'){const q=e.requests[0];if(!q)return;operation='decide';payload={...payload,requestId:q.id,fingerprint:q.fingerprint,choice:'confirm'};}
   if(operation==='retrySelected')payload={...payload,stepIds:e.steps.filter(s=>s.state==='failed').map(s=>s.stepId)};
   await api(root+'/control',{schemaVersion:2,requestId:crypto.randomUUID(),idempotencyKey:crypto.randomUUID(),expectedRevision:e.revision,operation,payload});}
