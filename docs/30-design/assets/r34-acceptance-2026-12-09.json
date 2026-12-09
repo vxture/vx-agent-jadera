@@ -37,7 +37,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -92,7 +92,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -113,7 +113,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -134,7 +134,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -155,7 +155,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -176,7 +176,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -197,7 +197,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -231,7 +231,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -252,7 +252,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -273,7 +273,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -294,7 +294,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -315,7 +315,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -336,7 +336,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -357,7 +357,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -378,7 +378,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -399,7 +399,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -420,7 +420,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -441,7 +441,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -462,7 +462,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -483,7 +483,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -504,7 +504,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -537,7 +537,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -570,7 +570,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -642,7 +642,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -653,7 +653,7 @@
           "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
         }
       ],
-      "actual": "精确章修订/hash/证据/材料/审核/缺口；GET不外呼，partial不冒充完整成果。"
+      "actual": "Exact chapter revisions and whole-manuscript evidence exported read-only; every namespaced block reference resolves, last selected subset cannot omit other chapters; same paid call count."
     },
     {
       "id": "W34-32",
@@ -663,7 +663,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -696,7 +696,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -743,7 +743,7 @@
       "evidence": [
         {
           "path": "agent-server/test-support/r34-writing.test.mjs",
-          "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
         },
         {
           "path": "agent-server/test-support/r34-continuity.test.mjs",
@@ -755,7 +755,7 @@
         },
         {
           "path": "docs/40-implementation/190-cloud-writing-review-r34.md",
-          "sha256": "dcdb76541d9cdf020501efcf42ad0c28bfd3b88475db5478d0ae730802177827"
+          "sha256": "13ad3eefaebd70d2d55dc248685b6c74e5f6b839a8f3d118e7da124c68d85d6a"
         },
         {
           "path": "docs/30-design/assets/r34-code-ci-2026-12-09.json",
@@ -763,7 +763,7 @@
         },
         {
           "path": "docs/30-design/assets/r34-implementation-sources-2026-12-09.json",
-          "sha256": "6c453b05886f197f0aba034e06d79efe4e57761ced3c8466078f07e5e2d009d2"
+          "sha256": "ebab8095a33721e7cc557fbb38b1d5d0e96b06265d6198f855bfbd70512281fa"
         }
       ],
       "actual": "Four design pages, delivery190, source/model fingerprints, exact code CI and verified independent bundle/private checkpoint preserved."
@@ -827,6 +827,7 @@
   "ci": {
     "runId": "48343396782",
     "remoteHead": "efa61dc56103d47cfa120454a142afac14bf8f7b",
-    "allChecks": "passed"
+    "allChecks": "passed",
+    "followup": "Final evidence-ID/subset handoff correction: focused PG and type checks passed; final exact HEAD must pass current PR97 checks, recorded in independent final submission manifest."
   }
 }

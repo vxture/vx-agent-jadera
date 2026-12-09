@@ -4,10 +4,12 @@ import {writingFixture} from './r34-fixtures.mjs';
 import {fork} from 'node:child_process';import {once} from 'node:events';import {randomUUID} from 'node:crypto';
 import {CloudError} from '../dist/errors.js';import {scope} from './database-fixtures.mjs';import {actions} from './r31-fixtures.mjs';
 test('R34 two-unit isolated PostgreSQL writing chain', {timeout:90000},async t=>{
- const env=await r31Environment();t.after(()=>env.close());const f=await writingFixture(env);await f.prepare();const v=await f.finish();
+ const env=await r31Environment();t.after(()=>env.close());const f=await writingFixture(env,{flags:{evidence:true}});await f.prepare();const v=await f.finish();
  assert.equal(v.execution.state,'succeeded',JSON.stringify(v.execution));assert.equal(v.chapters.length,2);assert(v.chapters.every(c=>c.status==='adopted'));assert.equal(f.services.calls.length,5);
  const handoff=await f.workflow.service.exportHandoff(f.scope,f.projectId,f.versionId);assert.equal(handoff.ready,true);assert.equal(handoff.chapters.length,2);
+ for(const c of handoff.chapters){const proof=handoff.evidence.filter(u=>u.chapterId===c.id).flatMap(u=>u.evidence);assert(proof.length);for(const b of c.content.blocks){assert(b.evidence.length);for(const ref of b.evidence)assert(proof.some(e=>e.id===ref),'manuscript evidence must resolve directly: '+ref);}}
  const before=v.workflow.window_no;await f.prepare();assert.equal((await f.read()).workflow.window_no,before);assert.equal(await f.workflow.tick('replay'),false);assert.equal(f.services.calls.length,5);
+ await f.prepare(true,false,['part-0']);assert.equal((await f.read()).units.length,1);const subset=await f.workflow.service.exportHandoff(f.scope,f.projectId,f.versionId);assert.equal(new Set(subset.evidence.map(u=>u.chapterId)).size,2,'whole manuscript retains evidence beyond the last selected chapter');assert.equal(f.services.calls.length,5);
 });
 test('R34 dependency, authorization, scope and paid-result recovery boundaries',{timeout:240000},async t=>{
  const env=await r31Environment();t.after(()=>env.close());

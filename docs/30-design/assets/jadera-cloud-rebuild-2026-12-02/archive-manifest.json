@@ -490,23 +490,23 @@
     },
     {
       "path": "design/writing-r34.html",
-      "bytes": 17651,
-      "sha256": "47602f8a910ff10a745e2127a5af53c020a1ad691fffe8b4cb7dff30c5c963dc"
+      "bytes": 17920,
+      "sha256": "ca6ea834e2c2c563484c6a649428d8be2910c956c48477d28b16f3ba85951f7f"
     },
     {
       "path": "design/review-r34.html",
-      "bytes": 12029,
-      "sha256": "d8e647886c1405e3a33a3c6b37ed704f5e5a7865af28ca14a1a92700c48d9a26"
+      "bytes": 12298,
+      "sha256": "5b1ce685821127cc08b80bec5276190c798dc25025d3fb7fa26192e7f8aaf9bd"
     },
     {
       "path": "design/recovery-r34.html",
-      "bytes": 12815,
-      "sha256": "fce98b242d590e4a554f982a0838c8268ab73555a58357f6b7fc87625abaa2c5"
+      "bytes": 13084,
+      "sha256": "498a6d6f9538ffbfc9b81f9cadc81b37e4b3c2d672719afc8c68589e098b111c"
     },
     {
       "path": "design/acceptance-r34.html",
-      "bytes": 32657,
-      "sha256": "047d4e7a1234aa8fe2bf141152a143507b410bad3c239257296cf590b360f7f5"
+      "bytes": 33286,
+      "sha256": "f878e48d962ce868e17155399fe90fdd4fcc91923f90f42487263a6ac82bcd8b"
     }
   ],
   "latestBatch": "R2.2",

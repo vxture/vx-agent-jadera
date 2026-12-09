@@ -10,7 +10,8 @@
   "codeCi": {
     "runId": "48343396782",
     "remoteHead": "efa61dc56103d47cfa120454a142afac14bf8f7b",
-    "allChecks": "passed"
+    "allChecks": "passed",
+    "followup": "Final evidence-ID/subset handoff correction: focused PG and type checks passed; final exact HEAD must pass current PR97 checks, recorded in independent final submission manifest."
   },
   "remaining": {
     "overall": 3,

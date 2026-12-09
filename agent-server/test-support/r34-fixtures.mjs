@@ -11,7 +11,7 @@ export function writingServices(flags={}){
   let result;
   const reasoningChars=flags.hold?(await flags.hold(input,progress,signal))??0:0;
   if(review)result={coverage:c.requirements.map(r=>({requirementId:r.id,result:'satisfied',blocks:c.content.blocks.filter(b=>b.requirements.includes(r.id)).map(b=>b.id),reason:'正文说明了实施步骤、资料和交付核对方式'})),findings:flags.repair&&calls.filter(c=>c.review).length===1?[{key:'detail',category:'structure',severity:'error',blocks:[c.content.blocks[0].id],requirements:[c.requirements[0].id],description:'实施步骤需要补充核对方法'}]:[]};
-  else result={schemaVersion:1,blocks:[{id:'b1',kind:'paragraph',claim:'proposal',requirements:c.requirements.map(r=>r.id),evidence:[],text:'实施时先核对输入材料与需求清单，再逐项开展调试和结果验证；将发现的问题记录并修正，交付实施方案及对应核验记录，供采购人逐项核对。'}]};
+  else result={schemaVersion:1,blocks:[{id:'b1',kind:'paragraph',claim:'proposal',requirements:c.requirements.map(r=>r.id),evidence:flags.evidence?c.evidence.map(e=>e.id):[],text:'实施时先核对输入材料与需求清单，再逐项开展调试和结果验证；将发现的问题记录并修正，交付实施方案及对应核验记录，供采购人逐项核对。'}]};
   const content=flags.bad?'{}':JSON.stringify(result);await progress({textChars:content.length,reasoningChars,hasData:true,providerRequestId:input.requestId});
   return {message:{role:'assistant',content},modelCode:'fixture',usage:{promptTokens:20,completionTokens:40,totalTokens:60},finishReason:flags.length?'length':'stop',counts:{textChars:content.length,reasoningChars:0}};
  }};
