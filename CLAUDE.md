@@ -1,5 +1,11 @@
 # vx-agent-jadera Repository Standards
 
+CURRENT2026-12-09 R34 DEVELOPMENT-ACCEPTED: plan530 A-H/W34-01..36,335backend/47workflowBrowser/24design;codeCI48343396782 all9checks.7Atlas/0parse budget exhausted; no new paid calls. See delivery190. Remaining3overall/6sub. No production/platform/Office change,merge or release.
+
+Earlier dated checkpoints below are historical; the current R34 record supersedes their next-step and remaining counts.
+
+
+
 CURRENT2026-12-09 R3.3 CLOSEOUT DEVELOPMENT-ACCEPTED: plan520 A-H/RC01-24
 passed,294backend/28workflowBrowser/30design checks; exact runtimeCI48302611806
 all9checks/Sonar/audit/secrets passed. See design170/delivery180 section12.

@@ -3,27 +3,27 @@
   "files": [
     {
       "path": "agent-server/src/writing/content.ts",
-      "sha256": "a1322437f4dae693220ffa2d362037aead46e27566c8273e55ac159d7c62bb90"
+      "sha256": "7a0ca946dc865be1121ada1b35da2a08a1e149ebacf4ef3bc1856cbc13781ad2"
     },
     {
       "path": "agent-server/src/writing/context.ts",
-      "sha256": "f2b526e777d44c54e4833b033bbc86fe3b5c12cebf08b4ef66275405702731a2"
+      "sha256": "4fd99a29649b913b8022fd622c6095998a0427002844de645cb6f43f8dc8731c"
     },
     {
       "path": "agent-server/src/writing/prompts.ts",
-      "sha256": "24bb370b214de0c8ea1756673c2025af5588e1fd21025a6609d2614ecdffea57"
+      "sha256": "269df3878f4bcc81682a7841188852a827fd2941c247cbd8f73e7a115584abb4"
     },
     {
       "path": "agent-server/src/writing/service.ts",
-      "sha256": "44eea412022f44bb9991ca1bef95d41500f41c1d64fcbc195a48baf6a2f8152f"
+      "sha256": "330dae4772fce72e0a057bbd00abfa06c0d46505a9a3435e81f204f726a9efe6"
     },
     {
       "path": "agent-server/src/writing/sql.ts",
-      "sha256": "fc3c628878acca0df9728c6e3497765a86b21b59530464dd3cddf05506385a06"
+      "sha256": "7830b735f3dcc908691bf61c686ecd4c77a9e6a38c25abb84904815c0fa4060e"
     },
     {
       "path": "agent-server/src/writing/workflow.ts",
-      "sha256": "f1e2600312fc91f078a61f584657869a02329433d3d913b4737c866ea2d869b0"
+      "sha256": "00301c42f8634ab5c0fdb01a3938c7e4c0bc422cc17c1e805500748afb112c3f"
     },
     {
       "path": "portals/cloud/ui/writing.tsx",
@@ -35,7 +35,31 @@
     },
     {
       "path": "docs/40-implementation/190-cloud-writing-review-r34.md",
-      "sha256": "1f9604095b359c583283365b253b6f52fafb8030c6a42bac24735516524e6df4"
+      "sha256": "dcdb76541d9cdf020501efcf42ad0c28bfd3b88475db5478d0ae730802177827"
+    },
+    {
+      "path": "portals/cloud/server/runtime.ts",
+      "sha256": "9ca65210b963d9f20ddaa579292391342ff90a88c02c936f155c28e92f5786a9"
+    },
+    {
+      "path": "portals/cloud/server/vault.ts",
+      "sha256": "3ed6174e63b76693b9076de261b885c75a939f95cad5c68b333d14bef2b82743"
+    },
+    {
+      "path": "portals/cloud/test/vault.test.ts",
+      "sha256": "bdb58c7dc41870b85ea010ee5ad0e77b6e61506229e37255d5cdf3b741a2c81a"
+    },
+    {
+      "path": "portals/cloud/test-support/r34-browser.ts",
+      "sha256": "e0a853f54eb009399b7522c429f534f3fa2aa0596646e529badf2e20dde17816"
+    },
+    {
+      "path": "agent-server/test-support/r34-writing.test.mjs",
+      "sha256": "c6d7e28788f325dda7da9500fed7defec03a9162edfecec3dd2272a6316c8efa"
+    },
+    {
+      "path": "agent-server/test-support/r34-continuity.test.mjs",
+      "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
     }
   ]
 }

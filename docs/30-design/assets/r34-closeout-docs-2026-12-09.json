@@ -1,0 +1,22 @@
+{
+  "schema": "jadera-r34-closeout-docs/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "cases": 36,
+  "designBrowser": 24,
+  "localLinks": 656,
+  "baselineDdlUnchanged": 8,
+  "sourceAndEvidenceHashes": "passed",
+  "codeCi": {
+    "runId": "48343396782",
+    "remoteHead": "efa61dc56103d47cfa120454a142afac14bf8f7b",
+    "allChecks": "passed"
+  },
+  "remaining": {
+    "overall": 3,
+    "subBatches": 6
+  },
+  "newPaidCalls": 0,
+  "parseInvokes": 0,
+  "productionChanges": 0
+}

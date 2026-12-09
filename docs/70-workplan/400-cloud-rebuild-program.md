@@ -1,4 +1,7 @@
-Current2026-12-09 R3.4 APPROVED and implemented under plan530 A-H/W34-01..36. Two-unit bounded real verification passed7Atlas/0parse/10240output/31528contextB; full regression, CI and archive remain in closeout. Read [delivery190](../40-implementation/190-cloud-writing-review-r34.md). Remaining3overall/7sub; no production/platform/Office change.
+Current2026-12-09 R3.4 DEVELOPMENT-ACCEPTED: plan530 A-H/W34-01..36 passed.335backend/47workflowBrowser/24design; codeCI48343396782 all9checks/Sonar/audit/secrets passed.7Atlas0parse/10240output/31528contextB; budget exhausted. Read delivery190. Remaining3overall/6sub:R3.2,R3.5,R4.1,R4.2,R5.1,R5.2. No production/platform/Office change.
+
+Earlier dated checkpoints below are historical; the current R34 record supersedes their next-step and remaining counts.
+
 
 CURRENT2026-12-09 R3.3 CLOSEOUT DEVELOPMENT-ACCEPTED: plan520 A-H/RC01-24
 passed,294backend/28workflowBrowser/30design checks; exact runtimeCI48302611806
@@ -7,7 +10,7 @@ Paid0/parse0, original33requirements48citations12nodes replayed offline.
 0011 additive68tables1047columns; prior65/997 and0004-0010 frozen.
 Private checkpoint+bundle backup verified. No production/platform changes,
 Office restore,R3.4 writing,merge or release. External R32/AC05/AC19 retained.
-Remaining3overall/7sub: R3.2,R3.4,R3.5,R4.1,R4.2,R5.1,R5.2. Next R3.4
+Remaining3overall/6sub: R3.2,R3.4,R3.5,R4.1,R4.2,R5.1,R5.2. Next R3.4
 detailed planning/approval; user system acceptance remains at launch.
 
 CURRENT2026-12-09 plan520 closeout: owner approved A-H/RC01-24; implementation
@@ -129,7 +132,7 @@ Readable multipage plan:
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
 | R2 | Durable execution and AI service integration | R2.1/R2.2 development/CI passed; owner acceptance at launch; two retained validations listed below |
-| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 locally verified, real Office pending platform correction; R3.3 plan520 development-accepted with finalCI48304541645; R3.4 plan530 implementation/development acceptance in progress; 3 sub-batches unfinished |
+| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 locally verified, real Office pending platform correction; R3.3 plan520 development-accepted with finalCI48304541645; R3.4 plan530 development-accepted; 3 sub-batches unfinished |
 | R4 | Migration compatibility and recovery | Not started; approval required |
 | R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
 | D | Future Jadera desktop adaptation | Independently archived; separately planned |
@@ -269,7 +272,7 @@ Fixed user-facing closing block:
 | R0 Architecture/preservation | Complete | None |
 | R1 Cloud foundation/isolation | Owner accepted | None |
 | R2 Execution/AI integration | Development/CI passed; owner acceptance at launch | AC05/AC19 retained validations |
-| R3 Business/files | R3.1/R3.3 development-accepted; R3.2 Office pending; R3.4 plan530 implementation/development acceptance in progress | R3.2/R3.4/R3.5 (3) |
+| R3 Business/files | R3.1/R3.3 development-accepted; R3.2 Office pending; R3.4 plan530 development-accepted | R3.2/R3.5 (2) |
 | R4 Migration/cutover preparation | Planned; implementation unapproved | R4.1-R4.2 (2) |
 | R5 Release/online acceptance | Planned; implementation unapproved | R5.1-R5.2 (2) |
 
