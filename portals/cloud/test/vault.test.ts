@@ -12,5 +12,6 @@ test('encrypted sessions are scoped, one-use, and cannot resurrect after logout'
   assert.equal(await vault.replace('session','user','incorrect',{refresh:'replacement'},60),false);
   await vault.remove('session','user');assert.equal(await vault.replace('session','user',snapshot.raw,{refresh:'replacement'},60),false);assert.equal(await vault.read('session','user'),null);
   let entered!:()=>void,release!:()=>void;const started=new Promise<void>(r=>entered=r),hold=new Promise<void>(r=>release=r);const work=vault.locked('rotation',async()=>{entered();await hold;return 1;});await started;await assert.rejects(vault.locked('rotation',async()=>2));release();assert.equal(await work,1);
+  const oldPrefix='jadera:rotation_'+randomBytes(6).toString('hex')+':',stale=createVault(redis,randomBytes(32),oldPrefix),replacement=createVault(redis,randomBytes(32),oldPrefix);await stale.put('session','old',{reference:'old-key'},60);await assert.rejects(replacement.read('session','old'),{code:'AUTH_EXPIRED'});await replacement.put('session','fresh',{reference:'current-key'},60);assert.deepEqual(await replacement.read('session','fresh'),{reference:'current-key'});await replacement.remove('session','old');await replacement.remove('session','fresh');
  }finally{await redis.quit();await fixture?.close();}
 });

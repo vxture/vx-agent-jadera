@@ -142,8 +142,8 @@ function createRuntime(){
  return {...api,tender,writing,wakeTender,
  async tenderWork(owner:string,cursor='0',signal?:AbortSignal){
   const [next,keys]=await redis.sscan(tenderWakeKey,cursor,'COUNT',16);let processed=0;
-  for(const key of keys){if(signal?.aborted)break;const saved=await vault.read<{reference:string}>('tender-wake',key);if(!saved){await redis.srem(tenderWakeKey,key);continue;}
-   try{const workers=[await tender(saved.reference),await writing(saved.reference)];let worked=false,pending=false;for(const worker of workers){worked=await worker.tick(owner,signal)||worked;pending=await worker.pending()||pending;}processed++;if(!worked&&!pending){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}}
+  for(const key of keys){if(signal?.aborted)break;
+   try{const saved=await vault.read<{reference:string}>('tender-wake',key);if(!saved){await redis.srem(tenderWakeKey,key);continue;}const workers=[await tender(saved.reference),await writing(saved.reference)];let worked=false,pending=false;for(const worker of workers){worked=await worker.tick(owner,signal)||worked;pending=await worker.pending()||pending;}processed++;if(!worked&&!pending){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}}
    catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){await redis.srem(tenderWakeKey,key);await vault.remove('tender-wake',key);}else throw error;}
   }return {cursor:next,processed};
  },office:office?{...office,async create(...args:Parameters<typeof office.create>){
@@ -155,8 +155,8 @@ function createRuntime(){
  },async resume(...args:Parameters<typeof office.resume>){const result=await office.resume(...args);if(result.mode==='edit')await wake(args[2]);return result;}}:null,
  async officeWork(owner:string,cursor='0'){
   if(!office)return {cursor:'0',processed:0};const [next,keys]=await redis.sscan(wakeKey,cursor,'COUNT',32);let processed=0;
-  for(const key of keys){const saved=await vault.read<{reference:string}>('office-wake',key);if(!saved){await redis.srem(wakeKey,key);continue;}
-   try{const pending=await office.sweep(saved.reference),worked=await office.tick(saved.reference,owner);processed++;
+  for(const key of keys){
+   try{const saved=await vault.read<{reference:string}>('office-wake',key);if(!saved){await redis.srem(wakeKey,key);continue;}const pending=await office.sweep(saved.reference),worked=await office.tick(saved.reference,owner);processed++;
     if(!pending&&!worked){await redis.srem(wakeKey,key);await vault.remove('office-wake',key);}
    }
    catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){

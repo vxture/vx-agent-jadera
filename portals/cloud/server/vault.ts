@@ -1,12 +1,13 @@
 import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypto';
 import Redis from 'ioredis';
+import {CloudError} from '../../../agent-server/dist/errors.js';
 
 /** Encrypted, expiring RP vault. No token enters the business database or browser. */
 export function createVault(redis:Redis,key:Buffer,prefix:string){
  if(key.length!==32||!/^jadera:[a-z0-9_-]+:$/.test(prefix))throw Error('Invalid protected vault configuration');
  const location=(kind:string,id:string)=>prefix+kind+':'+createHash('sha256').update(id).digest('hex');
  const seal=(name:string,value:unknown)=>{const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);cipher.setAAD(Buffer.from(name));const body=Buffer.concat([cipher.update(JSON.stringify(value)),cipher.final()]);return Buffer.concat([iv,cipher.getAuthTag(),body]).toString('base64url');};
- const open=<T>(name:string,value:string):T=>{const bytes=Buffer.from(value,'base64url');const decipher=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));decipher.setAAD(Buffer.from(name));decipher.setAuthTag(bytes.subarray(12,28));return JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)),decipher.final()]).toString());};
+ const open=<T>(name:string,value:string):T=>{try{const bytes=Buffer.from(value,'base64url');const decipher=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));decipher.setAAD(Buffer.from(name));decipher.setAuthTag(bytes.subarray(12,28));return JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)),decipher.final()]).toString());}catch{throw new CloudError('AUTH_EXPIRED');}};
  return {
   async put(kind:string,id:string,value:unknown,seconds:number){const name=location(kind,id);await redis.set(name,seal(name,value),'EX',seconds);},
   async read<T>(kind:string,id:string):Promise<T|null>{const name=location(kind,id),raw=await redis.get(name);return raw?open<T>(name,raw):null;},
