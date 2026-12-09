@@ -3,6 +3,13 @@
 Design documents for this repo: architecture, architecture decision records
 (`decisions/`), domain design, and database schema docs.
 
+Current2026-12-09 R3.3 planning: [160 analysis/requirements/planning](160-cloud-analysis-requirements-planning-r33.md)
+and [510 A-H/J33-01..36](../70-workplan/510-cloud-analysis-requirements-planning-r33-plan.md)
+are delivered for implementation approval. [Multipage review](assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r33.html).
+R3.2 local/CI48207272704 passed; real Office/conversion await platform correction.
+Remaining3 overall/8 sub-batches; no runtime/DDL/paid/production work this round.
+All earlier dated checkpoints below preserve historical authorization states.
+
 Current2026-12-08 R3.2 detailed planning: [150 unified files/Office](150-cloud-file-workspace-r32.md)
 and [490 tasks/J32-01..36](../70-workplan/490-cloud-file-workspace-r32-plan.md)
 continue accepted R3.1. Office create/read/renew/callback was checked at platform

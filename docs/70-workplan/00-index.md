@@ -1,5 +1,16 @@
 # 70-workplan - Build plan and batch tracker
 
+Current2026-12-09: [R3.3 task510](510-cloud-analysis-requirements-planning-r33-plan.md)
+and [design160](../30-design/160-cloud-analysis-requirements-planning-r33.md)
+deliver A-H and36 planned cases, implementation unapproved. Review linked pages:
+[analysis](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/analysis-r33.html),
+[requirements](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/requirements-r33.html),
+[planning](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/planning-r33.html),
+[tasks/acceptance](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r33.html).
+R3.2 local/CI48207272704 passed; real Office/conversion remain open while the
+platform is corrected. Remaining3overall/8sub, no planning count deduction.
+Earlier checkpoints below are historical; production Office remains deferred.
+
 Current2026-12-08 R3.2 closeout: local file/Office recovery and browser interaction
 verification are delivered in [implementation170](../40-implementation/170-cloud-file-workspace-r32.md#7-交互恢复收尾与生产暂缓).
 CI48052842480 and all9 checks are archived; the runtime/test fingerprint is fixed.

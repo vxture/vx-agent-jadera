@@ -1,3 +1,18 @@
+CURRENT2026-12-09 R3.3 PLANNING: owner says platform Office is being corrected
+and asks for the next task plan. Design160/plan510 and four HTML pages deliver
+A-H/J33-01..36; implementation and bounded real test are NOT approved. Existing
+R3.2 baseline locald56466c/remotee18bb64/fullCI48207272704 passed9checks,240backend.
+R3.2 matrix24local/7partial/5external remains open; do not change platform/prod.
+Propose independent business work while Office is corrected, approval with R3.3.
+Reuse R1 Scope/PG/OSS, R2 Run/Call/checkpoint/outbox and R31/R32; no RUYIN/SQLite.
+Next scope: exact-source extraction, concentrated decisions/valid requirements,
+stable outline coverage/budget and shared real progress. At most4model/1parse
+small-file test proposed, cost enforceability checked in A; no paid calls now.
+All shell cwd stays the historical authorized Jadera checkout. No subagents,
+new worktree or changes to legacy baselines. Remaining3overall/8sub unchanged.
+Owner development-acceptance delegation remains; system acceptance at launch.
+Earlier dated checkpoints below preserve their original approval states.
+
 CURRENT2026-12-09 R3.2 CONTINUATION: implementation A-H is owner-approved.
 Read delivery170 current update, design150 and approval500 first. R3.2 is locally
 implemented; full baseline CI48091705750 at remote5e2f34a passed9checks and238

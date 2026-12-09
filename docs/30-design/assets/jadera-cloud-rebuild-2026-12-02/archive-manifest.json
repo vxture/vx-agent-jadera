@@ -2,11 +2,11 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R3.2 text save verified; intermittent recovery acceptance issue remains;23 local/8 partial/5 external; production integration deferred",
+  "status": "R3.2 local accepted/Office deferred; R3.3 detailed plan delivered, implementation unapproved; remaining3/8",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
-  "localHtmlLinksVerified": 1886,
+  "localHtmlLinksVerified": 2287,
   "files": [
     {
       "path": "cloud-ai-execution-2026-12-06.sources.json",
@@ -30,18 +30,18 @@
     },
     {
       "path": "design/acceptance-r22.html",
-      "bytes": 29247,
-      "sha256": "3f63c053855840f7739e9bd2b5298cbb7078588d38bbf26304f104af3592b11f"
+      "bytes": 29494,
+      "sha256": "252c742c14e37f313a32b31a5651e3b042d3d2a53dfd6df959a4b24ffc960139"
     },
     {
       "path": "design/acceptance-r31.html",
-      "bytes": 21418,
-      "sha256": "3bb205f572df16a16646c86e1d7818118cd9bef41b5c16b5207697e7d718913e"
+      "bytes": 21665,
+      "sha256": "9259a2473174e9aab5d5e262906a8a2db17351d4ee129b1db66e45586ca60d58"
     },
     {
       "path": "design/ai-collaboration.html",
-      "bytes": 18526,
-      "sha256": "ce40c4ea560525c16cf94e594831d1e7dbf99facdebaf4b5dd1faed9900540fd"
+      "bytes": 18773,
+      "sha256": "b45a8eecaed42b410bd7d8880d93d57c2a4a27bc0c3cb0e3f451e465208f9acb"
     },
     {
       "path": "design/ai-execution.js",
@@ -50,123 +50,123 @@
     },
     {
       "path": "design/ai-workflow.html",
-      "bytes": 15738,
-      "sha256": "744b3fd74a417f78e7c902a438c0030586fbcb2d885dbafb2b5c9511f11df37f"
+      "bytes": 15985,
+      "sha256": "ca3a2263aefaf0b6d96db57275fc1d729089ee17038b6c6be232c0788e340dd6"
     },
     {
       "path": "design/ai.html",
-      "bytes": 12412,
-      "sha256": "fb708bebf90f9c1e69b935f3e183569b9a3c645dffc2b0815354fee2917c6abd"
+      "bytes": 12659,
+      "sha256": "3accb90fb900960492f8f794f4112f1e2ee542ba08b85ef019a1f8e7fb13754c"
     },
     {
       "path": "design/business.html",
-      "bytes": 13703,
-      "sha256": "dadd8e434182fee17c916954a299c85d08ef276eab39b6692d5b694c506718b5"
+      "bytes": 13950,
+      "sha256": "ef38a5d7dc2f537654875ebbf6bd854d2c4de58ab8e31d9676ae6fcb11ca9dae"
     },
     {
       "path": "design/capabilities-r22.html",
-      "bytes": 17404,
-      "sha256": "ec015fe144f5bff94832636a3c211131ab8cc3e17ce975dcad28d1c9c2766235"
+      "bytes": 17651,
+      "sha256": "1fc4624c807b26a6c0a33c5a2e22b9281c15000b8b4cb291b0d29f0a6358231f"
     },
     {
       "path": "design/code-decisions.html",
-      "bytes": 17767,
-      "sha256": "eee9b02a05d02837c4764f9a6580e264eae6108113c22582df8c4791721ac80e"
+      "bytes": 18014,
+      "sha256": "75cf38736b9c2d52587c281ff922486dfc388eb4998c05be5a6e9a4fc445b2fd"
     },
     {
       "path": "design/data-implementation-r12.html",
-      "bytes": 13892,
-      "sha256": "0885a058f1478129f383f1a050295954f856dcb6dfe352714145d1dcf9e73128"
+      "bytes": 14139,
+      "sha256": "94d5a723b1036b24d0ace2a9c97bc7d2a11b78d2e7ae66a71eb866aa692291d8"
     },
     {
       "path": "design/data-isolation-r12.html",
-      "bytes": 14806,
-      "sha256": "29b9f8f636acf9ac78a2b9c94a5a29dda55099cdbbfc04953cff22b7784ad747"
+      "bytes": 15053,
+      "sha256": "2718b7e352c33beb1cb5f1af68973f7e338aa9e4afde5fe0cf334ffeabe6c4c6"
     },
     {
       "path": "design/data-model-r12.html",
-      "bytes": 21821,
-      "sha256": "ce3455fe5802dfbaba1b225801a2099d063e44b0cf2defa9758b6575583bb28d"
+      "bytes": 22068,
+      "sha256": "535fdffdef594f05df0682bb49c6cb72bfc20ea3ecd828a39b537450a68609d4"
     },
     {
       "path": "design/data-plan-r12.html",
-      "bytes": 15900,
-      "sha256": "ae0b23704dd847392e012e8e51448618de1d7f869b7dc33eb87ecc6dbc4a2120"
+      "bytes": 16147,
+      "sha256": "bcbf3c0056943ff39616bc3afff66d5bc78443366714694c496b3b8983417d8c"
     },
     {
       "path": "design/data.html",
-      "bytes": 14038,
-      "sha256": "3c639aa4b7549a71c2412bc30dd0102962d8d60d0667d0982bb820dbb173142b"
+      "bytes": 14285,
+      "sha256": "d9802e377415d9758b6d3aaa7cc828a8d501f5555f01aa7ed4b8317ea3f913ad"
     },
     {
       "path": "design/delivery.html",
-      "bytes": 11091,
-      "sha256": "51538627e2e237400385fb6d0e8d7e2482ac7a6745a07b042cb4e686a8ad3e3f"
+      "bytes": 11338,
+      "sha256": "2e294c3083173883d4c7ef6261a71f61c7393bf8f294752ff633e0a623b91f43"
     },
     {
       "path": "design/execution-acceptance-r21.html",
-      "bytes": 22744,
-      "sha256": "8d14712229fc9bc11a58313e051cf988aeb90d8dcba9deb41f6a400ebcb71180"
+      "bytes": 22991,
+      "sha256": "1331de7f6b82b16993fcb026feb6a6b591da3bc385d43db2db3ac064e15971fb"
     },
     {
       "path": "design/execution-r21.html",
-      "bytes": 16696,
-      "sha256": "5c714660651b4fdce166cca97ac73a6fdba60b423ac649f78cb0385542518b4c"
+      "bytes": 16943,
+      "sha256": "3f7ecb6837979a2368d0e7d179e17788577da5949e7442adb4a3774d7c97e4c1"
     },
     {
       "path": "design/execution.html",
-      "bytes": 12595,
-      "sha256": "ec14b7d18409916bef60bf651e70b51af17dcb2dd61b1781115768d8fb27e8df"
+      "bytes": 12842,
+      "sha256": "65def8883772657e93138b306f11f3a85ca1ab4b6d2efd686b7003164c42534a"
     },
     {
       "path": "design/files-implementation-r13.html",
-      "bytes": 9482,
-      "sha256": "6c30212a99298be9f48000c75af1c3b8527aeea34b3bd67fcb7900ac80cc2379"
+      "bytes": 9729,
+      "sha256": "e984cfdb6a2075c273cc0e0366a50059bd2a2a956294b341ef961a20ec0ccdfd"
     },
     {
       "path": "design/files.html",
-      "bytes": 14819,
-      "sha256": "bebcb80e88e92372218ce7900947c723e788c63378ec260f5499761fb29a5c03"
+      "bytes": 15066,
+      "sha256": "115a82cd38c1de20a4ea845a28131a1cd7bfef6a312f0e74341981da8fe16fea"
     },
     {
       "path": "design/identity-r22.html",
-      "bytes": 15801,
-      "sha256": "92cf83b0bf6f8f1ec0bddd614e43fc604270d99ccab619a2dbd1acc5f147790a"
+      "bytes": 16048,
+      "sha256": "d8cc9ad77f7114696a69f55ee0652578b244213ec399683130ab745c195da2b6"
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 11732,
-      "sha256": "d645c3fcf0975e3ad00b5fab80b71e9cef951c049d77123ac9ece78a77da99f3"
+      "bytes": 12762,
+      "sha256": "694f2adb7650238e5cdcc9ee0704797d829a462cd1940ddc9c852cfa8c77b30f"
     },
     {
       "path": "design/index.html",
-      "bytes": 13613,
-      "sha256": "9f8bc81ac6d919029bd00170da74b751b40babafa902a71b238ac2e445d37c5b"
+      "bytes": 14538,
+      "sha256": "1fc9be4c52a21e6491fcc39d0a487ecb0d4588cb835e8f5296e57904d91aa9ec"
     },
     {
       "path": "design/migration.html",
-      "bytes": 12880,
-      "sha256": "d02300b29ffb1d8aaa3d753821b572fe9d7c8cab8ebe2e2326508338f3020b96"
+      "bytes": 13127,
+      "sha256": "3f84d6cc63a101caccfaafd500455ac2a58e5aa452b0dc63690c1cfa76aef6b2"
     },
     {
       "path": "design/preflight-r10.html",
-      "bytes": 13069,
-      "sha256": "01d83e4700db12fb3b73c1e197047adfe6a6e74fadc7761abaf1fa115b3a076d"
+      "bytes": 13316,
+      "sha256": "f80c4afe3c93d4943e6f55f1ebca543a6038ad5aba30ed2f5b171ca3c1a01022"
     },
     {
       "path": "design/product.html",
-      "bytes": 13132,
-      "sha256": "7f3d7a215424fc2a70141173fd710d0caf0d8b42ea4d62fb3666e5a854d7bc01"
+      "bytes": 13379,
+      "sha256": "58842fa9c90c8af10eb12baa9f144a714accdd3688e2cb2ead6cd7eb5d0a369c"
     },
     {
       "path": "design/projects-r31.html",
-      "bytes": 22084,
-      "sha256": "420a4fa0640de62b76e53a33360434a5740b6ce8e1f9672a8f0dddbf1858e5f8"
+      "bytes": 22331,
+      "sha256": "b9b87517261e8639bb5dd5e8081483d02b47d2092a26ed81059f2bfd38a486b5"
     },
     {
       "path": "design/recovery-r21.html",
-      "bytes": 11642,
-      "sha256": "93b9ee4070be78d3d311e2939c7fc7818647c5930586a437f654a5f9ae0d236b"
+      "bytes": 11889,
+      "sha256": "b2dd29464ad9b9ba671a248f2acabb63b9560046298713899cbe1ecf3cb7f20d"
     },
     {
       "path": "design/site.js",
@@ -175,23 +175,23 @@
     },
     {
       "path": "design/skeleton-r11.html",
-      "bytes": 11724,
-      "sha256": "093d45af7480be3ddc1a5aa70b27eafa0611776b883b026ef1f12b4f731f87cf"
+      "bytes": 11971,
+      "sha256": "8c8b84c2610d17928c894d2e7ba79a6ff048b03a68c642805e717f61e6ab425c"
     },
     {
       "path": "design/skills-tools.html",
-      "bytes": 16151,
-      "sha256": "97b76026c0064133f181f77fd175dbb7a4ae7c0235621a920d4f9063bd1bb6ff"
+      "bytes": 16398,
+      "sha256": "8293da4aacc5ff679ae525bbb6e5aa64dabcd5d9f0bb223ea17d65f25c019a8e"
     },
     {
       "path": "design/source-snapshot-r11.html",
-      "bytes": 146122,
-      "sha256": "c0a76fc45e3d32b2558392aa474bedc125a290bc03deba4b6f49744ea009afc7"
+      "bytes": 146369,
+      "sha256": "c0728b0917805455c60ba8ed646f19fdb4c0615e0dbf7b5eb6bdd5fb52ba60c4"
     },
     {
       "path": "design/sources-r31.html",
-      "bytes": 17505,
-      "sha256": "cbf8f383c92ec346dfa6e898c65ce685eec60a2f63c045bab4059ab7678a5ee6"
+      "bytes": 17752,
+      "sha256": "367275c39f35aef5ce89307e00f4625874f2f6386780d4d70c370c7f66c6e712"
     },
     {
       "path": "design/styles.css",
@@ -200,18 +200,18 @@
     },
     {
       "path": "design/task-recovery.html",
-      "bytes": 20132,
-      "sha256": "7b181965bd9d7e44286ef7d2f1ce7ccc77e8cd3cf39a78dde6d93e2d0a75667f"
+      "bytes": 20379,
+      "sha256": "db3fe2c79fae7d48d45d18094811ca379e495b7b334ca431c086b79aac79d02c"
     },
     {
       "path": "design/tenancy.html",
-      "bytes": 12984,
-      "sha256": "09bc70d672ee67e5cbd7273ded11db912df865337737c04747d3f0b3701c1b31"
+      "bytes": 13231,
+      "sha256": "8fa3da9fa0108cbdb1b3593849f139857d7ac0237eb27bcbc800b4d3b07eda6d"
     },
     {
       "path": "design/workspace.html",
-      "bytes": 11744,
-      "sha256": "185b50c29fdb19a4f7052fa34f74799cf87497695c487c5eaf0e40dfee783f6e"
+      "bytes": 11991,
+      "sha256": "ebc899433d57ec3f7a063972424a2652728e540d2a6d43ec3f6b511ad9433b8f"
     },
     {
       "path": "jadera-cloud-rebuild-2026-12-02.html",
@@ -440,18 +440,18 @@
     },
     {
       "path": "design/files-r32.html",
-      "bytes": 24475,
-      "sha256": "89ab34e9937280f5602abe503e54f0ffbcd4ed91fca023975b434440b9bdec70"
+      "bytes": 24722,
+      "sha256": "9e50c5f899c1f54e2faea554af1b5bffe9ea982e46979f3cd29923b6086dc523"
     },
     {
       "path": "design/office-r32.html",
-      "bytes": 38050,
-      "sha256": "a30083fcf0fd758fb5f12450b7b885f0cfa4302125b1af308cbbf96a76c10cf5"
+      "bytes": 38297,
+      "sha256": "c0ee41c77da456f1841036033b54656827f0742d3d511bd857945e563efa1bea"
     },
     {
       "path": "design/acceptance-r32.html",
-      "bytes": 42399,
-      "sha256": "52f81981a4252626ece4f45ca9bf1c3d236a4b0f6b4ee3d64623cc6241260ee8"
+      "bytes": 43324,
+      "sha256": "844085fe4e0aa55be35ac77d2c36defd749d760707f2c0894ced9a53a0c19679"
     },
     {
       "path": "r32-plan-sources-2026-12-08.json",
@@ -462,6 +462,26 @@
       "path": "r32-plan-validation-2026-12-08.json",
       "bytes": 4620,
       "sha256": "30450202591cb6a85fb7e51fdd126f9f78d92439e516f46ac619c9343407edaf"
+    },
+    {
+      "path": "design/analysis-r33.html",
+      "bytes": 15828,
+      "sha256": "cfde65abd76e2dc86bbeabdd739280d22b3c2df069bf536384c97cb365be1a8c"
+    },
+    {
+      "path": "design/requirements-r33.html",
+      "bytes": 14821,
+      "sha256": "4cf91cb642d107f70e492603d11e392e540969b1cfdda8451a8f7df23ba90663"
+    },
+    {
+      "path": "design/planning-r33.html",
+      "bytes": 15800,
+      "sha256": "2ba1cde288442a7f045b57adcae6e467ca7e5a3fb0e7d4408569126f188f035c"
+    },
+    {
+      "path": "design/acceptance-r33.html",
+      "bytes": 23006,
+      "sha256": "9ded4b1c6030fa06094a60d869c8ef652db2b6eb5b4b75e2c346c20a40ea7cf3"
     }
   ],
   "latestBatch": "R2.2",
@@ -477,8 +497,8 @@
   "productBoundary": "Jadera and RUYIN are separate products, projects and repositories",
   "jaderaMainRulesetId": 28979274,
   "reportingRequirement": "every round: overall states, 3 remaining overall batches/8 sub-batches, retained validations, next gate",
-  "latestPlanning": "docs/70-workplan/500-cloud-office-r32-integration-approval.md",
-  "currentPlanningBatch": "R3.2",
+  "latestPlanning": "docs/70-workplan/510-cloud-analysis-requirements-planning-r33-plan.md",
+  "currentPlanningBatch": "R3.3",
   "ownerAcceptancePolicy": "consolidated at launch; agent executes per-batch development acceptance",
-  "updated": "2026-12-08"
+  "updated": "2026-12-09"
 }

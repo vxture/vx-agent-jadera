@@ -1,4 +1,15 @@
-Current R3.2 planning2026-12-08: [plan490](490-cloud-file-workspace-r32-plan.md)
+Current R3.3 planning2026-12-09: owner says Office is being corrected on the
+platform and authorizes the next plan. [Plan510](510-cloud-analysis-requirements-planning-r33-plan.md)
+and [design160](../30-design/160-cloud-analysis-requirements-planning-r33.md)
+deliver A-H and J33-01..36, implementation unapproved. R3.2 local acceptance and
+CI48207272704 passed (240 backend cases); matrix24local/7partial/5external stays
+open for real Office/conversion. The proposed dependency adjustment allows
+independent R3.3 business work while platform Office is corrected; approve it
+with R3.3 implementation, not by silently closing R3.2. Remaining3overall/8sub.
+No runtime code, DDL, paid call or production change in this planning round.
+Earlier checkpoints below retain their historical approval states.
+
+Earlier R3.2 planning2026-12-08: [plan490](490-cloud-file-workspace-r32-plan.md)
 and [design150](../30-design/150-cloud-file-workspace-r32.md) are delivered for
 A-H implementation approval. Read-only platform main91bb731c confirms the merged
 Office create/read/renew/callback contract; production enrollment and conversion
@@ -76,12 +87,12 @@ Readable multipage plan:
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
 | R2 | Durable execution and AI service integration | R2.1/R2.2 development/CI passed; owner acceptance at launch; two retained validations listed below |
-| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 plan delivered, approval pending; 4 sub-batches unfinished |
+| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 locally verified, real Office pending platform correction; R3.3 plan delivered, implementation unapproved; 4 sub-batches unfinished |
 | R4 | Migration compatibility and recovery | Not started; approval required |
 | R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
 | D | Future Jadera desktop adaptation | Independently archived; separately planned |
 
-### Current remaining scope (2026-12-08)
+### Current remaining scope (2026-12-09)
 
 The cloud MVP has **3 remaining overall batches and8 planned implementation
 sub-batches**, listed in order below. R0/R1 and the implemented R2.1/R2.2 are not
@@ -99,16 +110,20 @@ R2.2 retained items are AC05 real-user removal/revocation rehearsal and AC19
 external skill trust (Runos145). Their protocol protections exist; they are not
 fully accepted real-service outcomes. They stay visible in every report, attach
 to the dependent release scope, and do not silently become new numbered batches.
-R3.1 A-H was approved and development-accepted; see delivery160. R3.2 is the
-next planning scope, not yet approved for implementation. Office, business and release details remain proposals until each
-batch receives its own approval. Do not infer fixed duration or completion
+R3.1 A-H was approved and development-accepted; see delivery160. R3.2 A-H was
+approved and locally verified; see delivery170. Its real Office/conversion gate
+is retained while the platform is corrected. R3.3 is the next implementation
+proposal, not yet approved. Later business and release details remain proposals
+until each batch receives its own approval. Do not infer fixed duration or completion
 percentages from batch counts. Any new/split/cancelled batch must state the
 reason and update this remaining count explicitly.
 
 ## 3. Ordered sub-batches
 
 R1.0–R1.3 is implemented and owner-accepted. R2.1/R2.2 development and CI
-are verified; owner acceptance is at launch. R3.1 is development-accepted; R3.2 and later rows remain proposed and unapproved. Approval of
+are verified; owner acceptance is at launch. R3.1 is development-accepted;
+R3.2 is approved/locally verified with external gates open. R3.3 and later rows
+remain proposed and unapproved. Approval of
 one row does not approve the subsequent rows. The order can change only through an explicit
 record of dependencies and scope; do not silently start a later row.
 
@@ -198,7 +213,7 @@ Report these fields at each stop:
 5. Material design differences and whether they need further approval.
 6. Recommended single next sub-batch; do not start it automatically.
 7. Always show the overall batch status table and the remaining scope count:
-   currently R3-R5,3 overall batches/9 sub-batches. List the remaining IDs and
+   currently R3-R5,3 overall batches/8 sub-batches. List the remaining IDs and
    scope; distinguish planned, approved, implemented, verified, owner-accepted
    and published. Include acceptance-at-launch and the two R2 retained validations.
    This applies to every round's progress and final report, not only completion.
@@ -210,15 +225,16 @@ Fixed user-facing closing block:
 | R0 Architecture/preservation | Complete | None |
 | R1 Cloud foundation/isolation | Owner accepted | None |
 | R2 Execution/AI integration | Development/CI passed; owner acceptance at launch | AC05/AC19 retained validations |
-| R3 Business/files | R3.1 detailed planning complete; implementation unapproved | R3.1-R3.5 (5) |
+| R3 Business/files | R3.1 passed; R3.2 local passed/Office pending; R3.3 detailed plan awaiting implementation approval | R3.2-R3.5 (4) |
 | R4 Migration/cutover preparation | Planned; implementation unapproved | R4.1-R4.2 (2) |
 | R5 Release/online acceptance | Planned; implementation unapproved | R5.1-R5.2 (2) |
 
 State what this round completed/verified, then the single next step. Keep the
-9-sub-batch list available inline or by a stable roadmap link. D is separate.
+8-sub-batch list available inline or by a stable roadmap link. D is separate.
 
 | Date | Entry | Status |
 | --- | --- | --- |
+| 2026-12-09 | Owner says platform Office is being corrected and requests the next task plan | R3.3 design160/plan510, A-H/J33-01..36 delivered; implementation and bounded real test unapproved. R3.2 remains open; no production changes. |
 | 2026-12-02 | Owner requests long-term design retention and careful incremental planning | Documentation/planning authorized |
 | 2026-12-02 | R0 permanent repository entry, multipage archive and plan | Local documentation retained; no business code or live changes |
 | 2026-12-02 | Owner starts R1.0 and requests design updates on completion | Read-only preflight approved |
