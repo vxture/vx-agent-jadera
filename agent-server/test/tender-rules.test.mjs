@@ -15,7 +15,7 @@ test('R33 root grouping retains different duties and requires uncertain decision
  const issue={key:'scope',title:'范围',detail:'待明确',requirements:['r2'],options:['纳入','排除']};
  assert.equal(extraction({requirements:[item,r],issues:[issue,issue]},[unit]).issues.length,1);
  const different={...item,key:'other',text:'另一义务'};assert.equal(extraction({requirements:[item,different],issues:[]},[unit]).requirements.length,2);
- assert.equal(extraction({requirements:[item,{...item,key:'same'}],issues:[]},[unit]).requirements.length,1);
+ assert.equal(extraction({requirements:[item,{...item,key:'same'}],issues:[]},[unit]).requirements.length,2);
 });
 test('R33 derived anchors report lines rather than original pages',()=>{const u=derivedUnits('source','标题\n\n|要求|说明|\n|a|b|');assert.equal(u.length,2);assert.equal(u[1].anchor.startLine,3);assert.equal(u[1].anchor.originalPage,false);assert.throws(()=>derivedUnits('s',''));});
 test('R33 coverage budget hierarchy and stable edit identities reject invalid plans',()=>{
@@ -45,8 +45,11 @@ test('R33 review corrections require current identities and exact evidence witho
  assert.equal(read({repairs:[repair],reviews:[review]}).repairs[0].requirementId,'rev1');
  for(const bad of [{repairs:[{...repair,scope:'excluded'}],reviews:[review]},{repairs:[{...repair,requirementId:'stale'}],reviews:[review]},{repairs:[repair,repair],reviews:[review]},{repairs:[{...repair,citations:[{unitId:unit.id,quote:'编造'}]}],reviews:[review]},{repairs:[],reviews:[{...review,choice:1}]},{repairs:[],reviews:[]}])assert.throws(()=>read(bad));
 });
-test('R33 page repair removes exact parent rollups and rejects arbitrary allocation changes',()=>{
- const n=(key,parent,pages)=>({key,parent,pages,title:key,purpose:'原规划',requirements:['r1']}),raw={nodes:[n('p',null,4),n('a','p',1),n('b','p',3)]};
- const fixed=reconcilePlanningBudget(raw,4);assert.equal(fixed.value.nodes[0].pages,0);assert.equal(fixed.value.nodes[2].pages,3);assert.equal(fixed.correction.originalTotal,8);planning(fixed.value,[{id:'r1'}],4);assert.equal(raw.nodes[0].pages,4);
- assert.throws(()=>reconcilePlanningBudget({nodes:[n('p',null,5),n('a','p',1),n('b','p',3)]},4));assert.throws(()=>reconcilePlanningBudget(raw,3));
+test('R33 explicit container repair preserves independent parent content even at equal totals',()=>{
+ const n=(key,parent,pages,role='content')=>({key,parent,pages,title:key,purpose:'原规划',requirements:['r1'],role,minPages:role==='content'?1:0,responses:[],gaps:[]});
+ const raw={schemaVersion:2,nodes:[{...n('p',null,4,'container'),requirements:[]},n('a','p',1),n('b','p',3)]};
+ const fixed=reconcilePlanningBudget(raw,4);assert.equal(fixed.value.nodes[0].pages,0);assert.equal(fixed.correction.originalTotal,8);assert.equal(raw.nodes[0].pages,4);
+ assert.throws(()=>reconcilePlanningBudget({...raw,nodes:raw.nodes.map(n=>({...n,role:'content'}))},4));
+ const legacy={nodes:raw.nodes.map(({role,minPages,responses,gaps,...n})=>n)};assert.throws(()=>reconcilePlanningBudget(legacy,4));
+ const actual={...raw,nodes:raw.nodes.map(n=>({...n,role:'content'}))};assert.equal(reconcilePlanningBudget(actual,8).value.nodes[0].pages,4);
 });

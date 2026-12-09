@@ -1,5 +1,11 @@
 # vx-agent-jadera Repository Standards
 
+CURRENT2026-12-09 plan520 closeout: owner approved A-H/RC01-24; implementation
+and development acceptance in progress. Read design170 section9/delivery180
+section12. New paid calls0; preserve deferred Office/AC05/AC19. Same Jadera
+checkout. Remaining3overall/8sub until current CI and archive close.
+
+
 Repository identity (owner rename,2026-12-08):vxture/vx-agent-jadera.
 Primary local checkout:D:/MyWebSite/vxtureagents/vx-agent-jadera.
 Active cloud-rebuild checkout remains

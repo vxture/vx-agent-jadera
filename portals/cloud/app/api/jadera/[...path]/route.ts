@@ -19,6 +19,7 @@ async function handle(request:Request,context:Context){
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
   const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})};
   if(['GET','HEAD'].includes(request.method)){
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='handoff'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.handoff(path[1]!,path[3]!));}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='history'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.service.history(scope,path[1]!,path[3]!,u.searchParams.get('kind')??'',u.searchParams.get('revision')??''));}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===5){const workflow=await host.tender(session.credentialRef);return json(await workflow.read(path[1]!,path[3]!));}
    if(path[0]==='editor-sessions'&&path.length===2){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.read(scope,path[1]!));}
@@ -54,6 +55,7 @@ async function handle(request:Request,context:Context){
    if(path[5]==='start')result=await workflow.start(pid,vid,data(raw.policy),String(raw.expectedRevision));
    else if(path[5]==='decision')result=await workflow.service.decide(scope,pid,vid,raw);
    else if(path[5]==='requirement')result=await workflow.service.editRequirement(scope,pid,vid,raw);
+   else if(path[5]==='relation')result=await workflow.service.relate(scope,pid,vid,raw);
    else if(path[5]==='planning')result=await workflow.service.editPlanning(scope,pid,vid,raw);
    else if(path[5]==='control')result=await workflow.control(pid,vid,raw);
    else throw new CloudError('CONTRACT_INVALID');

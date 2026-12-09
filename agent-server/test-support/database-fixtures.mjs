@@ -52,7 +52,7 @@ export async function seedAll(client,model,s=A){
   if(full==='execution.artifacts'){row.inline_result={fixture:true};row.file_version_id=null;}
   if(full==='execution.manifest_entries'){row.entry_kind='source';row.source_version_id=ids.get('proposal.source_versions');}
   if(full==='execution.leases'){row.fence='1';row.owner_ref='fixture';}
-  if(full==='proposal.tender_decisions'){row.choice=0;}
+  if(['proposal.tender_decisions','proposal.tender_decision_revisions'].includes(full)){row.choice=0;}
   if(full==='execution.step_dependencies')row.depends_on_step_id=null; // Insert after a distinct dependency step is created.
   rows.set(full,row);
  }
@@ -75,6 +75,16 @@ export async function seedAll(client,model,s=A){
    await insert('proposal.source_versions',other);rows.get('proposal.source_relations').to_source_version_id=other.id;
   }
   await client.query('UPDATE proposal.projects SET current_main_source_version_id=$1,revision=revision+1 WHERE id=$2',[ids.get('proposal.source_versions'),project]);
+  if(rows.has('proposal.requirement_relations')){
+   const other={...rows.get('proposal.requirement_revisions'),id:randomUUID(),revision_no:'999'};
+   await insert('proposal.requirement_revisions',other);rows.get('proposal.requirement_relations').to_revision_id=other.id;
+  }
+  if(rows.has('proposal.outline_lineage')){
+   const outline={...rows.get('proposal.outline_revisions'),id:randomUUID(),revision_no:'999'};
+   const node={...rows.get('proposal.outline_nodes'),id:randomUUID(),outline_revision_id:outline.id,node_no:'999'};
+   await insert('proposal.outline_revisions',outline);await insert('proposal.outline_nodes',node);
+   Object.assign(rows.get('proposal.outline_lineage'),{to_outline_id:outline.id,to_node_id:node.id});
+  }
   for(const t of model.tables){const full=t.schema+'.'+t.name;if(early.includes(full)||full==='execution.step_dependencies'){continue;}await insert(full,rows.get(full));}
   const dep={...rows.get('execution.steps'),id:randomUUID(),step_no:'999'};await insert('execution.steps',dep);
   const edge=rows.get('execution.step_dependencies');edge.depends_on_step_id=dep.id;await insert('execution.step_dependencies',edge);

@@ -2,7 +2,7 @@
   "schema": "jadera-design-archive/1",
   "date": "2026-12-02",
   "timezone": "Asia/Shanghai",
-  "status": "R3.3 bounded real supplement passed, broader partial cases remain; R3.2 real Office pending; remaining3/8",
+  "status": "Plan520 owner-approved; closeout implementation/development verification; currentCI pending; remaining3/8",
   "canonicalEntry": "docs/30-design/70-cloud-rebuild-architecture.md",
   "program": "docs/70-workplan/400-cloud-rebuild-program.md",
   "firstInventoryUnchanged": true,
@@ -135,13 +135,13 @@
     },
     {
       "path": "design/implementation-plan.html",
-      "bytes": 12616,
-      "sha256": "d6cb7656d1ad766bb7c3b8f9df8525fede714fd971c146300abce564596cdea0"
+      "bytes": 12953,
+      "sha256": "90265b4f09d0fb67071e240aeaafc60675825378277b953e6b576cb8e6156d28"
     },
     {
       "path": "design/index.html",
-      "bytes": 14522,
-      "sha256": "4813a72ab5130ae4f064ab802cf78af0c50a4fcc4b5bd1cfe3a471dde91629e6"
+      "bytes": 14859,
+      "sha256": "7a9aa6951258cfea41c600d17e138d36b5633a7bfa49ccd7a13ac68737fb2150"
     },
     {
       "path": "design/migration.html",
@@ -465,23 +465,28 @@
     },
     {
       "path": "design/analysis-r33.html",
-      "bytes": 15734,
-      "sha256": "c392df97a0bddd4336da2eb2c5444bdd6375736a53088c040321235fe0b07df1"
+      "bytes": 20062,
+      "sha256": "7f4566253980e55221a41e0c5013be70122b1677f23fb92b34991d0808fbf7f1"
     },
     {
       "path": "design/requirements-r33.html",
-      "bytes": 16190,
-      "sha256": "6f4ef6d22d37fd8351f2a9ae0d8dc827ce3a19025cea9eb60625b44b0a1dd9e2"
+      "bytes": 18415,
+      "sha256": "97ab5de9a7a939b1f544a3d7d41044f940091f41262e341a36fc21336550d8d7"
     },
     {
       "path": "design/planning-r33.html",
-      "bytes": 15309,
-      "sha256": "9600ed37a7be0c64f3012999eb6369008ba69a725323ef8548483afa2536854c"
+      "bytes": 19831,
+      "sha256": "f6ad7ccead5020ff7e7cca1f67a38a50238115a54baa024b37b3f4aaf5a8df80"
     },
     {
       "path": "design/acceptance-r33.html",
-      "bytes": 12187,
-      "sha256": "538939a3a41499cffd3c581f13b34af0c5f59a281355d8c12728df3de0c0358c"
+      "bytes": 13482,
+      "sha256": "ead3132991d01cba9592c1843e5214b9883bc74ff9ffbbdad1d78e7a1b6dc40f"
+    },
+    {
+      "path": "design/r33-closeout-plan.html",
+      "bytes": 31553,
+      "sha256": "e5b13d1946544a919a89d5a761d7be7e4ceb0610347302cba8e22ebf88de59e1"
     }
   ],
   "latestBatch": "R2.2",
@@ -497,7 +502,7 @@
   "productBoundary": "Jadera and RUYIN are separate products, projects and repositories",
   "jaderaMainRulesetId": 28979274,
   "reportingRequirement": "every round: overall states, 3 remaining overall batches/8 sub-batches, retained validations, next gate",
-  "latestPlanning": "docs/70-workplan/510-cloud-analysis-requirements-planning-r33-plan.md",
+  "latestPlanning": "docs/70-workplan/520-cloud-r33-closeout-plan.md",
   "currentPlanningBatch": "R3.3",
   "ownerAcceptancePolicy": "consolidated at launch; agent executes per-batch development acceptance",
   "updated": "2026-12-09",

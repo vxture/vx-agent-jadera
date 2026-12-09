@@ -21,7 +21,7 @@
     "test:capabilities": "node --test --test-concurrency=1 test-support/r22-capabilities.test.mjs",
     "test:projects": "node --test --test-concurrency=1 test-support/r31-projects.test.mjs",
     "test:documents": "node --test --test-concurrency=1 test-support/r32-documents.test.mjs test-support/r32-office.test.mjs",
-    "test:tender": "node --test --test-concurrency=1 test-support/r33-tender.test.mjs"
+    "test:tender": "node --test --test-concurrency=1 test-support/r33-tender.test.mjs test-support/r33-closeout.test.mjs"
   },
   "devDependencies": {
     "@types/ali-oss": "6.23.5",

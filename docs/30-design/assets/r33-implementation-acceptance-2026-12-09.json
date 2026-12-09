@@ -31,7 +31,7 @@
     {
       "id": "J33-05",
       "status": "partial",
-      "evidence": "95 derived Markdown units from actual DOCX, labeled originalPage:false. Native DOCX table/page and PDF OCR capabilities are not claimed.",
+      "evidence": "Actual95derivedMarkdown units explicitly label originalPage:false; this satisfies the derived-anchor alternative. Remaining work is critical unreadable/structure-gap detection and impact reporting, not an obligation to invent native DOCX page numbers.",
       "plannedRequirement": "DOCX段落/表格位置或明确派生文本锚点往返可核；缺OCR/结构提示影响范围，不伪造页码"
     },
     {
@@ -67,7 +67,7 @@
     {
       "id": "J33-11",
       "status": "partial",
-      "evidence": "Explicit adopted source relations and unresolved decisions retained. Real first/second batch produced false missing-scoring issue; repaired semantic review not yet validated.",
+      "evidence": "Existing relations/adoption and unresolved decisions retained. The bounded supplement reused the owner detailed-scoring test choice to handle the false missing-table prompt. Broader clarification/general/special/multilot relation cases still require acceptance.",
       "plannedRequirement": "澄清、通用/专用、不同标包关系保留依据；无法判优先级集中决策，不按上传时间猜赢家"
     },
     {
@@ -79,7 +79,7 @@
     {
       "id": "J33-13",
       "status": "partial",
-      "evidence": "Actor/evidence split, no automatic option selection; warnings/deferred distinguish from business selection. Actual combined review truncated.",
+      "evidence": "Real supplement preserved source_warning/deferred with assistant/evidence/choice:null and reused existing test choices only. The earlier combined review truncated; later separate review completed. Broader decision applicability and semantic safety cases remain in plan520.",
       "plannedRequirement": "自动决定与人工回复记录不同主体/策略/依据；高置信度不能自动改变商务范围或虚构事实"
     },
     {
@@ -198,8 +198,8 @@
     },
     {
       "id": "J33-33",
-      "status": "pending_ci",
-      "evidence": "264 backend passed locally; existing browser suites retained. Current implementation PR CI/Sonar/secret gate recorded separately when complete.",
+      "status": "local_pass",
+      "evidence": "Runtime1fd7a3d/remote0f9ad6a CI48285721110 passed all9 checks including Sonar/audit/secrets.268backend/23workflow browser and inherited suites passed, no exclusions/skips broadened. Subsequent planning-only changes are separate.",
       "plannedRequirement": "前序240项后端与原R31/R32浏览器保留；当前完整CI/审计/Sonar/secret检查不删、不扩大排除、不skip"
     },
     {
@@ -227,5 +227,13 @@
     "overallBatches": 3,
     "subBatches": 8
   },
-  "supplementEvidence": "r33-supplement-acceptance-2026-12-09.json"
+  "supplementEvidence": "r33-supplement-acceptance-2026-12-09.json",
+  "nextPlan": "../../70-workplan/520-cloud-r33-closeout-plan.md",
+  "verifiedRuntime": {
+    "localHead": "1fd7a3d8e2486351947dcbc5d1ef35a75448652c",
+    "remoteHead": "0f9ad6a4136f536dc83451e7173c78ae66380970",
+    "ci": 48285721110,
+    "backendCases": 268,
+    "browserCases": 23
+  }
 }

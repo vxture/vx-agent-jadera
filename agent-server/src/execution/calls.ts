@@ -8,7 +8,7 @@ import { authorization,first,locked,record,rows,sargs,type Lease,type Step,type 
 import type { ArtifactStore } from "./artifacts.js";
 import { ProviderWireError } from "../platform/http.js";
 
-export interface CallSpec {readonly slot:string;readonly provider:string;readonly operation:string;readonly version:string;readonly input:Data;readonly inputLimit:number;readonly outputLimit:number;readonly reuseKnown?:boolean}
+export interface CallSpec {readonly slot:string;readonly provider:string;readonly operation:string;readonly version:string;readonly input:Data;readonly inputLimit:number;readonly outputLimit:number;readonly reuseKnown?:boolean;readonly preflight?:()=>Promise<void>}
 interface Call {id:string;status:string;request_hash:string;request_ref:string;file_version_id:string|null;result_hash:string|null;fence:string}
 export interface CallResult {readonly value:Data;readonly receipt:string;readonly usage:Data|null;readonly state?:"not_sent"|"failed"}
 export interface CallLedger {call(request:ProviderRequest,spec:CallSpec,send:(requestId:string)=>Promise<CallResult>):Promise<Data>}
@@ -56,6 +56,16 @@ export function createCallLedger(persistence:PersistencePort,getScope:()=>Promis
     }
     if(call.status!=="prepared")throw new CloudError("CAPABILITY_OUTCOME_UNKNOWN");
     await hooks.boundary?.("call_prepared");
+    try { await spec.preflight?.(); } catch(error) {
+      // Existing transition graph is preserved. Both transitions commit atomically;
+      // no observer sees sent and no transport is invoked on this refusal.
+      await transaction(request,async tx=>{
+        if(!(await rows(tx,'exSendCall',[call.id,request.execution!.fence])).length)throw new CloudError('EXECUTION_LEASE_LOST');
+        if(!(await rows(tx,'exFinishCall',[call.id,'not_sent',null,null,null,null,error instanceof CloudError?error.code:'LOCAL_PREFLIGHT_REFUSED',request.execution!.fence])).length)throw new CloudError('EXECUTION_LEASE_LOST');
+        await record(tx,await locked(tx,request.execution!.runId),'capability_not_sent');
+      });
+      throw error;
+    }
     await transaction(request,async tx=>{
       if(!(await rows(tx,"exSendCall",[call.id,request.execution!.fence])).length)throw new CloudError("EXECUTION_LEASE_LOST");
       await record(tx,await locked(tx,request.execution!.runId),"capability_sent");

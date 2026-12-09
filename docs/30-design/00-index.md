@@ -88,3 +88,5 @@ pending. [110-execution](110-cloud-execution-r21.md),
 [120-product/repository-boundaries](120-product-repository-boundaries.md) and
 [delivery140](../40-implementation/140-cloud-execution-r21.md) contain the current state.
 Older dated approval statements are historical; R2.2 has not started.
+
+- [170-cloud-r33-closeout-and-writing-handoff.md](170-cloud-r33-closeout-and-writing-handoff.md) - Planned R3.3 closeout and versioned R3.4 handoff; implementation approval pending.

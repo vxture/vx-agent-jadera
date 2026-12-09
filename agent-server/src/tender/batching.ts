@@ -59,7 +59,7 @@ export function decodePlanning(raw: Data, requirements: ReadonlyMap<string, stri
         if (!Array.isArray(n.requirements) || n.requirements.some(x => typeof x !== 'string')) {
             throw new CloudError('CAPABILITY_PROTOCOL');
         }
-        return { ...n, requirements: n.requirements.map(x => requirements.get(String(x)) ?? x) };
+        return { ...n, requirements: n.requirements.map(x => requirements.get(String(x)) ?? x), ...(Array.isArray(n.responses)?{responses:n.responses.map(v=>{const r=data(v);return {...r,requirementId:requirements.get(String(r.requirementId))??r.requirementId};})}:{}), ...(Array.isArray(n.gaps)?{gaps:n.gaps.map(v=>{const g=data(v);return {...g,requirements:Array.isArray(g.requirements)?g.requirements.map(x=>requirements.get(String(x))??x):g.requirements};})}:{}) };
     });
     if (raw.reviews === undefined) {
         return data({ ...raw, nodes });
@@ -80,7 +80,7 @@ export function decodeRequirementReview(raw: Data, requirements: ReadonlyMap<str
     if (!Array.isArray(raw.repairs) || !Array.isArray(raw.reviews)) {
         throw new CloudError('CAPABILITY_PROTOCOL');
     }
-    return data({ ...raw, repairs: raw.repairs.map(v => {
+    return data({ ...raw, ...(Array.isArray(raw.relations)?{relations:raw.relations.map(v=>{const r=data(v);return {...r,from:requirements.get(String(r.from))??r.from,to:requirements.get(String(r.to))??r.to};})}:{}), repairs: raw.repairs.map(v => {
             const r = data(v);
             if (typeof r.requirementId !== 'string') {
                 throw new CloudError('CAPABILITY_PROTOCOL');

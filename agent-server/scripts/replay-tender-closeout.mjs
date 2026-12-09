@@ -1,0 +1,14 @@
+// Offline only: immutable paid checkpoints in, safe aggregate evidence out.
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+import {qualityPlan} from '../dist/tender/plan-quality.js';import {writingHandoff} from '../dist/tender/handoff.js';import {textHash,sourceReadability} from '../dist/tender/rules.js';
+assert.equal(process.argv.length,5,'view checkpoint safe-output');
+const view=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),checkpoint=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
+const req=view.requirements.filter(r=>r.status==='adopted');
+const raw={nodes:view.nodes.map(n=>({key:n.section_spec.logicalKey,parent:view.nodes.find(p=>p.id===n.parent_node_id)?.section_spec.logicalKey??null,title:n.title,pages:n.section_spec.pages,purpose:n.section_spec.purpose,requirements:view.links.filter(l=>l.outline_node_id===n.id).map(l=>l.requirement_revision_id)}))};
+const nodes=qualityPlan(raw,req,Number(view.config.requirements.targetPages));assert.equal(nodes.length,12);assert.equal(req.length,33);const currentCitations=view.citations.filter(q=>req.some(r=>r.id===q.requirement_revision_id));assert.equal(currentCitations.length,48);
+for(const q of view.citations){const u=view.units.find(u=>u.id===q.source_unit_id);assert(u);assert.equal(textHash(u.text),u.hash);assert.equal(u.text.slice(q.span.start,q.span.end),q.quote);assert.equal(textHash(q.quote),q.quote_hash);}
+const rows=checkpoint.rows;view.members=rows['proposal.baseline_members'].filter(m=>m.baseline_id===view.baseline.id);view.materials=[];view.relations=[];view.lineage=[];view.basisEntries=rows['proposal.basis_entries'].filter(e=>e.basis_revision_id===view.workflow.basis_revision_id);view.sourceRelations=rows['proposal.source_relations']??[];view.sourceWarnings=sourceReadability(view.units);
+const scope=Object.fromEntries(['tenant','workspace','product'].map(k=>[k+'Id',view.project[k+'_id']]));const envelope=writingHandoff(scope,view);
+assert(envelope.preflight.every(c=>c.state==='waiting'&&c.reasons.includes('历史规划未声明正文角色与响应用途')));
+const result={schema:'jadera-r33-closeout-offline/1',date:'2026-12-09',status:'passed',paidCalls:0,parseInvokes:0,networkAccess:false,source:'Existing authorized small-file checkpoint; no re-parse or inference',requirements:req.length,citations:currentCitations.length,historicalCitations:view.citations.length,nodes:nodes.length,pages:nodes.reduce((sum,n)=>sum+n.pages,0),legacyReadable:true,oldPlanRewritten:false,legacyPreflight:'waiting for explicit response/role quality review',sourceWarnings:view.sourceWarnings.length,hash:envelope.hash,checkpointHash:textHash(fs.readFileSync(process.argv[3],'utf8'))};
+fs.mkdirSync(path.dirname(process.argv[4]),{recursive:true});fs.writeFileSync(process.argv[4],JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

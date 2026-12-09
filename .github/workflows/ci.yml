@@ -124,6 +124,9 @@ jobs:
       - name: Reviewed R3.3 tender planning increment
         run: python3 agent-server/scripts/generate-tender-ddl.py --check
 
+      - name: Reviewed R3.3 closeout increment
+        run: python3 agent-server/scripts/generate-tender-closeout-ddl.py --check
+
       - name: Reviewed durable execution increment matches final manifest
         run: python3 agent-server/scripts/generate-execution-ddl.py --check
 
@@ -354,6 +357,7 @@ jobs:
             out/r32-evidence
             out/r33-evidence/browser
             out/r33-evidence/domain-results.json
+            out/r33-closeout/domain-results.json
           retention-days: 7
 
       - name: Remove owned PostgreSQL container

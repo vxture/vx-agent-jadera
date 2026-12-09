@@ -1,3 +1,13 @@
+CURRENT2026-12-09 plan520 closeout: owner approved A-H/RC01-24; implementation
+and development acceptance in progress. Read design170 section9/delivery180
+section12. New paid calls0; preserve deferred Office/AC05/AC19. Same Jadera
+checkout. Remaining3overall/8sub until current CI and archive close.
+
+Current next-step plan2026-12-09: [R3.3 closeout520](520-cloud-r33-closeout-plan.md)
+and [design170](../30-design/170-cloud-r33-closeout-and-writing-handoff.md) propose
+A-H/RC01-24 and the R3.4 input contract. Planning only, no implementation or paid
+calls. Same R3.3 number; remaining3overall/8sub. User approval precedes execution.
+
 Current2026-12-09 R3.3 SUPPLEMENT PASSED: owner-approved delta2Atlas/0parse
 completed with2formalstopreceipts.33requirements/48current exact citations
 (55including history), valid immutable baseline,12outline nodes/33covered/
@@ -132,8 +142,9 @@ fully accepted real-service outcomes. They stay visible in every report, attach
 to the dependent release scope, and do not silently become new numbered batches.
 R3.1 A-H was approved and development-accepted; see delivery160. R3.2 A-H was
 approved and locally verified; see delivery170. Its real Office/conversion gate
-is retained while the platform is corrected. R3.3 is the next implementation
-proposal, not yet approved. Later business and release details remain proposals
+is retained while the platform is corrected. R3.3 implementation and its bounded real supplement are approved and verified
+within the recorded scope. Plan520 proposes its remaining closeout; approval is
+pending for that scope. Later business and release details remain proposals
 until each batch receives its own approval. Do not infer fixed duration or completion
 percentages from batch counts. Any new/split/cancelled batch must state the
 reason and update this remaining count explicitly.
@@ -142,8 +153,9 @@ reason and update this remaining count explicitly.
 
 R1.0–R1.3 is implemented and owner-accepted. R2.1/R2.2 development and CI
 are verified; owner acceptance is at launch. R3.1 is development-accepted;
-R3.2 is approved/locally verified with external gates open. R3.3 and later rows
-remain proposed and unapproved. Approval of
+R3.2 is approved/locally verified with external gates open. R3.3 bounded real
+analysis/confirmation/planning passed; its closeout plan520 awaits approval.
+R3.4 and later rows remain proposed and unapproved. Approval of
 one row does not approve the subsequent rows. The order can change only through an explicit
 record of dependencies and scope; do not silently start a later row.
 

@@ -9,6 +9,9 @@ export interface Unit {
     hash: string;
     anchor: Data;
 }
+export function sourceReadability(units: readonly Unit[]) {
+    return units.filter(u => u.text.includes('\uFFFD') || /^\s*!\[[^\]]*\]\([^\n]+\)\s*$/.test(u.text)).map(u => ({unitId:u.id,sourceVersionId:u.sourceVersionId,anchor:u.anchor,blockingStage:'requirements',reason:u.text.includes('\uFFFD')?'解析文本包含无法识别的字符，请核对原件并补齐可读文本':'该区间只有图片，尚无可核验文字，需要OCR能力或可读原文'}));
+}
 export interface Citation {
     unitId: string;
     quote: string;
@@ -136,37 +139,21 @@ export function extraction(raw: unknown, units: readonly Unit[]): Extraction {
         if (!refs.length || refs.some(r => !seen.has(r)) || options.length < 2 || new Set(options).size !== options.length) {
             fail();
         }
-        const issue = { key: k, title: text(i.title, 160), detail: text(i.detail, 1400), requirements: [...new Set(refs)], options };
-        const old = roots.get(k);
-        if (old) {
-            if (old.title !== issue.title || old.detail !== issue.detail || digest(old.options) !== digest(options)) {
-                fail();
-            }
-            old.requirements = [...new Set([...old.requirements, ...refs])];
-        }
-        else {
-            roots.set(k, issue);
-        }
+        const detail=text(i.detail,1400), title=text(i.title,160);
+        const scopes=[...new Set(requirements.filter(r=>refs.includes(r.key)).map(r=>r.scope))].sort((a,b)=>a.localeCompare(b,'en'));
+        const signature=digest({key:k,detail,options,scopes});
+        const issue={key:k.slice(0,24)+'_'+signature.slice(0,32),title,detail,requirements:[...new Set(refs)],options};
+        const old=roots.get(signature);
+        if(old)old.requirements=[...new Set([...old.requirements,...refs])];
+        else roots.set(signature,issue);
     }
     for (const r of requirements) {
         if (r.scope === 'uncertain' && ![...roots.values()].some(i => i.requirements.includes(r.key))) {
             fail();
         }
     }
-    // Only exact semantic+source duplicates are deterministic. Similar titles are retained.
-    const unique = new Map<string, Requirement>(), aliases = new Map<string, string>();
-    for (const r of requirements) {
-        const h = digest({ text: r.text, category: r.category, scope: r.scope, citations: r.citations });
-        const old = unique.get(h);
-        if (old) {
-            aliases.set(r.key, old.key);
-        }
-        else {
-            unique.set(h, r);
-        }
-    }
-    const issues = [...roots.values()].map(i => ({ ...i, requirements: [...new Set(i.requirements.map(k => aliases.get(k) ?? k))] }));
-    return { requirements: [...unique.values()], issues };
+    // Every original obligation remains addressable; grouping is an appended relation.
+    return { requirements, issues: [...roots.values()] };
 }
 export interface Node {
     key: string;
@@ -223,33 +210,17 @@ export function basisFingerprint(binding: Data, version: Data) {
 export function planningFingerprint(config: Data) {
     return digest({ requirements: config.requirements, bidder: config.bidder, authorizedRepresentative: config.authorizedRepresentative });
 }
-/** Remove only a provably duplicated parent roll-up; leaf budgets never change. */
+/** Only an explicit v2 container role authorizes removing a model roll-up. */
 export function reconcilePlanningBudget(raw: Data, targetPages: number) {
-    const value = fields(raw, ['nodes']), nodes = list(value.nodes, 100).map(v => fields(v, ['key', 'parent', 'title', 'pages', 'requirements', 'purpose']));
-    if (nodes.some(n => typeof n.key !== 'string' || !Number.isSafeInteger(n.pages) || Number(n.pages) < 0)) {
-        return fail();
-    }
-    const originalTotal = nodes.reduce((sum, n) => sum + Number(n.pages), 0);
-    if (originalTotal === targetPages) {
-        return { value, correction: null };
-    }
-    const branches = nodes.filter(n => nodes.some(child => child.parent === n.key)), leaves = nodes.filter(n => !branches.includes(n));
-    if (!branches.length || new Set(nodes.map(n => n.key)).size !== nodes.length || leaves.reduce((sum, n) => sum + Number(n.pages), 0) !== targetPages) {
-        return fail();
-    }
-    function descendants(n: Data, seen: Set<unknown>): number {
-        if (seen.has(n.key)) {
-            return fail();
-        }
-        const next = new Set(seen);
-        next.add(n.key);
-        const children = nodes.filter(child => child.parent === n.key);
-        return children.length ? children.reduce((sum, child) => sum + descendants(child, next), 0) : Number(n.pages);
-    }
-    if (branches.some(n => Number(n.pages) !== 0 && Number(n.pages) !== descendants(n, new Set()))) {
-        return fail();
-    }
-    return { value: data({ nodes: nodes.map(n => branches.includes(n) ? { ...n, pages: 0 } : n) }), correction: data({ kind: 'duplicate_parent_rollup', originalTotal, targetPages, parents: branches.filter(n => Number(n.pages) > 0).map(n => ({ key: n.key, originalPages: n.pages, allocatedPages: 0 })) }) };
+    if (!Array.isArray(raw.nodes)) return fail();
+    const nodes = raw.nodes.map(n => data(n));
+    if (nodes.some(n=>!Number.isSafeInteger(n.pages)||Number(n.pages)<0)) return fail();
+    const originalTotal = nodes.reduce((sum,n)=>sum+Number(n.pages),0);
+    if (originalTotal === targetPages) return {value:raw,correction:null};
+    if (raw.schemaVersion !== 2 || !nodes.some(n=>n.role==='container')) return fail();
+    const adjusted=nodes.map(n=>n.role==='container'?{...n,pages:0}:n);
+    if(adjusted.reduce((sum,n)=>sum+Number(n.pages),0)!==targetPages)return fail();
+    return { value:data({...raw,nodes:adjusted}),correction:data({kind:'explicit_container_rollup',originalTotal,targetPages,parents:nodes.filter(n=>n.role==='container'&&Number(n.pages)>0).map(n=>({key:n.key,originalPages:n.pages,allocatedPages:0}))}) };
 }
 export function reviewedPlanning(raw: unknown, issues: readonly {
     id: string;
@@ -291,7 +262,8 @@ export function reviewedRequirements(raw: unknown, issues: readonly {
 }[], units: readonly Unit[], requirements: readonly {
     id: string;
 }[], aliases: ReadonlyMap<string, string>) {
-    const value = fields(raw, ['repairs', 'reviews']), seen = new Set<string>();
+    const versioned = data(raw);
+    const value = fields(raw, versioned.schemaVersion === 2 ? ['schemaVersion','repairs','reviews','relations'] : ['repairs', 'reviews']), seen = new Set<string>();
     const repairs = list(value.repairs, 8).map(v => {
         const r = fields(v, ['requirementId', 'text', 'citations']), requirementId = text(r.requirementId, 64);
         if (seen.has(requirementId) || !requirements.some(x => x.id === requirementId)) {
@@ -307,5 +279,6 @@ export function reviewedRequirements(raw: unknown, issues: readonly {
         }
         return { requirementId, text: text(r.text, 1200), citations };
     });
-    return { repairs, reviews: reviewDecisions(value.reviews, issues, units, aliases) };
+    const relations = value.schemaVersion===2 ? list(value.relations,30).map(v=>{const r=fields(v,['from','to','kind','reason']);if(!requirements.some(x=>x.id===r.from)||!requirements.some(x=>x.id===r.to)||!['equivalent','contains','related','conflict'].includes(String(r.kind)))return fail();return {from:text(r.from,64),to:text(r.to,64),kind:text(r.kind,32),reason:text(r.reason,800)};}):[];
+    return { repairs, reviews: reviewDecisions(value.reviews, issues, units, aliases), relations };
 }

@@ -9,7 +9,9 @@ import { data, digest, type Data, type StepSpec, type Registry } from '../execut
 import { id, revision } from '../proposals/contracts.js';
 import { assertProposalInput } from '../proposals/service.js';
 import { rows as executionRows, record, type Run } from '../execution/repository.js';
-import { extraction, planning, textHash, planningFingerprint, reviewedPlanning, reviewedRequirements, METHOD, type Unit, type Node } from './rules.js';
+import { extraction, textHash, sourceReadability, planningFingerprint, reviewedPlanning, reviewedRequirements, METHOD, type Unit, type Node } from './rules.js';
+import { automaticCandidates, omittedConstraints, rootIdentity, validateRelation, hardConstraints, type Obligation } from './semantics.js';
+import { qualityPlan, pageFeasibility, validateLineage, type QualityNode, type Lineage } from './plan-quality.js';
 export type Row = QueryResultRow & {
     id: string;
 };
@@ -33,7 +35,7 @@ export async function tenderContext(t: Tx, pid: string, vid: string) {
         throw new CloudError('CONFIGURATION_INCOMPLETE');
     }
     const binding = data({ projectId: pid, versionId: vid, mainSourceVersionId: p.current_main_source_version_id, basisRevisionId: v.current_basis_revision_id, domain: 'tender', scope: { mode: config.scopeMode, lot: config.lot } });
-    return { project: p, version: v, config, sources: adopted, binding, fingerprint: digest({ binding, method: METHOD }) };
+    return { project: p, version: v, config, sources: adopted, materials:await tdRows(t,'tdMaterials',[pid,vid]), basisEntries: entries, sourceRelations:await tdRows(t,'prRelationsRead',[pid]), binding, fingerprint: digest({ binding, method: METHOD }) };
 }
 function writable(c: Awaited<ReturnType<typeof tenderContext>>) {
     if (c.project.status === 'archived' || c.project.deleted_at || c.version.status === 'archived') {
@@ -57,6 +59,20 @@ export async function sourceUnits(t: Tx, c: Awaited<ReturnType<typeof tenderCont
     return out;
 }
 const own = (pid: string, vid: string) => ({ project_id: pid, compilation_version_id: vid });
+function obligations(req: Row[], citations: Row[], c: Awaited<ReturnType<typeof tenderContext>>): Obligation[] {
+    return req.map(r => ({ id: r.id, text: String(r.text_content), category: String(r.category), scope: { mode: c.config.scopeMode, lot: c.config.lot, disposition: r.response_scope.scope } as Data, citations: citations.filter(q => q.requirement_revision_id === r.id).map(q => ({ unitId: String(q.source_unit_id), hash: String(q.quote_hash), quote: String(q.quote) })) }));
+}
+async function currentIssues(t: Tx, c: Awaited<ReturnType<typeof workflowContext>>): Promise<Row[]> {
+    const req = await tdRows(t, 'tdRequirements', [c.project.id, c.version.id, c.workflow.analysis_id]), citations = await tdRows(t, 'tdCitations', [c.project.id, c.version.id, c.workflow.analysis_id]);
+    const obs = obligations(req, citations, c);
+    return (await tdRows(t, 'tdIssues', [c.project.id, c.version.id, c.workflow.analysis_id])).map(i => {
+        const affected = req.filter(r => i.affected_keys.includes(r.response_scope.key));
+        const rootHash = rootIdentity(String(c.workflow.basis_revision_id), obs.filter(o => affected.some(r => r.id === o.id)), { options: i.options, detail: i.detail });
+        const evidence = i.evidence;
+        const valid = evidence && !Array.isArray(evidence) && evidence.schemaVersion === 2 ? evidence.rootHash === rootHash : !affected.some(r => r.response_scope.editedBy);
+        return { ...i, rootHash, ...(i.decision_id && !valid ? { historicalDecisionId: i.decision_id, decision_id: null } : {}) };
+    });
+}
 export const tenderRegistry: Registry = Object.freeze(Object.fromEntries(['tender_read', 'tender_extract', 'tender_confirm', 'tender_plan'].map(kind => [kind, { version: '1', validatorVersion: '1', verify: (v: Data) => v.method === METHOD && v.kind === kind }])));
 export function tenderCommand(raw: unknown) {
     const c = data(raw), allowed = ['schemaVersion', 'requestId', 'idempotencyKey', 'expectedRevision', 'payload'];
@@ -88,10 +104,12 @@ export function createTenderService(persistence: PersistencePort) {
             return tx(scope, 'project.read', async (t) => {
                 const c = await tenderContext(t, pid, vid), w = await first(t, 'tdWorkflow', [pid, vid]);
                 if (!w) {
-                    return { ...c, workflow: null, requirements: [], citations: [], issues: [], nodes: [], links: [], baseline: null, stale: false, units: [] };
+                    return { ...c, workflow: null, requirements: [], citations: [], issues: [], nodes: [], links: [], baseline: null, stale: false, units: [], relations: [] as Row[], lineage: [] as Row[], members: [] as Row[], sourceWarnings: [] as ReturnType<typeof sourceReadability>, constraintWarnings: [] as {requirementId:string;missing:string[]}[], history:{baselines:[] as Row[],outlines:[] as Row[]} };
                 }
                 const a = [pid, vid, w.analysis_id], baseline = w.baseline_id ? await first(t, 'tdBaseline', [pid, vid, w.baseline_id]) : null;
-                return { ...c, workflow: w, stale: w.input_fingerprint !== c.fingerprint, requirements: await tdRows(t, 'tdRequirements', a), citations: await tdRows(t, 'tdCitations', a), issues: await tdRows(t, 'tdIssues', a), nodes: w.outline_revision_id ? await tdRows(t, 'tdNodes', [pid, vid, w.outline_revision_id]) : [], links: w.outline_revision_id ? await tdRows(t, 'tdLinks', [pid, vid, w.outline_revision_id]) : [], baseline, units: await sourceUnits(t, c), history: { baselines: await tdRows(t, 'tdHistoryBaselines', [pid, vid]), outlines: await tdRows(t, 'tdHistoryOutlines', [pid, vid]) } };
+                const req = await tdRows(t, 'tdRequirements', a), citations = await tdRows(t, 'tdCitations', a);
+                const context = { ...c, workflow: w }, issues = await currentIssues(t, context), units = await sourceUnits(t,c);
+                return { ...c, workflow: w, stale: w.input_fingerprint !== c.fingerprint, requirements: req, citations, issues, nodes: w.outline_revision_id ? await tdRows(t, 'tdNodes', [pid, vid, w.outline_revision_id]) : [], links: w.outline_revision_id ? await tdRows(t, 'tdLinks', [pid, vid, w.outline_revision_id]) : [], baseline, units, sourceWarnings:sourceReadability(units), members: baseline ? await tdRows(t,'tdMembers',[pid,vid,baseline.id]):[], relations: await tdRows(t, 'tdRelations', [pid, vid]), lineage: await tdRows(t, 'tdLineage', [pid, vid]), constraintWarnings: req.map(r => ({requirementId:r.id, missing:omittedConstraints(String(r.text_content),citations.filter(q=>q.requirement_revision_id===r.id).map(q=>String(q.quote)))})).filter(w=>w.missing.length), history: { baselines: await tdRows(t, 'tdHistoryBaselines', [pid, vid]), outlines: await tdRows(t, 'tdHistoryOutlines', [pid, vid]) } };
             });
         },
         async prepare(scope: Scope, pid: string, vid: string, policy: Data, expected: string) {
@@ -171,20 +189,46 @@ export function createTenderService(persistence: PersistencePort) {
                 return { revisionId: next.id };
             });
         },
-        async editPlanning(scope: Scope, pid: string, vid: string, raw: Data) {
-            return mutate(scope, pid, vid, 'tender.planning', raw, async (t, raw) => {
-                if (Object.keys(raw).sort((a, b) => a.localeCompare(b, 'en')).join() !== 'expectedRevision,plan') {
-                    throw new CloudError('CONTRACT_INVALID');
-                }
+        async relate(scope: Scope, pid: string, vid: string, raw: Data) {
+            return mutate(scope, pid, vid, 'tender.relation', raw, async (t, payload) => {
                 required(await first(t, 'prProjectLock', [pid]));
                 const c = await workflowContext(t, pid, vid, undefined, true);
                 writable(c);
-                if (c.workflow.rev !== revision(raw.expectedRevision) || !c.workflow.baseline_id || await first(t, 'prFormalRead', [pid, vid])) {
-                    throw new CloudError('REVISION_CONFLICT');
+                if (c.workflow.rev !== revision(payload.expectedRevision) || await first(t, 'prFormalRead', [pid, vid])) throw new CloudError('REVISION_CONFLICT');
+                const req = await tdRows(t, 'tdRequirements', [pid, vid, c.workflow.analysis_id]), citations = await tdRows(t, 'tdCitations', [pid, vid, c.workflow.analysis_id]);
+                const events = await tdRows(t, 'tdRelations', [pid, vid]);
+                let value: object;
+                if (payload.undo !== undefined) {
+                    if (Object.keys(payload).sort((a,b)=>a.localeCompare(b,'en')).join() !== 'expectedRevision,undo') throw new CloudError('CONTRACT_INVALID');
+                    const prior = required(events.find(e => e.id === payload.undo && e.event_kind === 'link'));
+                    if (events.some(e=>e.prior_relation_id===prior.id) || !req.some(r=>r.id===prior.from_revision_id) || !req.some(r=>r.id===prior.to_revision_id)) throw new CloudError('INPUT_STALE');
+                    value = { from_revision_id: prior.from_revision_id, to_revision_id: prior.to_revision_id, relation_kind: prior.relation_kind, event_kind: 'unlink', prior_relation_id: prior.id, condition_hash: prior.condition_hash, reason: '撤销归组关系，所有原始需求保留' };
+                } else {
+                    if (Object.keys(payload).sort((a,b)=>a.localeCompare(b,'en')).join() !== 'expectedRevision,relation') throw new CloudError('CONTRACT_INVALID');
+                    const r = validateRelation(payload.relation, obligations(req, citations, c), String(c.workflow.basis_revision_id));
+                    if (events.some(e=>e.event_kind==='link' && e.from_revision_id===r.from.id && e.to_revision_id===r.to.id && e.relation_kind===r.kind && !events.some(u=>u.prior_relation_id===e.id))) throw new CloudError('REVISION_CONFLICT');
+                    value = { from_revision_id:r.from.id,to_revision_id:r.to.id,relation_kind:r.kind,event_kind:'link',prior_relation_id:null,condition_hash:r.conditionHash,reason:r.reason };
                 }
+                const saved = await insert(t,'relation',{...own(pid,vid),...value,basis_revision_id:c.workflow.basis_revision_id,actor_kind:scope.actor.kind,actor_ref:scope.actor.id});
+                await tdRows(t,'tdWorkflowSet',[pid,vid,c.workflow.run_id]);
+                return { relationId:saved.id };
+            });
+        },
+        async editPlanning(scope: Scope, pid: string, vid: string, raw: Data) {
+            return mutate(scope, pid, vid, 'tender.planning', raw, async (t, raw) => {
+                if (Object.keys(raw).sort((a,b)=>a.localeCompare(b,'en')).join() !== 'expectedRevision,plan' && Object.keys(raw).sort((a,b)=>a.localeCompare(b,'en')).join() !== 'expectedRevision,lineage,plan') throw new CloudError('CONTRACT_INVALID');
+                required(await first(t, 'prProjectLock', [pid]));
+                const c = await workflowContext(t, pid, vid, undefined, true);
+                writable(c);
+                if (c.workflow.rev !== revision(raw.expectedRevision) || !c.workflow.baseline_id || await first(t, 'prFormalRead', [pid, vid])) throw new CloudError('REVISION_CONFLICT');
                 const prior = await tdRows(t, 'tdNodes', [pid, vid, c.workflow.outline_revision_id]), members = await tdRows(t, 'tdMembers', [pid, vid, c.workflow.baseline_id]);
-                const nodes = planning(raw.plan, members.filter(m => m.disposition === 'included').map(m => ({ id: String(m.requirement_revision_id) })), Number(data(c.config.requirements).targetPages), prior.map(n => String(n.section_spec.logicalKey)));
-                await saveOutline(t, c, nodes, String(c.workflow.baseline_id));
+                const req = await tdRows(t,'tdRequirements',[pid,vid,c.workflow.analysis_id]);
+                const included = members.filter(m=>m.disposition==='included').map(m=>({id:String(m.requirement_revision_id),category:String(req.find(r=>r.id===m.requirement_revision_id)?.category)}));
+                const nodes = qualityPlan(raw.plan, included, Number(data(c.config.requirements).targetPages));
+                const historic=await tdRows(t,'tdAllNodes',[pid,vid]);
+                if(nodes.some(n=>!prior.some(p=>p.section_spec.logicalKey===n.key)&&historic.some(p=>p.section_spec.logicalKey===n.key)))throw new CloudError('INPUT_STALE');
+                const edges = validateLineage(raw.lineage, prior.map(n=>String(n.section_spec.logicalKey)), nodes.map(n=>n.key));
+                await saveOutline(t, c, nodes, String(c.workflow.baseline_id), null, edges);
                 return { saved: true };
             });
         },
@@ -220,7 +264,7 @@ export function createTenderService(persistence: PersistencePort) {
                 }
                 const c = await workflowContext(t, pid, vid, undefined, true);
                 writable(c);
-                const issue = required((await tdRows(t, 'tdIssues', [pid, vid, c.workflow.analysis_id])).find(i => i.id === issueId));
+                const issue = required((await currentIssues(t, c)).find(i => i.id === issueId));
                 if (issue.decision_id) {
                     if (issue.choice !== choice || issue.note !== note || digest(issue.effects) !== digest(effects)) {
                         throw new CloudError('REVISION_CONFLICT');
@@ -234,7 +278,7 @@ export function createTenderService(persistence: PersistencePort) {
                 if (Object.keys(effects).some(k => !affected.includes(k) || !['included', 'excluded'].includes(String(effects[k]))) || req.some(r => affected.includes(r.response_scope.key) && r.response_scope.scope === 'uncertain' && !effects[r.response_scope.key])) {
                     throw new CloudError('CONTRACT_INVALID');
                 }
-                await insert(t, 'decision', { ...own(pid, vid), issue_id: issue.id, choice, resolution_kind: 'selection', evidence: [], note, effects, input_fingerprint: c.fingerprint, actor_kind: scope.actor.kind, actor_ref: scope.actor.id });
+                await insert(t, 'decision', { ...own(pid, vid), issue_id: issue.id, choice, resolution_kind: 'selection', evidence: { schemaVersion: 2, rootHash: issue.rootHash, citations: [] }, note, effects, input_fingerprint: c.fingerprint, actor_kind: scope.actor.kind, actor_ref: scope.actor.id });
                 await tdRows(t, 'tdWorkflowSet', [pid, vid, c.workflow.run_id]);
                 return { revision: String(BigInt(c.workflow.rev) + 1n) };
             });
@@ -295,6 +339,10 @@ export function createTenderService(persistence: PersistencePort) {
                 for (const i of result.issues) {
                     await insert(t, 'issue', { ...common, analysis_id: c.workflow.analysis_id, root_key: i.key, title: i.title, detail: i.detail, affected_keys: i.requirements, options: i.options });
                 }
+                const req = await tdRows(t, 'tdRequirements', [pid, vid, c.workflow.analysis_id]), citations = await tdRows(t, 'tdCitations', [pid, vid, c.workflow.analysis_id]);
+                for (const candidate of automaticCandidates(obligations(req, citations, c), String(c.workflow.basis_revision_id))) {
+                    await insert(t,'relation',{...common,from_revision_id:candidate.from.id,to_revision_id:candidate.to.id,relation_kind:candidate.kind,event_kind:'link',prior_relation_id:null,basis_revision_id:c.workflow.basis_revision_id,condition_hash:candidate.conditionHash,reason:candidate.reason,actor_kind:'assistant',actor_ref:METHOD});
+                }
             }
             else if (spec.kind === 'tender_confirm') {
                 if (c.workflow.baseline_id) {
@@ -302,7 +350,8 @@ export function createTenderService(persistence: PersistencePort) {
                 }
                 let req = await tdRows(t, 'tdRequirements', [pid, vid, c.workflow.analysis_id]), citations = await tdRows(t, 'tdCitations', [pid, vid, c.workflow.analysis_id]);
                 const units = await sourceUnits(t, c);
-                let issues = await tdRows(t, 'tdIssues', [pid, vid, c.workflow.analysis_id]);
+                if(sourceReadability(units).length)throw new CloudError('CONFIGURATION_INCOMPLETE');
+                let issues = await currentIssues(t, c);
                 if (value.requirementReview) {
                     if (!data(c.workflow.policy).autoConfirm || !data(c.workflow.policy).autoPlan || req.some(r => r.response_scope.scope === 'uncertain') || digest(value.requirementIds) !== digest(req.filter(r => r.response_scope.scope !== 'excluded').map(r => r.id).sort((a, b) => a.localeCompare(b, 'en')))) {
                         throw new CloudError('INPUT_STALE');
@@ -310,7 +359,7 @@ export function createTenderService(persistence: PersistencePort) {
                     await applyRequirementReview(t, c, value.requirementReview, req, issues, units, citations);
                     req = await tdRows(t, 'tdRequirements', [pid, vid, c.workflow.analysis_id]);
                     citations = await tdRows(t, 'tdCitations', [pid, vid, c.workflow.analysis_id]);
-                    issues = await tdRows(t, 'tdIssues', [pid, vid, c.workflow.analysis_id]);
+                    issues = await currentIssues(t, c);
                     if (issues.some(i => !i.decision_id)) {
                         return { kind: 'needs_input' as const, choices: ['confirm', 'stop'] };
                     }
@@ -327,9 +376,9 @@ export function createTenderService(persistence: PersistencePort) {
                         throw new CloudError('EXECUTION_STATE_INVALID');
                     }
                     for (const review of reviewed.reviews) {
-                        await insert(t, 'decision', { ...common, issue_id: review.issueId, choice: null, resolution_kind: review.disposition, evidence: review.citations, note: review.reason, effects: {}, input_fingerprint: c.fingerprint, actor_kind: 'assistant', actor_ref: METHOD });
+                        await insert(t, 'decision', { ...common, issue_id: review.issueId, choice: null, resolution_kind: review.disposition, evidence: { schemaVersion: 2, rootHash: issues.find(i=>i.id===review.issueId)?.rootHash, citations: review.citations }, note: review.reason, effects: {}, input_fingerprint: c.fingerprint, actor_kind: 'assistant', actor_ref: METHOD });
                     }
-                    issues = await tdRows(t, 'tdIssues', [pid, vid, c.workflow.analysis_id]);
+                    issues = await currentIssues(t, c);
                 }
                 if (!req.length || issues.some(i => !i.decision_id) || (!data(c.workflow.policy).autoConfirm && value.confirmedBy !== t.scope.actor.id)) {
                     throw new CloudError('EXECUTION_STATE_INVALID');
@@ -376,7 +425,7 @@ export function createTenderService(persistence: PersistencePort) {
                 if (value.baselineId !== baseline.id || value.targetPages !== data(c.config.requirements).targetPages) {
                     throw new CloudError('INPUT_STALE');
                 }
-                const nodes = planning(value.result, members.filter(r => r.disposition === 'included').map(r => ({ id: String(r.requirement_revision_id) })), Number(value.targetPages));
+                const nodes = qualityPlan(value.result, members.filter(r => r.disposition === 'included').map(r => ({ id: String(r.requirement_revision_id) })), Number(value.targetPages));
                 await saveOutline(t, c, nodes, baseline.id, value.budgetReconciliation ?? null);
             }
             else {
@@ -386,16 +435,19 @@ export function createTenderService(persistence: PersistencePort) {
     };
     return Object.freeze(api);
 }
-async function saveOutline(t: Tx, c: Awaited<ReturnType<typeof workflowContext>>, nodes: Node[], baselineId: string, budgetReconciliation: unknown = null) {
-    const common = own(c.project.id, c.version.id), outline = await insert(t, 'outline', { ...common, basis_revision_id: c.workflow.basis_revision_id, input_fingerprint: digest({ baselineId, nodes }), coverage_summary: { baselineId, targetPages: nodes.reduce((n, x) => n + x.pages, 0), planningFingerprint: planningFingerprint(c.config), method: METHOD, budgetReconciliation } });
+async function saveOutline(t: Tx, c: Awaited<ReturnType<typeof workflowContext>>, nodes: (Node | QualityNode)[], baselineId: string, budgetReconciliation: unknown = null, lineage: Lineage[] = []) {
+    const common = own(c.project.id, c.version.id), outline = await insert(t, 'outline', { ...common, basis_revision_id: c.workflow.basis_revision_id, input_fingerprint: digest({ baselineId, nodes }), coverage_summary: { baselineId, targetPages: nodes.reduce((n, x) => n + x.pages, 0), planningFingerprint: planningFingerprint(c.config), method: METHOD, schemaVersion: nodes.some(n=>'role' in n && n.role!=='legacy')?2:1, budgetReconciliation, feasibility: pageFeasibility(nodes.map(n=>({...n,minPages:'minPages' in n?n.minPages:0})) as QualityNode[],Number(data(c.config.requirements).targetPages)) } });
     const ids = new Map(nodes.map(n => [n.key, randomUUID()])), req = await tdRows(t, 'tdRequirements', [c.project.id, c.version.id, c.workflow.analysis_id]);
+    const materials=c.materials;
+    for(const n of nodes){if('gaps' in n && n.gaps.some(g=>g.materialVersionId!==null&&!materials.some(m=>m.file_version_id===g.materialVersionId||m.current_file_version_id===g.materialVersionId)))throw new CloudError('PROJECT_NOT_FOUND');}
     for (const [rank, n] of nodes.entries()) {
-        const node = await insert(t, 'node', { ...common, id: ids.get(n.key), outline_revision_id: outline.id, parent_node_id: n.parent ? ids.get(n.parent) : null, title: n.title, rank, section_spec: { logicalKey: n.key, pages: n.pages, purpose: n.purpose, baselineId } });
+        const node = await insert(t, 'node', { ...common, id: ids.get(n.key), outline_revision_id: outline.id, parent_node_id: n.parent ? ids.get(n.parent) : null, title: n.title, rank, section_spec: { logicalKey: n.key, pages: n.pages, purpose: n.purpose, baselineId, ...('role' in n ? {role:n.role,minPages:n.minPages,responses:n.responses,gaps:n.gaps}: {role:'legacy',minPages:0,responses:[],gaps:[]}) } });
         for (const rev of n.requirements) {
             const r = required(req.find(r => r.id === rev));
             await insert(t, 'link', { ...common, outline_revision_id: outline.id, outline_node_id: node.id, requirement_id: r.requirement_id, requirement_revision_id: rev, relation_kind: 'planned' });
         }
     }
+    for(const e of lineage){const prior=required((await tdRows(t,'tdNodes',[c.project.id,c.version.id,c.workflow.outline_revision_id])).find(n=>n.section_spec.logicalKey===e.from));await insert(t,'lineage',{...common,from_outline_id:c.workflow.outline_revision_id,from_node_id:prior.id,to_outline_id:outline.id,to_node_id:ids.get(e.to),operation:e.operation,actor_kind:t.scope.actor.kind,actor_ref:t.scope.actor.id});}
     await tdRows(t, 'tdOutlineSet', [c.project.id, c.version.id, outline.id]);
     await tdRows(t, 'tdVersionOutline', [c.project.id, c.version.id, outline.id]);
 }
@@ -403,6 +455,7 @@ async function applyRequirementReview(t: Tx, c: Awaited<ReturnType<typeof workfl
     const common = own(c.project.id, c.version.id), reviewed = reviewedRequirements(raw, issues.filter(i => !i.decision_id), units, req.filter(r => r.response_scope.scope !== 'excluded'), new Map());
     for (const repair of reviewed.repairs) {
         const previous = required(req.find(r => r.id === repair.requirementId));
+        if(omittedConstraints(repair.text,[String(previous.text_content)]).length || hardConstraints(repair.text).some(x=>!new Set([...hardConstraints(String(previous.text_content)),...repair.citations.flatMap(q=>hardConstraints(q.quote))]).has(x)))throw new CloudError('CAPABILITY_PROTOCOL');
         const next = await insert(t, 'requirementRevision', { ...common, requirement_id: previous.requirement_id, basis_revision_id: c.workflow.basis_revision_id, text_content: repair.text, category: previous.category, response_scope: { ...previous.response_scope, reviewedBy: METHOD, reviewedFrom: previous.id }, input_fingerprint: c.fingerprint });
         const refs = [...citations.filter(q => q.requirement_revision_id === previous.id).map(q => ({ unitId: q.source_unit_id, quote: q.quote, start: q.span.start, end: q.span.end, hash: q.quote_hash })), ...repair.citations], seen = new Set<string>();
         for (const q of refs) {
@@ -415,8 +468,18 @@ async function applyRequirementReview(t: Tx, c: Awaited<ReturnType<typeof workfl
         }
         await tdRows(t, 'tdRequirementUpdate', [c.project.id, previous.requirement_id, next.id, 'candidate']);
     }
+    const current = await tdRows(t,'tdRequirements',[c.project.id,c.version.id,c.workflow.analysis_id]);
+    const currentCitations = await tdRows(t,'tdCitations',[c.project.id,c.version.id,c.workflow.analysis_id]);
+    const obs = obligations(current,currentCitations,c);
+    for(const candidate of reviewed.relations){
+        const remap=(ref:string)=>current.find(r=>r.id===ref||r.response_scope.reviewedFrom===ref)?.id??ref;
+        try { const relation=validateRelation({...candidate,from:remap(candidate.from),to:remap(candidate.to)},obs,String(c.workflow.basis_revision_id));
+            await insert(t,'relation',{...common,from_revision_id:relation.from.id,to_revision_id:relation.to.id,relation_kind:relation.kind,event_kind:'link',prior_relation_id:null,basis_revision_id:c.workflow.basis_revision_id,condition_hash:relation.conditionHash,reason:relation.reason,actor_kind:'assistant',actor_ref:METHOD});
+        } catch(e){if(!(e instanceof CloudError)||!['CONTRACT_INVALID','INPUT_STALE'].includes(e.code))throw e;}
+    }
+    issues = await currentIssues(t, c);
     for (const review of reviewed.reviews.filter(r => r.disposition !== 'needs_input')) {
-        await insert(t, 'decision', { ...common, issue_id: review.issueId, choice: null, resolution_kind: review.disposition, evidence: review.citations, note: review.reason, effects: {}, input_fingerprint: c.fingerprint, actor_kind: 'assistant', actor_ref: METHOD });
+        await insert(t, 'decision', { ...common, issue_id: review.issueId, choice: null, resolution_kind: review.disposition, evidence: { schemaVersion: 2, rootHash: issues.find(i=>i.id===review.issueId)?.rootHash, citations: review.citations }, note: review.reason, effects: {}, input_fingerprint: c.fingerprint, actor_kind: 'assistant', actor_ref: METHOD });
     }
     await tdRows(t, 'tdWorkflowSet', [c.project.id, c.version.id, c.workflow.run_id]);
 }
