@@ -705,6 +705,10 @@
         {
           "path": "agent-server/test/writing-content.test.mjs",
           "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        },
+        {
+          "path": "agent-server/test-support/r32-office.test.mjs",
+          "sha256": "f7ae5c454f72f55a5ba1917d511c5b0fe2f95ff6522b251cf1f88126b52416ac"
         }
       ],
       "actual": "335 backend/47 workflow browser/24 design plus prior file/project/Office fixtures passed; current code CI48343396782 all9checks including Sonar/audit/secrets."
@@ -755,7 +759,7 @@
         },
         {
           "path": "docs/40-implementation/190-cloud-writing-review-r34.md",
-          "sha256": "13ad3eefaebd70d2d55dc248685b6c74e5f6b839a8f3d118e7da124c68d85d6a"
+          "sha256": "812330c76894a959e8de094f1602492f2858b60dd46b1b7911c2a56675cd7665"
         },
         {
           "path": "docs/30-design/assets/r34-code-ci-2026-12-09.json",
@@ -763,7 +767,7 @@
         },
         {
           "path": "docs/30-design/assets/r34-implementation-sources-2026-12-09.json",
-          "sha256": "ebab8095a33721e7cc557fbb38b1d5d0e96b06265d6198f855bfbd70512281fa"
+          "sha256": "f7c873e5ac159aba9a294f0de2bca2611778f1a7f6e62b30c4e7ce1dabf25b1b"
         }
       ],
       "actual": "Four design pages, delivery190, source/model fingerprints, exact code CI and verified independent bundle/private checkpoint preserved."

@@ -15,6 +15,7 @@ import {verifyOffice} from '../dist/documents/format.js';
 import {officeFixture,officeBytes} from './r32-office-fixture.mjs';
 import {bytesContent} from '../dist/objects/integrity.js';
 import {scope,scoped} from './database-fixtures.mjs';
+import {CloudError} from '../dist/errors.js';
 import {settings,until} from './r21-fixtures.mjs';
 const code=c=>e=>e?.code===c;
 test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine)',{timeout:120000},async t=>{
@@ -65,8 +66,16 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
   const v=await f.setup();v.files.push(await f.upload(officeBytes(),'long-session.docx','asset'));const project=await f.start(v),context={projectId:project.projectId,versionId:project.versionId};
   const e=await workspace.create(s,'fixture-credential',v.files[1].fileVersionId,context,'edit','renew-grant'),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId;
   wire.event(remote,2,officeBytes('renewed grant save'));grantLifetimeMs=500;await workspace.collect(s,e.sessionId);grantLifetimeMs=600000;
+  const op=(await workspace.read(s,e.sessionId)).operations[0],runId=(await env.admin.query('SELECT run_id FROM document.document_operations WHERE id=$1',[op.id])).rows[0].run_id;
   await new Promise(resolve=>setTimeout(resolve,600));
-  await workspace.tick('fixture-credential','renewal-worker');assert.equal((await workspace.read(s,e.sessionId)).status,'closed');
+  let faultInjected=false;const recovered=createOfficeWorkspace({...opts,boundary:async phase=>{if(phase==='candidate_confirmed'&&!faultInjected){faultInjected=true;throw new CloudError('PERSISTENCE_FAILED');}}});
+  const completed=await until(async()=>{await recovered.tick('fixture-credential','renewal-worker');return workspace.read(s,e.sessionId);},state=>state.status==='closed');
+  assert(faultInjected);assert((await env.admin.query('SELECT count(*)::int n FROM execution.attempts WHERE run_id=$1 AND resumed_from_attempt_id IS NOT NULL',[runId])).rows[0].n>=1);
+  assert.equal(completed.operations.length,1);assert.equal(completed.operations[0].id,op.id);assert.equal(completed.operations[0].status,'succeeded');
+  assert.equal((await env.admin.query('SELECT run_id FROM document.document_operations WHERE id=$1',[op.id])).rows[0].run_id,runId);
+  assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[op.id])).rows[0].n,1);
+  assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,1);
+  assert.equal((await env.admin.query('SELECT coalesce(sum(b.reserved_units),0)::int n FROM execution.budget_reservations b JOIN execution.authorizations a ON a.id=b.authorization_id JOIN execution.runs r ON r.goal_id=a.goal_id WHERE r.id=$1 AND b.status IN (\'reserved\',\'settled\',\'unknown\')',[runId])).rows[0].n,1);
   assert((await env.admin.query('SELECT count(*)::int n FROM execution.authorizations WHERE project_id=$1',[project.projectId])).rows[0].n>=2);
  });
  await t.test('killed Office Worker at download, upload, confirmation and both CAS boundaries resumes in a new process',async()=>{

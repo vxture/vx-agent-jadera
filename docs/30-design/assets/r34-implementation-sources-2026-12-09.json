@@ -35,7 +35,7 @@
     },
     {
       "path": "docs/40-implementation/190-cloud-writing-review-r34.md",
-      "sha256": "13ad3eefaebd70d2d55dc248685b6c74e5f6b839a8f3d118e7da124c68d85d6a"
+      "sha256": "812330c76894a959e8de094f1602492f2858b60dd46b1b7911c2a56675cd7665"
     },
     {
       "path": "portals/cloud/server/runtime.ts",
@@ -64,6 +64,10 @@
     {
       "path": "agent-server/test-support/r34-fixtures.mjs",
       "sha256": "0eca8b8593ce432df2b659ddaf33fe70d061738b5a0d5a6bbacc741bb85269cc"
+    },
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "sha256": "f7ae5c454f72f55a5ba1917d511c5b0fe2f95ff6522b251cf1f88126b52416ac"
     }
   ]
 }
