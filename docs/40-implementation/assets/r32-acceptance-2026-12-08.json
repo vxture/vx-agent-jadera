@@ -15,9 +15,9 @@
     "execution": 32,
     "capabilities": 18,
     "projects": 25,
-    "documentsAndOffice": 27,
+    "documentsAndOffice": 29,
     "productionDependencyVulnerabilities": 0,
-    "totalBackendRelated": 238
+    "totalBackendRelated": 240
   },
   "cases": [
     {
@@ -180,13 +180,13 @@
       "id": "J32-27",
       "status": "local_pass",
       "requirement": "接到event后杀Worker，在下载后/confirm后/CAS前后逐切点重启，复用同操作和回执，未确认孤儿按R1封闭清理，已确认文件不误删",
-      "evidence": "CI48084086202原五切点捕获两次原生40P01，按PERSISTENCE_FAILED承接后全部恢复成功；受控死锁反例、EX28回滚接管、同Run字节/唯一修订/回执通过。该CI另一个旧Web job在依赖下载超时，完整新提交CI另验；历史失败运行未保留原生码的事实仍保留"
+      "evidence": "原五切点已捕获原生40P01并恢复，完整CI48091705750通过；新增确认后停止/原Run恢复无需重新下载，字节/唯一修订回执本地通过。当前修复完整CI另验"
     },
     {
       "id": "J32-28",
       "status": "partial",
       "requirement": "切页/关页/网络断开仍有受控保存取件；重新登录恢复原主体任务，不从内存重建；未保存离开/切模式给真实提示、dirty内容保留",
-      "evidence": "后台保存、进程恢复、刷新/授权恢复/失败副本及取消跳转内容保留本地通过；真实Office断网/关页仍待联调"
+      "evidence": "后台保存/刷新/授权恢复/取消跳转本地通过；新回归核验内部停止真实断开socket，迟到正文不产生候选，原Run可恢复；真实ONLYOFFICE断网/关页仍待F"
     },
     {
       "id": "J32-29",
@@ -222,13 +222,13 @@
       "id": "J32-34",
       "status": "local_pass",
       "requirement": "新独立锁审计/密钥扫描/命名空间/Sonar/五必需检查、Linux standalone真实Redis浏览器；不扩大扫描排除、不跳过失败项",
-      "evidence": "已核实dee62f2完整CI48052842480的9项检查全部通过，含Linux standalone/实际Redis/三组浏览器；源码与测试指纹见CI确证，后续交付文档修改不改变该代码事实"
+      "evidence": "最新已核验基线5e2f34a/完整CI48091705750的9项检查全通过，含Linux standalone/实际PG/Redis与三组云端浏览器；新增停止信号修复按当前PR HEAD另验，原基线指纹单独保留"
     },
     {
       "id": "J32-35",
       "status": "external_pending",
       "requirement": "真实Office配置/平台发布版本、原产品×渠道profile/download_domain、Origin/WS/抓取/保存证据及安全审批记录齐全；默认不改生产/授权",
-      "evidence": "用户2026-12-08暂缓生产配置；Office公网入口、实际产品profile/部署版本和真实引擎联调保留待处理"
+      "evidence": "2026-12-09只读复核公网healthcheck/api.js均404。平台main bceef8f0已含PR783受管传输和PR784显式登记代次，但部署/原产品登记未核验；生产暂缓继续有效"
     },
     {
       "id": "J32-36",
@@ -272,7 +272,7 @@
     "date": "2026-12-08"
   },
   "interactionEvidence": "docs/30-design/assets/r32-interaction-closeout-2026-12-08.json",
-  "verifiedCiEvidence": "docs/30-design/assets/r32-verified-ci-2026-12-08.json",
+  "verifiedCiEvidence": "docs/30-design/assets/r32-verified-ci-2026-12-09.json",
   "closeoutLedger": "docs/30-design/assets/r32-closeout-ledger-2026-12-08.json",
   "navigationEvidence": "docs/30-design/assets/r32-navigation-closeout-2026-12-08.json",
   "recoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json",
@@ -281,5 +281,7 @@
   "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json",
   "downloadInterruptionEvidence": "docs/30-design/assets/r32-download-interruption-2026-12-08.json",
   "transactionRecoveryEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json",
-  "nativeRecoveryEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json"
+  "nativeRecoveryEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json",
+  "lastReviewed": "2026-12-09",
+  "workerStopEvidence": "docs/30-design/assets/r32-worker-stop-2026-12-09.json"
 }

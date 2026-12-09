@@ -1,3 +1,19 @@
+CURRENT2026-12-09 R3.2 CONTINUATION: implementation A-H is owner-approved.
+Read delivery170 current update, design150 and approval500 first. R3.2 is locally
+implemented; full baseline CI48091705750 at remote5e2f34a passed9checks and238
+backend cases, Linux standalone/actualPG/Redis/three cloud browser suites.
+Current Worker stop-signal fix passes80unit/29documentOffice locally (baseline240);
+verify the current PR97 head CI separately. Exact evidence: r32-worker-stop-2026-12-09
+and r32-verified-ci-2026-12-09 under docs/30-design/assets.
+Matrix24local/7partial/5external; real ONLYOFFICE/conversion remain unverified.
+Owner deferred production configuration on2026-12-08; repeated continuation does
+not revoke this. Do not ask the same approval again or change production/platform.
+Platform mainbceef8f0 includes PR783 managed Office transport and PR784 explicit
+profile revision migration; session protocol unchanged, publicOffice still404.
+Same explicit historical Jadera checkout; Jadera != RUYIN. No paid calls, new
+worktree or subagents. Remaining3overall/8subbatches; owner acceptance at launch.
+The checkpoints below are chronological historical records, not current limits.
+
 CURRENT R3.2 PLANNING2026-12-08: owner asks continued R3.2 planning only.
 Plan490/design150 deliver A-H and J32-01..36; implementation unapproved.
 Platform repo is vxture-platform/vxture-platform, not vxture/vxture-platform.

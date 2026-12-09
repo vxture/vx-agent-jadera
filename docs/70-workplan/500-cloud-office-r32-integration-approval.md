@@ -59,3 +59,11 @@ Document Server无RP cookie实际抓取、WebSocket/TLS、view/edit缓存隔离�
 建议批准“按平台既有流程恢复office.vxture.com入口，核验原bidproposal产品stable Office登记，仅在缺失/停用时按CAS启用，并进行限定合成文件联调”。临时路径/节点/端口在执行前由现有注册事实补齐；不批准通用匿名下载、密钥下发、真实项目写入或云端业务切流。平台转换补齐涉及另一个产品仓库，需要单独授权协调。
 
 R0/R1完成、R1用户已验收；R2开发/CI通过，AC05真实用户撤权/团队目录、AC19技能信任仍保留；R3.1通过。R3.2本仓开发验证收口，真实Office/转换待上述关口。当前仍为3个总批次/8个子批次：R3.2–R3.5、R4.1–4.2、R5.1–5.2。未完成F不减少计数，D桌面端独立保留。
+
+## 6. 2026-12-09只读复核与平台新承接
+
+平台main推进至bceef8f0b91f124183750e17de7a168db00c7eb8，新增PR783与PR784。Office session router/service/repository与此前67a88281协议源码相同，产品create/read/renew无需另造参数。PR783已提供受管的office.vxture.com传输配置：编辑器资源/WebSocket进入既有Document Server，只有原生签名callback转平台，create/read/renew保留S2S入口，Cookie/Authorization不向DS透传。后续解除暂缓时使用该平台受管配置及其环境审计，不在Jadera复制一套vhost或自行选择端口。
+
+PR784的Jan12跟进迁移仅移除profile_revision历史回填默认值；平台service已显式写入登记代次。应由平台既有流程核验Jan11→Jan12计划、实际迁移/部署SHA后再登记，产品不得替平台补默认值或执行平台DDL。源码存在不表示生产已执行：本日公网healthcheck和api.js仍404，原bidproposal×stable登记未核验，原生引擎仍未验收。
+
+正式转换/force-save接口与保存事件窗口/临时URL保证仍缺；既有第4节清单保持。此复核没有改平台仓库、生产入口/环境/登记/权限，没有发送消息或付费调用。2026-12-08用户暂缓决定仍有效；资料及确切来源见[平台复核](../30-design/assets/r32-platform-recheck-2026-12-09.json)。

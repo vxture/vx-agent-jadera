@@ -10,6 +10,7 @@ import {createOfficeClient} from '../dist/capabilities/office.js';
 import {createOfficeWorkspace} from '../dist/documents/office.js';
 import {createDocumentService} from '../dist/documents/service.js';
 import {createPostgresPersistence} from '../dist/persistence/postgres.js';
+import {createExecutionRepository} from '../dist/execution/repository.js';
 import {verifyOffice} from '../dist/documents/format.js';
 import {officeFixture,officeBytes} from './r32-office-fixture.mjs';
 import {bytesContent} from '../dist/objects/integrity.js';
@@ -144,6 +145,39 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
   assert.equal((await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1',[runId])).rows[0].observed_state,'succeeded');
   assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[op.id])).rows[0].n,1);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[e.sessionId,event.eventId])).rows[0].n,1);
   assert.equal(Buffer.from((await docs.content(s,op.id,c)).bytes).compare(bytes),0);assert.equal((await f.service.overview(s,p.projectId)).versions[0].configuration.files[1].fileVersionId,fileId);
+ });
+ await t.test('Worker idle stop closes the download and late bytes cannot create a candidate; same Run resumes',async()=>{
+  const f=await env.fixture(),s=f.scope;let downloadSettled=false;
+  const local=createOfficeWorkspace({...opts,persistence:f.persistence,files:f.files,authority:async()=>({scope:await scope(f.binding,{allowedActions:actions}),token:async()=> 'office-fixture'}),office:{...office,async fetchCandidate(...args){try{return await office.fetchCandidate(...args);}finally{downloadSettled=true;}}}}),docs=createDocumentService(f.persistence,f.files),execution=createExecutionRepository(f.persistence,{});
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'idle-stop.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
+  const e=await local.create(s,'fixture-credential',fileId,c,'edit','idle-stop'),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId,bytes=officeBytes('resumed complete save'),event=wire.event(remote,2,bytes);await local.collect(s,e.sessionId);
+  const op=(await local.read(s,e.sessionId)).operations[0],runId=(await env.admin.query('SELECT run_id FROM document.document_operations WHERE id=$1',[op.id])).rows[0].run_id;
+  let release,started,finished,transportClosed=false;const ready=new Promise(r=>started=r),done=new Promise(r=>finished=r),held=new Promise(r=>release=r);
+  wire.heldDownloads.set(new URL(event.saveUrl).pathname,{started,release:held,closed:()=>{transportClosed=true;},finished});
+  const work=local.tick('fixture-credential','idle-stop-worker');
+  try{
+   await ready;await work;assert.equal((await execution.read(s,runId)).state,'unknown_outcome');
+   await until(async()=>transportClosed&&downloadSettled,v=>v,{timeout:2000});
+   release();await done;assert.equal((await local.read(s,e.sessionId)).operations[0].candidate_file_version_id,null);
+   assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.upload_intents WHERE id=$1',[op.id])).rows[0].n,0);assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,fileId);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,0);
+   const state=await execution.read(s,runId);await execution.control(s,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),expectedRevision:String(state.revision),operation:'resume',payload:{runId}});
+   await until(async()=>{await local.tick('fixture-credential','idle-resume-worker');return execution.read(s,runId);},r=>r.state==='succeeded');
+   assert.equal(Buffer.from((await docs.content(s,op.id,c)).bytes).compare(bytes),0);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[op.id])).rows[0].n,1);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,1);assert.equal((await f.service.overview(s,p.projectId)).versions[0].configuration.files[1].fileVersionId,fileId);
+   console.log(JSON.stringify({case:'J32-28-idle-stop',transportClosed:true,noLateCandidate:true,sameRunResumed:true,uniqueVersionAndReceipt:true}));
+  }finally{release();await done;await work;}
+ });
+ await t.test('stopping after confirmation preserves the candidate and resumes one save without redownloading',async()=>{
+  const f=await env.fixture(),s=f.scope,stop=new AbortController();let armed=true;
+  const local=createOfficeWorkspace({...opts,persistence:f.persistence,files:f.files,authority:async()=>({scope:await scope(f.binding,{allowedActions:actions}),token:async()=> 'office-fixture'}),boundary:async phase=>{if(armed&&phase==='candidate_confirmed'){armed=false;stop.abort();}}}),docs=createDocumentService(f.persistence,f.files),execution=createExecutionRepository(f.persistence,{});
+  const v=await f.setup();v.files.push(await f.upload(officeBytes(),'stop-confirmed.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;
+  const e=await local.create(s,'fixture-credential',fileId,c,'edit','stop-confirmed'),remote=[...wire.sessions.values()].find(x=>x.resourceId==='jadera-'+e.sessionId).sessionId,bytes=officeBytes('keep confirmed candidate');wire.event(remote,2,bytes);await local.collect(s,e.sessionId);
+  const op=(await local.read(s,e.sessionId)).operations[0],runId=(await env.admin.query('SELECT run_id FROM document.document_operations WHERE id=$1',[op.id])).rows[0].run_id;
+  await local.tick('fixture-credential','stop-after-confirm',stop.signal);const state=await execution.read(s,runId),candidate=await local.read(s,e.sessionId),downloads=wire.counts.download;
+  assert.equal(state.state,'unknown_outcome');assert.equal(candidate.status,'open');assert.equal(candidate.operations[0].status,'candidate');assert.equal(candidate.operations[0].candidate_file_version_id,op.id);assert.equal(Buffer.from((await docs.content(s,op.id,c)).bytes).compare(bytes),0);assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,fileId);
+  assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,0);
+  await execution.control(s,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),expectedRevision:String(state.revision),operation:'resume',payload:{runId}});await until(async()=>{await local.tick('fixture-credential','resume-confirmed');return execution.read(s,runId);},r=>r.state==='succeeded');
+  assert.equal(wire.counts.download,downloads);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[op.id])).rows[0].n,1);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[e.sessionId])).rows[0].n,1);
+  console.log(JSON.stringify({case:'J32-27-stop-confirmed',candidateRetained:true,noRedownload:true,sameRunResumed:true,uniqueVersionAndReceipt:true}));
  });
  await t.test('reordered checkpoints and exact terminal replays create one final revision',async()=>{
   const v=await f.setup();v.files.push(await f.upload(officeBytes(),'reordered.docx','asset'));const p=await f.start(v),c={projectId:p.projectId,versionId:p.versionId},fileId=v.files[1].fileVersionId;

@@ -9,21 +9,21 @@
     "partial": 7,
     "external_pending": 5
   },
-  "backendRelatedTests": 238,
-  "verifiedCi": 48052842480,
-  "verifiedHead": "dee62f20592b7a4b77b702a79e8e61c00f42a245",
+  "backendRelatedTests": 240,
+  "verifiedCi": 48091705750,
+  "verifiedHead": "5e2f34a1ebe7289359995d0fb41e1fa2b95c5321",
   "runtimeAndTests": {
-    "validatedLocalHead": "78ca22e301043a7c5af4d4113cd6505dd6f00270",
-    "validatedRemoteHead": "dee62f20592b7a4b77b702a79e8e61c00f42a245",
-    "trackedPaths": 129,
-    "gitTreeEntriesSha256": "3475d83ca9ffe2ca805ed7895a94985692d3a4ce16084f17299fe408035ddbbc",
+    "validatedLocalHead": "df80c9be6ec9de531d8d28ab8e3a60c45add9e41",
+    "validatedRemoteHead": "5e2f34a1ebe7289359995d0fb41e1fa2b95c5321",
     "paths": [
       "agent-server",
       "portals/cloud"
     ],
+    "trackedPaths": 129,
+    "gitTreeEntriesSha256": "4c1779b4688e19d6c551197cd47e207fe52d497f98420966bf6e438220964bd5",
     "role": "previous_verified_code_baseline"
   },
-  "platformSource": "67a882812b3878017d63424ff24d9dcce1027635",
+  "platformSource": "bceef8f0b91f124183750e17de7a168db00c7eb8",
   "platformOfficeContractChanged": false,
   "ownerDecision": {
     "productionConfiguration": "deferred",
@@ -164,12 +164,16 @@
     "conversion-contract"
   ],
   "rule": "F and J32-29/J32-35 must pass before declaring R3.2 complete; docs/fixtures/HTTP200 alone are insufficient",
-  "currentRuntimeEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json",
-  "currentChange": "Original five process cuts captured native40P01 twice and recovered; J32-27 locally closed; separate CI Ubuntu archive timeout addressed with official HTTPS mirror; full current CI pending; realOffice/conversion deferred",
+  "currentRuntimeEvidence": "docs/30-design/assets/r32-worker-stop-2026-12-09.json",
+  "currentChange": "Worker internal stop now reaches real HTTP read/download and save boundaries; confirmed candidate and original Run resume retained. Local80/29 and cloud types pass; current full CI required. Platform PR783/784 source observed, production Office still404 and deferred",
   "processRecoveryEvidence": "docs/30-design/assets/r32-process-recovery-2026-12-08.json",
   "recoveryOpenIssue": "docs/30-design/assets/r32-recovery-open-2026-12-08.json",
   "keyboardEvidence": "docs/30-design/assets/r32-keyboard-closeout-2026-12-08.json",
   "downloadInterruptionEvidence": "docs/30-design/assets/r32-download-interruption-2026-12-08.json",
   "transactionRecoveryEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json",
-  "nativeRecoveryEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json"
+  "nativeRecoveryEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json",
+  "lastReviewed": "2026-12-09",
+  "workerStopEvidence": "docs/30-design/assets/r32-worker-stop-2026-12-09.json",
+  "verifiedCiEvidence": "docs/30-design/assets/r32-verified-ci-2026-12-09.json",
+  "platformRecheckEvidence": "docs/30-design/assets/r32-platform-recheck-2026-12-09.json"
 }
