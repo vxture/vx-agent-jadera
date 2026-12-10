@@ -23,7 +23,8 @@
     "test:documents": "node --test --test-concurrency=1 test-support/r32-documents.test.mjs test-support/r32-office.test.mjs",
     "test:tender": "node --test --test-concurrency=1 test-support/r33-tender.test.mjs test-support/r33-closeout.test.mjs",
     "test:writing": "node --test --test-concurrency=1 test-support/r34-writing.test.mjs test-support/r34-continuity.test.mjs",
-    "test:delivery": "node --test --test-concurrency=1 test-support/r35-delivery.test.mjs test-support/r35-acceptance.test.mjs test-support/r35-inputs.test.mjs"
+    "test:delivery": "node --test --test-concurrency=1 test-support/r35-delivery.test.mjs test-support/r35-acceptance.test.mjs test-support/r35-inputs.test.mjs",
+    "test:migration": "node --test --test-concurrency=1 test-support/r4-migration.test.mjs"
   },
   "devDependencies": {
     "@types/ali-oss": "6.23.5",

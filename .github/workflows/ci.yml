@@ -327,7 +327,7 @@ jobs:
 
       - name: Verify cloud candidate and actual PostgreSQL isolation
         working-directory: agent-server
-        run: pnpm install --frozen-lockfile && pnpm verify:database
+        run: pnpm install --frozen-lockfile && pnpm verify:database && pnpm test:migration
 
       - name: Build and accept independent Jadera cloud artifact
         working-directory: portals/cloud

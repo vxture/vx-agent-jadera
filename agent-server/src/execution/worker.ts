@@ -117,7 +117,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
     if(signal?.aborted)abort.abort();
     let renewal:Promise<void>=Promise.resolve(),progressChain:Promise<void>=Promise.resolve(),lost=false,stopped=false,closed=false;
     const now=hooks.now??Date.now;
-    let lastData=now(),started=now(),seen=false;
+    let lastData=now(),started=now(),seen=false,monitoring=false,progressPending=0;
     const interval=setInterval(()=>{
       renewal=renewal.then(async()=>{
         if(stopped)return;
@@ -125,12 +125,15 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
           await check(t,c);
           if(!(await rows(t,"exRenew",[s.id,owner,c.fence,options.leaseMs])).length)throw new CloudError("EXECUTION_LEASE_LOST");
         });
-        if(now()-(seen?lastData:started)>(seen?options.idleMs:options.firstDataMs))abort.abort();
+        // Provider idle excludes local dispatch/adoption and backpressure while
+        // a validated frame is being persisted. PG has its own bounded query.
+        if(monitoring&&!progressPending&&now()-(seen?lastData:started)>(seen?options.idleMs:options.firstDataMs))abort.abort();
       }).catch(()=>{lost=true;abort.abort();});
     },options.heartbeatMs);
     const boundary=async(name:string)=>{await hooks.boundary?.(name,a.id);if(lost){throw new CloudError("EXECUTION_LEASE_LOST");}};
     const progress=(p:Progress):Promise<void>=>{
       validateProgress(p);
+      progressPending++;
       const work=progressChain.then(async()=>{
         if(closed||abort.signal.aborted)throw new CloudError("EXECUTION_LEASE_LOST");
         await tx(scope,async t=>{
@@ -144,14 +147,16 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
         await record(t,r,"progress");
       });
       });
-      progressChain=work.catch(()=>{});
-      return work;
+      const settled=work.finally(()=>{progressPending--;});
+      progressChain=settled.catch(()=>{});
+      return settled;
     };
     const bounded=<T>(work:()=>Promise<T>):Promise<T>=>new Promise((resolve,reject)=>{
       const stop=()=>reject(new CloudError("EXECUTION_LEASE_LOST"));
       if(abort.signal.aborted){stop();return;}
+      monitoring=true;started=now();lastData=started;
       abort.signal.addEventListener("abort",stop,{once:true});
-      Promise.resolve().then(work).then(resolve,reject).finally(()=>abort.signal.removeEventListener("abort",stop));
+      Promise.resolve().then(work).then(resolve,reject).finally(()=>{monitoring=false;abort.signal.removeEventListener("abort",stop);});
     });
     try{
       await boundary(a.dispatch_state);

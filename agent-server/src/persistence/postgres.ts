@@ -94,3 +94,11 @@ export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, t
   });
   return Object.freeze({ ...port, async close() { if (!closed) { closed = true; await pool.end(); } } });
 }
+
+/** Explicit host readiness checks catalog metadata only; no tenant data or ambient configuration. */
+export async function probePostgresReadiness(options:{connectionString:string}){
+ let u:URL;try{u=new URL(options.connectionString);}catch{throw new CloudError('DEPENDENCY_UNAVAILABLE');}
+ if(!['postgres:','postgresql:'].includes(u.protocol)||!u.hostname||!u.port||u.username!=='bidproposal_svc'||!u.password||u.pathname.length<2)throw new CloudError('DEPENDENCY_UNAVAILABLE');
+ const pool=new pg.Pool({connectionString:u.href,max:1,connectionTimeoutMillis:2500,query_timeout:4000,application_name:'jadera-readiness'});
+ try{const c=await pool.connect();try{const role=(await c.query("SELECT current_user AS name,rolsuper,rolbypassrls FROM pg_catalog.pg_roles WHERE rolname=current_user")).rows[0];if(role?.name!=='bidproposal_svc'||role.rolsuper||role.rolbypassrls)throw new CloudError('FORBIDDEN');const r=(await c.query("SELECT count(*)::int AS tables,sum((SELECT count(*) FROM pg_catalog.pg_attribute a WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped))::int AS columns,bool_and(c.relrowsecurity AND c.relforcerowsecurity AND pg_catalog.has_table_privilege(current_user,c.oid,'SELECT')) AS isolated FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('proposal','document','execution') AND c.relkind='r'")).rows[0];if(r?.tables!==77||r.columns!==1184||!r.isolated)throw new CloudError('DEPENDENCY_UNAVAILABLE');return {ready:true};}finally{c.release();}}catch(e){if(e instanceof CloudError)throw e;throw new CloudError('DEPENDENCY_UNAVAILABLE');}finally{await pool.end();}
+}
