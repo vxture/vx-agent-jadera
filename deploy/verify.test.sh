@@ -30,6 +30,10 @@ printf '#!/usr/bin/env bash\nexit 0\n' > "$stage/bin/sleep"
 chmod +x "$stage/bin/docker" "$stage/bin/sleep"
 export PATH="$stage/bin:$PATH" JADERA_VERIFY_LOG="$stage/calls"
 export JADERA_VERIFY_HEALTH=ok JADERA_VERIFY_READY=ok
+if PRODUCT_CODE=bidproposal bash "$stage/deploy/deploy.sh" verify > "$stage/output" 2>&1; then
+  echo 'Retired environment identity incorrectly reached deployment' >&2; exit 1
+fi
+test ! -s "$stage/calls"
 bash "$stage/deploy/deploy.sh" verify > "$stage/output"
 grep -q 'verify OK (health and readiness 200' "$stage/output"
 grep -q '/api/ready' "$stage/calls"

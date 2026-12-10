@@ -20,6 +20,7 @@ COMPOSE_FILE="$DEPLOY_DIR/docker-compose.yml"
 
 # CI passes PRODUCT_CODE explicitly; the default keeps a bare on-host run working.
 PRODUCT_CODE="${PRODUCT_CODE:-jadera}"
+test "$PRODUCT_CODE" = jadera || { echo '[deploy] Only the registered Jadera identity is accepted' >&2; exit 1; }
 PRODUCT_CODE_SNAKE="${PRODUCT_CODE//-/_}"
 IMAGE_NAME="${PRODUCT_CODE}-app"
 PROJECT_NAME="${PRODUCT_CODE}"

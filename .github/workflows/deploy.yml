@@ -177,7 +177,10 @@ jobs:
         run: |
           set -euo pipefail
           port="${DEPLOY_PORT:-22}"
-          deploy_dir="${DEPLOY_DIR:-/srv/md0/${PRODUCT_CODE}/deploy}"
+          deploy_dir="/srv/md0/${PRODUCT_CODE}/deploy"
+          test "${DEPLOY_DIR:-$deploy_dir}" = "$deploy_dir" || {
+            echo '::error::DEPLOY_DIR must match the canonical Jadera deployment root'; exit 1;
+          }
           image_tag="$IMAGE_TAG"
           test -n "$image_tag"
           remote_script="/tmp/${PRODUCT_CODE}-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.sh"
