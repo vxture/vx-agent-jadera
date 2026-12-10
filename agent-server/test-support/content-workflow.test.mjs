@@ -13,6 +13,7 @@ import {METHOD} from '../dist/tender/rules.js';
 import {scope} from './database-fixtures.mjs';
 import {fork} from 'node:child_process';
 import {once} from 'node:events';
+import {createPostgresPersistence} from '../dist/persistence/postgres.js';
 
 export async function contentFixture(env,overrides={}){
  const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
@@ -56,6 +57,7 @@ test('Plan620 missing qualification stops only dependent units and exposes group
 
 test('Plan640 confirmed material resumes the same parent; upload alone does not resolve proof',{timeout:180000},async t=>{
  const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env,{mixed:true}),v=await f.workflow().read(f.projectId,f.versionId);
+ const states=[],diagnostic=createPostgresPersistence({connectionString:f.serviceUrl,max:8,observeFailure:code=>{states.push(code);}});t.after(()=>diagnostic.close());f.options.persistence=diagnostic;
  const parent=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));await tickUntil(f,s=>s.execution?.state==='needs_input');
  const writing=createWritingWorkflow({...f.options,budget:undefined}),before=await writing.read(f.projectId,f.versionId),retained=before.adoptions.map(a=>a.id),calls=f.calls.length;
  const quote='合成测试企业营业执照为合成开发验收材料，仅用于验证流程。',asset=await f.upload(quote,'qualification-fixture.md','asset');
@@ -63,7 +65,7 @@ test('Plan640 confirmed material resumes the same parent; upload alone does not 
  for(let i=0;i<3;i++)await f.workflow().tick('uploaded-only');assert.equal(f.calls.length,calls);assert.equal((await f.workflow().read(f.projectId,f.versionId)).evidenceRequests.length,1);
  const state=await writing.read(f.projectId,f.versionId),command=cmd({fileVersionId:asset.fileVersionId,kind:'enterprise',subject:f.value.version.bidder,quote,requirements:state.allEvidenceRequests[0].requirements,validUntil:null},state.workflow.rev);
  await writing.service.fact(f.scope,f.projectId,f.versionId,command);await writing.service.fact(f.scope,f.projectId,f.versionId,command);
- await Promise.all([f.workflow().tick('evidence-a'),f.workflow().tick('evidence-b')]);
+ const competition=await Promise.allSettled(Array.from({length:8},(_,i)=>f.workflow().tick('evidence-'+i)));assert.deepEqual(competition.filter(r=>r.status==='rejected'),[]);console.log('CONTINUATION_COMPETITION',JSON.stringify({workers:8,knownRollbackConflicts:states.filter(code=>code==='40P01').length}));
  const end=await tickUntil(f,s=>s.execution?.state==='succeeded');assert.equal(end.execution.runId,parent.runId);assert.equal(end.evidenceRequests.length,0);
  const final=await writing.read(f.projectId,f.versionId);assert(retained.every(id=>final.adoptions.some(a=>a.id===id)));assert.equal(final.facts.length,1);assert.equal(f.calls.length-calls,3,'Only newly unlocked generation/review plus final review');
  assert.equal(new Set(f.calls.map(c=>c.requestId)).size,f.calls.length);assert(end.deliveries.some(d=>d.status!=='stale'));

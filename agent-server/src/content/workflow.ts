@@ -152,7 +152,10 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    }
    return result;
   },
-  async tick(owner:string,signal?:AbortSignal){const s=await getScope();let worked=false;for(const root of await roots(s)){if(signal?.aborted)break;worked=await continueAfterEvidence(s,root)||worked;}worked=await worker.tick(s,owner,signal)||worked;for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;},
+  async tick(owner:string,signal?:AbortSignal){
+   try{const s=await getScope();let worked=false;for(const root of await roots(s)){if(signal?.aborted)break;worked=await continueAfterEvidence(s,root)||worked;}worked=await worker.tick(s,owner,signal)||worked;for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;}
+   catch(error){if(error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
+  },
   async pending(){return (await roots(await getScope())).some(r=>r.active_slot&&r.desired_state==='running'&&['queued','running','verifying','waiting_retry','reconciling'].includes(r.observed_state));},
  };return Object.freeze(api);
 }

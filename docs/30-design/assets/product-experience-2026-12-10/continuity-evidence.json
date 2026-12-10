@@ -30,5 +30,10 @@
     "long local draft and remote revision are both retained until explicit comparison",
     "lost save receipt replays the identical command",
     "multi-commercial-decision completion and cross-user long-term drafts remain open"
-  ]
+  ],
+  "concurrentWorkers": 8,
+  "observedDatabaseRollback": "40P01",
+  "databaseRecovery": "known rollback is a revision conflict; next worker cycle re-reads state without repeating known model calls",
+  "firstCiRun": 48564578649,
+  "firstCiResult": "failed on concurrent fact continuation; final exact-head receipt is separate"
 }

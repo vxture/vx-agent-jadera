@@ -132,12 +132,12 @@ test('R3.2 Office protocol fixture with real PG/OSS/R2 recovery (not real engine
   }});
   try{
    await blocked.tick('fixture-credential','deadlock-worker');await contention;
-   assert(sqlStates.includes('40P01'),JSON.stringify(sqlStates));assert(failures.includes('PERSISTENCE_FAILED'),JSON.stringify(failures));
+   assert(sqlStates.includes('40P01'),JSON.stringify(sqlStates));assert(failures.includes('REVISION_CONFLICT'),JSON.stringify(failures));
    const waiting=await local.read(s,e.sessionId);assert.equal(waiting.status,'open');assert.equal(waiting.operations[0].status,'candidate');assert.equal(waiting.operations[0].candidate_file_version_id,op.id);assert.equal((await docs.meta(s,fileId,c)).currentFileVersionId,fileId);
    await until(()=>env.admin.query('SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()'),r=>Number(r.rows[0].deadlocks)>before);
    await until(async()=>{await local.tick('fixture-credential','deadlock-recovery');return local.read(s,e.sessionId);},state=>state.status==='closed');
    assert.equal((await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1',[runId])).rows[0].observed_state,'succeeded');assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',[e.sessionId,event.eventId])).rows[0].n,1);assert.equal((await env.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[op.id])).rows[0].n,1);assert.equal(Buffer.from((await docs.content(s,op.id,c)).bytes).compare(bytes),0);
-   console.log(JSON.stringify({case:'J32-27-deadlock',sqlState:'40P01',classified:'PERSISTENCE_FAILED',sameRunRecovered:true,uniqueVersionAndReceipt:true}));
+   console.log(JSON.stringify({case:'J32-27-deadlock',sqlState:'40P01',classified:'REVISION_CONFLICT',sameRunRecovered:true,uniqueVersionAndReceipt:true}));
   }finally{await blocker.query('ROLLBACK');await blocker.end();}
  });
  await t.test('interrupted candidate response stays recoverable and saves one exact revision on the same Run',async()=>{
