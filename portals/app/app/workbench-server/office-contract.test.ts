@@ -15,6 +15,7 @@ const key = generateKeyPairSync("ed25519");
 const now = 1_800_000_000_000;
 const jwk = {
   ...key.publicKey.export({ format: "jwk" }),
+  kty: "OKP",
   kid: "documents-test",
   alg: "EdDSA",
   use: "sig",
@@ -200,7 +201,11 @@ test("Office events reject another issuer, target, purpose, event, key or lifeti
       ...options,
       keys: createLocalJWKSet({
         keys: [
-          { ...foreignKey.publicKey.export({ format: "jwk" }), kid: jwk.kid },
+          {
+            ...foreignKey.publicKey.export({ format: "jwk" }),
+            kty: "OKP",
+            kid: jwk.kid,
+          },
         ],
       }),
     }),

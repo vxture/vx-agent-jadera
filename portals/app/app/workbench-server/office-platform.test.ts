@@ -25,6 +25,7 @@ const eventVerification = {
     keys: [
       {
         ...eventKey.publicKey.export({ format: "jwk" }),
+        kty: "OKP",
         alg: "EdDSA",
         use: "sig",
         kid: "documents-test",
