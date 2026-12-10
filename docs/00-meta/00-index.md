@@ -1,5 +1,7 @@
 # 00-meta - Documentation map
 
+Current2026-12-10: [Product UX iteration1](../40-implementation/260-product-workflow-experience-optimization.md), [design230](../30-design/230-product-workflow-experience-review.md), [plan640](../70-workplan/640-product-workflow-experience-review.md), [actual screens](../30-design/assets/product-experience-2026-12-10/optimization.html). Structure and local interaction checks implemented; complex human continuation remains open. No production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.
+
 Current2026-12-10: [R3.5 design190](../30-design/190-cloud-layout-delivery-r35.md) and [plan540](../70-workplan/540-cloud-layout-delivery-r35-plan.md), local validation only; implementation pending approval. [Multipage review](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r35.html). Remaining3overall/6sub. Earlier checkpoints are historical.
 
 Top-level index for this repository's `docs/`. The tree follows the org docs
