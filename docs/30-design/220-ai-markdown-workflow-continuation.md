@@ -1,6 +1,6 @@
 # AI 工作目标、内容依据与完整 Markdown 连续验收
 
-2026-12-10。承接设计210、计划620和既有R2/R3运行模型。本文件为后续产品实施详细设计；本轮仅落地只读离线对账，不声称下述版本级自动推进已实施。
+2026-12-10。承接设计210、计划620和既有R2/R3运行模型。A离线对账已完成；用户随后明确推进B–E，实际实现和最终验收见[实施240](../40-implementation/240-ai-markdown-content-target.md)。F完整真实小文件及生产上线仍未完成。
 
 分页面：[下一步计划](assets/ai-continuation-2026-12-10/ai-continuation-plan.html)、[完整小文件对账](assets/ai-continuation-2026-12-10/ai-continuation-audit.html)。使用独立日期目录，前两份架构和已冻结的设计站点字节保留。
 
@@ -45,3 +45,17 @@ MD从当前采用快照生成，显示完整范围、待补事项、引用与内
 离线审计分别列完整小文件和技术摘录，不将不同项目成果拼成同一闭环。读取现有完整Tender/Writing和MD结果，核对项目/版本/来源相同、需求到目录覆盖、采用到当前单元指纹、企业输入与待核对风险，输出计数/hash和结论；不修改状态，不发网络，不暴露原文/私有定位/内部推理。
 
 零付费AM01–24开发验收先于完整真实验证；已耗尽的7次额度不可重置。增量真实验证应先检查有效复用，再固定待生成/复核单元、可查询回执合同、输入/输出和价格上界。输入不变结果只复用一次；输入变化不能拿旧返回强行匹配。
+
+## 6. B–E 已批准实施合同
+
+用户2026-12-10明确要求继续B–E。采用既有execution.goals/runs/steps/artifacts/checkpoints，不新增存储或任务引擎。实际PG发现parent_run_id的旧外键包含goal_id，专供同目标重启链，不能借作跨阶段关系。保留该约束，追加0015：execution.runs.content_parent_run_id uuid NULL不可变列及完整tenant/workspace/product/project/父run外键、查询索引；77表/1185列，0004–0014原字节不动。现有FORCE RLS/owner/INSERT与SELECT权限、protect_row不可变白名单继续覆盖；不授予该列UPDATE，不在启动时迁移。目标版本一致、父目标类型/主体/有效授权、禁止套娃与自关联由服务端固定入口验证，并实际PG注入错误引用/跨Scope/尝试修改反例。
+
+父目标target为content-to-markdown，三个步骤content_analysis/content_writing/content_delivery；等待子任务使用R2 deferred及原尝试恢复，不消耗新模型次数。父步骤回执固定阶段输入指纹/子run引用/成果hash，父子使用content_parent_run_id；parent_run_id只保留原重启含义。阶段启动幂等键由业务输入固定，提交回包丢失后查询原run，不新发同一模型请求。
+
+子工作流新增可选parentRunId，在首次创建时校验同Scope/项目/版本、当前父授权和允许目标类型；不得把运行中独立任务静默接管为子任务。子worker、调用账本及采用提交检查父期望状态/授权；父暂停或取消须传播到子任务，父恢复不会复活已取消子任务或越过未知回执。父目标控制接口只允许已登记的子目标，普通用户不能提交任意run操作。子任务本身若显式重启，同goal的parent_run_id继续指向旧run，而content_parent_run_id继承父目标，预算/控制不因重启丢失。
+
+父授权资源固定跨阶段累计calls/input/output/providers上界。调用账本准备新调用时在父行锁内对所有子run累计prepared/sent/succeeded/unknown/failed，not_sent不记收费额度；恢复、子阶段重规划和新窗口不重置。父预算由服务端现行受控价格/政策提供，用户一次启动接受该上界；无配置拒绝启动。已有独立任务的已知结果仅按当前业务指纹承接，不伪造父调用收据。父控制和预算对账均落R2既有命令/事件/回执。
+
+企业依据门禁派生于当前需求、明确响应方式、事实和当前材料版本，按身份/资格/业绩/报价/承诺及原文决定归并；各待办携带影响单元/需求与缺少的输入。不是看到category就认定已满足，也不因模型漏写gap就允许自动采用。当前有效事实必须绑定投标主体、需求及材料hash。无关技术单元继续，缺依据单元等待；服务端采用入口同样检查，不能只靠页面禁用。
+
+新增GET/POST /api/jadera/projects/:project/versions/:version/content（GET读取；POST /start、/control）承接BFF现有登录/同源/Scope检查。主区与小瑜共用此快照：父事件序号、阶段、子任务状态、实际正文/思考字数和最近数据时间、根因待办、MD成果。异步失败保留最后有效快照并标旧；轮询只观察，启动/恢复经明确命令执行。服务端runner沿用加密凭据引用与R2租约，浏览器关闭不结束任务；凭据失效保留PG状态，重新登录后在原主体/Scope内恢复索引与授权。

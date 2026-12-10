@@ -14,7 +14,7 @@
     "test": "node --test test/*.test.mjs",
     "test:database": "node --test --test-concurrency=1 test-support/r12-database.test.mjs test-support/r13-files.test.mjs",
     "test:execution": "node --test --test-concurrency=1 test-support/r21-execution.test.mjs",
-    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution && pnpm test:capabilities && pnpm test:projects && pnpm test:documents && pnpm test:tender && pnpm test:writing && pnpm test:delivery",
+    "verify:database": "pnpm verify && pnpm test:database && pnpm test:execution && pnpm test:capabilities && pnpm test:projects && pnpm test:documents && pnpm test:tender && pnpm test:writing && pnpm test:delivery && pnpm test:content",
     "start": "node dist/main.js",
     "check": "node dist/main.js --check",
     "verify": "pnpm type-check && pnpm build && pnpm test",
@@ -28,6 +28,7 @@
     "test:provisioning": "node --test test-support/r4-provisioning.test.mjs",
     "test:identity": "node --test test-support/r4-identity.test.mjs",
     "test:ddl": "node --test test-support/r4-ddl.test.mjs",
+    "test:content": "node --test --test-concurrency=1 test-support/content-workflow.test.mjs",
     "test:markdown": "node --test --test-concurrency=1 test-support/markdown-workflow.test.mjs"
   },
   "devDependencies": {

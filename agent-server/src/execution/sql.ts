@@ -3,7 +3,7 @@ import { providerSql } from "./call-sql.js";
 const definitions = {
   goal: ["goals","compilation_version_id,target,automation_policy_revision,authorization_id,status"],
   authorization: ["authorizations","subject_kind,subject_ref,requested_by_kind,requested_by_ref,goal_id,actions,resources,policy_revision,expires_at"],
-  run: ["runs","goal_id,parent_run_id,current_plan_revision_id,desired_state,observed_state,concurrency_key,active_slot,control_reason,control_actor_ref"],
+  run: ["runs","goal_id,content_parent_run_id,parent_run_id,current_plan_revision_id,desired_state,observed_state,concurrency_key,active_slot,control_reason,control_actor_ref"],
   manifest: ["input_manifests","schema_version,fingerprint,configuration"],
   plan: ["plan_revisions","run_id,revision_no,input_manifest_id,plan_hash"],
   step: ["steps","run_id,plan_revision_id,kind,input_fingerprint,status,artifact_contract,next_run_at,handler_version,validator_version,current_attempt_id"],
@@ -33,6 +33,9 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
   exLockRun:"SELECT *,revision::text AS rev FROM execution.runs WHERE id=$1 FOR UPDATE",
   exActive:"SELECT *,revision::text AS rev FROM execution.runs WHERE project_id=$1 AND concurrency_key=$2 AND active_slot LIMIT 1",
   exGoal:"SELECT * FROM execution.goals WHERE id=$1",
+  exContentRoots:"SELECT r.*,r.revision::text AS rev,g.compilation_version_id FROM execution.runs r JOIN execution.goals g ON g.id=r.goal_id JOIN execution.authorizations a ON a.id=g.authorization_id WHERE r.active_slot AND g.target->>'name'='content-to-markdown' AND a.subject_kind=$1 AND a.subject_ref=$2 ORDER BY r.updated_at,r.id LIMIT 100",
+  exContentLatest:"SELECT r.*,r.revision::text AS rev FROM execution.runs r JOIN execution.goals g ON g.id=r.goal_id JOIN execution.authorizations a ON a.id=g.authorization_id WHERE r.project_id=$1 AND g.compilation_version_id=$2 AND a.subject_kind=$3 AND a.subject_ref=$4 AND g.target->>'name'='content-to-markdown' ORDER BY r.created_at DESC,r.id DESC LIMIT 1",
+  exContentChildren:"SELECT r.*,r.revision::text AS rev,g.compilation_version_id,g.target->>'name' AS target_name FROM execution.runs r JOIN execution.goals g ON g.id=r.goal_id WHERE r.content_parent_run_id=$1 ORDER BY r.created_at,r.id LIMIT 100",
   exReadGrant:"SELECT *,expires_at>clock_timestamp() AND revoked_at IS NULL AS live FROM execution.authorizations WHERE id=$1",
   exSetAuthorization:"UPDATE execution.goals SET authorization_id=$2,revision=revision+1 WHERE id=$1",
   exPlan:"SELECT p.*,m.configuration FROM execution.plan_revisions p JOIN execution.input_manifests m ON m.id=p.input_manifest_id WHERE p.id=$1",
@@ -64,7 +67,7 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
   exSetBudget:"UPDATE execution.budget_reservations SET status=$2,settled_receipt_ref=$3,revision=revision+1 WHERE attempt_id=$1 AND status IN ('reserved','unknown')",
   exHumanAnswer:"UPDATE execution.human_requests SET status=$2,revision=revision+1 WHERE id=$1 AND status='open'",
   exProjection:"INSERT INTO execution.projections(tenant_id,workspace_id,product_id,project_id,run_id,projection_kind,source_sequence,projection_schema,safe_snapshot) VALUES($1,$2,$3,$4,$5,'execution', $6::bigint,2,$7::jsonb) ON CONFLICT(tenant_id,workspace_id,product_id,run_id,projection_kind) DO UPDATE SET source_sequence=EXCLUDED.source_sequence,projection_schema=2,safe_snapshot=EXCLUDED.safe_snapshot,revision=execution.projections.revision+1 WHERE execution.projections.source_sequence<EXCLUDED.source_sequence",
-  exClaimRunOfKinds:"SELECT r.*,r.revision::text AS rev FROM execution.runs r WHERE r.active_slot AND EXISTS(SELECT FROM execution.goals g JOIN execution.authorizations a ON a.id=g.authorization_id WHERE g.id=r.goal_id AND a.subject_kind=$2 AND a.subject_ref=$3) AND NOT EXISTS(SELECT FROM execution.steps s WHERE s.run_id=r.id AND s.plan_revision_id=r.current_plan_revision_id AND NOT(s.kind=ANY($1::text[]))) AND EXISTS(SELECT FROM execution.dispatch_entries d JOIN execution.steps s ON s.id=d.step_id LEFT JOIN execution.leases l ON l.step_id=s.id WHERE d.run_id=r.id AND d.claim_state IN ('ready','claimed') AND s.plan_revision_id=r.current_plan_revision_id AND s.status IN ('queued','running','verifying','waiting_retry','reconciling') AND d.next_run_at<=clock_timestamp() AND (l.id IS NULL OR l.lease_until<=clock_timestamp()) AND NOT EXISTS(SELECT FROM execution.step_dependencies dep JOIN execution.steps upstream ON upstream.id=dep.depends_on_step_id WHERE dep.step_id=s.id AND upstream.status<>'succeeded')) ORDER BY r.updated_at,r.id FOR UPDATE OF r SKIP LOCKED LIMIT 1",
+  exClaimRunOfKinds:"SELECT r.*,r.revision::text AS rev FROM execution.runs r WHERE r.active_slot AND ($4::uuid IS NULL OR r.content_parent_run_id=$4::uuid) AND EXISTS(SELECT FROM execution.goals g JOIN execution.authorizations a ON a.id=g.authorization_id WHERE g.id=r.goal_id AND a.subject_kind=$2 AND a.subject_ref=$3) AND NOT EXISTS(SELECT FROM execution.steps s WHERE s.run_id=r.id AND s.plan_revision_id=r.current_plan_revision_id AND NOT(s.kind=ANY($1::text[]))) AND EXISTS(SELECT FROM execution.dispatch_entries d JOIN execution.steps s ON s.id=d.step_id LEFT JOIN execution.leases l ON l.step_id=s.id WHERE d.run_id=r.id AND d.claim_state IN ('ready','claimed') AND s.plan_revision_id=r.current_plan_revision_id AND s.status IN ('queued','running','verifying','waiting_retry','reconciling') AND d.next_run_at<=clock_timestamp() AND (l.id IS NULL OR l.lease_until<=clock_timestamp()) AND NOT EXISTS(SELECT FROM execution.step_dependencies dep JOIN execution.steps upstream ON upstream.id=dep.depends_on_step_id WHERE dep.step_id=s.id AND upstream.status<>'succeeded')) ORDER BY r.updated_at,r.id FOR UPDATE OF r SKIP LOCKED LIMIT 1",
   exReadProjection:"SELECT safe_snapshot FROM execution.projections WHERE run_id=$1 AND projection_kind='execution'",
   exCallProviderCount:"SELECT count(*)::text AS count FROM execution.provider_calls c JOIN execution.runs r ON r.id=c.run_id WHERE r.goal_id=$1 AND c.provider=$2 AND c.status<>'not_sent'",
   exOutboxClaim:"UPDATE execution.outbox_entries SET status='sending',claim_owner=$1,claim_until=clock_timestamp()+$2::double precision*interval '1 millisecond',attempt_count=attempt_count+1,revision=revision+1 WHERE id=(SELECT id FROM execution.outbox_entries WHERE status='pending' OR (status='sending' AND claim_until<=clock_timestamp()) ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *",
@@ -72,7 +75,7 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
 });
 export function executionAction(key:string): string|undefined {
   if(!Object.hasOwn(executionSql,key))return undefined;
-  if(key==="exCalls")return "execution.read";
+  if(['exCalls','exContentRoots','exContentLatest','exContentChildren','exContentCallBudget','exContentProviderCount'].includes(key))return "execution.read";
   return ["exReadRun","exReadRunUnlocked","exPlan","exSteps","exAttempts","exArtifacts","exCheckpoints","exLeases","exHumans","exDecisions","exEvents","exEvent","exAllEvents","exReadProjection","exGoal","exReadGrant"].includes(key) ? "execution.read"
     : key.startsWith("exReceipt")||["exVersion","exLockProject","exActive"].includes(key) ? "execution.control" : "execution.work";
 }

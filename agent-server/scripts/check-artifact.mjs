@@ -40,7 +40,7 @@ export function inspectArtifact(root = candidate) {
         const adapterPg = specifier === "pg" && relativeModule === "persistence/postgres.js";
         const adapterOss = specifier === "ali-oss" && relativeModule === "objects/oss.js";
         assert(!["node:http","node:https"].includes(specifier)||relativeModule==="platform/http.js","Network builtin escaped transport adapter");
-        assert(!["node:async_hooks", "node:crypto"].includes(specifier) || relativeModule.startsWith("persistence/") || relativeModule === "objects/integrity.js" || specifier==="node:crypto"&&(relativeModule==="integration.js"||relativeModule==="writing/service.js"||["execution/","platform/","capabilities/","proposals/","documents/","tender/","delivery/"].some(prefix=>relativeModule.startsWith(prefix))), "Backend-only builtin escaped adapter");
+        assert(!["node:async_hooks", "node:crypto"].includes(specifier) || relativeModule.startsWith("persistence/") || relativeModule === "objects/integrity.js" || specifier==="node:crypto"&&(relativeModule==="integration.js"||relativeModule==="writing/service.js"||relativeModule==="content/workflow.js"||["execution/","platform/","capabilities/","proposals/","documents/","tender/","delivery/"].some(prefix=>relativeModule.startsWith(prefix))), "Backend-only builtin escaped adapter");
         const documentLibrary = ({docx:"delivery/assemble.js",fflate:"delivery/package.js","@xmldom/xmldom":"delivery/package.js"})[specifier] === relativeModule;
         if (!allowedBuiltins.has(specifier) && !adapterPg && !adapterOss && !documentLibrary) {
           assert(specifier.startsWith("./") || specifier.startsWith("../"), "External runtime dependency");

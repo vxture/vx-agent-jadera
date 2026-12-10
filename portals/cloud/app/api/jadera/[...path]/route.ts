@@ -19,6 +19,7 @@ async function handle(request:Request,context:Context){
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
   const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})};
   if(['GET','HEAD'].includes(request.method)){
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===5){if(!host.contentEnabled())return json({available:false});const workflow=await host.content(session.credentialRef),view=await workflow.read(path[1]!,path[3]!);if(view.execution&&['queued','running','verifying','waiting_retry','reconciling'].includes(String(view.execution.state)))await host.wakeContent(session.credentialRef);return json(view);}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
     const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;
     if(path.length===5)return json(await w.read(pid,vid));
@@ -57,6 +58,11 @@ async function handle(request:Request,context:Context){
   let raw;try{raw=data(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),path[0]==='assets'?3*1024*1024:65536);}catch{throw new CloudError('CONTRACT_INVALID');}
   if(resource==='setup-draft'&&request.method==='PUT')return json(await service.saveDraft(scope,raw.value,String(raw.expectedRevision),String(raw.key??'creation')));
   if(request.method!=='POST')throw new CloudError('CONTRACT_INVALID');
+  if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===6){
+   const workflow=await host.content(session.credentialRef),pid=path[1]!,vid=path[3]!;
+   const result=path[5]==='start'?await workflow.start(pid,vid,raw):path[5]==='control'?await workflow.control(pid,vid,raw):null;
+   if(!result)throw new CloudError('CONTRACT_INVALID');await host.wakeContent(session.credentialRef);return json(result);
+  }
   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
    const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;let result;
    if(path.length===6&&path[5]==='start')result=await w.start(pid,vid,raw);

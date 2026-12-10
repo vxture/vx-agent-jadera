@@ -1,0 +1,130 @@
+import {randomUUID} from 'node:crypto';
+import type {PersistencePort,TransactionContext} from '../ports.js';
+import type {Scope} from '../scope.js';
+import {CloudError,errorEnvelope} from '../errors.js';
+import {data,digest,parseExecutionCommand,type Data,type Provider,type ProviderResult,type Registry} from '../execution/contracts.js';
+import {createExecutionRepository,first,insert,rows,type Run,type Goal} from '../execution/repository.js';
+import {createExecutionWorker,type WorkerOptions} from '../execution/worker.js';
+import {CONTENT_TARGET} from '../execution/parent.js';
+import {createTenderWorkflow} from '../tender/workflow.js';
+import {METHOD} from '../tender/rules.js';
+import {createWritingWorkflow,writingBudget,type WritingBudget} from '../writing/workflow.js';
+import {createDeliveryWorkflow} from '../delivery/workflow.js';
+import {createFileService} from '../files/service.js';
+import type {CapabilityServices} from '../capabilities/provider.js';
+import {tenderCommand,tenderContext} from '../tender/service.js';
+import {createExecutionArtifactStore} from '../execution/artifacts.js';
+
+const kinds=['content_analysis','content_writing','content_delivery'];
+export const contentRegistry:Registry=Object.freeze(Object.fromEntries(kinds.map(kind=>[kind,{version:'1',validatorVersion:'1',verify:(value:Data)=>value.contract==='jadera-content-1'&&value.kind===kind}])));
+export interface ContentBudget {calls:number;input:number;output:number;providers:{atlas:number;runos:number}}
+export function contentBudget(raw:unknown):ContentBudget{
+ const b=data(raw),p=data(b.providers);
+ if(![b.calls,b.input,b.output,p.atlas,p.runos].every(n=>Number.isSafeInteger(n)&&Number(n)>=0)||Number(b.calls)<1||Number(b.calls)>1000||Number(b.input)>16777216||Number(b.output)>1048576||Number(p.atlas)+Number(p.runos)!==Number(b.calls))throw new CloudError('CONTRACT_INVALID');
+ return {calls:Number(b.calls),input:Number(b.input),output:Number(b.output),providers:{atlas:Number(p.atlas),runos:Number(p.runos)}};
+}
+export function createContentWorkflow(options:{persistence:PersistencePort;files:ReturnType<typeof createFileService>;getScope:()=>Promise<Scope>;services:CapabilityServices;endpointCode:string;providerVersion:string;purpose:'business'|'acceptance';budget:ContentBudget;writingBudget?:WritingBudget;authorizeCost:()=>Promise<void>;worker?:WorkerOptions;boundary?:(phase:string,attemptId:string)=>Promise<void>}){
+ const {persistence,files,getScope}=options,budget=contentBudget(options.budget),store=createExecutionArtifactStore(files);
+ const boundedServices:CapabilityServices={...options.services,runos:async(...args)=>{if(args[0]==='runos_invoke')await options.authorizeCost();return options.services.runos(...args);}};
+ const stages=(parentRunId?:string)=>{const parent=parentRunId?{parentRunId}:{};return {tender:createTenderWorkflow({...options,services:boundedServices,...parent}),writing:createWritingWorkflow({...options,...parent,budget:options.writingBudget??writingBudget}),delivery:createDeliveryWorkflow({persistence,files,getScope,...parent,...(options.worker?{worker:options.worker}:{})})};};
+ const command=(payload:Data,expectedRevision='0',key=digest(payload))=>({schemaVersion:1,requestId:key,idempotencyKey:key,expectedRevision,payload});
+ const registry=createExecutionRepository(persistence,contentRegistry,{accepted:async(t,r)=>{
+  const goal=(await first<Goal>(t,'exGoal',[r.goal_id]))!,grant=(await first(t,'exReadGrant',[goal.authorization_id]))!;
+  if(grant.resources.contentBudget!==undefined){if(grant.resources.contentPolicyRevision!==options.providerVersion||digest(grant.resources.contentBudget)!==digest(budget))throw new CloudError('REVISION_CONFLICT');return;}
+  const a=await insert(t,'authorization',r.project_id,{goal_id:goal.id,subject_kind:grant.subject_kind,subject_ref:grant.subject_ref,requested_by_kind:grant.requested_by_kind,requested_by_ref:grant.requested_by_ref,actions:grant.actions,resources:{...grant.resources,contentBudget:budget,contentPolicyRevision:options.providerVersion},policy_revision:t.scope.authzRevision,expires_at:grant.expires_at.toISOString()});
+  await rows(t,'exSetAuthorization',[goal.id,a.id]);
+ }});
+ const roots=async(s:Scope)=>persistence.transaction(s,'execution.read',t=>rows<Run&{compilation_version_id:string}>(t,'exContentRoots',[s.actor.kind,s.actor.id]));
+ const latest=async(s:Scope,pid:string,vid:string)=>persistence.transaction(s,'execution.read',t=>first<Run>(t,'exContentLatest',[pid,vid,s.actor.kind,s.actor.id]));
+ async function renew(t:TransactionContext,runId:string){
+  const run=(await first<Run>(t,'exReadRun',[runId]))!,goal=(await first<Goal>(t,'exGoal',[run.goal_id]))!,a=(await first(t,'exReadGrant',[goal.authorization_id]))!;
+  if(a.revoked_at||a.subject_kind!==t.scope.actor.kind||a.subject_ref!==t.scope.actor.id)throw new CloudError('FORBIDDEN');
+  if(a.expires_at.getTime()>=Math.min(t.scope.expiresAtMs,Date.now()+10000))return;
+  const next=await insert(t,'authorization',run.project_id,{goal_id:goal.id,subject_kind:a.subject_kind,subject_ref:a.subject_ref,requested_by_kind:a.requested_by_kind,requested_by_ref:a.requested_by_ref,actions:a.actions,resources:a.resources,policy_revision:t.scope.authzRevision,expires_at:new Date(t.scope.expiresAtMs).toISOString()});await rows(t,'exSetAuthorization',[goal.id,next.id]);
+ }
+ const wait=(state:string):ProviderResult=>['queued','running','verifying','waiting_retry','reconciling'].includes(state)?{kind:'deferred',code:'CONTENT_STAGE_RUNNING',retryAfterMs:1000}:{kind:'needs_input',choices:['continue','stop']};
+ const inputRequests=(view:Awaited<ReturnType<ReturnType<typeof stages>['writing']['read']>>)=>{
+  const result=view.evidenceRequests.map(r=>({...r,kind:r.kind}));
+  for(const issue of view.tender.issues.filter(i=>!i.decision_id||i.resolution_kind==='deferred'))result.push({key:'issue-'+String(issue.rootHash??issue.root_key),kind:'decision',title:String(issue.title),reason:issue.resolution_kind==='deferred'?'此事项保留待补；技术部分可继续，交付前需核对。':String(issue.detail),requirements:[],units:[]});
+  for(const waiting of view.waiting)for(const reason of waiting.reasons){if(result.some(r=>r.reason===reason))continue;result.push({key:digest({kind:'input',reason}),kind:'input',title:'待核对资料或决定',reason,requirements:[],units:[waiting.key]});}
+  return result;
+ };
+ const execute:Provider['execute']=async(request,progress,signal)=>{
+  try{
+   signal.throwIfAborted();const s=await getScope(),pid=String(request.spec.input.projectId),vid=String(request.spec.input.versionId),parent=request.execution!.runId,w=stages(parent);
+   const current=await w.tender.read(pid,vid);
+   if(digest(current.binding)!==request.spec.input.bindingHash)throw new CloudError('INPUT_STALE');
+   let receipt:Data;
+   if(request.spec.kind==='content_analysis'){
+    if(!current.baseline||current.stale||!current.nodes.length){
+     const child=current.execution??await w.tender.start(pid,vid,{method:METHOD,autoConfirm:true,autoPlan:true},current.workflow?.rev??'0');
+     if(child.state!=='succeeded')return wait(String(child.state));
+     const refreshed=await w.tender.read(pid,vid);if(!refreshed.baseline||refreshed.stale||!refreshed.nodes.length)return {kind:'needs_input',choices:['continue','stop']};
+    }
+    const view=await w.tender.read(pid,vid);receipt=data({baselineId:view.baseline!.id,outlineId:view.workflow!.outline_revision_id,fingerprint:view.fingerprint,childRunId:view.execution?.runId??null});
+   }else if(request.spec.kind==='content_writing'){
+    let view=await w.writing.read(pid,vid);
+    const ready=view.handoff.preflight.filter(p=>p.state==='writable').map(p=>p.key);
+    if(!ready.length)return {kind:'needs_input',choices:['continue','stop']};
+    if(!view.workflow||view.workflow.status!=='completed'){
+     if(!view.workflow?.run_id){await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow?.rev??'0','content-write-'+digest({parent,handoff:view.handoff.hash})));view=await w.writing.read(pid,vid);}
+     if(view.execution&&['needs_input','stale','failed'].includes(String(view.execution.state))&&view.workflow?.handoff_hash!==view.handoff.hash){await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow?.rev??'0','content-refresh-'+digest({parent,handoff:view.handoff.hash})));view=await w.writing.read(pid,vid);}
+     if(view.execution?.state!=='succeeded'){
+      if(view.execution?.state==='needs_input'&&view.chapters.some(c=>c.current_revision_id)){
+       const preview=await w.delivery.service.preview(s,pid,vid,'draft','md');if(preview.canAssemble)await w.delivery.start(pid,vid,command(data({mode:'draft',formats:['md'],fingerprint:preview.fingerprint})));
+      }
+      return wait(String(view.execution?.state));
+     }
+    }
+    const manuscript=await w.writing.service.exportHandoff(s,pid,vid);
+    if(!manuscript.ready||inputRequests(view).length){
+     if(view.chapters.some(c=>c.current_revision_id)){
+      const preview=await w.delivery.service.preview(s,pid,vid,'draft','md');
+      if(preview.canAssemble)await w.delivery.start(pid,vid,command(data({mode:'draft',formats:['md'],fingerprint:preview.fingerprint})));
+     }
+     return {kind:'needs_input',choices:['continue','stop']};
+    }
+    receipt=data({childRunId:view.execution?.runId??null,handoffHash:manuscript.handoffHash,chapterSetHash:manuscript.chapterSetHash});
+   }else{
+    const view=await w.delivery.read(pid,vid),existing=view.deliveries.find(d=>(d as unknown as Data).status!=='stale'&&d.entries.some(e=>e.format==='md'));
+    const child=existing?.execution??await (async()=>{const preview=await w.delivery.service.preview(s,pid,vid,'candidate','md');if(!preview.canAssemble)throw new CloudError('DELIVERY_NOT_READY');return w.delivery.start(pid,vid,command(data({mode:'candidate',formats:['md'],fingerprint:preview.fingerprint})));})();
+    if(child.state!=='succeeded')return wait(String(child.state));
+    const saved=(await w.delivery.read(pid,vid)).deliveries.find(d=>(d as unknown as Data).run_id===child.runId)!;
+    receipt=data({childRunId:child.runId,deliveryId:saved.id,manifestHash:(saved as unknown as Data).manifest_hash});
+   }
+   await progress({hasData:true,textChars:0,reasoningChars:0,toolCalls:1});return {kind:'success',value:data({contract:'jadera-content-1',kind:request.spec.kind,...receipt}),receipt:'content-'+request.attemptId};
+  }catch(error){if(signal.aborted)throw error;const code=errorEnvelope(error,'content').error.code;if(code==='INPUT_STALE')throw error;if(['AUTH_EXPIRED','FORBIDDEN','SCOPE_MISMATCH'].includes(code))return {kind:'authorization_required',code};return {kind:'known_failed',code};}
+ };
+ const provider:Provider={execute,querySupported:true,query:(r,s,p)=>execute(r,p??(async()=>{}),s)};
+ const worker=createExecutionWorker(persistence,provider,contentRegistry,options.worker,{kinds,refreshScope:getScope,renewAuthorization:renew,validateInput:async(t,i)=>{const c=await tenderContext(t,String(i.projectId),String(i.versionId));if(digest(c.binding)!==i.bindingHash)throw new CloudError('INPUT_STALE');},...(options.boundary?{boundary:options.boundary}:{})},store);
+ const api={
+  async start(pid:string,vid:string,raw:unknown){
+   const cmd=tenderCommand(raw);if(Object.keys(cmd.payload).join()!=='fingerprint')throw new CloudError('CONTRACT_INVALID');await options.authorizeCost();
+   const s=await getScope(),view=await stages().tender.read(pid,vid),bindingHash=digest(view.binding);
+   if(view.project.status==='archived'||view.project.deleted_at||view.version.status==='archived'||await persistence.transaction(s,'project.read',t=>first(t,'prFormalRead',[pid,vid])))throw new CloudError('PROJECT_READ_ONLY');
+   if(cmd.payload.fingerprint!==bindingHash)throw new CloudError('INPUT_STALE');
+   const steps=kinds.map((kind,i)=>({key:kind,kind,handlerVersion:'1',validatorVersion:'1',dependencies:i?[kinds[i-1]!]:[],input:data({projectId:pid,versionId:vid,bindingHash}),maxAttempts:4}));
+   return registry.control(s,parseExecutionCommand({schemaVersion:2,requestId:cmd.requestId,idempotencyKey:cmd.idempotencyKey,expectedRevision:cmd.expectedRevision,operation:'start',payload:{projectId:pid,versionId:vid,target:CONTENT_TARGET,maxUnits:128,steps}}));
+  },
+  async read(pid:string,vid:string){
+   const s=await getScope(),w=stages(),t=await w.tender.read(pid,vid),root=await latest(s,pid,vid),execution=root?await registry.read(s,root.id):null;
+   const writing=await w.writing.read(pid,vid),delivery=await w.delivery.read(pid,vid),children=root?await persistence.transaction(s,'execution.read',tx=>rows(tx,'exContentChildren',[root.id])):[];
+   const grantedBudget=root?await persistence.transaction(s,'execution.read',async tx=>{const goal=(await first<Goal>(tx,'exGoal',[root.goal_id]))!,a=(await first(tx,'exReadGrant',[goal.authorization_id]))!;return contentBudget(a.resources.contentBudget);}):budget;
+   const active=children.filter(r=>r.active_slot).at(-1),child=active?await registry.read(s,String(active.id)):null;
+   return {schemaVersion:1,fingerprint:digest(t.binding),execution,childExecution:child,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.waiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
+  },
+  async control(pid:string,vid:string,raw:unknown){
+   const s=await getScope(),cmd=parseExecutionCommand(raw),root=await latest(s,pid,vid);if(!root||cmd.payload.runId!==root.id||!['pause','cancel','resume','decide','retrySelected'].includes(cmd.operation))throw new CloudError('FORBIDDEN');
+   const result=await registry.control(s,cmd),children=await persistence.transaction(s,'execution.read',t=>rows<Run&{target_name:string}>(t,'exContentChildren',[root.id]));
+   for(const child of children){
+    const current=await registry.read(s,child.id),op=['pause','cancel'].includes(cmd.operation)&&child.active_slot?cmd.operation:cmd.operation==='resume'&&child.desired_state==='paused'?'resume':null;
+    if(!op)continue;
+    const stage=createExecutionRepository(persistence,contentRegistry);
+    await stage.control(s,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:'parent-'+cmd.idempotencyKey+'-'+child.id,expectedRevision:current.revision,operation:op,payload:{runId:child.id}});
+   }
+   return result;
+  },
+  async tick(owner:string,signal?:AbortSignal){const s=await getScope();let worked=await worker.tick(s,owner,signal);for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;},
+  async pending(){return (await roots(await getScope())).some(r=>r.active_slot&&r.desired_state==='running'&&['queued','running','verifying','waiting_retry','reconciling'].includes(r.observed_state));},
+ };return Object.freeze(api);
+}

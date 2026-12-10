@@ -11,6 +11,7 @@ import type { createFileService } from '../files/service.js';
 import { id } from '../proposals/contracts.js';
 import { chapterContent, unitContent, blocking, text, exact, WRITING_METHOD, type Finding } from './content.js';
 import { writingUnits, nodeHash, unitFingerprint, type UnitPlan } from './context.js';
+import {evidenceRequests} from './evidence-gates.js';
 export const wrRows = async (t: Tx, key: string, args: readonly unknown[] = []) => (await queryStatement<Row>(t, key, args)).rows;
 const first = async (t: Tx, key: string, args: readonly unknown[] = []) => (await wrRows(t, key, args))[0];
 export const required = (r: Row | undefined) => { if (!r)
@@ -134,7 +135,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
             if (chapter.is_user_locked && (chapter.origin !== 'user' || chapter.current_revision_id !== unit.baseRevisionId || chapter.revision_actor_ref !== t.scope.actor.id))
                 throw new CloudError('INPUT_STALE');
             const facts = await wrRows(t, 'wrFacts', [pid, vid]);
-            if (unit.evidence.filter(e => e.factId).some(e => !facts.some(f => f.id === e.factId && f.live && f.quote_hash === e.hash && c.materials.some(m => m.current_file_version_id === f.file_version_id && m.current_hash === f.file_hash))))
+            if (unit.evidence.filter(e => e.factId).some(e => !facts.some(f => f.id === e.factId && f.live && f.subject===unit.bidder&&f.fact_kind===e.kind&&f.quote===e.text&&f.quote_hash === e.hash&&e.requirementIds?.every(id=>f.requirements.includes(id)) && c.materials.some(m => m.current_file_version_id === f.file_version_id && m.current_hash === f.file_hash))))
                 throw new CloudError('INPUT_STALE');
         },
         async read(scope: Scope, pid: string, vid: string) { const s = await state(scope, pid, vid); const chapters = await Promise.all(s.chapters.map(async (c) => ({ ...c, content: c.artifact_id ? data(await load(scope, pid, String(c.artifact_id))).content : null, draft: await persistence.transaction(scope, 'project.read', t => first(t, 'wrDraft', [pid, vid, c.id])) } as Row & {
@@ -296,6 +297,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
             }
             else if (spec.kind === 'writing_adopt') {
                 const unit = data(input.unit) as unknown as UnitPlan, candidate = required((await wrRows(t, 'wrCandidates', [pid, vid])).find(c => c.id === value.candidateId));
+                if(evidenceRequests([unit]).length)return {kind:'needs_input' as const,choices:['continue','stop']};
                 const reviews = await wrRows(t, 'wrReviews', [pid, vid]);
                 const review = required(reviews.find(r => r.id === value.reviewId && r.candidate_id === candidate.id && r.target_hash === value.targetHash));
                 const findings = (await wrRows(t, 'wrFindings', [pid, vid])).filter(f => f.review_run_id === review.review_run_id);

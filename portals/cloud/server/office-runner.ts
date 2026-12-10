@@ -17,9 +17,9 @@ export function startOfficeRunner(){
 export function startTenderRunner(){
  if(process.env.JADERA_CLOUD_TENDER_WORKER_ENABLED!=='true')return;
  const state=globalThis as typeof globalThis&{jaderaTenderRunner?:boolean};if(state.jaderaTenderRunner)return;state.jaderaTenderRunner=true;
- const abort=new AbortController(),owner='tender-'+crypto.randomUUID();let cursor='0';
+ const abort=new AbortController(),owner='tender-'+crypto.randomUUID();let cursor='0',contentCursor='0';
  const stop=()=>abort.abort();process.once('SIGTERM',stop);process.once('SIGINT',stop);
- const cycle=async()=>{try{const result=await runtime().tenderWork(owner,cursor,abort.signal);cursor=result.cursor;}catch(error){console.error('JADERA_TENDER_WORK_UNAVAILABLE',safeWorkerError(error));}
+ const cycle=async()=>{try{const content=await runtime().contentWork(owner,contentCursor,abort.signal);contentCursor=content.cursor;const result=await runtime().tenderWork(owner,cursor,abort.signal);cursor=result.cursor;}catch(error){console.error('JADERA_TENDER_WORK_UNAVAILABLE',safeWorkerError(error));}
   finally{if(!abort.signal.aborted)setTimeout(()=>void cycle(),1000).unref();}};
  void cycle();
 }

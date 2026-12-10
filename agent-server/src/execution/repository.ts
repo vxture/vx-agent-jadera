@@ -5,11 +5,12 @@ import { assertScope } from "../scope.js";
 import type { PersistencePort, TransactionContext } from "../ports.js";
 import { queryStatement } from "../persistence/session.js";
 import { CloudError } from "../errors.js";
+import {validateContentParent} from './parent.js';
 import { data, digest, labels, parsePlan, parseExecutionCommand, revision, uuid, isTerminal,
   type Data, type Plan, type StepSpec, type Registry, type State, type Phase, type Outcome, type ExecutionCommand } from "./contracts.js";
 
 export interface Run extends QueryResultRow {
-  id:string; project_id:string; goal_id:string; parent_run_id:string|null; current_plan_revision_id:string;
+  id:string; project_id:string; goal_id:string; parent_run_id:string|null; content_parent_run_id:string|null; current_plan_revision_id:string;
   desired_state:"running"|"paused"|"cancelled"; observed_state:State; active_slot:boolean; concurrency_key:string;
   control_reason:string|null; control_actor_ref:string|null; rev:string;
 }
@@ -148,7 +149,7 @@ async function grant(tx:Tx,r:Run,maxUnits:number):Promise<void>{
     actions:{execute:true},resources:{...previous?.resources,maxUnits},policy_revision:tx.scope.authzRevision,expires_at:new Date(tx.scope.expiresAtMs).toISOString()});
   await rows(tx,"exSetAuthorization",[r.goal_id,auth.id]);
 }
-export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{accepted?(tx:Tx,run:Run):Promise<void>}={}){
+export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{parentRunId?:string|undefined;accepted?(tx:Tx,run:Run):Promise<void>}={}){
   const control=async(scope:Scope,value:unknown):Promise<Data>=>{
     assertScope(scope,"execution.control");const command=parseExecutionCommand(value);
     return persistence.transaction(scope,"execution.control",async tx=>{
@@ -167,16 +168,18 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
       if(r&&r.rev!==command.expectedRevision || initial&&command.expectedRevision!=="0")throw new CloudError("REVISION_CONFLICT");
       if(initial){
         if(!await first(tx,"exVersion",[projectId,plan!.versionId]))throw new CloudError("EXECUTION_NOT_FOUND");
+        if(hooks.parentRunId)await validateContentParent(tx,hooks.parentRunId,projectId,plan!.versionId);
         const key=digest([plan!.versionId,plan!.target]);
         r=await first<Run>(tx,"exActive",[projectId,key]);
         if(r){
           r=await locked(tx,r.id);
+          if(hooks.parentRunId&&r.content_parent_run_id!==hooks.parentRunId)throw new CloudError('REVISION_CONFLICT');
           await authorization(tx,r,true);
           const existing=await first(tx,"exPlan",[r.current_plan_revision_id]);
           if(existing?.plan_hash!==digest(plan!))throw new CloudError("REVISION_CONFLICT");
         }else{
           const goal=await insert<Goal>(tx,"goal",projectId,{compilation_version_id:plan!.versionId,target:{name:plan!.target},automation_policy_revision:scope.authzRevision,authorization_id:null,status:"active"});
-          r=await insert<Run>(tx,"run",projectId,{goal_id:goal.id,parent_run_id:null,current_plan_revision_id:null,desired_state:"running",
+          r=await insert<Run>(tx,"run",projectId,{goal_id:goal.id,parent_run_id:null,content_parent_run_id:hooks.parentRunId??null,current_plan_revision_id:null,desired_state:"running",
             observed_state:"queued",concurrency_key:key,active_slot:true,control_reason:null,control_actor_ref:scope.actor.id});
           r.rev=String(r.revision);
           await grant(tx,r,plan!.maxUnits);await makePlan(tx,r,plan!);
@@ -257,7 +260,7 @@ async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:R
     const planRow=(await first(tx,"exPlan",[r.current_plan_revision_id]))!;
     const plan=parsePlan(planRow.configuration,registry);
     if(await first(tx,"exActive",[r.project_id,r.concurrency_key]))throw new CloudError("REVISION_CONFLICT");
-    const next=await insert<Run>(tx,"run",r.project_id,{goal_id:r.goal_id,parent_run_id:r.id,current_plan_revision_id:null,
+    const next=await insert<Run>(tx,"run",r.project_id,{goal_id:r.goal_id,parent_run_id:r.id,content_parent_run_id:r.content_parent_run_id,current_plan_revision_id:null,
       desired_state:"running",observed_state:"queued",concurrency_key:r.concurrency_key,active_slot:true,control_reason:"user_restart",control_actor_ref:scope.actor.id});
     next.rev=String(next.revision);await makePlan(tx,next,plan,current,await rows<Artifact>(tx,"exArtifacts",[r.id]));Object.assign(r,next);
   }else if(c.operation==="replan"){

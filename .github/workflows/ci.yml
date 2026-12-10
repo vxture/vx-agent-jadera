@@ -335,6 +335,7 @@ jobs:
           pnpm test:writing
           pnpm test:delivery
           pnpm test:markdown
+          pnpm test:content
 
       - name: Retain PostgreSQL acceptance evidence
         if: always()
@@ -350,6 +351,7 @@ jobs:
             out/r32-evidence
             out/r33-evidence/browser
             out/r34-evidence/browser
+            out/content-evidence/browser
             out/r33-evidence/domain-results.json
             out/r33-closeout/domain-results.json
             out/r4-evidence/*identity*.json

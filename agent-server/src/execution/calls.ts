@@ -7,6 +7,7 @@ import { data,digest,type Data,type ProviderRequest } from "./contracts.js";
 import { authorization,first,locked,record,rows,sargs,type Lease,type Step,type Tx } from "./repository.js";
 import type { ArtifactStore } from "./artifacts.js";
 import { ProviderWireError } from "../platform/http.js";
+import {contentParent} from './parent.js';
 
 export interface CallSpec {readonly slot:string;readonly provider:string;readonly operation:string;readonly version:string;readonly input:Data;readonly inputLimit:number;readonly outputLimit:number;readonly reuseKnown?:boolean;readonly preflight?:()=>Promise<void>}
 interface Call {id:string;status:string;request_hash:string;request_ref:string;file_version_id:string|null;result_hash:string|null;fence:string}
@@ -19,6 +20,8 @@ export function createCallLedger(persistence:PersistencePort,getScope:()=>Promis
     return persistence.transaction(scope,"execution.work",async tx=>{
       const e=request.execution;if(!e)throw new CloudError("CONTRACT_INVALID");
       const run=await locked(tx,e.runId),auth=await authorization(tx,run),step=(await rows<Step>(tx,"exSteps",[run.id])).find(s=>s.id===request.stepId);
+      const parent=await contentParent(tx,run);
+      if(parent&&parent.run.desired_state!=='running')throw new CloudError('EXECUTION_STATE_INVALID');
       const lease=(await rows<Lease>(tx,"exLeases",[run.id])).find(l=>l.step_id===request.stepId);
       if(run.project_id!==e.projectId||run.current_plan_revision_id!==step?.plan_revision_id||run.desired_state!=="running"
         ||step.current_attempt_id!==e.currentAttemptId||!lease?.live||lease.fence!==e.fence)throw new CloudError("EXECUTION_LEASE_LOST");
@@ -45,6 +48,14 @@ export function createCallLedger(persistence:PersistencePort,getScope:()=>Promis
         if(retry===2)throw new CloudError("EXECUTION_BUDGET_EXHAUSTED");
       }
       const run=await locked(tx,request.execution!.runId),totals=await first(tx,"exCallBudget",[run.goal_id]);
+      const parent=await contentParent(tx,run,true);
+      if(parent){
+        if(parent.run.desired_state!=='running')throw new CloudError('EXECUTION_STATE_INVALID');
+        if(spec.provider==='atlas'&&parent.grant.resources.contentPolicyRevision!==spec.version)throw new CloudError('REVISION_CONFLICT');
+        const used=await first(tx,'exContentCallBudget',[parent.run.id]);
+        const providers=data(parent.budget.providers),providerUsed=await first(tx,'exContentProviderCount',[parent.run.id,spec.provider]);
+        if(Number(used?.calls)>=Number(parent.budget.calls)||Number(used?.input)+spec.inputLimit>Number(parent.budget.input)||Number(used?.output)+spec.outputLimit>Number(parent.budget.output)||providers[spec.provider]===undefined||Number(providerUsed?.count)>=Number(providers[spec.provider]))throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+      }
       const providerLimit=budget.providers?.[spec.provider];
       if(providerLimit!==undefined&&(!Number.isSafeInteger(providerLimit)||providerLimit<0||Number((await first(tx,'exCallProviderCount',[run.goal_id,spec.provider]))?.count)>=providerLimit))throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
       if(Number(totals?.calls)>=budget.calls||Number(totals?.input)+spec.inputLimit>budget.input||Number(totals?.output)+spec.outputLimit>budget.output)throw new CloudError("EXECUTION_BUDGET_EXHAUSTED");

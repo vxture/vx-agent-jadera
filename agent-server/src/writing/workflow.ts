@@ -29,6 +29,7 @@ const REVIEW_RULES = 'writing-rules-2';
 const kinds = ['writing_generate', 'writing_review', 'writing_repair', 'writing_recheck', 'writing_adopt', 'writing_global', 'writing_window', 'writing_manual'];
 export const writingRegistry: Registry = Object.freeze(Object.fromEntries(kinds.map(kind => [kind, { version: '1', validatorVersion: '1', verify: (v: Data) => v.method === WRITING_METHOD && v.kind === kind }])));
 export function createWritingWorkflow(options: {
+    parentRunId?: string;
     persistence: PersistencePort;
     files: ReturnType<typeof createFileService>;
     getScope: () => Promise<Scope>;
@@ -42,7 +43,7 @@ export function createWritingWorkflow(options: {
     boundary?: ExecutionHooks['boundary'];
 }) {
     const { persistence, files, getScope, services } = options, budget = writingPolicy(options.budget), store = createExecutionArtifactStore(files), service = createWritingService(persistence, store, files);
-    const repository = createExecutionRepository(persistence, writingRegistry, { accepted: async (t, run) => {
+    const repository = createExecutionRepository(persistence, writingRegistry, { parentRunId: options.parentRunId, accepted: async (t, run) => {
             const goal = (await first<Goal>(t, 'exGoal', [run.goal_id]))!, steps = (await rows(t, 'exSteps', [run.id])).filter(s => s.plan_revision_id === run.current_plan_revision_id);
             const spec = data(steps[0]?.artifact_contract).input as Data;
             if (run.desired_state === 'running')
@@ -224,7 +225,7 @@ export function createWritingWorkflow(options: {
     const renew: NonNullable<ExecutionHooks['renewAuthorization']> = async (t, runId) => { const r = (await first<Run>(t, 'exReadRun', [runId]))!, g = (await first<Goal>(t, 'exGoal', [r.goal_id]))!, auth = (await first(t, 'exReadGrant', [g.authorization_id]))!; if (auth.revoked_at || auth.subject_kind !== t.scope.actor.kind || auth.subject_ref !== t.scope.actor.id)
         throw new CloudError('FORBIDDEN'); if (auth.expires_at.getTime() >= Math.min(t.scope.expiresAtMs, Date.now() + 10000))
         return; const a = await insert(t, 'authorization', r.project_id, { goal_id: g.id, subject_kind: auth.subject_kind, subject_ref: auth.subject_ref, requested_by_kind: auth.requested_by_kind, requested_by_ref: auth.requested_by_ref, actions: auth.actions, resources: auth.resources, policy_revision: t.scope.authzRevision, expires_at: new Date(t.scope.expiresAtMs).toISOString() }); await rows(t, 'exSetAuthorization', [g.id, a.id]); };
-    const worker = createExecutionWorker(persistence, provider, writingRegistry, options.worker, { kinds, refreshScope: getScope, ...(options.boundary ? { boundary: options.boundary } : {}), validateInput: service.validate, applyResult: service.apply, renewAuthorization: renew }, store);
+    const worker = createExecutionWorker(persistence, provider, writingRegistry, options.worker, { parentRunId:options.parentRunId,kinds, refreshScope: getScope, ...(options.boundary ? { boundary: options.boundary } : {}), validateInput: service.validate, applyResult: service.apply, renewAuthorization: renew }, store);
     function plan(s: State, manual = false) {
         const ready = s.units.filter(u => s.handoff.preflight.some(p => p.key === u.logicalKey && p.state === 'writable')), groups = windows(ready), windowNo = Number(s.workflow?.window_no ?? 0), group = groups[windowNo] ?? [];
         const base = { projectId: s.tender.project.id, versionId: s.tender.version.id, basisRevisionId: s.tender.workflow!.basis_revision_id, method: WRITING_METHOD, windowNo };
@@ -311,6 +312,7 @@ export function createWritingWorkflow(options: {
             const scope = await getScope();
             const pending = await persistence.transaction(scope, 'project.read', t => wrRows(t, 'wrPending'));
             for (const w of pending) {
+                if(options.parentRunId){const parent=await persistence.transaction(scope,'execution.read',t=>first<Run>(t,'exReadRunUnlocked',[w.id]));if(parent?.content_parent_run_id!==options.parentRunId)continue;}
                 const run = (await repository.read(scope, w.id));
                 if (run.state !== 'succeeded')
                     continue;

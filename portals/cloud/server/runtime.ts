@@ -19,6 +19,7 @@ import {createProposalService} from '../../../agent-server/dist/proposals/servic
 import {createDeliveryWorkflow} from '../../../agent-server/dist/delivery/workflow.js';
 import {createWritingWorkflow,writingPolicy} from '../../../agent-server/dist/writing/workflow.js';
 import {createTenderWorkflow} from '../../../agent-server/dist/tender/workflow.js';
+import {createContentWorkflow,contentBudget} from '../../../agent-server/dist/content/workflow.js';
 import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
 import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
 import {createVault} from './vault';
@@ -141,10 +142,29 @@ function createRuntime(){
  const tender=async(reference:string)=>createTenderWorkflow(await workflowOptions(reference));
  const writing=async(reference:string)=>createWritingWorkflow(await workflowOptions(reference,true));
  const delivery=async(reference:string)=>createDeliveryWorkflow({persistence,files,getScope:async()=> (await api.resolveReference(reference)).scope});
+ const content=async(reference:string)=>{
+  const base=await workflowOptions(reference,true),policy=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as {contentBudget?:unknown;inputPerMillion:number;outputPerMillion:number;maxTotalCny:number;runosMaxUnitCny?:number};
+  const budget=contentBudget(policy.contentBudget);
+  return createContentWorkflow({...base,budget,...(base.budget?{writingBudget:base.budget}:{}),authorizeCost:async()=>{
+   await base.authorizeCost();const p=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as typeof policy;
+   if(budget.providers.runos>0&&(!Number.isFinite(p.runosMaxUnitCny)||Number(p.runosMaxUnitCny)<0))throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+   const upper=((budget.input+budget.calls*1024)*p.inputPerMillion+budget.output*p.outputPerMillion)/1000000+budget.providers.runos*Number(p.runosMaxUnitCny??0);
+   if(!Number.isFinite(upper)||upper>p.maxTotalCny)throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+  }});
+ };
+ const contentWakeKey='jadera:cloud:content-wake';
+ const contentEnabled=()=>{try{const policy=JSON.parse(process.env.JADERA_CLOUD_AI_COST_POLICY??'{}') as {contentBudget?:unknown};contentBudget(policy.contentBudget);return !!process.env.JADERA_CLOUD_ATLAS_ORIGIN&&!!process.env.JADERA_CLOUD_RUNOS_ORIGIN;}catch{return false;}};
+ const wakeContent=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('content-wake',key,{reference},9*3600);await redis.sadd(contentWakeKey,key);};
  const wakeTender=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('tender-wake',key,{reference},9*3600);await redis.sadd(tenderWakeKey,key);};
  const deliveryWakeKey='jadera:cloud:delivery-wake';
  const wakeDelivery=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('delivery-wake',key,{reference},9*3600);await redis.sadd(deliveryWakeKey,key);};
- return {...api,tender,writing,delivery,wakeDelivery,wakeTender,
+ return {...api,tender,writing,delivery,content,contentEnabled,wakeContent,wakeDelivery,wakeTender,
+ async contentWork(owner:string,cursor='0',signal?:AbortSignal){const [next,keys]=await redis.sscan(contentWakeKey,cursor,'COUNT',16);let processed=0;
+  for(const key of keys){if(signal?.aborted)break;const snapshot=await vault.inspect<{reference:string}>('content-wake',key);
+   try{if(!snapshot.value){await vault.discard('content-wake',key,snapshot.raw,contentWakeKey,key);continue;}const w=await content(snapshot.value.reference),worked=await w.tick(owner,signal),pending=await w.pending();processed++;if(!worked&&!pending)await vault.discard('content-wake',key,snapshot.raw,contentWakeKey,key);}
+   catch(e){if(e instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(e.code))await vault.discard('content-wake',key,snapshot.raw,contentWakeKey,key);else throw e;}
+  }return {cursor:next,processed};
+ },
  async deliveryWork(owner:string,cursor='0',signal?:AbortSignal){const [next,keys]=await redis.sscan(deliveryWakeKey,cursor,'COUNT',16);let processed=0;for(const key of keys){if(signal?.aborted)break;const snapshot=await vault.inspect<{reference:string}>('delivery-wake',key);try{const saved=snapshot.value;if(!saved){await vault.discard('delivery-wake',key,snapshot.raw,deliveryWakeKey,key);continue;}const worker=await delivery(saved.reference),worked=await worker.tick(owner,signal),pending=await worker.pending();processed++;if(!worked&&!pending)await vault.discard('delivery-wake',key,snapshot.raw,deliveryWakeKey,key);}catch(e){if(e instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(e.code))await vault.discard('delivery-wake',key,snapshot.raw,deliveryWakeKey,key);else throw e;}}return {cursor:next,processed};},
  async tenderWork(owner:string,cursor='0',signal?:AbortSignal){
   const [next,keys]=await redis.sscan(tenderWakeKey,cursor,'COUNT',16);let processed=0;

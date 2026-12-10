@@ -43,3 +43,5 @@ mirrored here - never invented in a product repo, including this one.
 R4-R5 current: [design200](../30-design/200-cloud-migration-release-r4-r5.md), [plan550](../70-workplan/550-cloud-migration-release-r4-r5-plan.md), [implementation210](../40-implementation/210-cloud-migration-release-r4-r5.md). These supersede earlier no-R4 checkpoints within the owner-authorized scope; open gates remain open.
 
 Current AI-to-Markdown continuation: [plan620](../70-workplan/620-ai-markdown-full-workflow-closeout.md), [design220](../30-design/220-ai-markdown-workflow-continuation.md), [implementation230](../40-implementation/230-ai-markdown-continuation-audit.md). Office remains deferred; this record does not close production migration or release.
+
+Plan620 B-E implementation: [delivery240](../40-implementation/240-ai-markdown-content-target.md), [development evidence](../30-design/assets/content-development-2026-12-10.json). Local development verified; production and full-source real-model acceptance remain separate.

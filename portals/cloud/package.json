@@ -19,6 +19,7 @@
     "test:workflow": "node --import tsx test-support/r33-browser.ts",
     "test:writing": "node --import tsx test-support/r34-browser.ts",
     "test:delivery": "node --import tsx test-support/r35-browser.ts",
+    "test:content": "node --import tsx test-support/content-browser.ts",
     "test:markdown": "node --import tsx test-support/markdown-browser.ts"
   },
   "dependencies": {

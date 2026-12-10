@@ -2,6 +2,7 @@ import type { Scope } from "../scope.js";
 import { assertScope } from "../scope.js";
 import type { PersistencePort } from "../ports.js";
 import { CloudError } from "../errors.js";
+import {contentParent} from './parent.js';
 import { data,digest,canonical,providerResult,validateProgress,type Provider,type ProviderResult,type ProviderRequest,type Progress,type Registry,type State } from "./contracts.js";
 import type { ArtifactStore } from "./artifacts.js";
 import { randomUUID,randomInt } from "node:crypto";
@@ -17,6 +18,7 @@ export const defaultWorkerOptions:WorkerOptions=Object.freeze({leaseMs:30000,hea
 interface Claim {run:Run;step:Step;attempt:Attempt;fence:string;owner:string;recovery:boolean}
 export interface ExecutionHooks {
   readonly kinds?:readonly string[];
+  readonly parentRunId?:string|undefined;
   boundary?(phase:string,attemptId:string):Promise<void>;
   now?():number;
   refreshScope?(previous:Scope):Promise<Scope>;
@@ -48,15 +50,29 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
     const l=leases.find(x=>x.step_id===c.step.id);
     if(!l?.live||l.owner_ref!==c.owner||l.fence!==c.fence)throw new CloudError("EXECUTION_LEASE_LOST");
     if(r.current_plan_revision_id!==c.step.plan_revision_id)throw new CloudError("EXECUTION_LEASE_LOST");
-    await hooks.renewAuthorization?.(t,r.id);await authorization(t,r);return r;
+    await hooks.renewAuthorization?.(t,r.id);await authorization(t,r);
+    const parent=await contentParent(t,r);
+    if(parent&&parent.run.desired_state!=='running'&&r.desired_state==='running'){
+      r.desired_state=parent.run.desired_state;r.control_reason='parent_'+parent.run.desired_state;
+      await record(t,r,'parent_control');
+    }
+    return r;
   };
   const claim=async(scope:Scope,owner:string):Promise<Claim|undefined>=>tx(scope,async t=>{
     if(!(await first(t,"exScopeLock"))?.acquired)return undefined;
     if(Number((await first(t,"exLiveLeases"))?.count)>=options.maxConcurrentPerScope)return undefined;
-    const r=await first<Run>(t,hooks.kinds?'exClaimRunOfKinds':'exClaimRun',hooks.kinds?[hooks.kinds,scope.actor.kind,scope.actor.id]:[]);if(!r)return undefined;
+    const r=await first<Run>(t,hooks.kinds?'exClaimRunOfKinds':'exClaimRun',hooks.kinds?[hooks.kinds,scope.actor.kind,scope.actor.id,hooks.parentRunId??null]:[]);if(!r)return undefined;
     try{
       await hooks.renewAuthorization?.(t,r.id);
       const auth=await authorization(t,r);
+      const parent=await contentParent(t,r);
+      if(parent&&parent.run.desired_state!=='running'){
+        r.desired_state=parent.run.desired_state;r.control_reason='parent_'+parent.run.desired_state;
+        for(const s of await rows<Step>(t,'exSteps',[r.id]))if(s.plan_revision_id===r.current_plan_revision_id&&!['succeeded','running','verifying','reconciling','unknown_outcome'].includes(s.status)){
+          await stepState(t,s,r.desired_state);await rows(t,'exDispatch',[s.id,'paused',null]);
+        }
+        await derive(t,r);await record(t,r,'parent_control');return undefined;
+      }
       const actor=scope.actor;
       if(auth.subject_kind!==actor.kind||auth.subject_ref!==actor.id){
         if(scope.mode!=="service"||scope.requestedBy?.kind!==auth.subject_kind||scope.requestedBy.id!==auth.subject_ref)throw new CloudError("FORBIDDEN");
@@ -122,7 +138,8 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
       renewal=renewal.then(async()=>{
         if(stopped)return;
         await tx(scope,async t=>{
-          await check(t,c);
+          const run=await check(t,c);
+          if(run.content_parent_run_id&&run.control_reason?.startsWith('parent_')&&run.desired_state!=='running')abort.abort();
           if(!(await rows(t,"exRenew",[s.id,owner,c.fence,options.leaseMs])).length)throw new CloudError("EXECUTION_LEASE_LOST");
         });
         // Provider idle excludes local dispatch/adoption and backpressure while

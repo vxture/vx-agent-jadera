@@ -22,6 +22,7 @@ const tool = Object.freeze({ id: 'markitdown.document-to-markdown', version: '1.
 const extractionShape = '{"requirements":[{"key":"r1","text":"必须响应的具体要求","category":"technical|business|qualification|scoring|delivery|format|other","scope":"included|excluded|uncertain","citations":[{"unitId":"原单位id","quote":"逐字原文"}]}],"issues":[{"key":"同根因稳定键","title":"需决定的实质问题","detail":"冲突依据与影响","requirements":["r1"],"options":["明确选择一","明确选择二"]}]}';
 const planShape = '{"schemaVersion":2,"nodes":[{"key":"稳定英文键","parent":null,"title":"章节名称","role":"content|container","minPages":1,"pages":1,"purpose":"响应目的","requirements":["精确需求修订id"],"responses":[{"requirementId":"精确需求修订id","kind":"method|proof|declaration|form|commitment|price","detail":"具体响应方式"}],"gaps":[{"key":"稳定键","detail":"待补真实事实或决定","kind":"fact|decision","blockingStage":"writing|release","requirements":["精确需求修订id"],"materialVersionId":null}]}]}';
 export function createTenderWorkflow(options: {
+    parentRunId?: string;
     persistence: PersistencePort;
     files: ReturnType<typeof createFileService>;
     getScope: () => Promise<Scope>;
@@ -33,7 +34,7 @@ export function createTenderWorkflow(options: {
     boundary?: ExecutionHooks['boundary'];
     authorizeCost: () => Promise<void>;
 }) {
-    const { persistence, files, getScope, services } = options, service = createTenderService(persistence), repository = createExecutionRepository(persistence, tenderRegistry, { accepted: async (t, run) => {
+    const { persistence, files, getScope, services } = options, service = createTenderService(persistence), repository = createExecutionRepository(persistence, tenderRegistry, { parentRunId: options.parentRunId, accepted: async (t, run) => {
             const goal = (await first<Goal>(t, 'exGoal', [run.goal_id]))!, steps = await rows(t, 'exSteps', [run.id]);
             const original = steps.find(s => s.kind === 'tender_read');
             if (!original) {
@@ -265,7 +266,7 @@ export function createTenderWorkflow(options: {
     };
     const provider: Provider = { querySupported: true, execute, query: (r, s, p) => execute(r, p ?? (async () => {
         }), s) };
-    const worker = createExecutionWorker(persistence, provider, tenderRegistry, options.worker, { kinds: Object.keys(tenderRegistry), ...(options.boundary ? { boundary: options.boundary } : {}), refreshScope: getScope, validateInput: async (t, input) => {
+    const worker = createExecutionWorker(persistence, provider, tenderRegistry, options.worker, { parentRunId:options.parentRunId,kinds: Object.keys(tenderRegistry), ...(options.boundary ? { boundary: options.boundary } : {}), refreshScope: getScope, validateInput: async (t, input) => {
             await assertProposalInput(t, input);
             if (input.planningFingerprint) {
                 const c = await workflowContext(t, String(input.projectId), String(input.versionId), String(input.analysisId));

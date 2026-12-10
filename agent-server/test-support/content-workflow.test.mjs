@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {r31Environment,cmd} from './r31-fixtures.mjs';
+import {syntheticServices} from './r33-fixtures.mjs';
+import {writingServices} from './r34-fixtures.mjs';
+import {settings} from './r21-fixtures.mjs';
+import {createContentWorkflow} from '../dist/content/workflow.js';
+import {scope} from './database-fixtures.mjs';
+import {fork} from 'node:child_process';
+import {once} from 'node:events';
+
+export async function contentFixture(env,overrides={}){
+ const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
+ const project=await f.start(setup),tender=syntheticServices(),writing=writingServices({evidence:true}),calls=[];
+ const services={...tender,atlas:async(...args)=>{const input=JSON.parse(args[0].messages[1].content),compose=!!input.content||Array.isArray(input.evidence);calls.push({writing:compose,requestId:args[0].requestId});const response=await (compose?writing:tender).atlas(...args);if(!overrides.mixed||compose||input.sourceEvidence)return response;const body=JSON.parse(response.message.content);
+  if(input.units){const source=input.units.find(u=>u.text.includes('营业执照'));assert(source);body.requirements.push({key:'qualification',text:'须提供营业执照复印件',category:'qualification',scope:'included',citations:[{unitId:source.id,quote:'须提供营业执照复印件'}]});}
+  else if(body.nodes){const node=body.nodes[0],proof=input.requirements.filter(r=>r.category==='qualification').map(r=>r.id),technical=input.requirements.filter(r=>r.category!=='qualification').map(r=>r.id);body.nodes=[{...node,requirements:technical,pages:input.targetPages-1,responses:node.responses.filter(r=>technical.includes(r.requirementId))},{...node,key:'qualification',title:'资格证明',requirements:proof,pages:1,responses:proof.map(requirementId=>({requirementId,kind:'proof',detail:'提交真实营业执照复印件并核对主体有效性'}))}];}
+  return {...response,message:{...response.message,content:JSON.stringify(body)}};}};
+ const options={persistence:f.persistence,files:f.files,getScope:f.getScope,services,endpointCode:'fixture',providerVersion:'content-1',purpose:'acceptance',budget:{calls:40,input:1000000,output:100000,providers:{atlas:39,runos:1}},worker:{...settings,retryBaseMs:10},authorizeCost:async()=>{},...overrides};
+ const workflow=()=>createContentWorkflow(options);
+ return {...f,...project,calls,options,workflow,tender,writing};
+}
+async function tickUntil(f,accept,limit=100){let last;for(let i=0;i<limit;i++){await f.workflow().tick('content-test');const v=await f.workflow().read(f.projectId,f.versionId);last=v;if(accept(v))return v;await new Promise(r=>setTimeout(r,35));}throw Error('Content target did not reach expected state: '+JSON.stringify({execution:last.execution,child:last.childExecution,waiting:last.waiting}));}
+
+test('Plan620 source to MD uses durable parent and original stage workflows',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env),first=await f.workflow().read(f.projectId,f.versionId);
+ const start=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint}));
+ const duplicate=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint}));assert.equal(start.runId,duplicate.runId);
+ const changedPolicy=createContentWorkflow({...f.options,providerVersion:'content-2'});
+ await assert.rejects(changedPolicy.start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint})),{code:'REVISION_CONFLICT'});
+ const widenedBudget=createContentWorkflow({...f.options,budget:{...f.options.budget,calls:41,providers:{atlas:40,runos:1}}});
+ await assert.rejects(widenedBudget.start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint})),{code:'REVISION_CONFLICT'});
+ assert.equal((await f.workflow().read(f.projectId,f.versionId)).budget.calls,40);assert.equal(f.calls.length,0);
+ const result=await tickUntil(f,v=>v.execution?.state==='succeeded');assert.equal(result.deliveries.length,1);assert.equal(result.deliveries[0].status,'draft');assert.equal(result.execution.completed,3);
+ const children=(await env.admin.query('SELECT id FROM execution.runs WHERE content_parent_run_id=$1',[start.runId])).rows;assert.equal(children.length,3);
+ assert.equal((await env.admin.query('SELECT count(*)::int n FROM execution.provider_calls WHERE run_id=$1',[start.runId])).rows[0].n,0);
+ assert(f.calls.length>0);assert.equal(new Set(f.calls.map(c=>c.requestId)).size,f.calls.length);
+ await t.test('same target progress is protected by tenant, workspace and product',async()=>{for(const key of ['tenantId','workspaceId','productId']){const other=await scope({...f.binding,[key]:randomUUID()},{allowedActions:f.scope.allowedActions});const wrong=createContentWorkflow({...f.options,getScope:async()=>other});await assert.rejects(wrong.read(f.projectId,f.versionId));}});
+ await t.test('restart by recreating service closures does not duplicate child runs or model calls',async()=>{const before=f.calls.length;await Promise.all([f.workflow().tick('content-a'),f.workflow().tick('content-b')]);const view=await f.workflow().read(f.projectId,f.versionId);assert.equal(view.execution.runId,start.runId);assert.equal(view.deliveries.length,1);assert.equal(f.calls.length,before);});
+});
+
+test('Plan620 missing qualification stops only dependent units and exposes grouped input',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env,{mixed:true}),v=await f.workflow().read(f.projectId,f.versionId);await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));
+ const end=await tickUntil(f,s=>s.execution?.state==='needs_input');
+ assert.equal(end.evidenceRequests.length,1);assert.equal(end.evidenceRequests[0].title,'资格证明');
+ const adopted=await env.admin.query('SELECT count(*)::int n FROM proposal.writing_adoptions WHERE project_id=$1',[f.projectId]);assert(adopted.rows[0].n>=1,'Independent technical chapter is adopted');
+ const wrong=await env.admin.query("SELECT count(*)::int n FROM proposal.writing_candidates c JOIN proposal.writing_bindings b ON b.chapter_id=c.chapter_id WHERE c.project_id=$1 AND b.logical_key='qualification'",[f.projectId]);assert.equal(wrong.rows[0].n,0);
+ const calls=f.calls.length;for(let i=0;i<8;i++)await f.workflow().tick('no-auto-choice');assert.equal(f.calls.length,calls,'No repeated AI requests while input is missing');
+});
+
+test('Plan620 cumulative budget, pause and cancellation remain authoritative',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env,{budget:{calls:1,input:65536,output:8192,providers:{atlas:1,runos:0}}}),v=await f.workflow().read(f.projectId,f.versionId);await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));
+ const end=await tickUntil(f,s=>s.execution?.state==='needs_input');assert.equal(f.calls.length,1);assert.equal(end.execution.completed,0);
+ const p=await contentFixture(env),initial=await p.workflow().read(p.projectId,p.versionId);await p.workflow().start(p.projectId,p.versionId,cmd({fingerprint:initial.fingerprint}));await p.workflow().tick('prepare-child');
+ let state=await p.workflow().read(p.projectId,p.versionId),key=randomUUID();await p.workflow().control(p.projectId,p.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:state.execution.revision,operation:'pause',payload:{runId:state.execution.runId}});
+ const before=p.calls.length;for(let i=0;i<4;i++)await p.workflow().tick('paused');assert.equal(p.calls.length,before);
+ state=await p.workflow().read(p.projectId,p.versionId);assert.equal(state.execution.state,'paused');key=randomUUID();await p.workflow().control(p.projectId,p.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:state.execution.revision,operation:'resume',payload:{runId:state.execution.runId}});
+ state=await tickUntil(p,s=>s.execution?.state==='succeeded');assert.equal(state.deliveries.length,1);
+ const c=await contentFixture(env),cv=await c.workflow().read(c.projectId,c.versionId);await c.workflow().start(c.projectId,c.versionId,cmd({fingerprint:cv.fingerprint}));await c.workflow().tick('create-child');state=await c.workflow().read(c.projectId,c.versionId);key=randomUUID();await c.workflow().control(c.projectId,c.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:state.execution.revision,operation:'cancel',payload:{runId:state.execution.runId}});const sent=c.calls.length;await c.workflow().tick('cancelled');assert.equal(c.calls.length,sent);
+});
+
+test('Plan620 actual process loss resumes parent and known paid response without resending',{timeout:240000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ for(const cut of [{stopAt:'dispatch_intent',rootOnly:true},{stopAt:'call_durable'},{stopAt:'applied',rootOnly:true}])await t.test(cut.stopAt,async()=>{
+  const f=await contentFixture(env),v=await f.workflow().read(f.projectId,f.versionId),run=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));
+  const child=fork(new URL('./content-process.mjs',import.meta.url),[],{windowsHide:true,stdio:['ignore','ignore','ignore','ipc'],execArgv:[]});t.after(()=>{if(child.exitCode===null)child.kill();});const message=once(child,'message');child.send({url:f.serviceUrl,binding:f.binding,oss:f.oss.origin,runId:run.runId,...cut});const [m]=await message;assert.equal(m.kind,'boundary',JSON.stringify(m));const exited=once(child,'exit');child.kill('SIGKILL');await exited;await new Promise(r=>setTimeout(r,2200));
+  const final=await tickUntil(f,s=>s.execution?.state==='succeeded',140);assert.equal(final.deliveries.length,1);
+  const calls=(await env.admin.query('SELECT c.id,c.status FROM execution.provider_calls c JOIN execution.runs r ON r.id=c.run_id WHERE r.content_parent_run_id=$1',[run.runId])).rows;
+  assert.equal(calls.length,5);assert(calls.every(c=>c.status==='succeeded'));assert.equal(final.execution.completed,3);
+ });
+});
+
+test('Plan620 content parent column preserves same-goal restart and immutable Scope FK',{timeout:120000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env),v=await f.workflow().read(f.projectId,f.versionId),run=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));await f.workflow().tick('link-test');
+ const child=(await env.admin.query('SELECT * FROM execution.runs WHERE content_parent_run_id=$1',[run.runId])).rows[0];assert(child);assert.equal(child.parent_run_id,null);
+ await assert.rejects(env.admin.query('UPDATE execution.runs SET content_parent_run_id=NULL WHERE id=$1',[child.id]));
+ await env.admin.query('BEGIN');try{await env.admin.query('ALTER TABLE execution.runs DISABLE TRIGGER protect_row');await env.admin.query('UPDATE execution.runs SET tenant_id=$2 WHERE id=$1',[child.id,randomUUID()]);await assert.rejects(env.admin.query('SET CONSTRAINTS ALL IMMEDIATE'));}finally{await env.admin.query('ROLLBACK');}
+ const other=await contentFixture(env),ov=await other.workflow().read(other.projectId,other.versionId),otherRun=await other.workflow().start(other.projectId,other.versionId,cmd({fingerprint:ov.fingerprint}));
+ await assert.rejects(f.workflow().control(f.projectId,f.versionId,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),expectedRevision:'0',operation:'pause',payload:{runId:otherRun.runId}}),{code:'FORBIDDEN'});
+});
+
+test('Plan620 unknown remote outcomes are never resent and basis changes stop the parent',{timeout:120000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env);f.options.services={...f.options.services,atlas:async(...args)=>{f.calls.push({requestId:args[0].requestId});throw Error('Synthetic connection lost after send');}};
+ let v=await f.workflow().read(f.projectId,f.versionId);await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));v=await tickUntil(f,s=>s.execution?.state==='needs_input');assert.equal(f.calls.length,1);
+ const q=v.execution.requests[0],key=randomUUID();await f.workflow().control(f.projectId,f.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:v.execution.revision,operation:'decide',payload:{runId:v.execution.runId,requestId:q.id,fingerprint:q.fingerprint,choice:'continue'}});
+ for(let i=0;i<8;i++)await f.workflow().tick('unknown-resume');assert.equal(f.calls.length,1);
+ const unknown=(await env.admin.query('SELECT count(*)::int n FROM execution.provider_calls c JOIN execution.runs r ON r.id=c.run_id WHERE r.content_parent_run_id=$1 AND c.status=\'unknown\'',[v.execution.runId])).rows[0].n;assert.equal(unknown,1);
+ const changed=await contentFixture(env),initial=await changed.workflow().read(changed.projectId,changed.versionId);await changed.workflow().start(changed.projectId,changed.versionId,cmd({fingerprint:initial.fingerprint}));
+ const preview=await changed.service.preview(changed.scope,{kind:'version',projectId:changed.projectId,versionId:changed.versionId,value:{...changed.value.version,scopeMode:'lots',lot:'第一标包'}});await changed.service.commit(changed.scope,cmd({preview}));
+ await changed.workflow().tick('stale-basis');assert.equal((await changed.workflow().read(changed.projectId,changed.versionId)).execution.state,'stale');assert.equal(changed.calls.length,0);
+});
+
+test('Plan620 active stream renews parent grant; explicit revocation blocks adoption',{timeout:120000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());let short=true,deadline=Date.now()+1200;const f=await contentFixture(env);f.options.getScope=()=>scope(f.binding,{allowedActions:f.scope.allowedActions,expiresAtMs:short?deadline:Date.now()+30000});
+ let v=await f.workflow().read(f.projectId,f.versionId);await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));await new Promise(r=>setTimeout(r,1250));short=false;
+ const final=await tickUntil(f,s=>s.execution?.state==='succeeded');assert.equal(final.deliveries.length,1);
+ const revoked=await contentFixture(env);v=await revoked.workflow().read(revoked.projectId,revoked.versionId);const run=await revoked.workflow().start(revoked.projectId,revoked.versionId,cmd({fingerprint:v.fingerprint}));await revoked.workflow().tick('revoked-child');
+ await env.admin.query('UPDATE execution.authorizations SET revoked_at=now(),revision=revision+1 WHERE goal_id=(SELECT goal_id FROM execution.runs WHERE id=$1)',[run.runId]);const before=revoked.calls.length;v=await tickUntil(revoked,s=>s.execution?.state==='authorization_required');assert.equal(v.execution.state,'authorization_required');assert.equal(revoked.calls.length,before);
+});

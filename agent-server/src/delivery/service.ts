@@ -30,6 +30,8 @@ export function createDeliveryService(persistence:PersistencePort,files:ReturnTy
    if(before.hash!==g.hash||h.chapterSetHash!==digest(s.chapters.map(c=>({id:c.id,key:c.logical_key,revisionId:c.current_revision_id,content:c.content,status:c.status,inputFingerprint:c.input_fingerprint}))))throw new CloudError('INPUT_STALE');
    const cfg=s.tender.config,project=s.tender.version.project_snapshot??s.tender.project.configuration,diagnostics:Diagnostic[]=[];
    if(!h.ready)diagnostics.push({code:'MANUSCRIPT_NOT_READY',message:'全稿尚未完成当前依据下的正文与独立核验，仅可生成草稿',blocking:true});
+   for(const issue of s.tender.issues.filter(i=>!i.decision_id||i.resolution_kind==='deferred'))diagnostics.push({code:'PENDING_SOURCE_DECISION',message:'来源事项待核对：'+String(issue.title),blocking:true});
+   for(const request of s.evidenceRequests)diagnostics.push({code:'MISSING_BIDDER_EVIDENCE',message:request.title+'：'+request.reason,blocking:true});
    if(s.handoff.payload.stale)diagnostics.push({code:'INPUT_STALE',message:'编写依据已变化，请先处理陈旧内容',blocking:true});
    for(const gap of h.releaseGaps){const g=data(gap),prerequisite=g.classification==='implementation_prerequisite';diagnostics.push({code:prerequisite?'IMPLEMENTATION_PREREQUISITE':'RELEASE_GAP',message:(prerequisite?'实施启动时需核对：':'')+String(g.detail??'交付资料尚待补齐'),blocking:!(format==='md'&&prerequisite)});}
    for(const r of s.tender.requirements.filter(r=>r.category==='format'&&/表|签章|签字|签名|盖章/.test(String(r.text_content))))diagnostics.push({code:'REQUIRED_FORM_REVIEW',message:'必填表单或签章尚需原件核验：'+String(r.text_content).slice(0,160),blocking:true});

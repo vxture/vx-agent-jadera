@@ -2,6 +2,7 @@ import { digest, data } from '../execution/contracts.js';
 import type { createTenderService, Row } from '../tender/service.js';
 import { writingHandoff } from '../tender/handoff.js';
 import type { Scope } from '../scope.js';
+import {evidenceRequests} from './evidence-gates.js';
 import { WRITING_METHOD, type Evidence, type WritingRequirement } from './content.js';
 export type TenderView = Awaited<ReturnType<ReturnType<typeof createTenderService>['read']>>;
 export interface UnitPlan {
@@ -54,11 +55,14 @@ export function writingUnits(scope: Scope, tender: TenderView, chapters: Row[], 
                     evidence.push({ id: 'q' + (evidence.length + 1), kind: 'source', text: String(q.quote), hash: String(q.quote_hash), reference: q.id, unitId: String(q.source_unit_id), fileVersionId: null, factId: null });
                 }
             for (const f of facts.filter(f => f.live && f.subject === tender.config.bidder && Array.isArray(f.requirements) && f.requirements.some((id: unknown) => req.some(r => r.id === id)) && tender.materials.some(m => m.current_file_version_id === f.file_version_id && m.current_hash === f.file_hash))) {
-                evidence.push({ id: 'q' + (evidence.length + 1), kind: f.fact_kind as Evidence['kind'], text: String(f.quote), hash: String(f.quote_hash), reference: f.id, unitId: null, fileVersionId: String(f.file_version_id), factId: f.id });
+                evidence.push({ id: 'q' + (evidence.length + 1), kind: f.fact_kind as Evidence['kind'], text: String(f.quote), hash: String(f.quote_hash), reference: f.id, unitId: null, fileVersionId: String(f.file_version_id), factId: f.id,requirementIds:f.requirements as string[] });
             }
             const value: Omit<UnitPlan, 'fingerprint'> = { key: logicalKey + '-u' + index, logicalKey, chapterId: chapter.id, index, count: groups.length, title: String(node.title), outlineRevisionId: String(tender.workflow!.outline_revision_id), outlineNodeId: node.id, baseRevisionId: chapter.current_revision_id ?? null, basisRevisionId: String(tender.workflow!.basis_revision_id), nodeHash: nodeHash(node, tender.links), bidder: String(tender.config.bidder), requirements: req.map(r => ({ id: r.id, text: String(r.text_content), category: String(r.category) })), evidence, purpose: String(spec.purpose) };
             out.push({ ...value, fingerprint: unitFingerprint(value) });
         }
     }
-    return { handoff, units: out, waiting: handoff.preflight.filter(n => n.state !== 'writable' && (!selected.length || selected.includes(n.key))) };
+    const requests=evidenceRequests(out);
+    for(const p of handoff.preflight){const blocked=requests.filter(r=>r.units.some(key=>out.some(u=>u.key===key&&u.logicalKey===p.key)));if(blocked.length){p.reasons=[...p.reasons,...blocked.map(r=>r.reason)];if(p.state!=='stale')p.state='waiting';}}
+    handoff.hash=digest({payload:handoff.payload,preflight:handoff.preflight});
+    return { handoff, units: out, evidenceRequests:requests, waiting: handoff.preflight.filter(n => n.state !== 'writable' && (!selected.length || selected.includes(n.key))) };
 }

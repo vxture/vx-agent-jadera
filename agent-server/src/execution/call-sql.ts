@@ -1,4 +1,6 @@
 export const providerSql:Readonly<Record<string,string>>=Object.freeze({
+  exContentCallBudget:"SELECT count(*)::text AS calls,coalesce(sum(c.input_limit),0)::text AS input,coalesce(sum(c.output_limit),0)::text AS output FROM execution.provider_calls c JOIN execution.runs r ON r.id=c.run_id WHERE r.content_parent_run_id=$1 AND c.status<>'not_sent'",
+  exContentProviderCount:"SELECT count(*)::text AS count FROM execution.provider_calls c JOIN execution.runs r ON r.id=c.run_id WHERE r.content_parent_run_id=$1 AND c.provider=$2 AND c.status<>'not_sent'",
   exCalls:"SELECT *,execution_fence::text AS fence FROM execution.provider_calls WHERE run_id=$1 ORDER BY created_at,id",
   exCall:"SELECT *,execution_fence::text AS fence FROM execution.provider_calls WHERE attempt_id=$1 AND slot=$2 FOR UPDATE",
   exKnownCall:"SELECT *,execution_fence::text AS fence FROM execution.provider_calls WHERE run_id=$1 AND step_id=$2 AND request_hash=$3 AND status='succeeded' ORDER BY created_at,id LIMIT 1",
