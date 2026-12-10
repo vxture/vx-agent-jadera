@@ -41,8 +41,8 @@ jobs:
           target="$DEPLOY_USER@$DEPLOY_HOST"
           opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
           if [ "$OFFICE_MODE" = deploy ]; then
-            ssh "${opts[@]}" "$target" 'mkdir -p /srv/md0/bidproposal/onlyoffice-validation'
-            scp -i ~/.ssh/deploy_key -P "$port" deploy/onlyoffice/compose.yml "$target:/srv/md0/bidproposal/onlyoffice-validation/compose.yml"
+            ssh "${opts[@]}" "$target" 'mkdir -p /srv/md0/jadera/onlyoffice-validation'
+            scp -i ~/.ssh/deploy_key -P "$port" deploy/onlyoffice/compose.yml "$target:/srv/md0/jadera/onlyoffice-validation/compose.yml"
           fi
           ssh "${opts[@]}" "$target" "bash -s -- '$OFFICE_MODE'" < deploy/onlyoffice/validate.sh > office-validation-output.txt
           grep -v '^OFFICE_PREVIEW_CONFIG=' office-validation-output.txt

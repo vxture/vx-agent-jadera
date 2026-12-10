@@ -16,15 +16,15 @@ async function fixture(t){
  const f=await protocolFixture(binding);t.after(()=>f.close());
  const http=createHttpPort(f.origin,{loopbackTest:true}),verify=createJwtVerifier(http,f.origin,'/jwks');
  const context={...binding,orgId:null,memberActive:true,accountActive:true,authzRevision:1,actions,validUntil:Date.now()+60000};
- const policy=createSessionPolicy(http,{id:'bidproposal',secret:f.secret},async()=>context);
- const identity=createPlatformIdentity(verify,'bidproposal',policy);
+ const policy=createSessionPolicy(http,{id:'jadera',secret:f.secret},async()=>context);
+ const identity=createPlatformIdentity(verify,'jadera',policy);
  const scope=await authorizeScope(identity,{value:f.jwt()},{workspaceId:binding.workspaceId,productId:binding.productId,action:'execution.work'});
  return {...f,http,verify,scope,context,identity};
 }
 test('AC02 RS256 issuer/audience/expiry/alg rejection and unknown-kid rotation use actual HTTP JWKS',async t=>{
- const f=await fixture(t);assert.equal((await f.verify(f.jwt(),'bidproposal')).sub,'usr_fixture');
- for(const token of [f.jwt({exp:0}),f.jwt({iss:'wrong'}),f.jwt({},'wrong'),f.jwt({},'bidproposal',{alg:'HS256'})])await assert.rejects(f.verify(token,'bidproposal'));
- f.rotate();assert.equal((await f.verify(f.jwt(),'bidproposal')).sub,'usr_fixture');
+ const f=await fixture(t);assert.equal((await f.verify(f.jwt(),'jadera')).sub,'usr_fixture');
+ for(const token of [f.jwt({exp:0}),f.jwt({iss:'wrong'}),f.jwt({},'wrong'),f.jwt({},'bidproposal'),f.jwt({},'jadera',{alg:'HS256'})])await assert.rejects(f.verify(token,'jadera'));
+ f.rotate();assert.equal((await f.verify(f.jwt(),'jadera')).sub,'usr_fixture');
 });
 test('AC03/05 actual session policy rejects stale sessions, removed membership and wrong workspace',async t=>{
  const f=await fixture(t),auth=()=>authorizeScope(f.identity,{value:f.jwt()},{workspaceId:binding.workspaceId,productId:binding.productId,action:'execution.work'});
@@ -35,11 +35,11 @@ test('AC03/05 actual session policy rejects stale sessions, removed membership a
 });
 
 test('AC05 C2 binds the response to its workspace/product and accepts bundled-only coverage',async t=>{
- const f=await fixture(t),read=()=>readEntitlement(f.http,'synthetic',binding.workspaceId,'bidproposal');
+ const f=await fixture(t),read=()=>readEntitlement(f.http,'synthetic',binding.workspaceId,'jadera');
  assert.equal((await read()).tier,'starter');
  f.flags.entitlement={...f.flags.entitlement,workspace_id:randomUUID()};await assert.rejects(read(),e=>e.code==='SCOPE_MISMATCH');
- f.flags.entitlement={...f.flags.entitlement,workspace_id:binding.workspaceId,product:'other'};await assert.rejects(read(),e=>e.code==='SCOPE_MISMATCH');
- f.flags.entitlement={workspace_id:binding.workspaceId,product:'bidproposal',status:null,tier:null,bundled:true};assert.equal((await read()).bundled,true);
+ for(const product of ['other','bidproposal']){f.flags.entitlement={...f.flags.entitlement,workspace_id:binding.workspaceId,product};await assert.rejects(read(),e=>e.code==='SCOPE_MISMATCH');}
+ f.flags.entitlement={workspace_id:binding.workspaceId,product:'jadera',status:null,tier:null,bundled:true};assert.equal((await read()).bundled,true);
  f.flags.entitlement={...f.flags.entitlement,bundled:false};await assert.rejects(read(),e=>e.code==='FORBIDDEN');
  f.flags.entitlement={...f.flags.entitlement,bundled:'true'};await assert.rejects(read(),e=>e.code==='CAPABILITY_PROTOCOL');
  f.flags.entitlement={...f.flags.entitlement,bundled:true,tier:undefined};await assert.rejects(read(),e=>e.code==='CAPABILITY_PROTOCOL');
@@ -47,8 +47,8 @@ test('AC05 C2 binds the response to its workspace/product and accepts bundled-on
 
 test('AC05 central rejection/unavailability short-circuits current entitlements without fallback',async t=>{
  const f=await fixture(t);let reads=0;
- const policy=createSessionPolicy(f.http,{id:'bidproposal',secret:f.secret},async()=>{reads++;return f.context;});
- const identity=createPlatformIdentity(f.verify,'bidproposal',policy),auth=()=>authorizeScope(identity,{value:f.jwt()},{workspaceId:binding.workspaceId,productId:binding.productId,action:'execution.work'});
+ const policy=createSessionPolicy(f.http,{id:'jadera',secret:f.secret},async()=>{reads++;return f.context;});
+ const identity=createPlatformIdentity(f.verify,'jadera',policy),auth=()=>authorizeScope(identity,{value:f.jwt()},{workspaceId:binding.workspaceId,productId:binding.productId,action:'execution.work'});
  await auth();assert.equal(reads,1);
  f.flags.valid=false;await assert.rejects(auth(),e=>e.code==='FORBIDDEN');assert.equal(reads,1);
  f.flags.valid=true;f.flags.sessionStatus=503;await assert.rejects(auth(),e=>e.code==='DEPENDENCY_UNAVAILABLE');assert.equal(reads,1);
@@ -56,7 +56,7 @@ test('AC05 central rejection/unavailability short-circuits current entitlements 
  f.context.accountActive='true';await assert.rejects(auth(),e=>e.code==='FORBIDDEN');
 });
 test('AC07/10 audience-bound ticket exchange verifies signed tenant context without service fallback',async t=>{
- const f=await fixture(t),mint=createTokenExchange(f.http,{clientId:'bidproposal',clientSecret:f.secret,productCode:'bidproposal'},f.verify);
+ const f=await fixture(t),mint=createTokenExchange(f.http,{clientId:'jadera',clientSecret:f.secret,productCode:'jadera'},f.verify);
  const a=await mint('atlas',{mode:'obo',scope:f.scope,subjectToken:f.jwt()});assert.equal(a.claims.aud,'atlas');
  const r=await mint('runos',{mode:'obo',scope:f.scope,subjectToken:f.jwt()});assert.equal(r.claims.aud,'runos');
  await assert.rejects(mint('atlas',{mode:'service',scope:f.scope}));assert.equal(f.counts.tokens,2);
@@ -99,11 +99,11 @@ test('AC18/20 schema contracts reject unknown keywords and extra model-provided 
 
 test('AC08 service identity cannot be created from a user ticket or another caller product',async t=>{
  const f=await fixture(t),policy={evaluate:async()=>({...binding,allowedActions:actions,authzRevision:1,expiresAtMs:Date.now()+10000})};
- const service=createServiceIdentity(f.verify,{audience:'vxture',productCode:'bidproposal',serviceActor:'registered-worker'},policy,{kind:'user',id:'usr_fixture'});
+ const service=createServiceIdentity(f.verify,{audience:'vxture',productCode:'jadera',serviceActor:'registered-worker'},policy,{kind:'user',id:'usr_fixture'});
  const authenticate=value=>authorizeScope(service,{value},{workspaceId:binding.workspaceId,productId:binding.productId,action:'execution.work'});
  await assert.rejects(authenticate(f.jwt({},'vxture')));
  await assert.rejects(authenticate(f.jwt({mode:'service',sub:undefined,act:{sub:'other'},tenant_id:binding.tenantId,workspace_id:binding.workspaceId},'vxture')));
- const scope=await authenticate(f.jwt({mode:'service',sub:undefined,act:{sub:'bidproposal'},scope:'tool:vxture',tenant_id:binding.tenantId,workspace_id:binding.workspaceId},'vxture'));
+ const scope=await authenticate(f.jwt({mode:'service',sub:undefined,act:{sub:'jadera'},scope:'tool:vxture',tenant_id:binding.tenantId,workspace_id:binding.workspaceId},'vxture'));
  assert.equal(scope.actor.id,'registered-worker');assert.equal(scope.requestedBy.id,'usr_fixture');
 });
 
@@ -116,9 +116,9 @@ test('AC15 acceptance purpose is local; data-plane traffic is normally metered',
 test('AC07/09 protected-vault renewal serializes rotation and never switches OBO to service',async t=>{
  const f=await fixture(t);let value={subject:'usr_fixture',accessToken:f.jwt({exp:0}),refreshToken:'synthetic-refresh',expiresAtMs:0},lock=Promise.resolve();
  const vault={withLock(_ref,work){const next=lock.then(work);lock=next.then(()=>{},()=>{});return next;},async read(){return value;},async replace(_ref,next){value=next;}};
- const renew=createUserRenewal(f.http,{id:'bidproposal',secret:f.secret},f.verify,vault);
+ const renew=createUserRenewal(f.http,{id:'jadera',secret:f.secret},f.verify,vault);
  const [a,b]=await Promise.all([renew('vault:fixture'),renew('vault:fixture')]);assert.equal(a,b);assert.equal(f.counts.tokens,1);
- assert.equal((await f.verify(a,'bidproposal')).mode,undefined);
+ assert.equal((await f.verify(a,'jadera')).mode,undefined);
  value={subject:'usr_fixture',accessToken:f.jwt({exp:0}),expiresAtMs:0};await assert.rejects(renew('vault:fixture'),e=>e.code==='AUTH_EXPIRED');assert.equal(f.counts.tokens,1);
 });
 
@@ -127,11 +127,11 @@ test('J32-13 Office exchange keeps exact customer OBO/client/channel without aff
  const f=await fixture(t),actor='usr_'+randomUUID();
  const grant={...f.context,expiresAtMs:Date.now()+60000,allowedActions:['document.view'],actor:{kind:'user',id:actor},mode:'obo'};
  const scope=await authorizeScope({configured:true,async authenticate(){return grant;}},{value:'synthetic'},{workspaceId:binding.workspaceId,productId:binding.productId,action:'document.view'});
- const mint=createTokenExchange(f.http,{clientId:'bidproposal',clientSecret:f.secret,productCode:'bidproposal'},f.verify);
- f.flags.tokenClaims={sub:actor,client_id:'bidproposal',release_channel:'stable',realm:'customer'};
+ const mint=createTokenExchange(f.http,{clientId:'jadera',clientSecret:f.secret,productCode:'jadera'},f.verify);
+ f.flags.tokenClaims={sub:actor,client_id:'jadera',release_channel:'stable',realm:'customer'};
  assert.equal((await mint('office',{mode:'obo',scope,subjectToken:f.jwt({sub:actor})})).claims.aud,'office');
  for(const override of [{scope:'tool:office tool:atlas'},{realm:'operator'},{delegated:true},{userType:'operator'},{client_id:'other'},{release_channel:'unknown'},{mode:'service'},{workspace_id:randomUUID()}]){
-  f.flags.tokenClaims={sub:actor,client_id:'bidproposal',release_channel:'stable',realm:'customer',...override};await assert.rejects(mint('office',{mode:'obo',scope,subjectToken:f.jwt({sub:actor})}),e=>e.code==='SCOPE_MISMATCH');
+  f.flags.tokenClaims={sub:actor,client_id:'jadera',release_channel:'stable',realm:'customer',...override};await assert.rejects(mint('office',{mode:'obo',scope,subjectToken:f.jwt({sub:actor})}),e=>e.code==='SCOPE_MISMATCH');
  }
  await assert.rejects(mint('office',{mode:'service',scope}),e=>e.code==='SCOPE_INVALID');
 });

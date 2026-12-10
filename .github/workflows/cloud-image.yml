@@ -34,15 +34,15 @@ jobs:
             --build-arg APP_VERSION=cloud-candidate \
             --build-arg GIT_SHA="$GITHUB_SHA" \
             --build-arg BUILD_TIME="$(date -u +%FT%TZ)" \
-            --tag jadera-cloud:candidate .
+            --tag jadera-app:candidate .
       - name: Run non-root immutable image and verify fail-closed readiness
         run: |
           set -euo pipefail
           mkdir -p out/r4-image
-          test "$(docker image inspect --format '{{.Config.User}}' jadera-cloud:candidate)" = nextjs
+          test "$(docker image inspect --format '{{.Config.User}}' jadera-app:candidate)" = nextjs
           docker run --detach --name jadera-cloud-smoke --read-only --tmpfs /tmp:rw,size=64m \
             --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 \
-            --memory 768m --cpus 1 --publish 127.0.0.1::4070 jadera-cloud:candidate
+            --memory 768m --cpus 1 --publish 127.0.0.1::4070 jadera-app:candidate
           port="$(docker inspect --format '{{(index (index .NetworkSettings.Ports "4070/tcp") 0).HostPort}}' jadera-cloud-smoke)"
           for attempt in $(seq 1 30); do
             if curl --silent --fail "http://127.0.0.1:$port/api/health" > out/r4-image/health.json; then break; fi
@@ -56,7 +56,7 @@ jobs:
             function walk(p){for(const e of fs.readdirSync(p,{withFileTypes:true})){const n=path.join(p,e.name);if(/(?:better-sqlite3|@vxture\+ruyin|@bidproposal\+|\.env(?:\.|$)|\.npmrc$)/i.test(n))throw Error("forbidden deployment member");if(e.isDirectory())walk(n);else files++;}}
             if(fs.existsSync("/app/portals/app")||fs.existsSync("/app/portals/desktop"))throw Error("legacy portal");walk("/app");console.log(JSON.stringify({files,closure:"independent",uid:process.getuid()}));
           ' > out/r4-image/closure.json
-          docker image inspect --format '{{json .Id}}' jadera-cloud:candidate > out/r4-image/image-id.json
+          docker image inspect --format '{{json .Id}}' jadera-app:candidate > out/r4-image/image-id.json
       - name: Keep exact candidate evidence
         if: always()
         uses: actions/upload-artifact@v7

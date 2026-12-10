@@ -25,8 +25,8 @@ try{
  const db='jadera_r12_test_liveoss_'+randomBytes(4).toString('hex'),url=await createTestDatabase(cluster.adminUrl,db);
  const admin=new pg.Client({connectionString:url});await admin.connect();cleanup.push(async()=>{await admin.end();await dropTestDatabase(cluster.adminUrl,db);});
  for(const f of readDdlPlan())await admin.query(f.sql);
- const pw=randomBytes(24).toString('hex');await admin.query("ALTER ROLE bidproposal_svc PASSWORD '"+pw+"'");
- const u=new URL(url);u.username='bidproposal_svc';u.password=pw;
+ const pw=randomBytes(24).toString('hex');await admin.query("ALTER ROLE jadera_svc PASSWORD '"+pw+"'");
+ const u=new URL(url);u.username='jadera_svc';u.password=pw;
  const persistence=createPostgresPersistence({connectionString:u.href,max:1});cleanup.push(()=>persistence.close());
  const service=createFileService(persistence,store),actions=['file.read','file.write','file.cleanup'];
  const a={tenantId:randomUUID(),workspaceId:randomUUID(),productId:randomUUID()},b={...a,tenantId:randomUUID()};

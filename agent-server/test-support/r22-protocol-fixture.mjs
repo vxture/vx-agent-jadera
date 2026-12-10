@@ -5,10 +5,10 @@ export const outputSchema={type:'object',properties:{verified:{type:'boolean'},a
 export const tool={name:'check_text',capabilityId:'fixture.text',version:'1.0.0',operation:'inspect',inputSchema,outputSchema,description:'Inspect synthetic text without effects'};
 export async function protocolFixture(binding){
  let pair=generateKeyPairSync('rsa',{modulusLength:2048}),kid=randomUUID();
- const flags={valid:true,nextCheck:Math.floor(Date.now()/1000)+60,sessionStatus:200,entitlement:{workspace_id:binding.workspaceId,product:'bidproposal',status:'active',tier:'starter',bundled:false},incomplete:false,noUsage:false,tool:false,malformed:false,drop:false,slow:false,runosError:false,wrongVersion:false};
+ const flags={valid:true,nextCheck:Math.floor(Date.now()/1000)+60,sessionStatus:200,entitlement:{workspace_id:binding.workspaceId,product:'jadera',status:'active',tier:'starter',bundled:false},incomplete:false,noUsage:false,tool:false,malformed:false,drop:false,slow:false,runosError:false,wrongVersion:false};
  const counts={atlas:0,runos:0,resolve:0,tokens:0,sessions:0,entitlements:0,outcomes:0},requests=[];
  let origin;
- const jwt=(claims={},aud='bidproposal',header={})=>{
+ const jwt=(claims={},aud='jadera',header={})=>{
   const h=Buffer.from(JSON.stringify({alg:'RS256',kid,...header})).toString('base64url');
   const p=Buffer.from(JSON.stringify({iss:origin,aud,exp:Math.floor(Date.now()/1000)+3600,sub:'usr_fixture',sid:'fixture-session',active_workspace:binding.workspaceId,active_org:null,...claims})).toString('base64url');
   return h+'.'+p+'.'+sign('RSA-SHA256',Buffer.from(h+'.'+p),pair.privateKey).toString('base64url');
@@ -24,7 +24,7 @@ export async function protocolFixture(binding){
    counts.tokens++;const f=new URLSearchParams(raw);
    if(f.get('grant_type')==='refresh_token')return json({access_token:jwt(),refresh_token:randomUUID(),expires_in:3600});
    const aud=f.get('audience'),mode=f.has('subject_token')?'obo':'service';
-   return json({access_token:jwt({sub:mode==='obo'?'usr_fixture':undefined,mode,act:{sub:'bidproposal'},tenant_id:binding.tenantId,workspace_id:binding.workspaceId,org_id:null,scope:'tool:'+aud,...flags.tokenClaims},aud),expires_in:300});
+   return json({access_token:jwt({sub:mode==='obo'?'usr_fixture':undefined,mode,act:{sub:'jadera'},tenant_id:binding.tenantId,workspace_id:binding.workspaceId,org_id:null,scope:'tool:'+aud,...flags.tokenClaims},aud),expires_in:300});
   }
   if(req.url==='/v1/chat'){
    counts.atlas++;const body=JSON.parse(raw);requests.push({path:req.url,body});

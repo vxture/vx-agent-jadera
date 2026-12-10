@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# On-host deployment lifecycle for the bidproposal production stack. Invoked by CI
+# On-host deployment lifecycle for the jadera production stack. Invoked by CI
 # (deploy.yml / rollback.yml) after the image build. Single-stack, prod only
 # (ADR-002). worker02 is a data-array box, so a full-stack pull + up -d is fine.
 #
@@ -14,12 +14,12 @@
 set -euo pipefail
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "$DEPLOY_DIR/.." && pwd)"     # /srv/md0/bidproposal
+ROOT="$(cd "$DEPLOY_DIR/.." && pwd)"     # /srv/md0/jadera
 ENV_FILE="$ROOT/etc/.env"
 COMPOSE_FILE="$DEPLOY_DIR/docker-compose.yml"
 
 # CI passes PRODUCT_CODE explicitly; the default keeps a bare on-host run working.
-PRODUCT_CODE="${PRODUCT_CODE:-bidproposal}"
+PRODUCT_CODE="${PRODUCT_CODE:-jadera}"
 PRODUCT_CODE_SNAKE="${PRODUCT_CODE//-/_}"
 IMAGE_NAME="${PRODUCT_CODE}-app"
 PROJECT_NAME="${PRODUCT_CODE}"
@@ -105,8 +105,8 @@ cmd_start() {
 cmd_verify() {
   local tries=0
   until [ "$tries" -ge 20 ]; do
-    if docker exec "${PROJECT_NAME}-app" wget -qO- "http://127.0.0.1:${APP_CONTAINER_PORT}/api/health" >/dev/null 2>&1 &&
-       docker exec "${PROJECT_NAME}-app" wget -qO- "http://127.0.0.1:${APP_CONTAINER_PORT}/api/ready" >/dev/null 2>&1; then
+    if docker exec "${PROJECT_NAME}-app" node -e "require('http').get('http://127.0.0.1:${APP_CONTAINER_PORT}/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1 &&
+       docker exec "${PROJECT_NAME}-app" node -e "require('http').get('http://127.0.0.1:${APP_CONTAINER_PORT}/api/ready',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then
       log "verify OK (health and readiness 200 on container :${APP_CONTAINER_PORT}, published :${APP_PUBLISHED_PORT})"
       return 0
     fi

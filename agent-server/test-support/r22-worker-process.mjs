@@ -18,9 +18,9 @@ process.on('message',async message=>{
  try{
  const http=createHttpPort(c.origin,{loopbackTest:true}),verify=createJwtVerifier(http,c.origin,'/jwks');
  const actions=['execution.read','execution.control','execution.work','execution.delegate','capability.invoke','file.read','file.write'];
- const identity=createPlatformIdentity(verify,'bidproposal',createSessionPolicy(http,{id:'bidproposal',secret:c.secret},async()=>({...c.binding,orgId:null,memberActive:true,accountActive:true,authzRevision:1,actions,validUntil:Date.now()+60000})));
+ const identity=createPlatformIdentity(verify,'jadera',createSessionPolicy(http,{id:'jadera',secret:c.secret},async()=>({...c.binding,orgId:null,memberActive:true,accountActive:true,authzRevision:1,actions,validUntil:Date.now()+60000})));
  const getScope=()=>authorizeScope(identity,{value:c.proof},{workspaceId:c.binding.workspaceId,productId:c.binding.productId,action:'execution.work'});
- const mint=createTokenExchange(http,{clientId:'bidproposal',clientSecret:c.secret,productCode:'bidproposal'},verify);
+ const mint=createTokenExchange(http,{clientId:'jadera',clientSecret:c.secret,productCode:'jadera'},verify);
  const rpc=(operation,args)=>new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});process.send({kind:'store',id,operation,args});});
  const store={save:(_scope,id,value)=>rpc('save',[id,value]),load:(_scope,id,hash)=>rpc('load',[id,hash])};
  const ledger=createCallLedger(db,getScope,store,{calls:3,input:16000,output:1024},{boundary:async stage=>{if(c.barrier===stage){process.send({kind:'boundary',stage});await new Promise(()=>{});}}});

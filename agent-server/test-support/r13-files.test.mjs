@@ -21,8 +21,8 @@ test('R1.3 PG and official OSS SDK HTTP protocol acceptance',{timeout:120_000},a
  const fixture=await startOssFixture();let persistence;
  t.after(async()=>{if(persistence)await persistence.close();await fixture.close();await admin.end();await dropTestDatabase(cluster.adminUrl,name);await cluster.close();});
  for(const f of readDdlPlan())await admin.query(f.sql);
- const pw=randomBytes(24).toString('hex');await admin.query("ALTER ROLE bidproposal_svc PASSWORD '"+pw+"'");
- const serviceUrl=new URL(url);serviceUrl.username='bidproposal_svc';serviceUrl.password=pw;
+ const pw=randomBytes(24).toString('hex');await admin.query("ALTER ROLE jadera_svc PASSWORD '"+pw+"'");
+ const serviceUrl=new URL(url);serviceUrl.username='jadera_svc';serviceUrl.password=pw;
  persistence=createPostgresPersistence({connectionString:serviceUrl.href,max:1});
  const service=createFileService(persistence,fixture.store),actions=['file.read','file.write','file.cleanup'];
  const sa=await scope(A,{allowedActions:actions}),sb=await scope(B,{allowedActions:actions});

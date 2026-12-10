@@ -23,7 +23,7 @@ import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
 import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
 import {createVault} from './vault';
 
-const productCode='bidproposal';
+const productCode='jadera';
 const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control','capability.invoke'];
 export const sessionCookie='jadera_cloud_session',stateCookie='jadera_cloud_login';
 type Session={accessToken:string;refreshToken?:string;subject:string;name:string;expires:number;authorityChecked:number};
@@ -37,7 +37,8 @@ export const safeReturn=(raw:string|null)=>raw&&raw.startsWith('/')&&!raw.starts
 function stateMatches(a:string,b:string){return a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));}
 function createRuntime(){
  const issuer=configured('JADERA_CLOUD_ISSUER'),backchannel=process.env.JADERA_CLOUD_IDENTITY_ORIGIN??issuer;
- const clientId=process.env.JADERA_CLOUD_CLIENT_ID??'bidproposal',clientSecret=configured('JADERA_CLOUD_CLIENT_SECRET'),productId=configured('JADERA_CLOUD_PRODUCT_ID');
+ const clientId=process.env.JADERA_CLOUD_CLIENT_ID??'jadera',clientSecret=configured('JADERA_CLOUD_CLIENT_SECRET'),productId=configured('JADERA_CLOUD_PRODUCT_ID');
+ if(clientId!==productCode)throw new CloudError('CONTRACT_INVALID');
  // Only both loopback sides can opt into local protocol fixtures. No debug identity exists.
  const transport={loopbackTest:loopback(backchannel)&&loopback(appOrigin())};
  const identityHttp=createHttpPort(backchannel,transport),platformOrigin=configured('JADERA_CLOUD_PLATFORM_ORIGIN');

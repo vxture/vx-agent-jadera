@@ -22,7 +22,7 @@ try{
  assert.deepEqual(process.argv.slice(2),['--config-stdin']);
  let raw='';for await(const chunk of process.stdin){raw+=chunk;if(Buffer.byteLength(raw)>65536)throw Error('Configuration too large');}
  const config=JSON.parse(raw);raw='';
- assert.equal(config.workspaceId,'00000000-0000-4000-a000-000000000210');assert.equal(config.productCode,'bidproposal');
+ assert.equal(config.workspaceId,'00000000-0000-4000-a000-000000000210');assert.equal(config.productCode,'jadera');
  result.stage='verify_signed_tickets';
  const issuerHttp=createHttpPort(config.issuer),verify=createJwtVerifier(issuerHttp,config.issuer,'/oidc/jwks');
  const proof=await verify(config.tokens.vxture,'vxture');assert.equal(proof.mode,'service');assert.equal(proof.act.sub,config.productCode);assert.equal(proof.workspace_id,config.workspaceId);

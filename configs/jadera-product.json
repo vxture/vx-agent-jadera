@@ -1,0 +1,20 @@
+{
+  "schema": "jadera-active-identity/1",
+  "productCode": "jadera",
+  "clientId": "jadera",
+  "repository": "vxture/vx-agent-jadera",
+  "origin": "https://jadera.ruyin.work",
+  "stackRoot": "/srv/md0/jadera",
+  "composeProject": "jadera",
+  "image": "ghcr.io/vxture/jadera-app",
+  "dockerfile": "portals/cloud/Dockerfile",
+  "containers": ["jadera-app", "jadera-db", "jadera-redis"],
+  "network": "jadera-net",
+  "database": "vxturebiz_jadera_prod",
+  "runtimeRole": "jadera_svc",
+  "ownerRole": "jadera_domain_owner",
+  "port": 4070,
+  "officeRoot": "/srv/md0/jadera/onlyoffice-validation",
+  "registeredProductUuid": null,
+  "productionIdentityMigrated": false
+}

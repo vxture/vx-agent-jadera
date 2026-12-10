@@ -101,7 +101,7 @@ jobs:
         run: node scripts/guardrails/check-repository-identity.mjs
 
       - name: Independent Jadera product and cloud boundary
-        run: node scripts/guardrails/check-product-boundary.mjs
+        run: node scripts/guardrails/check-product-boundary.mjs && node scripts/guardrails/check-active-identity.mjs
 
       - name: Product deployment readiness gate
         run: bash deploy/verify.test.sh
@@ -207,6 +207,7 @@ jobs:
           # Provenance is read at runtime (server env), not baked by `next build`;
           # set GIT_SHA so the CI build environment is representative.
           GIT_SHA: ${{ github.sha }}
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
       - name: Smoke the standalone product API artifact
         run: node scripts/guardrails/check-product-release.mjs
@@ -218,7 +219,7 @@ jobs:
   browser-delivery:
     name: browser-delivery
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     services:
       redis:
         image: redis:7.4-alpine
@@ -247,8 +248,8 @@ jobs:
           node portals/app/workbench/build.mjs
           pnpm --filter @bidproposal/app prisma:generate
           /tmp/q3-reader/bin/python portals/app/test-support/browser/template.py /tmp/q3-template.docx
-      - name: Build the actual production application for browser acceptance
-        run: pnpm build
+      - name: Build preserved legacy application for recovery regression
+        run: pnpm --filter @bidproposal/app build
       - name: Actual application interactions and browser downloads
         run: pnpm --filter @bidproposal/app test:browser
         env:
@@ -270,7 +271,7 @@ jobs:
   test-coverage:
     name: test-coverage
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     services:
       redis:
         image: redis:7.4-alpine
@@ -301,33 +302,19 @@ jobs:
       - name: Run tests
         run: pnpm --filter @bidproposal/app test
 
-      - name: Start owned PostgreSQL with an ephemeral credential
+      - name: Install owned PostgreSQL16 cluster binaries
         shell: bash
         run: |
           set -euo pipefail
-          POSTGRES_PASSWORD="$(openssl rand -hex 24)"
-          export POSTGRES_PASSWORD
-          echo "::add-mask::$POSTGRES_PASSWORD"
-          container="jadera-pg-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          docker run --detach --rm --name "$container" \
-            --publish 127.0.0.1::5432 \
-            --env POSTGRES_USER=r12_admin --env POSTGRES_PASSWORD \
-            --env POSTGRES_DB=jadera_r12_test_control \
-            --health-cmd 'pg_isready -U r12_admin -d jadera_r12_test_control' \
-            --health-interval 1s --health-timeout 3s --health-retries 30 \
-            postgres:16.11-alpine
-          for attempt in $(seq 1 40); do
-            test "$(docker inspect --format '{{.State.Health.Status}}' "$container")" != healthy || break
-            sleep 1
-          done
-          test "$(docker inspect --format '{{.State.Health.Status}}' "$container")" = healthy
-          port="$(docker inspect --format '{{(index (index .NetworkSettings.Ports "5432/tcp") 0).HostPort}}' "$container")"
-          echo "R12_TEST_ADMIN_URL=postgresql://r12_admin:${POSTGRES_PASSWORD}@127.0.0.1:${port}/jadera_r12_test_control" >> "$GITHUB_ENV"
-          echo 'R12_TEST_INSTANCE_OWNED=true' >> "$GITHUB_ENV"
+          sudo python3 scripts/ci/configure-ubuntu-mirror.py
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends postgresql-16
+          test -x /usr/lib/postgresql/16/bin/initdb
+          echo 'R12_PG_BIN=/usr/lib/postgresql/16/bin' >> "$GITHUB_ENV"
 
       - name: Verify cloud candidate and actual PostgreSQL isolation
         working-directory: agent-server
-        run: pnpm install --frozen-lockfile && pnpm verify:database && pnpm test:migration && pnpm test:provisioning
+        run: pnpm install --frozen-lockfile && pnpm verify:database && pnpm test:migration && pnpm test:provisioning && pnpm test:identity && pnpm test:ddl
 
       - name: Build and accept independent Jadera cloud artifact
         working-directory: portals/cloud
@@ -364,12 +351,9 @@ jobs:
             out/r34-evidence/browser
             out/r33-evidence/domain-results.json
             out/r33-closeout/domain-results.json
+            out/r4-evidence/*identity*.json
+            out/r4-evidence/*rename*.log
           retention-days: 7
-
-      - name: Remove owned PostgreSQL container
-        if: always()
-        shell: bash
-        run: docker rm --force "jadera-pg-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >/dev/null 2>&1 || true
 
       - name: Record synthetic AI planning baseline
         working-directory: portals/app

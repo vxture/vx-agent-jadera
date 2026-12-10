@@ -9,10 +9,10 @@ export function assessCutover(v,now=Date.now()){
  const failures=[],need=(ok,code)=>{if(!ok)failures.push(code);},source=v?.source??{},target=v?.candidate??{},backup=v?.backup??{},migration=v?.migration??{},identity=v?.identity??{},caps=v?.capabilities??{},writer=v?.writer??{};
  need(v?.schema==='jadera-cutover-evidence/1','EVIDENCE_SCHEMA');
  need(revision.test(source.revision)&&hash.test(source.fingerprint)&&/^sha256:[a-f0-9]{64}$/.test(source.imageId??''),'SOURCE_NOT_PINNED');
- need(revision.test(target.revision)&&target.imageRevision===target.revision&&/^ghcr\.io\/vxture\/jadera-cloud@sha256:[a-f0-9]{64}$/.test(target.image??'')&&target.independentClosure===true&&target.nonRoot===true&&target.readiness==='ready'&&hash.test(target.configHash),'CANDIDATE_NOT_VERIFIED');
+ need(revision.test(target.revision)&&target.imageRevision===target.revision&&/^ghcr\.io\/vxture\/jadera-app@sha256:[a-f0-9]{64}$/.test(target.image??'')&&target.independentClosure===true&&target.nonRoot===true&&target.readiness==='ready'&&hash.test(target.configHash),'CANDIDATE_NOT_VERIFIED');
  need(v?.checks?.revision===target.revision&&['quality-gate','build','test-coverage','audit','gitleaks','independent-cloud-image'].every(k=>v.checks.results?.[k]==='success'),'EXACT_CHECKS_MISSING');
  need(scopeKeys.every(k=>uuid.test(identity.scope?.[k]??'')&&migration.scope?.[k]===identity.scope[k])&&(identity.scope?.orgId===null||uuid.test(identity.scope?.orgId??''))&&migration.scope?.orgId===identity.scope?.orgId,'SCOPE_BINDING_MISSING');
- need(identity.productCode==='bidproposal'&&identity.productDirectoryVerified===true&&hash.test(identity.scopeReceiptHash)&&hash.test(identity.productReceiptHash),'TRUSTED_IDENTITY_MISSING');
+ need(identity.productCode==='jadera'&&identity.productDirectoryVerified===true&&hash.test(identity.scopeReceiptHash)&&hash.test(identity.productReceiptHash),'TRUSTED_IDENTITY_MISSING');
  need(backup.decryptionAndHashesVerified===true&&backup.sourceFingerprint===source.fingerprint&&hash.test(backup.archiveSha256)&&backup.independentCopyVerified===true,'RESTORE_NOT_VERIFIED');
  need(migration.sourceFingerprint===source.fingerprint&&migration.canonicalMaterialized===true&&migration.allReferencesVerified===true&&migration.unresolved===0&&migration.automaticDispatch===false&&hash.test(migration.planHash),'MIGRATION_NOT_RECONCILED');
  need(caps.office?.view===true&&caps.office?.edit===true&&caps.office?.save===true&&caps.office?.renew===true&&caps.office?.revision===target.revision,'OFFICE_NOT_ATTESTED');

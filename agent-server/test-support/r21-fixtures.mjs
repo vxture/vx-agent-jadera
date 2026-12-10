@@ -20,8 +20,8 @@ export async function environment(){
  const cluster=await startTestCluster(),name='jadera_r12_test_execution_'+randomBytes(4).toString('hex');
  const url=await createTestDatabase(cluster.adminUrl,name),admin=new pg.Client({connectionString:url});await admin.connect();
  try{for(const file of readDdlPlan()){await admin.query(file.sql);}}catch(e){await admin.end();await dropTestDatabase(cluster.adminUrl,name);await cluster.close();throw e;}
- const pw=randomBytes(24).toString('hex');await admin.query("ALTER ROLE bidproposal_svc PASSWORD '"+pw+"'");
- const u=new URL(url);u.username='bidproposal_svc';u.password=pw;const serviceUrl=u.href;
+ const pw=randomBytes(24).toString('hex');await admin.query("ALTER ROLE jadera_svc PASSWORD '"+pw+"'");
+ const u=new URL(url);u.username='jadera_svc';u.password=pw;const serviceUrl=u.href;
  const pools=[];
  return {admin,serviceUrl,cluster,
   async fixture({steps=specs(),maxUnits=20,binding,grant={}}={}){

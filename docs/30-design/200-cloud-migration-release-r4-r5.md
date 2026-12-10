@@ -1,5 +1,7 @@
 # R4–R5 迁移、发布与恢复详细设计
 
+2026-12-10 在用身份统一补充：见[计划570](../70-workplan/570-jadera-active-identity-migration.md)。新目标统一jadera，新增0013与独立部署入口；77表/1184列及0004–0012原字节保持。线上尚未迁移，平台同UUID改码、正式Office/转换和业务迁移门禁继续保留。
+
 2026-12-10（Asia/Shanghai）。用户已授权持续推进R4–R5。执行登记见[计划550](../70-workplan/550-cloud-migration-release-r4-r5-plan.md)。承接[设计190](190-cloud-layout-delivery-r35.md)和[实施200](../40-implementation/200-cloud-layout-delivery-r35.md)，保留原两份架构和桌面。
 
 ## 1. 数据迁移边界

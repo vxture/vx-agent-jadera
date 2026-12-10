@@ -5,9 +5,9 @@
   "type": "module",
   "packageManager": "pnpm@10.30.3",
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
+    "dev": "next dev -p 4070 --hostname 127.0.0.1",
     "build": "next build",
-    "start": "next start --hostname 127.0.0.1",
+    "start": "next start -p 4070 --hostname 127.0.0.1",
     "type-check": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
     "test:browser": "node --import tsx test-support/browser.ts",

@@ -25,7 +25,7 @@ export async function officeFixture(options={}){
    if(interruptedDownloads.delete(u.pathname)){res.writeHead(200,{'content-type':'application/octet-stream','content-length':String(bytes.length)});res.write(bytes.subarray(0,Math.floor(bytes.length/2)));setTimeout(()=>res.destroy(),30);return;}
    if(flags.conflictAfterDownload){flags.conflictAfterDownload=false;const row=[...sessions.values()].find(x=>x.events.some(e=>e.saveUrl===origin+u.pathname));if(row){const path='/cache/files/'+randomUUID()+'/output.docx',url=origin+path;outputs.set(path,officeBytes('contradictory later save'));row.events.push({eventId:createHash('sha256').update(JSON.stringify([row.sessionId,2,url])).digest('hex'),status:2,saveUrl:url,receivedAt:new Date(now.value).toISOString()});}}
    res.writeHead(200,{'content-type':'application/octet-stream'});res.end(bytes);return;}
-  if(u.pathname==='/platform/entitlements'&&options.workspaceId)return json({workspace_id:options.workspaceId,product:'bidproposal',status:'active',tier:'starter',bundled:false});
+  if(u.pathname==='/platform/entitlements'&&options.workspaceId)return json({workspace_id:options.workspaceId,product:'jadera',status:'active',tier:'starter',bundled:false});
   if(!req.headers.authorization?.startsWith('Bearer '))return json({},401);
   if(u.pathname==='/platform/office/sessions'&&req.method==='POST'){
    counts.create++;const id=randomUUID(),lease=new Date(now.value+900000).toISOString(),deadline=new Date(now.value+8*3600000).toISOString(),expiry=new Date(now.value+8*3600000+900000).toISOString();

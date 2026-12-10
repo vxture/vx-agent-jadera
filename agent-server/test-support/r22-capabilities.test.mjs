@@ -36,10 +36,10 @@ test('R2.2 actual PG + HTTP + inherited execution integration',{timeout:180000},
   const f=await env.fixture({grant:{allowedActions:actions}}),wire=await protocolFixture(f.binding),oss=await startOssFixture();
   t.after(()=>wire.close());t.after(()=>oss.close());
   const http=createHttpPort(wire.origin,{loopbackTest:true}),verify=createJwtVerifier(http,wire.origin,'/jwks');
-  const policy=createSessionPolicy(http,{id:'bidproposal',secret:wire.secret},async()=>({...f.binding,orgId:null,memberActive:true,accountActive:true,authzRevision:1,actions,validUntil:Date.now()+60000}));
-  const identity=createPlatformIdentity(verify,'bidproposal',policy);
+  const policy=createSessionPolicy(http,{id:'jadera',secret:wire.secret},async()=>({...f.binding,orgId:null,memberActive:true,accountActive:true,authzRevision:1,actions,validUntil:Date.now()+60000}));
+  const identity=createPlatformIdentity(verify,'jadera',policy);
   const getScope=()=>authorizeScope(identity,{value:wire.jwt()},{workspaceId:f.binding.workspaceId,productId:f.binding.productId,action:'execution.work'}),issued=await getScope();
-  const mint=createTokenExchange(http,{clientId:'bidproposal',clientSecret:wire.secret,productCode:'bidproposal'},verify);
+  const mint=createTokenExchange(http,{clientId:'jadera',clientSecret:wire.secret,productCode:'jadera'},verify);
   const store=createExecutionArtifactStore(createFileService(f.persistence,oss.store));
   const sourceValue={text:'synthetic source file'},sourceId=await store.save(issued,randomUUID(),sourceValue);
   const budget={calls:3,input:16000,output:1024};

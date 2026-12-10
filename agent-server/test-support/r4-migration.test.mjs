@@ -6,7 +6,7 @@ import {planMigration} from '../scripts/migration/manifest.mjs';import {preserve
 test('M41 isolated PG/OSS preservation survives lost upload response and restart; C42 catalog drift fails readiness',{timeout:90000},async t=>{
  const env=await environment(),oss=await startOssFixture();t.after(async()=>{await oss.close();await env.close();});const f=await env.fixture({binding:mapping.scope,grant:{allowedActions:['file.read','file.write']}}),files=createFileService(f.persistence,oss.store),value=fixture(),plan=planMigration(value,[mapping]);
  assert.deepEqual(await probePostgresReadiness({connectionString:env.serviceUrl}),{ready:true});
- await env.admin.query('REVOKE INSERT ON vx_provision.webhook_delivery FROM bidproposal_svc');await assert.rejects(probePostgresReadiness({connectionString:env.serviceUrl}));await env.admin.query('GRANT INSERT ON vx_provision.webhook_delivery TO bidproposal_svc');
+ await env.admin.query('REVOKE INSERT ON vx_provision.webhook_delivery FROM jadera_svc');await assert.rejects(probePostgresReadiness({connectionString:env.serviceUrl}));await env.admin.query('GRANT INSERT ON vx_provision.webhook_delivery TO jadera_svc');
  await env.admin.query('ALTER TABLE proposal.projects NO FORCE ROW LEVEL SECURITY');await assert.rejects(probePostgresReadiness({connectionString:env.serviceUrl}));await env.admin.query('ALTER TABLE proposal.projects FORCE ROW LEVEL SECURITY');
  await env.admin.query('ALTER TABLE proposal.projects ADD COLUMN readiness_drift text');await assert.rejects(probePostgresReadiness({connectionString:env.serviceUrl}));await env.admin.query('ALTER TABLE proposal.projects DROP COLUMN readiness_drift');
  const options={value,plan,expectedPlanHash:plan.planHash,scope:f.scope,files};let cut=false;

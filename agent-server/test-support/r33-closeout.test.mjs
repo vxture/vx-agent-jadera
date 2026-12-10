@@ -4,7 +4,7 @@ import fs from 'node:fs';import path from 'node:path';
 import {r31Environment,cmd} from './r31-fixtures.mjs';import {settings} from './r21-fixtures.mjs';
 import {createTenderWorkflow} from '../dist/tender/workflow.js';import {METHOD} from '../dist/tender/rules.js';
 import {CloudError} from '../dist/errors.js';import {verifyWritingHandoff} from '../dist/tender/handoff.js';import {digest} from '../dist/execution/contracts.js';
-import pg from 'pg';import {createTestDatabase,dropTestDatabase} from './pg-cluster.mjs';import {seedAll} from './database-fixtures.mjs';import {readDdlPlan,readModel} from '../scripts/data-model.mjs';import {inspectDatabase} from '../scripts/check-database.mjs';
+import pg from 'pg';import {startTestCluster,createTestDatabase,dropTestDatabase} from './pg-cluster.mjs';import {seedAll} from './database-fixtures.mjs';import {readDdlPlan,readModel} from '../scripts/data-model.mjs';import {inspectDatabase} from '../scripts/check-database.mjs';
 import {syntheticServices} from './r33-fixtures.mjs';import {repositoryRoot} from '../scripts/data-model.mjs';
 test('R33 closeout realPG immutable relations lineage handoff and process cuts',{timeout:180000},async t=>{
  const env=await r31Environment();t.after(()=>env.close());const cases=[];
@@ -15,9 +15,17 @@ test('R33 closeout realPG immutable relations lineage handoff and process cuts',
  const run=async(title,fn)=>t.test(title,async()=>{await fn();cases.push(title);await env.closeFixtures();});
  const plan=v=>({schemaVersion:2,nodes:v.nodes.map(n=>({key:n.section_spec.logicalKey,parent:v.nodes.find(p=>p.id===n.parent_node_id)?.section_spec.logicalKey??null,title:n.title,...Object.fromEntries(['pages','purpose','role','minPages','responses','gaps'].map(k=>[k,n.section_spec[k]])),requirements:v.links.filter(l=>l.outline_node_id===n.id).map(l=>l.requirement_revision_id)}))});
  await run('RC01/09/32 populated0010 upgrades to0011 and replays without touching old rows',async()=>{
-  const name='jadera_r12_test_r33_upgrade_'+randomUUID().replaceAll('-','').slice(0,8),url=await createTestDatabase(env.cluster.adminUrl,name),client=new pg.Client({connectionString:url});await client.connect();
-  try{const ddl=readDdlPlan();for(const f of ddl.slice(0,-2))await client.query(f.sql);const old=readModel(path.join(repositoryRoot,'docs/30-design/assets/r33-physical-model-2026-12-09.json'));await seedAll(client,old);const before=(await client.query('SELECT count(*)::int AS n FROM proposal.requirement_revisions')).rows[0].n;await client.query(ddl.at(-2).sql);await client.query(ddl.at(-2).sql);await client.query(ddl.at(-1).sql);assert.equal((await inspectDatabase(client)).tables,77);assert.equal((await client.query('SELECT count(*)::int AS n FROM proposal.requirement_revisions')).rows[0].n,before);
-  }finally{await client.end();await dropTestDatabase(env.cluster.adminUrl,name);}
+  const upgradeCluster=await startTestCluster(),name='jadera_r12_test_r33_upgrade_'+randomUUID().replaceAll('-','').slice(0,8),url=await createTestDatabase(upgradeCluster.adminUrl,name),client=new pg.Client({connectionString:url});await client.connect();
+  try{
+   const ddl=readDdlPlan();
+   for(const f of ddl.filter(f=>!/^incr\/00(?:11|12|13)_/.test(f.name)))await client.query(f.sql);
+   const old=readModel(path.join(repositoryRoot,'docs/30-design/assets/r33-physical-model-2026-12-09.json'));
+   await seedAll(client,old);
+   const before=(await client.query('SELECT count(*)::int AS n FROM proposal.requirement_revisions')).rows[0].n;
+   for(const f of ddl.filter(f=>/^incr\/00(?:11|12|13)_/.test(f.name)))await client.query(f.sql);
+   assert.equal((await inspectDatabase(client)).tables,77);
+   assert.equal((await client.query('SELECT count(*)::int AS n FROM proposal.requirement_revisions')).rows[0].n,before);
+  }finally{await client.end();await dropTestDatabase(upgradeCluster.adminUrl,name);await upgradeCluster.close();}
  });
  await run('RC03/08/09 relation link undo exact replay concurrency revisions and crossScope',async()=>{
   const f=await fixture({duplicates:true}),v=await complete(f);assert.equal(v.requirements.length,2);assert.equal(v.citations.length,2);assert.equal(v.relations.length,1);

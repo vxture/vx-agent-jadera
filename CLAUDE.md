@@ -1,5 +1,7 @@
 # vx-agent-jadera Repository Standards
 
+CURRENT2026-12-10 JADERA ACTIVE IDENTITY MIGRATION AUTHORIZED: owner explicitly requires eliminating legacy active names. Read plan570. Target product/client/roles/deploy identity is jadera, preserving existing product UUID/subscription/data/credentials. This supersedes retained-commercial-key guidance for the target. Immutable history/DDL and source HMAC remain exact. No blind production rename or reviewer bypass; complete concrete source/candidate/migration validation and report real gates.
+
 CURRENT2026-12-10 R4R5 PARTIAL IMPLEMENTATION: plan550/design200/delivery210 and 32-case matrix are current. Real source readonly export+58 ciphertext restore/25 originals/2044 docs/73 terminal tasks verified; independent D-drive archive copy hash verified. Offline preservation tools and actual PG/SDK protocol restart/scope checks passed, but canonical business import and historical read UI are UNFINISHED. Registered product UUID unresolved; never use fixtures for real data. Five legacy projects lack authoritative main/config and are quarantined. Independent Linux image push CI48455952061 passed at b9c7758; new exact candidate PR97 checks remain authoritative.125backend unit/5cloud unit/32R21PG/8W34continuity/24R35PG regression and migration PG test passed. Existing production native Office sample loaded, NOT candidate save/renew validation. Formal conversion/SDK watermark gate unchanged, paid/parse/convert new0. No merge/tag/config/DDL/route cutover, oldsha820f543 remains. Remaining3overall/6sub. Continue authorized independent work; do not call R4/R5 complete.
 
 CURRENT2026-12-10 R4-R5 CONTINUATION AUTHORIZED: owner explicitly authorizes continuous R4-R5 progress while resting, with results for morning review. Read plan550/design200 before implementation. This supersedes prior no-R4/no-release statements only within the reviewed Jadera migration/release scope. Keep original data, RUYIN repo, desktops and historical DDL intact; same explicit checkout, no subagents/new worktree. R35 local6/6 and R33/R34 paid budgets remain exhausted, never reset. Production/release must obey exact candidate checks, truthful Office/convert gates, verified backup/restore, explicit tenant mapping and unique-writer/rollback; never bypass GitHub reviewer protection or modify the separate platform without a reviewed authorized need. Complete independent work through gates; do not ask repeated batch approval.
@@ -40,8 +42,8 @@ Primary local checkout:D:/MyWebSite/vxtureagents/vx-agent-jadera.
 Active cloud-rebuild checkout remains
 C:/Users/stonesomker/.codex/worktrees/bid-shared-runtime/vxture-ruyin.
 Its directory name is historical; this is the Jadera product repository.
-The repository rename does not migrate registered bidproposal product IDs,
-OIDC clients,package scopes,database roles or deployed image identifiers.
+The repository rename alone did not migrate deployed identities. Plan570 now
+authorizes the controlled active identity migration, preserving the same UUID.
 
 Authoritative working agreement for this repo. The goal is a clean, predictable
 branch and deploy flow with no direct human writes to protected branches, and a
@@ -62,8 +64,7 @@ and artifacts are checked independently. The old portals/app Web deployment and
 portals/desktop package remain migration/preservation inputs; their dependencies
 are not authority for the target architecture. Do not discard proven desktop
 code or existing edits. The production hostname jadera.ruyin.work is an address,
-not evidence that the products share a runtime. Existing bidproposal identifiers
-remain Jadera's legacy commercial keys until controlled migration.
+not evidence that the products share a runtime. Plan570 defines the jadera target identity; production is not yet migrated.
 
 Current authority: docs/30-design/70-cloud-rebuild-architecture.md and
 120-product-repository-boundaries.md in that directory. R1 is owner-accepted;
@@ -101,12 +102,9 @@ capability surface is the four endpoints added on top
 nothing to do with the capability surface.
 
 
-There are no placeholders. Every name is the concrete `bidproposal` value that runs in
-production, and that is enforced rather than asked for:
-`scripts/guardrails/check-no-placeholders.mjs` fails CI on any `__TOKEN__`
-outside the frozen liaison letters. A new product repo is created by copying this
-one and running `node scripts/init/rename-product.mjs <new_code>`, which rewrites
-the name cascade below (including file and directory names) in one pass.
+Active product identity is jadera. The old generic product-template renamer is
+retired: identity migration preserves the existing registered UUID, subscriptions
+and credentials through plan570, never a blind repository-wide replacement.
 
 **Package manager: pnpm** (whole-stack, owner-decided 2026-07-20). CI cache keys,
 the Dockerfile deps stage, and the osv `--lockfile=pnpm-lock.yaml` path are all
@@ -119,40 +117,29 @@ here: `140-repo-governance-standard.md` (WHAT), `product_240_repo-template.md`
 standard, fix the standard in the platform repo first, then mirror it here - do
 not invent a standard inside a product repo.
 
-## Retained deployment identifiers
+## Active identity and historical preservation
 
-The legacy product code `bidproposal` remains in existing service identities and
-resources until their controlled migration. Repository identity and public domain
-are configured independently; these resource values do not rename the product:
+Plan570 and configs/jadera-product.json define the current target. Cloud entry
+is agent-server + portals/cloud; root dev/build/start and release Dockerfile
+select this independent runtime. Product and client code are jadera; containers
+and image use jadera-app/db/redis, root /srv/md0/jadera, PostgreSQL database
+vxturebiz_jadera_prod and roles jadera_svc / jadera_domain_owner.
 
-| Slot | bidproposal value |
-|------|-------------|
-| OIDC client pair | `bidproposal` / `bidproposal-beta` |
-| compose project + containers | `bidproposal` / `bidproposal-app`, `bidproposal-redis`, `bidproposal-db` |
-| image | `ghcr.io/vxture/bidproposal-app` (ACR fallback mirrors it) |
-| database / service role | `vxturebiz_bidproposal_prod` / `bidproposal_svc` |
-| workspace package scope | `@bidproposal/*` |
-| platform-side secret names | `BIDPROPOSAL_DB_SVC_PASSWORD`, `BIDPROPOSAL_PROVISION_WEBHOOK_SECRET`, `BIDPROPOSAL_WEBHOOK_BASE_URL` |
-| stack root on the deploy host | `/srv/md0/bidproposal` |
-| public vhost | `jadera.ruyin.work` (production only) |
+Production still uses the retired identity until coordinated platform migration,
+verified restore and reviewer-gated cutover. This is an open gate, not a fallback.
+The current runtime rejects legacy admission. Do not create another product or
+subscription to work around platform code immutability.
 
-**Ports are not in this table, and not anywhere else in the repo.** They are
-allocated by the org port registry, which is the only source permitted to assign
-one - a repo that restates a port becomes a second source, and the second source
-is the one that goes stale. The runtime value lives where it has to: the
-`APP_PUBLISH_PORT` default in `docker-compose.yml` / `deploy.sh` and the edge
-vhost's `$upstream`. Those are configuration, not documentation. If you need to
-know bidproposal's number, read the registry, not this file. The inherited
-local/template defaults are not a production allocation.
+Immutable DDL, original paid checkpoints, audit records, prior architecture and
+proven desktop recovery sources retain exact original bytes. Legacy workspace
+package names are permitted only in these preserved sources and their regression
+checks. New default runtime, dependency closure and deployment cannot reach them.
+New migration0013 preserves role OIDs, SCRAM credentials and C3 row IDs/watermarks.
+The checksum journal prevents historical DDL replay from recreating retired roles.
+Read-only host verification reports actual paths, containers and role identities.
 
-`BRAND.productCode` (`portals/packages/shared/src/brand.ts`) is the single source
-of product identity in application code. Never derive the product code from
-`OIDC_CLIENT_ID`: the beta client is `bidproposal-beta` while the product code stays
-`bidproposal`, so the two diverge on any non-prod stack.
-
-`scripts/init/rename-product.mjs` is the only supported way to re-derive this
-cascade for a copied repo; it is site-aware (DB and role names take the snake_case
-form, secret names the upper form) and renames paths as well as file contents.
+Ports remain allocated by the organization registry. Configuration is not a new
+allocation. Runtime active-name guard is mandatory in CI.
 
 ## Branch model
 
@@ -164,10 +151,9 @@ they are triggered only by pushing a release tag:
 - `vX.Y.Z` tag - deploys the production stack. Gated by a required reviewer on
   the `production` GitHub Environment - the deploy job pauses until approved.
 
-bidproposal runs **prod-only** (ADR-002): there is no beta stack, no `beta` GitHub
-Environment, and `deploy.yml` rejects any tag that is not `v*.*.*`. The
-`bidproposal-beta` OIDC client stays reserved but unused. A product copied from bidproposal
-that wants two tiers adds the beta routing and a beta compose project itself.
+Jadera runs **prod-only** (ADR-002). There is no beta stack or beta GitHub
+Environment. deploy.yml accepts stable version tags and retains the required
+production reviewer. A future beta identity requires separate reviewed planning.
 
 `dev-*` and `varda-*` tags are platform-repo-only; product repos do not build
 develop/varda environments.
@@ -275,7 +261,7 @@ shared to selected repos, not duplicated per repo.
 `audit` = osv-scanner hard gate over `pnpm-lock.yaml`. Fix (upgrade / pnpm
 override / exact pin for peer-only deps) or record a named `[[PackageOverrides]]`
 exception with a reason - never widen the gate (no `continue-on-error`, never
-removed from required). bidproposal ships an empty ignore baseline, and a product
+removed from required). Jadera ships an empty ignore baseline, and a product
 copied from it starts empty too; do not copy another repo's named ignores.
 
 **Three mechanisms, and each covers a case the others cannot.** Losing any one of
@@ -331,17 +317,11 @@ endpoints/signing/idempotency/gating formula/cache discipline; value-domain
 consumption; DB governance (DDL three-part + column locks + db-init as the sole
 structure-change path); docs numbering; the data-face hard constraints.
 
-**Exemplar (concrete bidproposal content a copy is expected to replace):** the product
-surfaces under `portals/app/app/` and their components; the domain schemas beyond
-the three reserved contract schemas (`vx_provision` / `local_authz` /
-`local_usage` are reserved names and must not be reused for domain data);
-role/permission catalog values; the contents of the capability matrix
-(`portals/app/app/entitlement/capability.ts`) and the model/skill catalog; the
-`20-specs/` product definition; domain guardrails.
-
-The distinction is mechanism versus content. bidproposal fills every exemplar slot with
-something real and working, so a copy has a worked example to edit rather than an
-empty file to guess at - but it edits the content and leaves the mechanism alone.
+**Product content:** independent cloud surfaces under portals/cloud, domain
+services in agent-server, domain schemas beyond the three reserved contract
+schemas, role/permission catalogs, capabilities, skills and product definition.
+Legacy portals/app and portals/desktop are preserved recovery inputs. Their
+sample/template descriptions do not define the current cloud product.
 
 ## Owner UI rules
 

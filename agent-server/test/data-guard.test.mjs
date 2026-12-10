@@ -12,8 +12,9 @@ test('ordered DDL inputs fail closed on missing files and increment gaps',t=>{
  t.after(()=>{assert.equal(path.dirname(dir),fs.realpathSync(os.tmpdir()));assert(path.basename(dir).startsWith('jadera-r12-guard-'));fs.rmSync(dir,{recursive:true,force:true});});
  fs.mkdirSync(path.join(dir,'.github/workflows'),{recursive:true});fs.mkdirSync(path.join(dir,'deploy/database/ddl/incr'),{recursive:true});
  fs.copyFileSync(path.join(repositoryRoot,'.github/workflows/db-init.yml'),path.join(dir,'.github/workflows/db-init.yml'));
+ fs.copyFileSync(path.join(repositoryRoot,'deploy/database/apply.sh'),path.join(dir,'deploy/database/apply.sh'));
  for(const f of readDdlPlan())fs.writeFileSync(path.join(dir,'deploy/database/ddl',f.name),f.sql);
- assert.equal(readDdlPlan(dir).length,15);
+ assert.equal(readDdlPlan(dir).length,16);
  fs.unlinkSync(path.join(dir,'deploy/database/ddl/incr/0002_unbounded_score.sql'));
  assert.throws(()=>readDdlPlan(dir),/Missing .*increment/);
  assert.throws(()=>readDdlPlan(path.join(dir,'missing')));

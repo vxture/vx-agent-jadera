@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root=/srv/md0/bidproposal/onlyoffice-validation
+root=/srv/md0/jadera/onlyoffice-validation
 mode=${1:-inspect}
 echo '[office] host capacity'
 free -m
@@ -11,7 +11,7 @@ if [ "$mode" = inspect ]; then
   # Disposable public sample only: signed config contains no integration secret.
   python3 - <<'PY'
 import json,base64,hmac,hashlib,time
-secret=open('/srv/md0/bidproposal/onlyoffice-validation/office.env').read().split('JWT_SECRET=',1)[1].splitlines()[0].strip()
+secret=open('/srv/md0/jadera/onlyoffice-validation/office.env').read().split('JWT_SECRET=',1)[1].splitlines()[0].strip()
 config={'documentType':'word','document':{'fileType':'docx','key':'jadera-visual-'+str(int(time.time())),'title':'DOCX editing preview.docx','url':'https://static.onlyoffice.com/assets/docs/samples/demo.docx','permissions':{'edit':True,'download':True,'print':True}},'editorConfig':{'mode':'edit','lang':'zh-CN','user':{'id':'visual-review','name':'Reviewer'},'customization':{'autosave':False,'forcesave':False}}}
 enc=lambda x:base64.urlsafe_b64encode(json.dumps(x,separators=(',',':')).encode()).decode().rstrip('=')
 payload=enc({'alg':'HS256','typ':'JWT'})+'.'+enc(config)

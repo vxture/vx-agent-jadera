@@ -26,12 +26,12 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
  // The test target is a newly-created isolated DB. No ambient DATABASE_URL is read.
  await admin.query("COMMENT ON DATABASE "+dbname+" IS 'jadera-r12-owned-synthetic-test'");
  for(const f of ddl.slice(0,-1))await admin.query(f.sql);
- await admin.query("INSERT INTO vx_provision.app_instance(workspace_id,product_code) VALUES($1,'bidproposal')",[A.workspaceId]);
+ await admin.query("INSERT INTO vx_provision.app_instance(workspace_id,product_code) VALUES($1,'jadera')",[A.workspaceId]);
  await admin.query(ddl.at(-1).sql);
  const pw=randomBytes(24).toString('hex');
  // Dedicated test instance/role only; password is generated locally and never logged.
- await admin.query("ALTER ROLE bidproposal_svc PASSWORD '"+pw+"'");
- const u=new URL(adminUrl);u.username='bidproposal_svc';u.password=pw;
+ await admin.query("ALTER ROLE jadera_svc PASSWORD '"+pw+"'");
+ const u=new URL(adminUrl);u.username='jadera_svc';u.password=pw;
  const serviceUrl=u.href;
  const service=new pg.Client({connectionString:serviceUrl});await service.connect();cleanup.push(()=>service.end());
  const fixture=await seedAll(service,model,A);
@@ -93,7 +93,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
  });
  await run('DB07','runtime cannot update anchors or acquire owner/DDL privileges',async()=>{
   for(const column of ['id','tenant_id','workspace_id','product_id','created_at','project_no'])await assert.rejects(scoped(service,A,()=>service.query('UPDATE proposal.projects SET '+column+'='+column+',revision=revision+1')),code('42501'));
-  await assert.rejects(service.query('SET ROLE bidproposal_domain_owner'),code('42501'));
+  await assert.rejects(service.query('SET ROLE jadera_domain_owner'),code('42501'));
   await assert.rejects(service.query('CREATE TABLE proposal.unapproved(id int)'),code('42501'));
  });
  await run('DB08','all history/link records and source bytes are immutable',async()=>{
@@ -147,7 +147,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
   await assert.rejects(readProject(leaked,project.id),code('TRANSACTION_INVALID'));
   await assert.rejects(persistence.transaction(sa,'project.read',()=>persistence.transaction(sa,'project.read',async()=>{})),code('TRANSACTION_INVALID'));
   const releases=[];
-  const client={on(){},removeListener(){},async query(sql){if(sql.startsWith('SELECT current_user'))return {rows:[{name:'bidproposal_svc',rolsuper:false,rolbypassrls:false}]};if(sql==='ROLLBACK')throw Error('synthetic broken connection');return {rows:[]};},release(broken){releases.push(broken);}};
+  const client={on(){},removeListener(){},async query(sql){if(sql.startsWith('SELECT current_user'))return {rows:[{name:'jadera_svc',rolsuper:false,rolbypassrls:false}]};if(sql==='ROLLBACK')throw Error('synthetic broken connection');return {rows:[]};},release(broken){releases.push(broken);}};
   const p=createPersistenceWithPool({async connect(){return client;},async end(){}},1000);
   await assert.rejects(p.transaction(sa,'project.read',async()=>{throw Error('abort');}),code('PERSISTENCE_FAILED'));assert.deepEqual(releases,[true]);
   const realPool=new pg.Pool({connectionString:serviceUrl,max:1});
@@ -236,15 +236,17 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
  });
  let reference;
  await run('DB21','fresh install and old-contract upgrade give equal catalogs',async()=>{
-  const name='jadera_r12_test_fresh_'+randomBytes(4).toString('hex'),url=await createTestDatabase(cluster.adminUrl,name),c=new pg.Client({connectionString:url});await c.connect();
-  try{for(const f of ddl)await c.query(f.sql);reference=await inspectDatabase(c,model);const actual=await inspectDatabase(admin,model);assert.deepEqual(actual.semantics,reference.semantics);assert.equal(count(await admin.query('SELECT count(*) AS n FROM vx_provision.app_instance')),1);}finally{await c.end();await dropTestDatabase(cluster.adminUrl,name);}
+  // Roles are cluster-wide. A clean-install comparison owns a separate cluster,
+  // so historical role creation cannot collide with an already migrated role.
+  const freshCluster=await startTestCluster(),name='jadera_r12_test_fresh_'+randomBytes(4).toString('hex'),url=await createTestDatabase(freshCluster.adminUrl,name),c=new pg.Client({connectionString:url});await c.connect();
+  try{for(const f of ddl)await c.query(f.sql);reference=await inspectDatabase(c,model);const actual=await inspectDatabase(admin,model);assert.deepEqual(actual.semantics,reference.semantics);assert.equal(count(await admin.query('SELECT count(*) AS n FROM vx_provision.app_instance')),1);}finally{await c.end();await dropTestDatabase(freshCluster.adminUrl,name);await freshCluster.close();}
  });
  await run('DB22','replay preserves data and malformed ordered DDL cannot succeed',async()=>{
   await admin.query(ddl.at(-1).sql);assert.equal(count(await admin.query('SELECT count(*) AS n FROM proposal.projects WHERE id=$1',[fixture.project])),1);
   const after=await inspectDatabase(admin,model);assert.deepEqual(after.semantics,reference.semantics);
  });
  await run('DB23','missing/invalid targets and required SQL inputs fail closed',async()=>{
-  for(const url of [undefined,'postgresql://u:p@prod.invalid:5432/jadera_r12_test_a','postgresql://u:p@127.0.0.1:5432/vxturebiz_bidproposal_prod','postgresql://u:p@127.0.0.1:5432/platform','postgresql://u:p@127.0.0.1:5432/jadera_r12_test_a?options=x'])assert.throws(()=>assertTestTarget(url));
+  for(const url of [undefined,'postgresql://u:p@prod.invalid:5432/jadera_r12_test_a','postgresql://u:p@127.0.0.1:5432/vxturebiz_jadera_prod','postgresql://u:p@127.0.0.1:5432/platform','postgresql://u:p@127.0.0.1:5432/jadera_r12_test_a?options=x'])assert.throws(()=>assertTestTarget(url));
   assert.throws(()=>readDdlPlan(path.join(repositoryRoot,'agent-server')));
   assert.throws(()=>parseLegacyOrm('model X {\n id Unsupported @id\n @@schema("x")\n @@map("xs")\n}\n'));
  });
@@ -259,7 +261,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
   for(const sql of ['ALTER TABLE proposal.source_versions DROP CONSTRAINT fk_source_versions_0','DROP INDEX proposal.uidx_sources_one_main',"ALTER TABLE proposal.projects DROP CONSTRAINT chk_projects_1",'DROP INDEX execution.idx_attempts_0'])await mutation(sql);
  });
  await run('DB26','catalog guard rejects policy/role/table/column/function privilege expansion',async()=>{
-  for(const sql of ['ALTER TABLE proposal.projects NO FORCE ROW LEVEL SECURITY','ALTER TABLE proposal.projects DISABLE ROW LEVEL SECURITY','GRANT UPDATE ON proposal.projects TO bidproposal_svc','GRANT UPDATE (id) ON proposal.projects TO bidproposal_svc','GRANT EXECUTE ON FUNCTION execution.protect_row() TO PUBLIC','ALTER ROLE bidproposal_svc BYPASSRLS','DROP POLICY scope_read ON proposal.projects',"CREATE OR REPLACE FUNCTION execution.protect_row() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN RETURN NEW; END $$;",'GRANT UPDATE ON SEQUENCE proposal.projects_project_no_seq TO bidproposal_svc'])await mutation(sql);
+  for(const sql of ['ALTER TABLE proposal.projects NO FORCE ROW LEVEL SECURITY','ALTER TABLE proposal.projects DISABLE ROW LEVEL SECURITY','GRANT UPDATE ON proposal.projects TO jadera_svc','GRANT UPDATE (id) ON proposal.projects TO jadera_svc','GRANT EXECUTE ON FUNCTION execution.protect_row() TO PUBLIC','ALTER ROLE jadera_svc BYPASSRLS','DROP POLICY scope_read ON proposal.projects',"CREATE OR REPLACE FUNCTION execution.protect_row() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN RETURN NEW; END $$;",'GRANT UPDATE ON SEQUENCE proposal.projects_project_no_seq TO jadera_svc'])await mutation(sql);
  });
  await run('DB27','adapter rejects implicit environment/admin authority; default idle remains separate',async()=>{
   assert.throws(()=>createPostgresPersistence({connectionString:'postgresql://localhost/database'}),code('CONTRACT_INVALID'));
