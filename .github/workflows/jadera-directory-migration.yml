@@ -5,6 +5,7 @@ on:
     paths:
       - deploy/migrate-jadera-directory.py
       - deploy/jadera-directory.test.py
+      - deploy/jadera-directory.pg-test.py
       - .github/workflows/jadera-directory-migration.yml
   workflow_dispatch:
     inputs:
@@ -44,6 +45,8 @@ jobs:
           [[ "$SOURCE_FINGERPRINT" =~ ^[0-9a-f]{64}$ ]]
       - name: Verify relocation, fault and recovery behavior
         run: python3 deploy/jadera-directory.test.py
+      - name: Restore a real isolated PostgreSQL database with synthetic rows
+        run: python3 deploy/jadera-directory.pg-test.py
 
   approve-manual-migration:
     if: github.event_name == 'workflow_dispatch'

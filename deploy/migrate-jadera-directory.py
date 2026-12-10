@@ -275,8 +275,10 @@ def pg_facts(container, database=DB):
     result = []
     for schema, table in names:
         quote = lambda value: '"' + value.replace('"', '""') + '"'
-        count = int(run(prefix + ['-c', 'SELECT count(*) FROM ' + quote(schema) + '.' + quote(table)]))
-        result.append([schema, table, count])
+        # Compare both row counts and a stable hash of every restored row.
+        fact = run(prefix + ['-c', "SELECT count(*)||':'||encode(sha256(convert_to(coalesce(string_agg(to_jsonb(t)::text,E'\\n' ORDER BY to_jsonb(t)::text),''),'UTF8')),'hex') FROM " + quote(schema) + '.' + quote(table) + ' t']).strip()
+        count, row_hash = fact.split(':')
+        result.append([schema, table, int(count), row_hash])
     return {'tables': len(result), 'rows': sum(row[2] for row in result), 'sha256': digest(result)}
 
 
@@ -351,6 +353,12 @@ def apply(expected):
     value['phase'] = 'quiescing'
     state(value)
     run(['docker', 'stop', '--time', '120', OLD['app']], timeout=135)
+    # Recheck after the writer has stopped, closing the pre-stop task race.
+    stopped_tasks = json.loads(run(['docker', 'run', '--rm', '--network', 'none', '--read-only', '--user', '0',
+                                   '--env-file', str(TARGET / 'etc/app.env'), '--mount',
+                                   'type=bind,source=' + str(SOURCE / 'data/workbench') + ',target=/data/workbench,readonly',
+                                   '--entrypoint', 'node', IMAGES['app'], '-e', TASK_INSPECTOR]))
+    require(stopped_tasks == value['tasksBefore'], 'TASK_CHANGED_DURING_DRAIN')
     # No writers may remain except the two storage engines.
     no_other_writers({OLD['db'], OLD['redis']})
     value['database'] = pg_facts(OLD['db'])
@@ -378,13 +386,13 @@ def apply(expected):
     value['phase'] = 'starting'
     value['targetStarted'] = True
     state(value)
+    private(TARGET / 'deploy' / MARKER, 'Jadera directory isolated; old runtime retained pending reviewed cloud cutover.\n')
+    os.chmod(TARGET / 'deploy' / MARKER, 0o644)
     for kind in ['db', 'redis', 'app']:
         run(['docker', 'compose', '-f', str(COMPOSE), 'up', '-d', '--no-deps', '--pull', 'never', kind], timeout=120)
         wait_ready(kind, NEW[kind])
     value['activeDatabase'] = pg_facts(NEW['db'])
     require(value['activeDatabase'] == value['database'], 'ACTIVE_DATABASE_CHANGED')
-    private(TARGET / 'deploy' / MARKER, 'Jadera directory isolated; old runtime retained pending reviewed cloud cutover.\n')
-    os.chmod(TARGET / 'deploy' / MARKER, 0o644)
     value['phase'] = 'complete'
     state(value)
     return verify(expected)
