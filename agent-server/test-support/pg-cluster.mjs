@@ -43,8 +43,19 @@ export async function startTestCluster(){
  try{
   run('initdb',['-D',data,'-U','r12_admin','--pwfile='+pw,'--auth-host=scram-sha-256','--auth-local=scram-sha-256','--encoding=UTF8','--locale=C']);
   fs.unlinkSync(pw);
+  // Debian binaries default to /var/run/postgresql, which a non-root CI runner
+  // cannot use. These owned clusters are loopback TCP only on every platform.
+  fs.appendFileSync(path.join(data,'postgresql.conf'),"\nunix_socket_directories = ''\n");
   const port=await new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
-  run('pg_ctl',['-D',data,'-l',path.join(dir,'postgres.log'),'-o',`-h 127.0.0.1 -p ${port} -c shared_buffers=32MB -c max_connections=20 -c logging_collector=off`,'start','-w','-t','15']);started=true;
+  try{
+   run('pg_ctl',['-D',data,'-l',path.join(dir,'postgres.log'),'-o',`-h 127.0.0.1 -p ${port} -c shared_buffers=32MB -c max_connections=20 -c logging_collector=off`,'start','-w','-t','15']);
+  }catch{
+   // Before any client connects, only owned test-server startup diagnostics can
+   // exist. Retain a bounded message before close removes the disposable data.
+   const log=path.join(dir,'postgres.log'),detail=fs.existsSync(log)?fs.readFileSync(log,'utf8').slice(-4000):'No startup log';
+   throw Error('Owned PostgreSQL startup failed: '+detail);
+  }
+  started=true;
   const u=new URL(`postgresql://r12_admin@127.0.0.1:${port}/postgres`);u.password=password;
   const c=new pg.Client({connectionString:u.href});await c.connect();await c.query('CREATE DATABASE jadera_r12_test_control');await c.end();u.pathname='/jadera_r12_test_control';
   return {adminUrl:u.href,ownedCluster:true,binaryVersion:version.stdout.trim(),async close(){await close();}};
