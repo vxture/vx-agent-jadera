@@ -49,6 +49,24 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   for(const waiting of view.fullWaiting)for(const reason of waiting.reasons){if(result.some(r=>r.reason===reason))continue;result.push({key:digest({kind:'input',reason}),kind:'input',title:'待核对资料或决定',reason,requirements:[],units:[waiting.key]});}
   return result;
  };
+ async function continueAfterChoices(s:Scope,root:Run&{compilation_version_id:string}){
+  if(root.desired_state!=='running'||root.observed_state!=='needs_input')return false;
+  const e=await registry.read(s,root.id),steps=Array.isArray(e.steps)?e.steps.map(v=>data(v)):[],requests=Array.isArray(e.requests)?e.requests.map(v=>data(v)):[];
+  const parentRequest=requests.find(q=>steps.some(step=>step.stepId===q.stepId&&step.key==='content_analysis'));if(!parentRequest)return false;
+  const w=stages(root.id),view=await w.tender.read(root.project_id,root.compilation_version_id),child=view.execution;
+  if(view.stale||!view.workflow?.policy.autoConfirm||!view.workflow.policy.autoPlan||!view.issues.some(i=>i.resolution_kind==='selection')||view.issues.some(i=>!i.decision_id)||!child||!['needs_input','queued','running','verifying','waiting_retry','succeeded'].includes(String(child.state)))return false;
+  const calls=Array.isArray(child.calls)?child.calls.map(v=>data(v)):[],childSteps=Array.isArray(child.steps)?child.steps.map(v=>data(v)):[],childRequests=Array.isArray(child.requests)?child.requests.map(v=>data(v)):[];
+  if(calls.some(c=>c.status!=='succeeded')||childSteps.some(step=>['failed','unknown_outcome','authorization_required','reconciling'].includes(String(step.state))))return false;
+  const q=childRequests.find(q=>childSteps.some(step=>step.stepId===q.stepId&&step.key==='tender_confirm'&&step.state==='needs_input'));if(child.state==='needs_input'&&(!q||!Array.isArray(q.choices)||!q.choices.includes('confirm')))return false;
+  const linked=await persistence.transaction(s,'execution.read',t=>first<Run>(t,'exReadRunUnlocked',[String(child.runId)]));if(linked?.content_parent_run_id!==root.id||linked.desired_state!=='running')return false;
+  await persistence.transaction(s,'execution.control',async t=>{
+   const run=(await first<Run>(t,'exReadRun',[root.id]))!,plan=(await first(t,'exPlan',[run.current_plan_revision_id]))!,specs=data(plan.configuration).steps;
+   if(!Array.isArray(specs)||digest(view.binding)!==data(data(specs[0]).input).bindingHash)throw new CloudError('INPUT_STALE');await renew(t,root.id);
+  });
+  const key='content-choice-'+digest({parent:root.id,request:parentRequest.id,revision:view.workflow.rev});
+  if(q)await w.tender.control(root.project_id,root.compilation_version_id,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:child.revision,operation:'decide',payload:{runId:child.runId,requestId:q.id,fingerprint:q.fingerprint,choice:'confirm'}});
+  await registry.control(s,parseExecutionCommand({schemaVersion:2,requestId:key+'-parent',idempotencyKey:key+'-parent',expectedRevision:e.revision,operation:'decide',payload:{runId:root.id,requestId:parentRequest.id,fingerprint:parentRequest.fingerprint,choice:'continue'}}));return true;
+ }
  // A confirmed fact may unlock work under the existing authorization. This
  // answers only the technical wait, never a tender choice or unknown call.
  async function continueAfterEvidence(s:Scope,root:Run&{compilation_version_id:string}){
@@ -153,9 +171,13 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    return result;
   },
   async tick(owner:string,signal?:AbortSignal){
-   try{const s=await getScope();let worked=false;for(const root of await roots(s)){if(signal?.aborted)break;worked=await continueAfterEvidence(s,root)||worked;}worked=await worker.tick(s,owner,signal)||worked;for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;}
+   try{const s=await getScope();let worked=false;for(const root of await roots(s)){if(signal?.aborted)break;worked=await continueAfterChoices(s,root)||worked;worked=await continueAfterEvidence(s,root)||worked;}worked=await worker.tick(s,owner,signal)||worked;for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;}
    catch(error){if(error instanceof TransactionRollbackConflict||error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
   },
-  async pending(){return (await roots(await getScope())).some(r=>r.active_slot&&r.desired_state==='running'&&['queued','running','verifying','waiting_retry','reconciling'].includes(r.observed_state));},
+  async pending(){const s=await getScope(),active=['queued','running','verifying','waiting_retry','reconciling'];for(const root of await roots(s)){
+   if(!root.active_slot||root.desired_state!=='running')continue;if(active.includes(root.observed_state))return true;
+   const children=await persistence.transaction(s,'execution.read',t=>rows<Run>(t,'exContentChildren',[root.id]));
+   if(children.some(child=>child.active_slot&&child.desired_state==='running'&&active.includes(child.observed_state)))return true;
+  }return false;},
  };return Object.freeze(api);
 }

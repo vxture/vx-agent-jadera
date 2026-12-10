@@ -1,0 +1,46 @@
+{
+  "schema": "jadera-product-collaboration/1",
+  "date": "2026-12-11",
+  "plan": 640,
+  "implementation": 280,
+  "backendUnit": 143,
+  "cloudUnit": 8,
+  "contentJoint": 21,
+  "writingJoint": 37,
+  "projectJoint": 25,
+  "browserGroups": {
+    "content": 14,
+    "writing": 23,
+    "workflow": 28,
+    "project": 4
+  },
+  "screens": {
+    "collaboration-material-target.png": "a6ad4ba40c01e039ea3a560b384e3dcbbab6a27ae450042c99384db926d581af",
+    "collaboration-materials-complete.png": "8fc39040518c3e993b75ff74777edd86341e0525564e2c6469126f3968b78f37",
+    "collaboration-decisions-unsaved.png": "9becac090c5a3f8fbd3fbcbc935887a29a6c287b13930a44115b4f937c6a072d",
+    "collaboration-protected-draft.png": "5b25c23c0d9bd4aa3e634f7e13818f7ed6d86bf2b968a8c96298b03273756f2d",
+    "collaboration-restored-draft.png": "5b9ab06e11a39d4caf14ad0daada7fd27475294a216e5974e88c43ad20162b11"
+  },
+  "newRealModelCalls": 0,
+  "productionChanges": 0,
+  "ddlChanges": 0,
+  "tables": 77,
+  "columns": 1185,
+  "acceptanceScope": "20 content joint plus 1 real PG configuration lock-order probe; 25 project regressions after lock correction; full exact candidate CI authoritative",
+  "boundaries": [
+    "three material groups and two explicit choices, not arbitrary realtime coediting",
+    "same authorized parent, original cumulative budget and transport receipt rules",
+    "RLS private drafts, explicit protection release and stale private draft rebase",
+    "unsaved browser-close recovery and absent-owner forced handover remain open",
+    "early unclassified read503 retained with request IDs and safe code-frame diagnostics; not equated with SQLSTATE40P01"
+  ],
+  "remainingMajor": 3,
+  "remainingSub": [
+    "R3.2",
+    "R3.5",
+    "R4.1",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ]
+}

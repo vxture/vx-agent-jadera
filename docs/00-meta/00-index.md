@@ -1,5 +1,7 @@
 # 00-meta - Documentation map
 
+Current2026-12-11: [Multiple inputs and collaboration](../40-implementation/280-product-multiple-input-collaboration.md), [actual screens](../30-design/assets/product-experience-2026-12-10/collaboration.html). Explicit material targets, independent decision saves and protected cross-user private drafts; exact acceptance/CI/archive in final receipts. No production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.
+
 Current2026-12-10: [UX continuity iteration2](../40-implementation/270-product-evidence-continuity.md), [actual screens](../30-design/assets/product-experience-2026-12-10/continuity.html). Confirmed material continuation and concurrent/uncertain manual saves locally verified; no production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.
 
 Current2026-12-10: [Product UX iteration1](../40-implementation/260-product-workflow-experience-optimization.md), [design230](../30-design/230-product-workflow-experience-review.md), [plan640](../70-workplan/640-product-workflow-experience-review.md), [actual screens](../30-design/assets/product-experience-2026-12-10/optimization.html). Structure and local interaction checks implemented; complex human continuation remains open. No production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.

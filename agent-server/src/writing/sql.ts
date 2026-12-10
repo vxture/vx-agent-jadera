@@ -38,6 +38,7 @@ export const writingSql: Readonly<Record<string, string>> = Object.freeze({
     wrDraft: 'SELECT *,revision::text AS rev FROM proposal.writing_drafts WHERE project_id=$1 AND compilation_version_id=$2 AND chapter_id=$3',
     wrDraftLock: 'SELECT *,revision::text AS rev FROM proposal.writing_drafts WHERE project_id=$1 AND compilation_version_id=$2 AND chapter_id=$3 FOR UPDATE',
     wrDraftSet: 'UPDATE proposal.writing_drafts SET base_revision_id=$4,content=$5::jsonb,revision=revision+1 WHERE project_id=$1 AND compilation_version_id=$2 AND chapter_id=$3',
+    wrProtection: "SELECT actor_kind,actor_ref,details FROM proposal.change_events WHERE project_id=$1 AND compilation_version_id=$2 AND kind='writing_protection' AND details->>'chapterId'=$3 ORDER BY (details->>'chapterRevision')::bigint DESC,id DESC LIMIT 1",
     wrArtifact: 'SELECT * FROM execution.artifacts WHERE project_id=$1 AND id=$2',
     wrArtifactOwner: 'SELECT s.id AS step_id,r.id AS run_id FROM proposal.writing_workflows w JOIN execution.runs r ON r.id=w.run_id JOIN execution.steps s ON s.run_id=r.id WHERE w.project_id=$1 AND w.compilation_version_id=$2 ORDER BY s.created_at,s.id LIMIT 1',
     wrInsertArtifact: 'INSERT INTO execution.artifacts(id,tenant_id,workspace_id,product_id,org_id,project_id,run_id,step_id,kind,inline_result,file_version_id,sha256,schema_version) SELECT id,tenant_id,workspace_id,product_id,org_id,project_id,run_id,step_id,kind,inline_result,file_version_id,sha256,schema_version FROM jsonb_populate_record(NULL::execution.artifacts,$1::jsonb) RETURNING *',

@@ -1,3 +1,4 @@
+import pg from 'pg';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -13,13 +14,15 @@ import {METHOD} from '../dist/tender/rules.js';
 import {scope} from './database-fixtures.mjs';
 import {fork} from 'node:child_process';
 import {once} from 'node:events';
+import {collaborationSources,collaborationResponse} from './collaboration-fixtures.mjs';
 import {createPostgresPersistence} from '../dist/persistence/postgres.js';
 
 export async function contentFixture(env,overrides={}){
  const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
  if(overrides.mixed)setup.version.bidder='合成测试企业';
+ if(overrides.collaboration){setup.version.bidder='合成测试企业';setup.version.requirements.targetPages=8;setup.files=[await f.upload(collaborationSources[overrides.collaboration],'Collaboration-source.md')];}
  const project=await f.start(setup),tender=syntheticServices(),writing=writingServices({evidence:true}),calls=[];
- const services={...tender,atlas:async(...args)=>{const input=JSON.parse(args[0].messages[1].content),compose=!!input.content||Array.isArray(input.evidence);calls.push({writing:compose,requestId:args[0].requestId});const response=await (compose?writing:tender).atlas(...args);if(!overrides.mixed||compose||input.sourceEvidence)return response;const body=JSON.parse(response.message.content);
+ const services={...tender,atlas:async(...args)=>{const input=JSON.parse(args[0].messages[1].content),compose=!!input.content||Array.isArray(input.evidence);calls.push({writing:compose,requestId:args[0].requestId});const response=await (compose?writing:tender).atlas(...args);if(overrides.collaboration&&!compose&&!input.sourceEvidence)return collaborationResponse(input,response,overrides.collaboration);if(!overrides.mixed||compose||input.sourceEvidence)return response;const body=JSON.parse(response.message.content);
   if(input.units){const source=input.units.find(u=>u.text.includes('营业执照'));assert(source);body.requirements.push({key:'qualification',text:'须提供营业执照复印件',category:'qualification',scope:'included',citations:[{unitId:source.id,quote:'须提供营业执照复印件'}]});}
   else if(body.nodes){const node=body.nodes[0],proof=input.requirements.filter(r=>r.category==='qualification').map(r=>r.id),technical=input.requirements.filter(r=>r.category!=='qualification').map(r=>r.id);body.nodes=[{...node,requirements:technical,pages:input.targetPages-1,responses:node.responses.filter(r=>technical.includes(r.requirementId))},{...node,key:'qualification',title:'资格证明',requirements:proof,pages:1,responses:proof.map(requirementId=>({requirementId,kind:'proof',detail:'提交真实营业执照复印件并核对主体有效性'}))}];}
   return {...response,message:{...response.message,content:JSON.stringify(body)}};}};
@@ -152,4 +155,47 @@ test('Plan620 active stream renews parent grant; explicit revocation blocks adop
  const final=await tickUntil(f,s=>s.execution?.state==='succeeded');assert.equal(final.deliveries.length,1);
  const revoked=await contentFixture(env);v=await revoked.workflow().read(revoked.projectId,revoked.versionId);const run=await revoked.workflow().start(revoked.projectId,revoked.versionId,cmd({fingerprint:v.fingerprint}));await revoked.workflow().tick('revoked-child');
  await env.admin.query('UPDATE execution.authorizations SET revoked_at=now(),revision=revision+1 WHERE goal_id=(SELECT goal_id FROM execution.runs WHERE id=$1)',[run.runId]);const before=revoked.calls.length;v=await tickUntil(revoked,s=>s.execution?.state==='authorization_required');assert.equal(v.execution.state,'authorization_required');assert.equal(revoked.calls.length,before);
+});
+
+
+test('Plan640 multiple materials unlock independent units in order and keep remaining choices visible',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env,{collaboration:'materials',writingBudget:{calls:20,input:1000000,output:100000,providers:{atlas:20,runos:0}}}),v=await f.workflow().read(f.projectId,f.versionId);
+ const root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));let result=await tickUntil(f,s=>s.execution?.state==='needs_input');assert.deepEqual(result.evidenceRequests.map(r=>r.kind).sort(),['performance','price','qualification']);assert.equal(await f.workflow().pending(),true,'A waiting parent must keep its runnable draft-delivery child scheduled');
+ const writing=createWritingWorkflow({...f.options,budget:undefined}),retained=(await writing.read(f.projectId,f.versionId)).adoptions.map(a=>a.id),files=[...f.value.files];
+ for(const [index,kind] of ['qualification','performance','price'].entries()){
+  const quote='合成测试企业'+({qualification:'持有营业执照。',performance:'已完成类似项目并保留合同。',price:'本次投标报价为100元，已授权。'})[kind]+'仅供隔离流程验收。',file=await f.upload(quote,kind+'.md','asset');files.push(file);
+  const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:f.value.version,files});await f.service.commit(f.scope,cmd({preview}));
+  const before=f.calls.length;for(let i=0;i<2;i++)await f.workflow().tick('upload-is-not-proof');assert.equal(f.calls.length,before);
+  const state=await writing.read(f.projectId,f.versionId),target=state.allEvidenceRequests.find(r=>r.kind===kind);assert(target);
+  await writing.service.fact(f.scope,f.projectId,f.versionId,cmd({fileVersionId:file.fileVersionId,kind:kind==='price'?'commitment':'enterprise',subject:f.value.version.bidder,quote,requirements:target.requirements,validUntil:null},state.workflow.rev));
+  result=await tickUntil(f,s=>index===2?s.execution?.state==='succeeded':s.execution?.state==='needs_input'&&s.evidenceRequests.length===2-index&&s.childExecution?.state==='needs_input');
+  assert.equal(result.execution.runId,root.runId);const current=await writing.read(f.projectId,f.versionId);assert(retained.every(id=>current.adoptions.some(a=>a.id===id)));assert.equal(current.facts.length,index+1);assert(!result.evidenceRequests.some(r=>r.kind===kind));
+ }
+ assert.equal(new Set(f.calls.map(c=>c.requestId)).size,f.calls.length);assert.equal((await writing.read(f.projectId,f.versionId)).chapters.filter(c=>c.status==='adopted').length,4);
+});
+
+test('Plan640 multiple explicit tender choices resume the original parent without another confirm click',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env,{collaboration:'choices'}),v=await f.workflow().read(f.projectId,f.versionId),root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));
+ await tickUntil(f,s=>s.execution?.state==='needs_input');const tender=createTenderWorkflow(f.options);let view=await tender.read(f.projectId,f.versionId);assert.equal(view.issues.filter(i=>!i.decision_id).length,2);const initialCalls=f.calls.length;
+ for(const [index,issue] of view.issues.entries()){
+  view=await tender.read(f.projectId,f.versionId);const current=view.issues.find(i=>i.id===issue.id),effects=Object.fromEntries(current.affected_keys.map(key=>[key,'included']));
+  await tender.service.decide(f.scope,f.projectId,f.versionId,cmd({issueId:issue.id,choice:0,note:'用户明确选择，合成验收。',effects},view.workflow.rev));
+  if(!index){for(let i=0;i<4;i++)await f.workflow().tick('one-choice-only');assert.equal(f.calls.length,initialCalls);assert.equal((await f.workflow().read(f.projectId,f.versionId)).execution.state,'needs_input');}
+ }
+ view=await tender.read(f.projectId,f.versionId);let key=randomUUID();await tender.control(f.projectId,f.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:view.execution.revision,operation:'pause',payload:{runId:view.execution.runId}});for(let i=0;i<3;i++)await f.workflow().tick('separately-paused-child');assert.equal(f.calls.length,initialCalls);assert.equal((await f.workflow().read(f.projectId,f.versionId)).execution.state,'needs_input');view=await tender.read(f.projectId,f.versionId);key=randomUUID();await tender.control(f.projectId,f.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:view.execution.revision,operation:'resume',payload:{runId:view.execution.runId}});
+ const end=await tickUntil(f,s=>s.execution?.state==='succeeded');assert.equal(end.execution.runId,root.runId);assert.equal((await tender.read(f.projectId,f.versionId)).issues.filter(i=>i.resolution_kind==='selection').length,2);assert.equal(f.calls.filter(c=>!c.writing).length,2,'Original extraction retained; only planning is new');
+});
+
+
+test('Plan640 configuration commit locks its Runs before the project, matching background workers',{timeout:120000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env),view=await f.workflow().read(f.projectId,f.versionId),run=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:view.fingerprint}));
+ const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:f.value.version,files:f.value.files});
+ const c=env.admin.connectionParameters,probe=new pg.Client({host:c.host,port:c.port,user:c.user,password:c.password,database:c.database});await probe.connect();let saving;
+ await env.admin.query('BEGIN');await env.admin.query('SELECT id FROM proposal.projects WHERE id=$1 FOR UPDATE',[f.projectId]);
+ try{
+  saving=f.service.commit(f.scope,cmd({preview}));let waiting=false;
+  for(let i=0;i<80;i++){const rows=(await probe.query("SELECT query FROM pg_stat_activity WHERE application_name='jadera-agent-server' AND wait_event_type='Lock'")).rows;if(rows.some(r=>r.query.includes('proposal.projects'))){waiting=true;break;}await new Promise(r=>setTimeout(r,20));}
+  assert(waiting,'Commit reached the held project row');await probe.query('BEGIN');await assert.rejects(probe.query('SELECT id FROM execution.runs WHERE id=$1 FOR UPDATE NOWAIT',[run.runId]),{code:'55P03'});await probe.query('ROLLBACK');
+ }finally{await env.admin.query('ROLLBACK');await probe.end();if(saving)await saving;}
+ assert.equal(f.calls.length,0,'Configuration synchronization does not invoke a model');
 });

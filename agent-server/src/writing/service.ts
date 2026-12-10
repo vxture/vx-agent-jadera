@@ -57,6 +57,16 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
             throw new CloudError('REVISION_CONFLICT'); if (receipt.status === 'succeeded')
             return data(receipt.result_ref); await writable(t, pid, vid); const result = data({ ...await fn(t, command.payload, command.expectedRevision), projectId: pid }); await wrRows(t, 'prReceiptFinish', [receipt.id, JSON.stringify(result), pid]); return result; });
     }
+    async function mayEdit(t:Tx,pid:string,vid:string,c:Row,d:Row|undefined){
+        if(!c.is_user_locked)return true;
+        const protection=await first(t,'wrProtection',[pid,vid,c.id]);
+        if(protection?.details.locked===true)return protection.actor_kind===t.scope.actor.kind&&protection.actor_ref===t.scope.actor.id;
+        return !!d||c.revision_actor_ref===t.scope.actor.id;
+    }
+    async function protection(t:Tx,pid:string,vid:string,c:Row,locked:boolean){
+        const details=data({chapterId:c.id,locked,chapterRevision:String(BigInt(c.rev)+1n)});
+        await wrRows(t,'prInsert_change',[JSON.stringify({id:randomUUID(),...own(t.scope,pid,vid),actor_kind:t.scope.actor.kind,actor_ref:t.scope.actor.id,kind:'writing_protection',details,change_hash:digest(details)})]);
+    }
     const api = { state, load,
         async prepare(scope: Scope, pid: string, vid: string, raw: unknown) {
             const command = tenderCommand(raw);
@@ -139,10 +149,12 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
             if (unit.evidence.filter(e => e.factId).some(e => !facts.some(f => f.id === e.factId && f.live && f.subject===unit.bidder&&f.fact_kind===e.kind&&f.quote===e.text&&f.quote_hash === e.hash&&e.requirementIds?.every(id=>f.requirements.includes(id)) && c.materials.some(m => m.current_file_version_id === f.file_version_id && m.current_hash === f.file_hash))))
                 throw new CloudError('INPUT_STALE');
         },
-        async read(scope: Scope, pid: string, vid: string) { const s = await state(scope, pid, vid); const chapters = await Promise.all(s.chapters.map(async (c) => ({ ...c, content: c.artifact_id ? data(await load(scope, pid, String(c.artifact_id))).content : null, draft: await persistence.transaction(scope, 'project.read', t => first(t, 'wrDraft', [pid, vid, c.id])) } as Row & {
-            content: unknown;
-            draft: Row | undefined;
-        }))); return { ...s, chapters }; },
+        async read(scope: Scope, pid: string, vid: string) { const s = await state(scope, pid, vid); const chapters = await Promise.all(s.chapters.map(async c => {
+            const access=await persistence.transaction(scope,'project.read',async t=>{const draft=await first(t,'wrDraft',[pid,vid,c.id]);return {draft,canEdit:await mayEdit(t,pid,vid,c,draft)};}),draft=access.draft;
+            return {...c,content:c.artifact_id?data(await load(scope,pid,String(c.artifact_id))).content:null,draft,
+                draftStale:!!draft&&draft.base_revision_id!==c.current_revision_id,
+                editingAccess:{canEdit:access.canEdit,reason:access.canEdit?null:'collaborator_protected'}} as Row&{content:unknown;draft:Row|undefined;draftStale:boolean;editingAccess:{canEdit:boolean;reason:string|null}};
+        })); return { ...s, chapters }; },
         async candidate(scope: Scope, pid: string, vid: string, candidateId: string) { const s = await state(scope, pid, vid), candidate = required(s.candidates.find(c => c.id === id(candidateId))); return { ...candidate, ...await load(scope, pid, String(candidate.artifact_id)) }; },
         async history(scope: Scope, pid: string, vid: string, chapterId: string) { await state(scope, pid, vid); const records = await persistence.transaction(scope, 'project.read', t => wrRows(t, 'wrRevisions', [pid, vid, id(chapterId)])); return Promise.all(records.map(async (r) => ({ ...r, content: data(await load(scope, pid, String(r.artifact_id))).content }))); },
         async lock(scope: Scope, pid: string, vid: string, raw: unknown) {
@@ -154,11 +166,11 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
                 const c = required(await first(t, 'wrChapterLock', [pid, vid, chapter.id])), d = await first(t, 'wrDraftLock', [pid, vid, c.id]);
                 if (c.rev !== expected)
                     throw new CloudError('REVISION_CONFLICT');
-                if (c.is_user_locked && !d && c.revision_actor_ref !== scope.actor.id)
+                if (!await mayEdit(t,pid,vid,c,d))
                     throw new CloudError('FORBIDDEN');
                 if (p.locked && !d)
                     await wrInsert(t, pid, vid, 'draft', { chapter_id: c.id, base_revision_id: c.current_revision_id, content: chapter.content ?? { schemaVersion: 1, blocks: [] }, actor_kind: scope.actor.kind, actor_ref: scope.actor.id });
-                await wrRows(t, 'wrChapterSet', [pid, vid, c.id, c.current_revision_id, p.locked, c.status]);
+                await wrRows(t, 'wrChapterSet', [pid, vid, c.id, c.current_revision_id, p.locked, c.status]);await protection(t,pid,vid,c,p.locked);
                 await wrRows(t, 'wrBump', [pid, vid]);
                 return { locked: p.locked };
             });
@@ -171,7 +183,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
                 const c = required(await first(t, 'wrChapterLock', [pid, vid, chapter.id])), d = await first(t, 'wrDraftLock', [pid, vid, c.id]);
                 if ((d?.rev ?? '0') !== expected)
                     throw new CloudError('REVISION_CONFLICT');
-                if (c.is_user_locked && !d && c.revision_actor_ref !== scope.actor.id)
+                if (!await mayEdit(t,pid,vid,c,d))
                     throw new CloudError('FORBIDDEN');
                 if (p.baseRevisionId !== c.current_revision_id)
                     throw new CloudError('INPUT_STALE');
@@ -179,7 +191,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
                     await wrRows(t, 'wrDraftSet', [pid, vid, c.id, p.baseRevisionId, JSON.stringify(content)]);
                 else
                     await wrInsert(t, pid, vid, 'draft', { chapter_id: c.id, base_revision_id: p.baseRevisionId, content, actor_kind: scope.actor.kind, actor_ref: scope.actor.id });
-                await wrRows(t, 'wrChapterSet', [pid, vid, c.id, c.current_revision_id, true, c.status]);
+                await wrRows(t, 'wrChapterSet', [pid, vid, c.id, c.current_revision_id, true, c.status]);await protection(t,pid,vid,c,true);
                 return { saved: true };
             });
         },
@@ -194,7 +206,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
                 const chapter = required(await first(t, 'wrChapterLock', [pid, vid, c.id])), d = await first(t, 'wrDraftLock', [pid, vid, c.id]);
                 if (chapter.rev !== expected)
                     throw new CloudError('REVISION_CONFLICT');
-                if (chapter.is_user_locked && !d && chapter.revision_actor_ref !== scope.actor.id)
+                if (!await mayEdit(t,pid,vid,chapter,d))
                     throw new CloudError('FORBIDDEN');
                 const owner = required(await first(t, 'wrArtifactOwner', [pid, vid]));
                 const art = required(await first(t, 'wrInsertArtifact', [JSON.stringify({ id: randomUUID(), ...own(scope, pid, vid), run_id: owner.run_id, step_id: owner.step_id, kind: 'manual', inline_result: file ? null : value, file_version_id: file, sha256: hash, schema_version: 2 })]));
@@ -208,7 +220,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
                     await wrRows(t, 'wrDraftSet', [pid, vid, c.id, revision.id, JSON.stringify(content)]);
                 else
                     await wrInsert(t, pid, vid, 'draft', { chapter_id: c.id, base_revision_id: revision.id, content, actor_kind: scope.actor.kind, actor_ref: scope.actor.id });
-                await wrRows(t, 'wrChapterSet', [pid, vid, c.id, revision.id, true, 'candidate']);
+                await wrRows(t, 'wrChapterSet', [pid, vid, c.id, revision.id, true, 'candidate']);await protection(t,pid,vid,chapter,true);
                 await wrRows(t, 'wrBump', [pid, vid]);
                 await wrRows(t, 'wrDirty', [pid, vid]);
                 return { revisionId: revision.id };

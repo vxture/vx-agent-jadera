@@ -2,6 +2,22 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {r31Environment,cmd} from './r31-fixtures.mjs';import {writingFixture} from './r34-fixtures.mjs';
 import {scope} from './database-fixtures.mjs';import {actions} from './r31-fixtures.mjs';
 import {command} from './r21-fixtures.mjs';
+
+test('Plan640 collaborators retain private drafts and explicitly hand over protected chapters',{timeout:120000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await writingFixture(env,{chapters:1});await f.prepare();let v=await f.finish(),c=v.chapters[0],original=c.current_revision_id;const other=await f.other(),service=f.workflow.service;
+ const content=text=>({...c.content,blocks:c.content.blocks.map(b=>({...b,text}))}),mine=content('用户甲的长期私有稿，保留但尚未发布。'),theirs=content('用户乙接手后的私有稿，不能被其他用户读取。');
+ await service.lock(f.scope,f.projectId,f.versionId,cmd({chapterId:c.id,locked:true},c.rev));v=await f.read();c=v.chapters[0];await service.draft(f.scope,f.projectId,f.versionId,cmd({chapterId:c.id,baseRevisionId:original,content:mine},c.draft.rev));
+ let b=await service.read(other,f.projectId,f.versionId);assert.equal(b.chapters[0].draft,undefined);assert.equal(b.chapters[0].editingAccess.canEdit,false);await assert.rejects(service.lock(other,f.projectId,f.versionId,cmd({chapterId:c.id,locked:true},b.chapters[0].rev)),{code:'FORBIDDEN'});
+ c=(await f.read()).chapters[0];await service.lock(f.scope,f.projectId,f.versionId,cmd({chapterId:c.id,locked:false},c.rev));b=await service.read(other,f.projectId,f.versionId);await service.lock(other,f.projectId,f.versionId,cmd({chapterId:c.id,locked:true},b.chapters[0].rev));
+ b=await service.read(other,f.projectId,f.versionId);await service.draft(other,f.projectId,f.versionId,cmd({chapterId:c.id,baseRevisionId:original,content:theirs},b.chapters[0].draft.rev));
+ c=(await f.read()).chapters[0];assert.deepEqual(c.draft.content,mine);assert.equal(c.editingAccess.canEdit,false);await assert.rejects(service.save(f.scope,f.projectId,f.versionId,cmd({chapterId:c.id,content:mine},c.rev)),{code:'FORBIDDEN'});
+ b=await service.read(other,f.projectId,f.versionId);await service.save(other,f.projectId,f.versionId,cmd({chapterId:c.id,content:theirs},b.chapters[0].rev));
+ c=(await service.read(f.scope,f.projectId,f.versionId)).chapters[0];assert(c.draftStale);assert.deepEqual(JSON.parse(JSON.stringify(c.content)),theirs);assert.deepEqual(c.draft.content,mine);assert.equal(c.editingAccess.canEdit,false);
+ b=await service.read(other,f.projectId,f.versionId);await service.lock(other,f.projectId,f.versionId,cmd({chapterId:c.id,locked:false},b.chapters[0].rev));c=(await f.read()).chapters[0];await service.lock(f.scope,f.projectId,f.versionId,cmd({chapterId:c.id,locked:true},c.rev));c=(await f.read()).chapters[0];
+ await assert.rejects(service.draft(f.scope,f.projectId,f.versionId,cmd({chapterId:c.id,baseRevisionId:original,content:mine},c.draft.rev)),{code:'INPUT_STALE'});
+ await service.draft(f.scope,f.projectId,f.versionId,cmd({chapterId:c.id,baseRevisionId:c.current_revision_id,content:mine},c.draft.rev));
+ const final=(await f.read()).chapters[0];assert.equal(final.draftStale,false);assert.deepEqual(JSON.parse(JSON.stringify(final.content)),theirs);assert.deepEqual(final.draft.content,mine);assert.equal((await service.read(other,f.projectId,f.versionId)).chapters[0].editingAccess.canEdit,false);assert.equal(f.services.calls.length,3,'Collaboration makes no model calls');
+});
 test('R34 current authorization, long streams and late mutations',{timeout:120000},async t=>{
  const env=await r31Environment();t.after(()=>env.close());const run=async(name,fn)=>t.test(name,async()=>{await fn();await env.closeFixtures();});
  await run('W34-26 expired Goal grant renews for same subject; other actor cannot work',async()=>{let short=true,deadline=0;const f=await writingFixture(env,{chapters:1,options:{getScope:()=>scope(f.binding,{allowedActions:actions,expiresAtMs:short?deadline:Date.now()+60000})}});deadline=Date.now()+1000;await f.prepare();await new Promise(r=>setTimeout(r,1050));short=false;let v=await f.read();const other=f.compose({getScope:f.other});await assert.rejects(other.start(f.projectId,f.versionId,cmd({autoAdopt:true,chapterKeys:[],handoffHash:v.handoff.hash},v.workflow.rev)),{code:'FORBIDDEN'});assert.equal(await other.tick('other-subject'),false);v=await f.finish();assert.equal(v.execution.state,'succeeded');assert.equal(f.services.calls.length,3);});

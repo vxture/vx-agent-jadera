@@ -19,7 +19,7 @@ async function handle(request:Request,context:Context){
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
   const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})};
   if(['GET','HEAD'].includes(request.method)){
-   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===5){if(!host.contentEnabled())return json({available:false});const workflow=await host.content(session.credentialRef),view=await workflow.read(path[1]!,path[3]!);if(view.execution&&['queued','running','verifying','waiting_retry','reconciling'].includes(String(view.execution.state)))await host.wakeContent(session.credentialRef);return json(view);}
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===5){if(!host.contentEnabled())return json({available:false});const workflow=await host.content(session.credentialRef),view=await workflow.read(path[1]!,path[3]!);if(view.execution&&(['queued','running','verifying','waiting_retry','reconciling'].includes(String(view.execution.state))||view.execution.state==='needs_input'&&await workflow.pending()))await host.wakeContent(session.credentialRef);return json(view);}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
     const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;
     if(path.length===5)return json(await w.read(pid,vid));
@@ -94,7 +94,7 @@ async function handle(request:Request,context:Context){
    else if(path[5]==='planning')result=await workflow.service.editPlanning(scope,pid,vid,raw);
    else if(path[5]==='control')result=await workflow.control(pid,vid,raw);
    else throw new CloudError('CONTRACT_INVALID');
-   await host.wakeTender(session.credentialRef);return json(result);
+   await host.wakeTender(session.credentialRef);if(path[5]==='decision'&&host.contentEnabled())await host.wakeContent(session.credentialRef);return json(result);
   }
   if(path[0]==='files'&&path[2]==='editor-sessions'&&path.length===3){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');if(typeof raw.idempotencyKey!=='string')throw new CloudError('CONTRACT_INVALID');return json(await host.office.create(scope,session.credentialRef,path[1]!,fileContext,String(raw.mode) as 'view'|'edit',raw.idempotencyKey));}
   if(path[0]==='editor-sessions'&&path.length===3){
@@ -118,6 +118,6 @@ async function handle(request:Request,context:Context){
    const change=data(data(data(raw.payload).preview).change);if(change.projectId!==path[1])throw new CloudError('SCOPE_MISMATCH');return json(await service.commit(scope,raw as unknown as Command));
   }
   throw new CloudError('PROJECT_NOT_FOUND');
- }catch(error){const status=error instanceof CloudError?error.status:503;return NextResponse.json(errorEnvelope(error,requestId),{status,headers:{'cache-control':'private, no-store'}});}
+ }catch(error){if(!(error instanceof CloudError)){const frames=error instanceof Error?error.stack?.match(/(?:agent-server|[.]next[\\/]server)[\\/][^()\s]+:\d+:\d+/g)?.slice(0,5):[];console.error('JADERA_ROUTE_INTERNAL',requestId,error instanceof TypeError?'TypeError':'Unexpected',frames??[]);}const status=error instanceof CloudError?error.status:503;return NextResponse.json(errorEnvelope(error,requestId),{status,headers:{'cache-control':'private, no-store'}});}
 }
 export const GET=handle,HEAD=handle,POST=handle,PUT=handle,PATCH=handle;

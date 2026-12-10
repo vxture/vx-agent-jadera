@@ -224,6 +224,9 @@ export function createProposalService(persistence:PersistencePort,files:ReturnTy
   async commit(scope:Scope,raw:Command){
    const c=command(raw),preview=data(c.payload.preview),change=data(preview.change) as unknown as Changes;
    return mutate(scope,"change.commit",c,async(t)=>{
+    // Workers hold their Run before validating a project. Configuration changes
+    // must acquire the same order before invalidate touches those Runs.
+    if(change.kind!=="project"){const targets=change.versionId?[{id:id(change.versionId)}]:await rows(t,"prVersionsRead",[id(change.projectId)]);for(const target of targets)await rows(t,"prRunsRead",[id(change.projectId),target.id]);}
     const p=await project(t,id(change.projectId),true);writable(p);const versions=await rows(t,"prVersionsRead",[p.id]);
     if(digest(await changePreview(t,change))!==digest(preview))throw new CloudError("REVISION_CONFLICT");
     const vector={project:p.rev,versions:Object.fromEntries(versions.map(v=>[v.id,v.rev]))};if(digest(vector)!==digest(preview.vector))throw new CloudError("REVISION_CONFLICT");

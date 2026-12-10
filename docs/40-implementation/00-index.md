@@ -1,5 +1,7 @@
 # 40-implementation - Package guides, coding rules, dev setup
 
+Current2026-12-11: [Product collaboration iteration3](../40-implementation/280-product-multiple-input-collaboration.md), [design230](../30-design/230-product-workflow-experience-review.md), [actual screens](../30-design/assets/product-experience-2026-12-10/collaboration.html). Multiple inputs and protected private drafts; no production/paid/DDL changes. Remaining3overall/6sub.
+
 Layer/package guides, coding conventions, and local dev setup for this repo.
 
 Current2026-12-08: [160 R3.1 implementation](160-cloud-project-version-source-r31.md) records independent cloud project/version/source delivery and local acceptance; CI48015588673/Linux standalone/Sonar passed. R2 is locally/CI verified, owner acceptance at launch. Earlier checkpoints below are historical.
