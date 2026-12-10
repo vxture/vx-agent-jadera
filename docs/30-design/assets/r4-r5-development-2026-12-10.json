@@ -1,0 +1,226 @@
+{
+  "schema": "jadera-r4-r5-development/1",
+  "date": "2026-12-10",
+  "authorization": "owner continuous R4-R5",
+  "remaining": {
+    "overall": 3,
+    "subBatches": [
+      "R3.2",
+      "R3.5",
+      "R4.1",
+      "R4.2",
+      "R5.1",
+      "R5.2"
+    ]
+  },
+  "usage": {
+    "atlas": 0,
+    "parse": 0,
+    "conversion": 0
+  },
+  "cases": [
+    {
+      "id": "M41-01",
+      "title": "源一致性与原始导出",
+      "status": "真实通过",
+      "evidence": "58份密文快照/25原件，前后sourceFingerprint一致"
+    },
+    {
+      "id": "M41-02",
+      "title": "可信租户与产品归属",
+      "status": "部分通过",
+      "evidence": "服务票据验签/C2及浏览器订阅通过；产品UUID目录依据未取得"
+    },
+    {
+      "id": "M41-03",
+      "title": "旧ID与显式映射",
+      "status": "部分通过",
+      "evidence": "Scope绑定确定性UUID/计划与全导出hash锁定已测；规范化映射未实施完整"
+    },
+    {
+      "id": "M41-04",
+      "title": "主文件与原件引用",
+      "status": "部分通过",
+      "evidence": "2项目主文件引用一致；5项目缺登记，保留隔离归档"
+    },
+    {
+      "id": "M41-05",
+      "title": "配置历史及付费结果保留",
+      "status": "部分通过",
+      "evidence": "全部源记录恢复一致；新领域记录及只读历史入口未完成"
+    },
+    {
+      "id": "M41-06",
+      "title": "未知任务不自动重发",
+      "status": "本地通过",
+      "evidence": "真实73任务终态；合成running/unknown保留历史且拒绝自动激活"
+    },
+    {
+      "id": "M41-07",
+      "title": "私有PG/OSS隔离保全",
+      "status": "本地通过",
+      "evidence": "实际PG与SDK HTTP协议中断/重放/跨租户拒绝；未导入真实租户"
+    },
+    {
+      "id": "M41-08",
+      "title": "恢复与重放",
+      "status": "部分通过",
+      "evidence": "真实密文恢复及合成目标重放通过；规范化目标恢复未验"
+    },
+    {
+      "id": "C42-01",
+      "title": "独立Linux镜像闭包",
+      "status": "真实通过",
+      "evidence": "push镜像CI48455952061构建和启动，2832文件，uid1001"
+    },
+    {
+      "id": "C42-02",
+      "title": "非root只读且无凭据文件",
+      "status": "真实通过",
+      "evidence": "只读/tmp/cap-drop，闭包无旧portal/运行包和配置凭据文件"
+    },
+    {
+      "id": "C42-03",
+      "title": "依赖真实readiness",
+      "status": "部分通过",
+      "evidence": "无配置503；实际PG漂移拒绝；生产绑定的全部依赖未验"
+    },
+    {
+      "id": "C42-04",
+      "title": "DDL显式执行",
+      "status": "本地通过",
+      "evidence": "无启动DDL；0004–0012保留，77表1184列，现有db-init保护"
+    },
+    {
+      "id": "C42-05",
+      "title": "精确配置与来源",
+      "status": "部分通过",
+      "evidence": "版本与configHash约束已测；可信产品UUID及候选正式入口待补"
+    },
+    {
+      "id": "C42-06",
+      "title": "独立备份与恢复",
+      "status": "真实通过",
+      "evidence": "真实密文恢复及D盘独立备份逐文件hash核对通过"
+    },
+    {
+      "id": "C42-07",
+      "title": "唯一写入者与路由",
+      "status": "部分通过",
+      "evidence": "检查器拒绝未停写/过期证据/在途任务；无生产停写或切流"
+    },
+    {
+      "id": "C42-08",
+      "title": "回退及新写入保护",
+      "status": "本地通过",
+      "evidence": "有新写入需保全delta，不允许恢复覆盖；未执行线上回退"
+    },
+    {
+      "id": "V51-01",
+      "title": "精确PR与全部检查",
+      "status": "部分通过",
+      "evidence": "草稿PR97，最终精确head CI仍需固定"
+    },
+    {
+      "id": "V51-02",
+      "title": "Linux镜像实际启动",
+      "status": "真实通过",
+      "evidence": "独立镜像健康报告精确b9c7758，镜像ID与registry digest分别记录"
+    },
+    {
+      "id": "V51-03",
+      "title": "正常身份与订阅",
+      "status": "部分通过",
+      "evidence": "旧系统登录及Jadera/bidproposal Starter有效；候选正常登录未验"
+    },
+    {
+      "id": "V51-04",
+      "title": "多租户原件隔离",
+      "status": "本地通过",
+      "evidence": "实际PG/FileService隔离反例通过；新候选真实身份仍待验"
+    },
+    {
+      "id": "V51-05",
+      "title": "后台断点与长流",
+      "status": "本地通过",
+      "evidence": "R21实际PG32项/W34连续流与取消恢复8项通过"
+    },
+    {
+      "id": "V51-06",
+      "title": "真实Office原格式链",
+      "status": "部分通过",
+      "evidence": "旧系统合成样本v3加载原格式编辑器；候选save/renew/callback未验"
+    },
+    {
+      "id": "V51-07",
+      "title": "正式DOCX/PDF交付",
+      "status": "外部未验",
+      "evidence": "正式转换/查询合同未闭合，本地SDK水印不可当正式交付"
+    },
+    {
+      "id": "V51-08",
+      "title": "候选证据与备份",
+      "status": "部分通过",
+      "evidence": "源码/机器矩阵/CI及私有证据保留，最终归档待固定"
+    },
+    {
+      "id": "O52-01",
+      "title": "发布保护与精确候选",
+      "status": "未执行",
+      "evidence": "不绕过required-reviewer，未合并/打tag/切流"
+    },
+    {
+      "id": "O52-02",
+      "title": "源停写与新鲜快照",
+      "status": "未执行",
+      "evidence": "仅只读盘点，旧服务继续运行"
+    },
+    {
+      "id": "O52-03",
+      "title": "生产DDL与规范化导入",
+      "status": "未执行",
+      "evidence": "保全阶段不是业务切换；产品归属/旧项目隔离待闭合"
+    },
+    {
+      "id": "O52-04",
+      "title": "生产配置与路由",
+      "status": "未执行",
+      "evidence": "候选无宿主机端口，旧4070和配置保留"
+    },
+    {
+      "id": "O52-05",
+      "title": "新版本线上健康与身份",
+      "status": "未执行",
+      "evidence": "线上仍旧sha-820f543；没有宣称新候选已上线"
+    },
+    {
+      "id": "O52-06",
+      "title": "实际文件及用户链路",
+      "status": "未执行",
+      "evidence": "待新候选正常身份及Office/正式成果关口通过"
+    },
+    {
+      "id": "O52-07",
+      "title": "在线恢复与回退",
+      "status": "未执行",
+      "evidence": "检查器已测，生产操作未执行"
+    },
+    {
+      "id": "O52-08",
+      "title": "上线结果与剩余清单",
+      "status": "部分通过",
+      "evidence": "真实状态已记录，剩余3总批次/6子批次"
+    }
+  ],
+  "production": {
+    "image": "ghcr.io/vxture/bidproposal-app:sha-820f543",
+    "cutover": false
+  },
+  "limitations": [
+    "trusted registered product UUID pending",
+    "canonical project/version/history migration unfinished",
+    "5 legacy projects quarantined without fabricated main source",
+    "candidate Office/save/renew pending",
+    "formal conversion contract and license unresolved"
+  ]
+}

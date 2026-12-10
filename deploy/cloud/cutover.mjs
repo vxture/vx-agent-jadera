@@ -1,5 +1,5 @@
 // Offline release assessment. It deliberately executes no docker/SQL/route command.
-import fs from 'node:fs';import {createHash} from 'node:crypto';import {pathToFileURL} from 'node:url';
+import fs from 'node:fs';import {createHash} from 'node:crypto';import {pathToFileURL,fileURLToPath} from 'node:url';
 const hash=/^[a-f0-9]{64}$/,revision=/^[a-f0-9]{40}$/,uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const scopeKeys=['tenantId','workspaceId','productId'];
 const sha=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -24,4 +24,4 @@ export function assessRollback({candidateStopped,oldStopped,newWrites,deltaVerif
  const failures=[];if(candidateStopped!==true||oldStopped!==true)failures.push('WRITERS_NOT_FENCED');if(routeRevision!==expectedRevision||!revision.test(expectedRevision??''))failures.push('ROUTE_CHANGED');if(!Number.isSafeInteger(newWrites)||newWrites<0)failures.push('DELTA_UNKNOWN');if(newWrites>0&&(deltaVerified!==true||!hash.test(deltaSha256??'')))failures.push('NEW_WRITES_NOT_PRESERVED');
  return {ready:failures.length===0,failures,restoreOverNewData:false,mode:newWrites===0?'restore-previous-route':'preserve-delta-and-reconcile-before-old-writer',enableOldWriter:failures.length===0&&newWrites===0};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{if(process.argv.length!==3)throw Error('Usage: node deploy/cloud/cutover.mjs operator-evidence.json');const result=assessCutover(JSON.parse(fs.readFileSync(process.argv[2],'utf8')));console.log(JSON.stringify(result,null,2));process.exitCode=result.ready?0:2;}catch{console.error('CUTOVER_EVIDENCE_INVALID');process.exitCode=1;}}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{if(process.argv.length!==3||process.argv[2]!=='--check')throw new Error('Use --check with the operator-owned out/cloud-release/active.json');const input=fileURLToPath(new URL('../../out/cloud-release/active.json',import.meta.url));const stat=fs.lstatSync(input);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>65536)throw new Error('EVIDENCE_FILE_INVALID');const result=assessCutover(JSON.parse(fs.readFileSync(input,'utf8')));console.log(JSON.stringify(result,null,2));process.exitCode=result.ready?0:2;}catch{console.error('CUTOVER_EVIDENCE_INVALID');process.exitCode=1;}}

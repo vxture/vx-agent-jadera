@@ -27,3 +27,11 @@
 本轮Office公网入口已200，仍需真实OBO产品登记、浏览/编辑/保存/续租/权限验证。平台正式转换/查询API尚需核实；SDK有未注册水印的事实保持，R35额度6/6不重置。缺真实转换时可以完成迁移工具和候选，但正式PDF与全链上线不得标通过。AC05/AC19保留原归属。
 
 详细source/export/schema、导入映射、部署文件与实际验收结果随实施追加；任何材料/权限冲突先产生具体可审报告，不以猜测或暂时跳过客户数据完成上线。
+
+## 5. 当前实施与分页面
+
+真实源导出和58份密文隔离恢复通过；25原件、2044文档及73终态任务均保留。私有PG/FileService保全已通过中断恢复和Scope反例；计划同时锁定原密文指纹、完整规范化导出hash和显式ID映射。业务规范化导入及新界面历史只读入口尚未完成，保全阶段不算业务迁移。
+
+独立Linux镜像构建/启动与依赖闭包通过；配置缺失/无效时就绪503，实际PG列/RLS漂移拒绝。流式worker首包计时边界及持久化背压已修复。切换检查器只读取固定的operator-owned `out/cloud-release/active.json`（`node deploy/cloud/cutover.mjs --check`），不执行Docker/SQL或路由修改；证据缺失时不生成切换动作。有新写入的回退必须保全delta，不能恢复覆盖。
+
+当前证据及剩余关口见[实施210](../40-implementation/210-cloud-migration-release-r4-r5.md)、[R4.1迁移](assets/jadera-cloud-rebuild-2026-12-02/design/migration-r41.html)、[R4.2镜像与切换](assets/jadera-cloud-rebuild-2026-12-02/design/release-r42.html)和[R4–R5验收](assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r5.html)。两份原架构及前序设计保留。剩余3总批次/6子批次；未发布，产品UUID/规范化迁移/候选Office/正式转换关口均未隐藏。

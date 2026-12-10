@@ -7,7 +7,8 @@ function main(){
  const input=fs.readFileSync(0);if(input.length>128*1024*1024)throw Error('ARCHIVE_LIMIT');
  const value=JSON.parse(zlib.gunzipSync(input,{maxOutputLength:256*1024*1024}));
  if(value.schema!=='jadera-legacy-export/1'||!Array.isArray(value.encryptedSnapshots)||!value.encryptedSnapshots.length||typeof process.env.JADERA_LEGACY_EXPORTER!=='string')throw Error('RESTORE_INPUT_INVALID');
- const parent=fs.realpathSync(os.tmpdir()),root=fs.mkdtempSync(path.join(parent,'jadera-r4-restore-'));fs.chmodSync(root,0o700);
+ const parent=fs.realpathSync(os.tmpdir()),root=fs.mkdtempSync(path.join(parent,'jadera-r4-restore-'));
+ if(path.dirname(root)!==parent||!path.basename(root).startsWith('jadera-r4-restore-'))throw new Error('RESTORE_CLEANUP_BOUNDARY');fs.chmodSync(root,0o700);
  try{
   const seen=new Set();for(const file of value.encryptedSnapshots){
    if(typeof file.path!=='string'||file.path.includes('\\')||file.path.split('/').some(n=>!n||n==='.'||n==='..')||/[\x00-\x1f:]/.test(file.path)||seen.has(file.path))throw Error('RESTORE_PATH_INVALID');seen.add(file.path);
@@ -18,6 +19,6 @@ function main(){
   const restored=JSON.parse(zlib.gunzipSync(archive,{maxOutputLength:256*1024*1024}));
   for(const field of ['sourceFingerprint','sourceFiles','containers','objects','redactions'])if(JSON.stringify(value[field])!==JSON.stringify(restored[field]))throw Error('RESTORE_RECONCILIATION_FAILED');
   process.stdout.write(JSON.stringify({schema:'jadera-legacy-restore/1',archiveSha256:sha(input),sourceFingerprint:value.sourceFingerprint,snapshots:seen.size,containers:restored.containers.length,objects:restored.objects.length,rowCounts:Object.fromEntries(['kv','files','task_instances','audit_events','journal'].map(k=>[k,restored.containers.reduce((n,c)=>n+c.rows[k].length,0)])),decryptionAndHashesVerified:true,sourceMutation:false,automaticDispatch:false,checkedAt:new Date().toISOString()}));
- }finally{if(path.dirname(root)!==parent||!path.basename(root).startsWith('jadera-r4-restore-'))throw Error('RESTORE_CLEANUP_BOUNDARY');fs.rmSync(root,{recursive:true,force:true});}
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
 }
 try{main();}catch(e){process.stderr.write(JSON.stringify({error:'LEGACY_RESTORE_FAILED',code:/^[A-Z_]+$/.test(e.message)?e.message:'RESTORE_FAILED'})+'\n');process.exitCode=1;}

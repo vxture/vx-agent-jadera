@@ -24,7 +24,7 @@ export function readPackage(bytes:Uint8Array):PartMap {
  for(const [name,value] of Object.entries(parts!)){actual+=value.length;if(actual>48*1024*1024||checks.get(name)?.size!==value.length||checks.get(name)?.crc!==crc(value))invalid();if(/\.xml$|\.rels$/i.test(name))xmlSafe(decode(value));}
  if(!parts!['word/document.xml']||!parts!['[Content_Types].xml'])invalid();validateRelationships(parts!);return parts!;
 }
-export function writePackage(parts:PartMap){const entries:Zippable={};for(const name of Object.keys(parts).sort())entries[name]=[parts[name]!,{mtime:new Date('2020-01-01T00:00:00Z')}];return zipSync(entries,{level:6});}
+export function writePackage(parts:PartMap){const entries:Zippable={};for(const name of Object.keys(parts).sort((a,b)=>String(a).localeCompare(String(b),"en")))entries[name]=[parts[name]!,{mtime:new Date('2020-01-01T00:00:00Z')}];return zipSync(entries,{level:6});}
 export const readXml=(parts:PartMap,name:string)=>parts[name]?decode(parts[name]!):'';
 export function documentText(parts:PartMap){const dom=new DOMParser({onError:invalid}).parseFromString(readXml(parts,'word/document.xml'),'application/xml');return Array.from(dom.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','t')).map(n=>n.textContent??'').join('');}
 export function putXml(parts:PartMap,name:string,xml:string){xmlSafe(xml);parts[name]=strToU8(xml);}

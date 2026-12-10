@@ -12,7 +12,7 @@ export function stableId(value:unknown){const h=digest(value);return h.slice(0,8
 export function safeFilename(name:string,draft:boolean,format:'docx'|'pdf'){const clean=name.normalize('NFC').replace(/[\x00-\x1f\x7f/\\:*?"<>|]/g,'').trim().replace(/\.+$/,'').slice(0,120)||'投标文件';return clean+(draft?'（草稿）':'')+'.'+format;}
 export function furniture(raw:unknown):Data {
  const p=data(raw),allowed=['source','header','footer','start'];if(Object.keys(p).some(k=>!allowed.includes(k))||!['custom','template'].includes(String(p.source))||!Number.isInteger(p.start)||Number(p.start)<1||Number(p.start)>10000)throw new CloudError('CONTRACT_INVALID');
- for(const key of ['header','footer']){const row=data(p[key]);if(Object.keys(row).sort().join()!=='center,left,right'||Object.values(row).some(x=>!['none','projectName','fileName','tenderNumber','page'].includes(String(x))))throw new CloudError('CONTRACT_INVALID');}return p;
+ for(const key of ['header','footer']){const row=data(p[key]);if(Object.keys(row).sort((a,b)=>String(a).localeCompare(String(b),"en")).join()!=='center,left,right'||Object.values(row).some(x=>!['none','projectName','fileName','tenderNumber','page'].includes(String(x))))throw new CloudError('CONTRACT_INVALID');}return p;
 }
 export function validateSnapshot(raw:unknown):RenderSnapshot {
  const p=data(raw,4194304) as unknown as RenderSnapshot;

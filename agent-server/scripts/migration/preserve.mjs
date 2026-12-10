@@ -1,6 +1,6 @@
 // Offline operator tool. The runtime has no dependency on the legacy reader.
 import zlib from 'node:zlib';
-import {assertPlanPin,validateLegacyExport,migrationId,sha} from './manifest.mjs';
+import {assertPlanPin,assertExportPin,validateLegacyExport,migrationId,sha} from './manifest.mjs';
 import {assertScope} from '../../dist/scope.js';
 import {bytesContent} from '../../dist/objects/integrity.js';
 const fail=code=>{throw Object.assign(Error(code),{code});};
@@ -8,7 +8,7 @@ const fail=code=>{throw Object.assign(Error(code),{code});};
  * This is a resumable preservation stage, not canonical business activation.
  * All mappings and credentials are supplied by the trusted operator, never AI. */
 export async function preserveMigration({value,plan,expectedPlanHash,scope,files,boundary}){
- validateLegacyExport(value);assertPlanPin(plan,expectedPlanHash);assertScope(scope,'file.write');assertScope(scope,'file.read');
+ validateLegacyExport(value);assertPlanPin(plan,expectedPlanHash);assertExportPin(value,plan);assertScope(scope,'file.write');assertScope(scope,'file.read');
  if(value.sourceFingerprint!==plan.sourceFingerprint||plan.automaticDispatch!==false||plan.productionReady!==false)fail('MIGRATION_PLAN_CHANGED');
  const mapping=plan.mappings.find(m=>m.scope.tenantId===scope.tenantId&&m.scope.workspaceId===scope.workspaceId&&m.scope.productId===scope.productId&&(m.scope.orgId??null)===(scope.orgId??null));
  if(!mapping||plan.mappings.length!==1||value.containers.some(c=>c.namespace!==mapping.namespace))fail('MIGRATION_SCOPE_MISMATCH');
