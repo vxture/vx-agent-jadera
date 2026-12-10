@@ -39,6 +39,7 @@ try{
  await page.goto(origin+analysis);await expect(page.getByRole('button',{name:'交给小瑜 · 完成内容稿',exact:true})).toBeEnabled();await page.getByRole('button',{name:'交给小瑜 · 完成内容稿',exact:true}).click();
  await expect(page.locator('.cloud-assistant .content-progress')).toBeVisible();await expect.poll(()=>requests.size,{timeout:30000}).toBe(1);await expect(page.locator('.content-controller .content-live-counts')).toBeVisible({timeout:20000});
  await expect.poll(async()=>Number((await page.locator('.content-controller .content-live-counts b').nth(1).innerText()).replaceAll(',','')),{timeout:20000}).toBeGreaterThan(0);
+ await expect(page.getByRole('button',{name:'取消整版任务',exact:true})).toBeEnabled();
  await expect(page.getByRole('button',{name:'交给小瑜',exact:true})).toHaveCount(0);
  await page.screenshot({path:path.join(evidence,'content-running-wide.png'),fullPage:true});cases.push('One action starts the durable goal and opens Xiaoyu with real stream counters');
  await page.locator('.cloud-brand').click();await expect(page.locator('.cloud-assistant .content-progress')).toBeVisible();await page.close();release();
