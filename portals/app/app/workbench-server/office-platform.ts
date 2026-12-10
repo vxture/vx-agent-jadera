@@ -2,7 +2,7 @@
  * Product-owned Office admission, restricted retrieval and durable save adapter.
  * @package @bidproposal/app
  * @layer Application
- * @category OfficePlatform
+ * @category DocumentServiceAdapter
  * @author AI-Generated
  * @date 2026-12-09
  */
@@ -11,10 +11,13 @@ import { getOidcConfig } from "../auth/lib/config";
 import { BRAND } from "@bidproposal/shared/brand";
 import { assertInternalTarget } from "../lib/internal-target";
 import { mintS2SToken } from "../lib/s2s-token";
-import { webhookSecrets } from "../provisioning/lib/verify";
 import { WorkbenchError, type WorkbenchAccess } from "./identity";
 import { runtimeFor } from "./host";
-import { officeAdmission, verifiedOfficeDelivery } from "./office-contract";
+import {
+  officeAdmission,
+  verifiedOfficeDelivery,
+  type OfficeEventVerification,
+} from "./office-contract";
 import {
   sealOfficeTicket,
   openOfficeTicket,
@@ -37,6 +40,7 @@ interface OfficePorts {
   fetch?: typeof fetch;
   token?: typeof mintS2SToken;
   runtime?: typeof runtimeFor;
+  eventVerification?: OfficeEventVerification;
 }
 function productSecret(): string {
   const key = process.env.BID_RUNTIME_MASTER_KEY;
@@ -182,16 +186,27 @@ export async function createProductOffice(
     );
     const download = await sealOfficeTicket(ticket, secret, "download"),
       save = await sealOfficeTicket(ticket, secret, "save");
-    const base = process.env.PLATFORM_API_URL;
+    const base = process.env.SHARED_SERVICES_API_URL;
     if (!base)
       throw new WorkbenchError(
         503,
         "OFFICE_UNAVAILABLE",
-        "Platform Office is unavailable",
+        "Document service is unavailable",
       );
-    const target = assertInternalTarget(
-      base.replace(/\/$/, "") + "/platform/office/sessions",
-    );
+    const target = assertInternalTarget(base, { privateOnly: true });
+    if (
+      target.username ||
+      target.password ||
+      target.pathname !== "/" ||
+      target.search ||
+      target.hash
+    )
+      throw new WorkbenchError(
+        503,
+        "OFFICE_CONFIGURATION_INVALID",
+        "Shared service address must be a trusted base URL",
+      );
+    target.pathname = "/capabilities/v1/documents/sessions";
     const token = await (ports.token ?? mintS2SToken)(
       "office",
       access.caller.mint,
@@ -344,7 +359,7 @@ async function savedBytes(
 }
 /**
  * Persist a signed Office result using the product's durable resource binding.
- * @param request Signed platform event and purpose-bound save ticket.
+ * @param request Signed document-service event and purpose-bound save ticket.
  * @param ports Optional transport and runtime adapters.
  * @returns A durable save receipt or non-save event acknowledgment.
  * @throws {WorkbenchError} When verification, retrieval or persistence fails.
@@ -354,10 +369,10 @@ export async function saveProductOffice(
   ports: OfficePorts = {},
 ) {
   const raw = await boundedOfficeBody(request);
-  const event = verifiedOfficeDelivery(
+  const event = await verifiedOfficeDelivery(
     raw,
     request.headers.get("x-vxture-signature"),
-    webhookSecrets(),
+    ports.eventVerification,
   );
   const ticket = await productTicket(request, "save"),
     service = (ports.runtime ?? runtimeFor)(officePrincipal(ticket));

@@ -27,7 +27,7 @@ function key(secret: string) {
     .update(secret)
     .digest();
 }
-/** The download ticket bounds initial retrieval; saving also requires a signed platform event. */
+/** The download ticket bounds retrieval; saving also requires a signed document-service event. */
 export async function sealOfficeTicket(
   value: OfficeTicket,
   secret: string,
