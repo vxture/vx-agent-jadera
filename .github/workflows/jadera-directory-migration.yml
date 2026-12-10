@@ -76,7 +76,8 @@ jobs:
             'scriptSha256':hashlib.sha256(Path('deploy/migrate-jadera-directory.py').read_bytes()).hexdigest(),
             'runId':os.environ['GITHUB_RUN_ID'],'runAttempt':os.environ['GITHUB_RUN_ATTEMPT'],
             'target':'worker02:/srv/md0/jadera','operation':'fixed manual directory/container relocation and delta-preserving rollback',
-            'businessUpgrade':False,'officeChanges':False,'credentialRotation':False}
+            'businessUpgrade':False,'officeChanges':False,'credentialRotation':False,
+            'deploymentDirectorySetting':'DEPLOY_DIR=/srv/md0/jadera/deploy (existing GitHub secret scopes)'}
           Path('jadera-directory-approval.json').write_text(json.dumps(value,sort_keys=True,indent=2)+'\n')
           print(json.dumps(value))
           PY
