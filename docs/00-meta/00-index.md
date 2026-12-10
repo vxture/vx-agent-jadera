@@ -39,3 +39,5 @@ mirrored here - never invented in a product repo, including this one.
 - [R3.4 cloud writing/review delivery190](../40-implementation/190-cloud-writing-review-r34.md) - plan530 approved implementation and bounded real sample evidence.
 
 - [R3.5 local layout and delivery implementation200](../40-implementation/200-cloud-layout-delivery-r35.md) - local evidence, license/conversion gates retained.
+
+R4-R5 current: [design200](../30-design/200-cloud-migration-release-r4-r5.md), [plan550](../70-workplan/550-cloud-migration-release-r4-r5-plan.md), [implementation210](../40-implementation/210-cloud-migration-release-r4-r5.md). These supersede earlier no-R4 checkpoints within the owner-authorized scope; open gates remain open.
