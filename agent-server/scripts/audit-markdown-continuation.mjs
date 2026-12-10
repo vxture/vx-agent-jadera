@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const identity=v=>[v.tenant_id,v.workspace_id,v.product_id,v.id];
 const unique=(values,label)=>assert.equal(new Set(values).size,values.length,label);
+const lexical=(a,b)=>a.localeCompare(b);
 
 export function auditContinuation(previous,writing,excerpt,checkpoint){
  const tender=writing.tender,project=tender.project,version=tender.version;
@@ -24,13 +25,13 @@ export function auditContinuation(previous,writing,excerpt,checkpoint){
    assert.equal(row.compilation_version_id,version.id,'Cross version evidence');
   }
  }
- const sourceHashes=tender.sources.map(s=>s.sha256).sort();
+ const sourceHashes=tender.sources.map(s=>s.sha256).sort(lexical);
  assert(sourceHashes.length&&sourceHashes.every(s=>/^[a-f0-9]{64}$/.test(s)),'Source hashes');
- assert.deepEqual(previous.sources.map(s=>s.sha256).sort(),sourceHashes,'Changed original source');
+ assert.deepEqual(previous.sources.map(s=>s.sha256).sort(lexical),sourceHashes,'Changed original source');
  const requirements=new Set(tender.requirements.map(r=>r.id));
  unique(tender.requirements.map(r=>r.id),'Duplicate requirement revision');
- assert.deepEqual(previous.requirements.map(r=>r.id).sort(),[...requirements].sort(),'Changed requirement baseline');
- assert.deepEqual(previous.citations.map(r=>r.id).sort(),tender.citations.map(r=>r.id).sort(),'Changed citations');
+ assert.deepEqual(previous.requirements.map(r=>r.id).sort(lexical),[...requirements].sort(lexical),'Changed requirement baseline');
+ assert.deepEqual(previous.citations.map(r=>r.id).sort(lexical),tender.citations.map(r=>r.id).sort(lexical),'Changed citations');
  const nodes=new Set(tender.nodes.map(n=>n.id)),chapters=new Set(writing.chapters.map(c=>c.id));
  unique([...tender.nodes.map(n=>n.id)],'Duplicate outline node');
  const covered=new Set();
@@ -77,7 +78,7 @@ export function auditContinuation(previous,writing,excerpt,checkpoint){
   (matches?adopted:mismatched).add(unit.key);
  }
  for(const key of adopted)mismatched.delete(key);
- const categories=Object.fromEntries([...new Set(tender.requirements.map(r=>r.category))].sort().map(k=>[k,tender.requirements.filter(r=>r.category===k).length]));
+ const categories=Object.fromEntries([...new Set(tender.requirements.map(r=>r.category))].sort(lexical).map(k=>[k,tender.requirements.filter(r=>r.category===k).length]));
  const factsAbsent=writing.facts.length===0,materialsAbsent=tender.materials.length===0,bidderAbsent=!tender.config.bidder?.trim();
  const evidenceCategories=new Set(['qualification','business','delivery','format']);
  const riskUnits=[...units.values()].filter(u=>u.requirements.some(r=>evidenceCategories.has(r.category))&&(factsAbsent||materialsAbsent||bidderAbsent));
