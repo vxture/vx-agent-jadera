@@ -382,8 +382,18 @@ test('R2.1 real PostgreSQL durable execution acceptance',{timeout:180000},async 
  await run('EX29','full catalog replay and new fence/active-slot guard mutations are detected',async()=>{
   const before=await inspectDatabase(env.admin,readModel());await env.admin.query(readDdlPlan().at(-1).sql);
   const after=await inspectDatabase(env.admin,readModel());assert.deepEqual(after.semantics,before.semantics);
-  for(const mutation of ['DROP INDEX execution.uidx_runs_active_target','ALTER TABLE execution.attempts DISABLE TRIGGER protect_attempt','ALTER TABLE execution.steps ALTER COLUMN handler_version DROP NOT NULL']){
-   await env.admin.query('BEGIN');try{await env.admin.query(mutation);await assert.rejects(inspectDatabase(env.admin,readModel()));}finally{await env.admin.query('ROLLBACK');}
+  for(const mutation of [
+   'DROP INDEX execution.uidx_runs_active_target',
+   'ALTER TABLE execution.attempts DISABLE TRIGGER protect_attempt',
+   'ALTER TABLE execution.provider_calls DISABLE TRIGGER protect_provider_call',
+   'ALTER TABLE proposal.setup_drafts DISABLE TRIGGER protect_setup',
+   'ALTER TABLE proposal.setup_command_receipts DISABLE TRIGGER protect_setup',
+   'ALTER TABLE proposal.source_relations DISABLE TRIGGER protect_source_relation',
+   'ALTER TABLE document.document_operations DISABLE TRIGGER protect_document_operation',
+   'ALTER TABLE document.office_sessions DISABLE TRIGGER protect_document_operation',
+   'ALTER TABLE execution.steps ALTER COLUMN handler_version DROP NOT NULL',
+  ]){
+   await env.admin.query('BEGIN');try{await env.admin.query(mutation);await assert.rejects(inspectDatabase(env.admin,readModel()),{code:'ERR_ASSERTION'},mutation);}finally{await env.admin.query('ROLLBACK');}
   }
  });
  const largeEvidence={};

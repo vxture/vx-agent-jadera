@@ -3,6 +3,8 @@
   "date": "2026-12-10",
   "status": "development-verified",
   "backendUnit": 132,
+  "durableExecutionCatalog": 32,
+  "catalogMutationCases": 9,
   "databaseAndExistingDelivery": 55,
   "tenderRegression": 33,
   "writingContinuityAndMarkdown": 18,
