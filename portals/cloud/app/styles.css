@@ -69,3 +69,7 @@
 @container collaboration (max-width:900px){.content-controller{align-items:stretch;flex-direction:column;gap:8px;padding:10px 16px}.content-target-actions{justify-content:flex-start}.workflow-nav{padding:6px 10px;gap:2px}.workflow-nav a{gap:4px;padding:9px 5px;font-size:11px}.workflow-nav a svg{display:none}.workflow-nav a span{display:none}.writing-paper{padding:22px 24px}.writing-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container collaboration (max-width:480px){.workflow-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.writing-toolbar>strong{width:100%}.writing-paper{padding:18px}.content-stage-count{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.cloud-nav{transition:none}.cloud-panel-drawer{animation:none!important;transition:none!important}}
+
+.writing-conflict{display:grid;gap:10px;padding:16px 20px!important;margin-bottom:16px;background:var(--jadera-cloud-surface)!important;border:1px solid var(--jadera-cloud-line)!important;border-left:2px solid var(--jadera-cloud-accent)!important;box-shadow:none!important}.writing-conflict>strong{font-size:13px}.writing-conflict p{font-size:12px;line-height:1.7;margin:0}.writing-conflict details{font-size:12px;line-height:1.8}.writing-conflict>button{justify-self:start;width:auto}
+
+.cloud-steps button:disabled{opacity:.55;cursor:wait}

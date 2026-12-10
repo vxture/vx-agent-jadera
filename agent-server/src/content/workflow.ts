@@ -49,6 +49,33 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   for(const waiting of view.fullWaiting)for(const reason of waiting.reasons){if(result.some(r=>r.reason===reason))continue;result.push({key:digest({kind:'input',reason}),kind:'input',title:'待核对资料或决定',reason,requirements:[],units:[waiting.key]});}
   return result;
  };
+ // A confirmed fact may unlock work under the existing authorization. This
+ // answers only the technical wait, never a tender choice or unknown call.
+ async function continueAfterEvidence(s:Scope,root:Run&{compilation_version_id:string}){
+  if(root.desired_state!=='running'||root.observed_state!=='needs_input')return false;
+  const e=await registry.read(s,root.id),steps=Array.isArray(e.steps)?e.steps.map(v=>data(v)):[],requests=Array.isArray(e.requests)?e.requests.map(v=>data(v)):[],q=requests.find(r=>steps.some(step=>step.stepId===r.stepId&&step.key==='content_writing'));
+  if(!q)return false;
+  const view=await stages(root.id).writing.read(root.project_id,root.compilation_version_id);
+  if(!view.workflow||view.workflow.status!=='ready'||view.workflow.handoff_hash===view.handoff.hash||view.tender.stale)return false;
+  const pending=view.allUnits.some(u=>view.fullHandoff.preflight.some(p=>p.key===u.logicalKey&&p.state==='writable')&&!view.adoptions.some(a=>a.unit_key===u.key&&a.input_fingerprint===u.fingerprint));
+  if(!pending)return false;
+  const children=await persistence.transaction(s,'execution.read',t=>rows<Run&{target_name:string}>(t,'exContentChildren',[root.id]));
+  for(const child of children){
+   const snapshot=await registry.read(s,child.id);
+   const expiredDraft=child.target_name.startsWith('delivery-')&&snapshot.state==='stale';
+   if(!expiredDraft&&!['succeeded','needs_input'].includes(String(snapshot.state))||!Array.isArray(snapshot.calls)||snapshot.calls.map(v=>data(v)).some(c=>c.status!=='succeeded')||!Array.isArray(snapshot.steps)||snapshot.steps.map(v=>data(v)).some(step=>['failed','unknown_outcome','reconciling','authorization_required'].includes(String(step.state))))return false;
+  }
+  await persistence.transaction(s,'execution.control',async t=>{
+   const run=(await first<Run>(t,'exReadRun',[root.id]))!,plan=(await first(t,'exPlan',[run.current_plan_revision_id]))!;
+   const specs=data(plan.configuration).steps;if(!Array.isArray(specs)||!specs.length)throw new CloudError('INPUT_STALE');
+   const bindingHash=data(data(specs[0]).input).bindingHash;
+   if(digest(view.tender.binding)!==bindingHash)throw new CloudError('INPUT_STALE');
+   await renew(t,root.id);
+  });
+  const key='content-evidence-'+digest({run:root.id,request:q.id,handoff:view.handoff.hash});
+  try{await registry.control(s,parseExecutionCommand({schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:e.revision,operation:'decide',payload:{runId:root.id,requestId:q.id,fingerprint:q.fingerprint,choice:'continue'}}));return true;}
+  catch(error){if(error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
+ }
  const execute:Provider['execute']=async(request,progress,signal)=>{
   try{
    signal.throwIfAborted();const s=await getScope(),pid=String(request.spec.input.projectId),vid=String(request.spec.input.versionId),parent=request.execution!.runId,w=stages(parent);
@@ -125,7 +152,7 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    }
    return result;
   },
-  async tick(owner:string,signal?:AbortSignal){const s=await getScope();let worked=await worker.tick(s,owner,signal);for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;},
+  async tick(owner:string,signal?:AbortSignal){const s=await getScope();let worked=false;for(const root of await roots(s)){if(signal?.aborted)break;worked=await continueAfterEvidence(s,root)||worked;}worked=await worker.tick(s,owner,signal)||worked;for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;},
   async pending(){return (await roots(await getScope())).some(r=>r.active_slot&&r.desired_state==='running'&&['queued','running','verifying','waiting_retry','reconciling'].includes(r.observed_state));},
  };return Object.freeze(api);
 }

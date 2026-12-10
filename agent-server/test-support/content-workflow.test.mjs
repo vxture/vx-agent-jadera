@@ -16,6 +16,7 @@ import {once} from 'node:events';
 
 export async function contentFixture(env,overrides={}){
  const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
+ if(overrides.mixed)setup.version.bidder='合成测试企业';
  const project=await f.start(setup),tender=syntheticServices(),writing=writingServices({evidence:true}),calls=[];
  const services={...tender,atlas:async(...args)=>{const input=JSON.parse(args[0].messages[1].content),compose=!!input.content||Array.isArray(input.evidence);calls.push({writing:compose,requestId:args[0].requestId});const response=await (compose?writing:tender).atlas(...args);if(!overrides.mixed||compose||input.sourceEvidence)return response;const body=JSON.parse(response.message.content);
   if(input.units){const source=input.units.find(u=>u.text.includes('营业执照'));assert(source);body.requirements.push({key:'qualification',text:'须提供营业执照复印件',category:'qualification',scope:'included',citations:[{unitId:source.id,quote:'须提供营业执照复印件'}]});}
@@ -51,6 +52,34 @@ test('Plan620 missing qualification stops only dependent units and exposes group
  const adopted=await env.admin.query('SELECT count(*)::int n FROM proposal.writing_adoptions WHERE project_id=$1',[f.projectId]);assert(adopted.rows[0].n>=1,'Independent technical chapter is adopted');
  const wrong=await env.admin.query("SELECT count(*)::int n FROM proposal.writing_candidates c JOIN proposal.writing_bindings b ON b.chapter_id=c.chapter_id WHERE c.project_id=$1 AND b.logical_key='qualification'",[f.projectId]);assert.equal(wrong.rows[0].n,0);
  const calls=f.calls.length;for(let i=0;i<8;i++)await f.workflow().tick('no-auto-choice');assert.equal(f.calls.length,calls,'No repeated AI requests while input is missing');
+});
+
+test('Plan640 confirmed material resumes the same parent; upload alone does not resolve proof',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env,{mixed:true}),v=await f.workflow().read(f.projectId,f.versionId);
+ const parent=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));await tickUntil(f,s=>s.execution?.state==='needs_input');
+ const writing=createWritingWorkflow({...f.options,budget:undefined}),before=await writing.read(f.projectId,f.versionId),retained=before.adoptions.map(a=>a.id),calls=f.calls.length;
+ const quote='合成测试企业营业执照为合成开发验收材料，仅用于验证流程。',asset=await f.upload(quote,'qualification-fixture.md','asset');
+ const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:f.value.version,files:[...f.value.files,asset]});await f.service.commit(f.scope,cmd({preview}));
+ for(let i=0;i<3;i++)await f.workflow().tick('uploaded-only');assert.equal(f.calls.length,calls);assert.equal((await f.workflow().read(f.projectId,f.versionId)).evidenceRequests.length,1);
+ const state=await writing.read(f.projectId,f.versionId),command=cmd({fileVersionId:asset.fileVersionId,kind:'enterprise',subject:f.value.version.bidder,quote,requirements:state.allEvidenceRequests[0].requirements,validUntil:null},state.workflow.rev);
+ await writing.service.fact(f.scope,f.projectId,f.versionId,command);await writing.service.fact(f.scope,f.projectId,f.versionId,command);
+ await Promise.all([f.workflow().tick('evidence-a'),f.workflow().tick('evidence-b')]);
+ const end=await tickUntil(f,s=>s.execution?.state==='succeeded');assert.equal(end.execution.runId,parent.runId);assert.equal(end.evidenceRequests.length,0);
+ const final=await writing.read(f.projectId,f.versionId);assert(retained.every(id=>final.adoptions.some(a=>a.id===id)));assert.equal(final.facts.length,1);assert.equal(f.calls.length-calls,3,'Only newly unlocked generation/review plus final review');
+ assert.equal(new Set(f.calls.map(c=>c.requestId)).size,f.calls.length);assert(end.deliveries.some(d=>d.status!=='stale'));
+});
+
+test('Plan640 confirmed evidence cannot override pause, cancellation or unknown transport',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ for(const mode of ['pause','cancel','unknown'])await t.test(mode,async()=>{
+  const f=await contentFixture(env,{mixed:true});
+  if(mode==='unknown'){const original=f.options.services.atlas;f.options.services={...f.options.services,atlas:async(...args)=>{const input=JSON.parse(args[0].messages[1].content);if(input.content||Array.isArray(input.evidence)){f.calls.push({requestId:args[0].requestId});throw Error('Synthetic response lost after dispatch');}return original(...args);}};}
+  let v=await f.workflow().read(f.projectId,f.versionId);await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));v=await tickUntil(f,s=>s.execution?.state==='needs_input');
+  if(mode!=='unknown'){const key=randomUUID();await f.workflow().control(f.projectId,f.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:v.execution.revision,operation:mode,payload:{runId:v.execution.runId}});}
+  const quote='合成测试企业营业执照，仅用于隔离开发验收。',asset=await f.upload(quote,'guard-fixture.md','asset'),preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:f.value.version,files:[...f.value.files,asset]});await f.service.commit(f.scope,cmd({preview}));
+  const writing=createWritingWorkflow({...f.options,budget:undefined}),state=await writing.read(f.projectId,f.versionId);await writing.service.fact(f.scope,f.projectId,f.versionId,cmd({fileVersionId:asset.fileVersionId,kind:'enterprise',subject:f.value.version.bidder,quote,requirements:state.allEvidenceRequests[0].requirements,validUntil:null},state.workflow.rev));
+  const calls=f.calls.length;for(let i=0;i<4;i++)await f.workflow().tick('guard-'+mode);assert.equal(f.calls.length,calls);assert.equal((await f.workflow().read(f.projectId,f.versionId)).execution.state,mode==='pause'?'paused':mode==='cancel'?'cancelled':'needs_input');
+ });
 });
 
 test('Plan630 completed partial writing retains adopted results and continues the full version',{timeout:180000},async t=>{
