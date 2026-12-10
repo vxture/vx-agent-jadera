@@ -25,7 +25,12 @@ IMAGES = {'app': 'sha256:2373f656f182247c21adc0cca45e2e09cf3d24540a072f7a5b4e2bc
           'redis': 'sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe'}
 DB = 'vxturebiz_bidproposal_prod'
 MARKER = 'DIRECTORY_SEPARATED'
-COMPOSE = TARGET / 'deploy/docker-compose.yml'
+COMPOSE_PATH = 'deploy/docker-compose.yml'
+VERSION_PATH = 'deploy/VERSION'
+ENV_PATH = 'etc/.env'
+DEPLOY_SCRIPT = 'deploy/deploy.sh'
+CONFIG_PATHS = [ENV_PATH, COMPOSE_PATH, DEPLOY_SCRIPT, VERSION_PATH]
+COMPOSE = TARGET / COMPOSE_PATH
 TASK_INSPECTOR = r"""
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{createRequire}=require('module');
 const runtime=require.resolve('@vxture/ruyin-node-runtime',{paths:['/app/portals/app']});
@@ -73,7 +78,12 @@ def digest(value):
 
 def private(path, value):
     require(not path.is_symlink(), 'PRIVATE_FILE_SYMLINK')
-    data = value if isinstance(value, bytes) else (value if isinstance(value, str) else json.dumps(value, sort_keys=True, indent=2)).encode()
+    if isinstance(value, bytes):
+        data = value
+    elif isinstance(value, str):
+        data = value.encode()
+    else:
+        data = json.dumps(value, sort_keys=True, indent=2).encode()
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, 'O_NOFOLLOW', 0), 0o600)
     with os.fdopen(fd, 'wb') as stream:
         os.chmod(path, 0o600)
@@ -92,7 +102,7 @@ def container_names():
 
 def env(item):
     entries = item['Config']['Env']
-    result = dict(v.split('=', 1) for v in entries)
+    result = {v.split('=', 1)[0]: v.split('=', 1)[1] for v in entries}
     require(len(result) == len(entries), 'DUPLICATE_ENVIRONMENT_KEY')
     require(all('\n' not in v and '\r' not in v and '\x00' not in v for v in entries), 'MULTILINE_ENVIRONMENT')
     return result
@@ -141,7 +151,7 @@ def office_fingerprint():
     item = inspect('office-documentserver')
     require(item['State']['Running'], 'SHARED_OFFICE_NOT_RUNNING')
     require(all(Path(m['Source']).is_relative_to('/srv/md0/office') for m in item['Mounts'] if m['Type'] == 'bind'), 'OFFICE_NOT_INDEPENDENT')
-    return digest({k: item[k] for k in ['Id', 'Image', 'Mounts']})
+    return digest({'Id': item['Id'], 'Image': item['Image'], 'Mounts': sorted(item['Mounts'], key=lambda m: m['Destination'])})
 
 
 def boundary():
@@ -157,7 +167,7 @@ def source_plan():
     items = {k: inspect(OLD[k]) for k in KINDS}
     validate(items)
     config = {}
-    for name in ['etc/.env', 'deploy/docker-compose.yml', 'deploy/deploy.sh', 'deploy/VERSION']:
+    for name in CONFIG_PATHS:
         p = SOURCE / name
         require(p.is_file() and not p.is_symlink(), 'SOURCE_CONFIG_MISSING')
         config[name] = hashlib.sha256(p.read_bytes()).hexdigest()
@@ -168,6 +178,16 @@ def source_plan():
         canonical[kind]['Mounts'].sort(key=lambda m: m['Destination'])
     value = {'runtime': canonical, 'config': config, 'office': office_fingerprint()}
     return items, digest(value), value['office']
+
+
+def compose_health(health):
+    value = {'test': [v.replace('$', '$$') for v in health['Test']]}
+    for source, target in [('Interval', 'interval'), ('Timeout', 'timeout'), ('StartPeriod', 'start_period'), ('StartInterval', 'start_interval')]:
+        if health.get(source):
+            value[target] = str(health[source]) + 'ns'
+    if 'Retries' in health:
+        value['retries'] = health['Retries']
+    return value
 
 
 def compose(items):
@@ -188,12 +208,7 @@ def compose(items):
             service['stop_signal'] = c['StopSignal']
         health = c.get('Healthcheck')
         if health:
-            service['healthcheck'] = {'test': [v.replace('$', '$$') for v in health['Test']]}
-            for source, target in [('Interval', 'interval'), ('Timeout', 'timeout'), ('StartPeriod', 'start_period'), ('StartInterval', 'start_interval')]:
-                if health.get(source):
-                    service['healthcheck'][target] = str(health[source]) + 'ns'
-            if 'Retries' in health:
-                service['healthcheck']['retries'] = health['Retries']
+            service['healthcheck'] = compose_health(health)
         if kind == 'app':
             service['ports'] = [{'target': 4070, 'published': '4070', 'protocol': 'tcp'}]
         services[kind] = service
@@ -324,16 +339,15 @@ def prepare(expected):
         (TARGET / 'data' / mount).mkdir(mode=0o700)
         private(TARGET / 'etc' / (kind + '.env'), '\n'.join(k + '=' + v for k, v in target_env(items[kind], kind).items()) + '\n')
     private(BACKUP / 'source-inspect.private.json', items)
-    for name in ['etc/.env', 'deploy/docker-compose.yml', 'deploy/deploy.sh', 'deploy/VERSION']:
+    for name in CONFIG_PATHS:
         private(BACKUP / name.replace('/', '--'), (SOURCE / name).read_bytes())
     replacements = target_env(items['app'], 'app')
-    lines = (SOURCE / 'etc/.env').read_text().splitlines(keepends=True)
+    lines = (SOURCE / ENV_PATH).read_text().splitlines(keepends=True)
     original = ''.join(key + '=' + replacements[key] + '\n' if key in ['DATABASE_URL', 'REDIS_URL'] else line
                        for line in lines for key in [line.partition('=')[0]])
-    private(TARGET / 'etc/.env', original)
+    private(TARGET / ENV_PATH, original)
     private(COMPOSE, compose(items))
-    os.chmod(COMPOSE, 0o644)  # Contains paths and exact image IDs, no secrets.
-    private(TARGET / 'deploy/VERSION', (SOURCE / 'deploy/VERSION').read_bytes())
+    private(TARGET / VERSION_PATH, (SOURCE / VERSION_PATH).read_bytes())
     run(['docker', 'compose', '-f', str(COMPOSE), 'config', '--quiet'])
     for image in IMAGES.values():
         run(['docker', 'image', 'inspect', image])
@@ -379,7 +393,7 @@ def apply(expected):
     value['phase'] = 'copied'
     state(value)
     # Retire the original manual deploy entry only after its exact backup exists.
-    private(SOURCE / 'deploy/deploy.sh', '#!/usr/bin/env bash\necho "Jadera moved to /srv/md0/jadera; legacy deployment is retired." >&2\nexit 1\n')
+    private(SOURCE / DEPLOY_SCRIPT, '#!/usr/bin/env bash\necho "Jadera moved to /srv/md0/jadera; legacy deployment is retired." >&2\nexit 1\n')
     for kind in KINDS:
         run(['docker', 'update', '--restart=no', OLD[kind]])
         run(['docker', 'rename', OLD[kind], value['recovery'][kind]])
@@ -387,7 +401,6 @@ def apply(expected):
     value['targetStarted'] = True
     state(value)
     private(TARGET / 'deploy' / MARKER, 'Jadera directory isolated; old runtime retained pending reviewed cloud cutover.\n')
-    os.chmod(TARGET / 'deploy' / MARKER, 0o644)
     for kind in ['db', 'redis', 'app']:
         run(['docker', 'compose', '-f', str(COMPOSE), 'up', '-d', '--no-deps', '--pull', 'never', kind], timeout=120)
         wait_ready(kind, NEW[kind])
@@ -441,7 +454,7 @@ def rollback(expected):
             run(['docker', 'rename', value['recovery'][kind], OLD[kind]])
         run(['docker', 'update', '--restart=unless-stopped', OLD[kind]])
     # Restore exact original deployment script only after preserving new writes.
-    private(SOURCE / 'deploy/deploy.sh', (BACKUP / 'deploy--deploy.sh').read_bytes())
+    private(SOURCE / DEPLOY_SCRIPT, (BACKUP / 'deploy--deploy.sh').read_bytes())
     for kind in ['db', 'redis', 'app']:
         run(['docker', 'start', OLD[kind]])
         wait_ready(kind, OLD[kind])
@@ -468,7 +481,11 @@ def main():
         require(os.environ.get('JADERA_MIGRATION_APPROVED_PLAN') == args.expected, 'PRODUCTION_REVIEW_REQUIRED')
         require(os.environ.get('JADERA_MIGRATION_APPROVED_SCRIPT') == hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), 'APPROVED_SCRIPT_MISMATCH')
         boundary()
-        with open('/run/lock/jadera-directory-migration.lock', 'w') as lock:
+        lock_root = Path('/run/jadera-directory-maintenance')
+        lock_root.mkdir(mode=0o700, exist_ok=True)
+        require(not lock_root.is_symlink() and lock_root.stat().st_uid == 0 and stat.S_IMODE(lock_root.stat().st_mode) == 0o700, 'LOCK_BOUNDARY')
+        fd = os.open(lock_root / 'operation.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, 'w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             result = globals()[args.action](args.expected)
     print(json.dumps({'ok': True, **result}))
@@ -477,7 +494,8 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (MigrationError, OSError, subprocess.TimeoutExpired, ValueError, KeyError):
+    except (MigrationError, OSError, subprocess.TimeoutExpired, ValueError, KeyError) as error:
         # No raw exception, subprocess stderr, environment or customer rows.
-        print(json.dumps({'ok': False, 'code': 'DIRECTORY_MIGRATION_STOPPED', 'next': 'Inspect private phase; use reviewed rollback before retry.'}))
+        code = str(error) if isinstance(error, MigrationError) else 'DIRECTORY_MIGRATION_STOPPED'
+        print(json.dumps({'ok': False, 'code': code, 'next': 'Inspect private phase; use reviewed rollback before retry.'}))
         raise SystemExit(2)

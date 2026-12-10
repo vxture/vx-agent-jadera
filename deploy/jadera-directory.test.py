@@ -37,6 +37,15 @@ def fixture():
 
 
 class MigrationTests(unittest.TestCase):
+    def test_docker_mount_enumeration_does_not_change_office_identity(self):
+        item = {'Id': 'same', 'Image': 'same', 'State': {'Running': True}, 'Mounts': [
+            {'Type': 'bind', 'Source': '/srv/md0/office/lib', 'Destination': '/lib'},
+            {'Type': 'bind', 'Source': '/srv/md0/office/data', 'Destination': '/data'}]}
+        with patch.object(m, 'inspect', return_value=item):
+            first = m.office_fingerprint()
+            item['Mounts'].reverse()
+            self.assertEqual(first, m.office_fingerprint())
+
     def test_known_source_is_recognized(self):
         m.validate(fixture())
 
@@ -138,7 +147,7 @@ class MigrationTests(unittest.TestCase):
         values = [{'Name': '/other-product', 'Mounts': [{'RW': True, 'Type': 'bind', 'Source': str(m.SOURCE / 'data/db')}]}]
         with patch.object(m, 'run', side_effect=['container-id\n', json.dumps(values)]):
             with self.assertRaisesRegex(m.MigrationError, 'UNEXPECTED_DATA_WRITER'):
-                m.no_other_writers(set(m.OLD.values()))
+                m.no_other_writers({'bidproposal-app', 'bidproposal-db', 'bidproposal-redis'})
 
     def test_office_writers_do_not_belong_to_product_mounts(self):
         values = [{'Name': '/office-documentserver', 'Mounts': [{'RW': True, 'Type': 'bind', 'Source': '/srv/md0/office/data'}]}]
