@@ -43,3 +43,10 @@ test('checkpoint verification detects altered original quotes and historical Sco
  unit.text_content='altered';assert.throws(()=>auditContinuation(...args,checkpoint),{code:'ERR_ASSERTION'});
  unit.text_content='original source';unit.workspace_id='other';assert.throws(()=>auditContinuation(...args,checkpoint),{code:'ERR_ASSERTION'});
 });
+test('deferred and source warning dispositions do not become confirmed human choices',()=>{
+ const args=fixture(),row=args[1].tender.requirements[0];
+ args[1].tender.issues=[{...row,id:'issue',decision_id:'decision',resolution_kind:'deferred'}];
+ const r=auditContinuation(...args);assert.equal(r.baseline.decisionsRecorded,1);
+ assert.equal(r.issueDispositions.deferredIssues,1);assert.equal(r.issueDispositions.deferredIsNotResolved,true);
+ assert.equal(r.issueDispositions.allRecordsAreHumanSelections,false);
+});

@@ -61,6 +61,16 @@
     "parseCalls": 0,
     "officeCalls": 0
   },
+  "issueDispositions": {
+    "kinds": {
+      "deferred": 1,
+      "selection": 2,
+      "source_warning": 2
+    },
+    "allRecordsAreHumanSelections": false,
+    "deferredIssues": 1,
+    "deferredIsNotResolved": true
+  },
   "inputHashes": [
     "cedf2d294e37481d2dd4645d46c6cb5e31af5f6f311f4e2858f68689e9d136f6",
     "eb1eb1736cd05da29eb1efbaebb0bcc09908571afa328a88815323a9d1950381",
@@ -68,8 +78,8 @@
     "49eda0e1f86886d25489129517868d0d0e246b4dfed0b4498d1f1ee8b3b65488"
   ],
   "date": "2026-12-10",
-  "backendUnitTests": 137,
-  "auditTests": 5,
+  "backendUnitTests": 138,
+  "auditTests": 6,
   "runtimeImplemented": false,
   "remainingMajorBatches": 3,
   "remainingSubBatches": [

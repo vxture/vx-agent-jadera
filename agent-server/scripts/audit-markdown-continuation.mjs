@@ -83,6 +83,7 @@ export function auditContinuation(previous,writing,excerpt,checkpoint){
  const evidenceCategories=new Set(['qualification','business','delivery','format']);
  const riskUnits=[...units.values()].filter(u=>u.requirements.some(r=>evidenceCategories.has(r.category))&&(factsAbsent||materialsAbsent||bidderAbsent));
  const noAdoption=[...units.keys()].filter(k=>!adopted.has(k)&&!mismatched.has(k));
+ const decisionKinds=Object.fromEntries([...new Set(tender.issues.map(i=>i.resolution_kind??'none'))].sort(lexical).map(k=>[k,tender.issues.filter(i=>(i.resolution_kind??'none')===k).length]));
  assert.equal(excerpt.modelCalls,7,'Unexpected excerpt authorization receipt');
  assert.equal(excerpt.fullOriginalManuscript,false,'Excerpt cannot prove full original');
  const separate=!sourceHashes.includes(excerpt.sourceHash);
@@ -93,6 +94,7 @@ export function auditContinuation(previous,writing,excerpt,checkpoint){
   evidenceRisk:{bidderAbsent,facts:writing.facts.length,materials:tender.materials.length,unitsRequiringEvidenceAudit:riskUnits.length,allOldNodesMarkedWritable:writing.handoff.preflight.every(p=>p.state==='writable'),notAClaimEveryUnitIsBlocked:true,decision:'Audit supplied facts, material references and commitments before automatic adoption; continue independent technical methods.'},
   excerpt:{status:excerpt.status,calls:excerpt.modelCalls,requirements:excerpt.requirements,citations:excerpt.citations,chapters:excerpt.chaptersPlanned,fullOriginalManuscript:false,separateSource:separate,notMergedWithFullBaseline:true},
   transport:{networkRequests:0,modelCalls:0,parseCalls:0,officeCalls:0},
+  issueDispositions:{kinds:decisionKinds,allRecordsAreHumanSelections:false,deferredIssues:tender.issues.filter(i=>i.resolution_kind==='deferred').length,deferredIsNotResolved:true},
   units:[...units.values()].map(u=>({key:u.key,adoption:adopted.has(u.key)?'snapshot_matches_runtime_revalidation_required':mismatched.has(u.key)?'stale_or_superseded':'missing',requirements:u.requirements.length,evidenceAuditRequired:riskUnits.includes(u)})),
  };
 }
