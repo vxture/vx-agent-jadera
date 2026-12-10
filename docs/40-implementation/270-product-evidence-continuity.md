@@ -21,7 +21,7 @@
 
 浏览器基于实际Next生产构建、正常OIDC、隔离PG与私有对象协议，能力请求只到本地合成服务。资料反例包括原句不存在时拒绝确认，正例必须实际上传、保存版本配置、选取材料、确认原句后才自动承接到MD；不从后台注入采用或虚构资料。
 
-首次Linux CI在双worker的事实续接场景发现PERSISTENCE_FAILED。本地增加8个并发worker和仅SQLSTATE诊断后，实际捕获40P01：PostgreSQL已将死锁受害事务完整回滚。现在将该已知回滚映射为REVISION_CONFLICT，整版worker让出本次竞争并在下轮重新读取状态，继续复用原幂等回执、租约及累计预算。连接中断与未知提交不按已知回滚放行。原Office的强制PG死锁测试保留同run、同候选、单保存回执/文件版本等断言，仅随数据库错误语义更新分类；不是发布Office集成。第一次失败日志与准确候选最终回执分别保留，不能用前一提交的绿灯替代本次检查。
+首次Linux CI在双worker的事实续接场景发现PERSISTENCE_FAILED。本地增加8个并发worker和仅SQLSTATE诊断后，实际捕获40P01：PostgreSQL已将死锁受害事务完整回滚。现在保留PERSISTENCE_FAILED公共错误码，仅内部TransactionRollbackConflict标记该已知回滚，整版worker让出本次竞争并在下轮重新读取状态，继续复用原幂等回执、租约及累计预算。连接中断与未知提交不按已知回滚放行。原Office的强制PG死锁测试保留原公共分类、同run、同候选、单保存回执/文件版本等全部断言；不是发布Office集成。第一次失败日志与准确候选最终回执分别保留，不能用前一提交的绿灯替代本次检查。
 
 本轮证据位于out/product-ux-continuity，[长期实屏说明](../30-design/assets/product-experience-2026-12-10/continuity.html)与最终检查回执随交付保存。协议fixture只能证明流程与交互，不能证明模型内容质量。旧7次真实模型额度仍耗尽，本轮不申请样例完稿额度。
 

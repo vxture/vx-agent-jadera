@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import pg from "pg";
 import type { Pool, PoolClient } from "pg";
 import type { PersistencePort, TransactionContext } from "../ports.js";
-import { CloudError } from "../errors.js";
+import { CloudError, TransactionRollbackConflict } from "../errors.js";
 import { assertScope, type Scope } from "../scope.js";
 import { issueTransaction, revokeTransaction } from "./session.js";
 
@@ -31,9 +31,8 @@ function persistenceError(error: unknown): CloudError {
   const code: unknown = error && typeof error === "object" ? Object.getOwnPropertyDescriptor(error, "code")?.value : undefined;
   if (code === "42501") return new CloudError("FORBIDDEN");
   if (typeof code === "string" && ["23502", "23503", "23514", "22P02", "22003"].includes(code)) return new CloudError("CONTRACT_INVALID");
-  // PostgreSQL has aborted a deadlock victim's entire transaction. A worker
-  // must re-read the current revision, not treat it as an unknown commit.
-  if (code === "23505" || code === "40P01") return new CloudError("REVISION_CONFLICT");
+  if (code === "23505") return new CloudError("REVISION_CONFLICT");
+  if (code === "40P01") return new TransactionRollbackConflict();
   return new CloudError("PERSISTENCE_FAILED");
 }
 

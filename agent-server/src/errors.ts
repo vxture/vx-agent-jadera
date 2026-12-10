@@ -54,6 +54,12 @@ export class CloudError extends Error {
   }
 }
 
+/** Internal marker: the database aborted the entire conflicting transaction.
+ * Its public error contract stays unchanged for existing save/recovery flows. */
+export class TransactionRollbackConflict extends CloudError {
+  constructor() { super("PERSISTENCE_FAILED"); }
+}
+
 /** Only product-owned public messages cross this boundary; never echo a cause/token. */
 export function errorEnvelope(error: unknown, requestId: string) {
   // TypeScript readonly does not protect an Error received from JavaScript.

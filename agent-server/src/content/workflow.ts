@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import type {PersistencePort,TransactionContext} from '../ports.js';
 import type {Scope} from '../scope.js';
-import {CloudError,errorEnvelope} from '../errors.js';
+import {CloudError,TransactionRollbackConflict,errorEnvelope} from '../errors.js';
 import {data,digest,parseExecutionCommand,type Data,type Provider,type ProviderResult,type Registry} from '../execution/contracts.js';
 import {createExecutionRepository,first,insert,rows,type Run,type Goal} from '../execution/repository.js';
 import {createExecutionWorker,type WorkerOptions} from '../execution/worker.js';
@@ -154,7 +154,7 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   },
   async tick(owner:string,signal?:AbortSignal){
    try{const s=await getScope();let worked=false;for(const root of await roots(s)){if(signal?.aborted)break;worked=await continueAfterEvidence(s,root)||worked;}worked=await worker.tick(s,owner,signal)||worked;for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;}
-   catch(error){if(error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
+   catch(error){if(error instanceof TransactionRollbackConflict||error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
   },
   async pending(){return (await roots(await getScope())).some(r=>r.active_slot&&r.desired_state==='running'&&['queued','running','verifying','waiting_retry','reconciling'].includes(r.observed_state));},
  };return Object.freeze(api);

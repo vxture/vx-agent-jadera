@@ -33,7 +33,7 @@
   ],
   "concurrentWorkers": 8,
   "observedDatabaseRollback": "40P01",
-  "databaseRecovery": "known rollback is a revision conflict; next worker cycle re-reads state without repeating known model calls",
+  "databaseRecovery": "internal known-rollback marker preserves the public storage error; next content worker cycle re-reads state without repeating known model calls",
   "firstCiRun": 48564578649,
   "firstCiResult": "failed on concurrent fact continuation; final exact-head receipt is separate"
 }
