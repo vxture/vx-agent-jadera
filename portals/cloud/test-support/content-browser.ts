@@ -41,6 +41,13 @@ try{
  await expect.poll(async()=>Number((await page.locator('.content-controller .content-live-counts b').nth(1).innerText()).replaceAll(',','')),{timeout:20000}).toBeGreaterThan(0);
  await expect(page.getByRole('button',{name:'取消整版任务',exact:true})).toBeEnabled();
  await expect(page.getByRole('button',{name:'交给小瑜',exact:true})).toHaveCount(0);
+ for(const width of [1366,1046]){
+  await page.setViewportSize({width,height:881});
+  await expect.poll(async()=> (await page.locator('.content-controller .content-progress-title strong').boundingBox())?.height??Infinity).toBeLessThan(40);
+  await expect.poll(async()=> (await page.locator('.content-controller .content-progress').boundingBox())?.width??0).toBeGreaterThan(300);
+  await expect.poll(async()=> (await page.locator('.tender-scroll').boundingBox())?.height??0).toBeGreaterThan(400);
+ }
+ await page.setViewportSize({width:1655,height:881});
  await page.screenshot({path:path.join(evidence,'content-running-wide.png'),fullPage:true});cases.push('One action starts the durable goal and opens Xiaoyu with real stream counters');
  await page.locator('.cloud-brand').click();await expect(page.locator('.cloud-assistant .content-progress')).toBeVisible();await page.close();release();
  await expect.poll(async()=> (await read()).execution?.state,{timeout:120000,intervals:[1000]}).toBe('succeeded');assert.equal(requests.size,5);cases.push('Leaving and closing the execution page does not stop the server workflow or duplicate calls');

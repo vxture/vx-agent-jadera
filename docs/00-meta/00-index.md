@@ -47,3 +47,5 @@ Current AI-to-Markdown continuation: [plan620](../70-workplan/620-ai-markdown-fu
 Plan620 B-E implementation: [delivery240](../40-implementation/240-ai-markdown-content-target.md), [development evidence](../30-design/assets/content-development-2026-12-10.json). Local development verified; production and full-source real-model acceptance remain separate.
 
 Full original sample runtime preflight: [plan630](../70-workplan/630-full-sample-runtime-preflight.md), [implementation250](../40-implementation/250-full-sample-runtime-preflight.md). New paid authorization remains pending; historical seven-call budget is exhausted.
+
+Current owner correction: evaluate overall workflow, AI collaboration and visual usability, using samples only as state triggers. [Plan640](../70-workplan/640-product-workflow-experience-review.md), [review230](../30-design/230-product-workflow-experience-review.md). The plan630 sample-generation budget is no longer the current approval item.

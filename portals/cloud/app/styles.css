@@ -58,3 +58,8 @@
 .cloud-main:has(>.content-controller){display:flex;flex-direction:column;height:100dvh;overflow:hidden}.cloud-main:has(>.content-controller)>.tender-workspace{flex:1;height:auto;min-height:0}.content-controller{flex:none}
 
 .content-controller{padding:16px 22px}.content-controller .content-progress>p{margin:8px 0}.content-progress progress{appearance:none;background:var(--jadera-cloud-line);border:0;border-radius:4px;overflow:hidden}.content-progress progress::-webkit-progress-bar{background:var(--jadera-cloud-line)}.content-progress progress::-webkit-progress-value{background:var(--jadera-cloud-accent)}
+
+/* Respond to available collaboration space when navigation and Xiaoyu are open. */
+.cloud-main{container-name:collaboration;container-type:inline-size}
+.content-controller>.content-progress{flex:1 1 320px}.content-controller>.content-target-actions{flex:0 1 auto}
+@container collaboration (max-width:850px){.content-controller{flex-direction:column;align-items:stretch;gap:12px}.content-controller>.content-progress{flex:0 1 auto;width:100%}.content-target-actions{justify-content:flex-start}.content-live-counts{gap:8px 16px}.content-live-counts small{white-space:normal}}
