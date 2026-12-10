@@ -44,9 +44,9 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
  }
  const wait=(state:string):ProviderResult=>['queued','running','verifying','waiting_retry','reconciling'].includes(state)?{kind:'deferred',code:'CONTENT_STAGE_RUNNING',retryAfterMs:1000}:{kind:'needs_input',choices:['continue','stop']};
  const inputRequests=(view:Awaited<ReturnType<ReturnType<typeof stages>['writing']['read']>>)=>{
-  const result=view.evidenceRequests.map(r=>({...r,kind:r.kind}));
+  const result=view.allEvidenceRequests.map(r=>({...r,kind:r.kind}));
   for(const issue of view.tender.issues.filter(i=>!i.decision_id||i.resolution_kind==='deferred'))result.push({key:'issue-'+String(issue.rootHash??issue.root_key),kind:'decision',title:String(issue.title),reason:issue.resolution_kind==='deferred'?'此事项保留待补；技术部分可继续，交付前需核对。':String(issue.detail),requirements:[],units:[]});
-  for(const waiting of view.waiting)for(const reason of waiting.reasons){if(result.some(r=>r.reason===reason))continue;result.push({key:digest({kind:'input',reason}),kind:'input',title:'待核对资料或决定',reason,requirements:[],units:[waiting.key]});}
+  for(const waiting of view.fullWaiting)for(const reason of waiting.reasons){if(result.some(r=>r.reason===reason))continue;result.push({key:digest({kind:'input',reason}),kind:'input',title:'待核对资料或决定',reason,requirements:[],units:[waiting.key]});}
   return result;
  };
  const execute:Provider['execute']=async(request,progress,signal)=>{
@@ -64,9 +64,10 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
     const view=await w.tender.read(pid,vid);receipt=data({baselineId:view.baseline!.id,outlineId:view.workflow!.outline_revision_id,fingerprint:view.fingerprint,childRunId:view.execution?.runId??null});
    }else if(request.spec.kind==='content_writing'){
     let view=await w.writing.read(pid,vid);
-    const ready=view.handoff.preflight.filter(p=>p.state==='writable').map(p=>p.key);
+    const ready=view.fullHandoff.preflight.filter(p=>p.state==='writable').map(p=>p.key);
     if(!ready.length)return {kind:'needs_input',choices:['continue','stop']};
-    if(!view.workflow||view.workflow.status!=='completed'){
+    if(!view.workflow||view.workflow.status!=='completed'||view.workflow.policy.chapterKeys?.length){
+     if(view.workflow?.policy.chapterKeys?.length&&view.execution?.state==='succeeded'){await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow.rev,'content-expand-'+digest({parent,handoff:view.fullHandoff.hash})));view=await w.writing.read(pid,vid);}
      if(!view.workflow?.run_id){await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow?.rev??'0','content-write-'+digest({parent,handoff:view.handoff.hash})));view=await w.writing.read(pid,vid);}
      if(view.execution&&['needs_input','stale','failed'].includes(String(view.execution.state))&&view.workflow?.handoff_hash!==view.handoff.hash){await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow?.rev??'0','content-refresh-'+digest({parent,handoff:view.handoff.hash})));view=await w.writing.read(pid,vid);}
      if(view.execution?.state!=='succeeded'){
@@ -111,7 +112,7 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    const writing=await w.writing.read(pid,vid),delivery=await w.delivery.read(pid,vid),children=root?await persistence.transaction(s,'execution.read',tx=>rows(tx,'exContentChildren',[root.id])):[];
    const grantedBudget=root?await persistence.transaction(s,'execution.read',async tx=>{const goal=(await first<Goal>(tx,'exGoal',[root.goal_id]))!,a=(await first(tx,'exReadGrant',[goal.authorization_id]))!;return contentBudget(a.resources.contentBudget);}):budget;
    const active=children.filter(r=>r.active_slot).at(-1),child=active?await registry.read(s,String(active.id)):null;
-   return {schemaVersion:1,fingerprint:digest(t.binding),execution,childExecution:child,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.waiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
+   return {schemaVersion:1,fingerprint:digest(t.binding),execution,childExecution:child,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
   },
   async control(pid:string,vid:string,raw:unknown){
    const s=await getScope(),cmd=parseExecutionCommand(raw),root=await latest(s,pid,vid);if(!root||cmd.payload.runId!==root.id||!['pause','cancel','resume','decide','retrySelected'].includes(cmd.operation))throw new CloudError('FORBIDDEN');

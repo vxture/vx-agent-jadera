@@ -28,14 +28,14 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
         const rows = await persistence.transaction(scope, 'project.read', async (t) => ({ workflow: await first(t, 'wrRead', [pid, vid]), chapters: await wrRows(t, 'wrChapters', [pid, vid]), candidates: await wrRows(t, 'wrCandidates', [pid, vid]), reviews: await wrRows(t, 'wrReviews', [pid, vid]), findings: await wrRows(t, 'wrFindings', [pid, vid]), dispositions: await wrRows(t, 'wrDispositions', [pid, vid]), adoptions: await wrRows(t, 'wrAdoptions', [pid, vid]), facts: await wrRows(t, 'wrFacts', [pid, vid]) }));
         const contexts = rows.chapters.map(c => { const adopted = rows.adoptions.find(a => a.chapter_revision_id === c.current_revision_id); const candidate = adopted && rows.candidates.find(p => p.id === adopted.candidate_id); return candidate && candidate.actor_kind === 'assistant' ? { ...c, current_revision_id: candidate.base_revision_id } : c; });
         const prepared = writingUnits(scope, view, contexts, rows.facts, Array.isArray(rows.workflow?.policy.chapterKeys) ? rows.workflow.policy.chapterKeys : []);
-        const all = writingUnits(scope, view, contexts, rows.facts).units;
+        const full = writingUnits(scope, view, contexts, rows.facts),all=full.units;
         const currentChapters: Row[] = rows.chapters.map(c => ({ ...c, status: c.status === 'adopted' && all.filter(u => u.chapterId === c.id).some(u => !rows.adoptions.some(a => a.unit_key === u.key && a.input_fingerprint === u.fingerprint)) ? 'stale' : c.status }));
         const findingGroups = rows.findings.reduce((groups: Row[], f) => { const key = digest({ category: f.category, description: f.description, requirements: f.target_ref.requirements }); let group = groups.find(g => g.key === key); if (!group) {
             group = { id: key, key, category: f.category, description: f.description, findingIds: [], candidateIds: [], requirements: f.target_ref.requirements };
             groups.push(group);
         } group.findingIds.push(f.id); if (f.target_ref.candidateId && !group.candidateIds.includes(f.target_ref.candidateId))
             group.candidateIds.push(f.target_ref.candidateId); return groups; }, []);
-        return { ...rows, ...prepared, findingGroups, allUnits: all, chapters: currentChapters.filter(c => view.nodes.some(n => n.section_spec.logicalKey === c.logical_key)), retiredChapters: rows.chapters.filter(c => !view.nodes.some(n => n.section_spec.logicalKey === c.logical_key)), tender: view };
+        return { ...rows, ...prepared, findingGroups, allUnits: all, fullHandoff:full.handoff, allEvidenceRequests:full.evidenceRequests, fullWaiting:full.waiting, chapters: currentChapters.filter(c => view.nodes.some(n => n.section_spec.logicalKey === c.logical_key)), retiredChapters: rows.chapters.filter(c => !view.nodes.some(n => n.section_spec.logicalKey === c.logical_key)), tender: view };
     }
     async function artifact(t: Tx, pid: string, artifactId: string) { return required(await first(t, 'wrArtifact', [pid, id(artifactId)])); }
     async function load(scope: Scope, pid: string, artifactId: string) { const a = await persistence.transaction(scope, 'project.read', t => artifact(t, pid, artifactId)); const v = a.inline_result ? data(a.inline_result) : await store.load(scope, String(a.file_version_id), String(a.sha256)); if (digest(v) !== a.sha256)
@@ -100,13 +100,14 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
                         }
                     }
                 const policy = { autoAdopt: payload.autoAdopt, chapterKeys: payload.chapterKeys, method: WRITING_METHOD };
+                const prepared=writingUnits(scope,before.tender,await wrRows(t,'wrChapters',[pid,vid]),before.facts,keys);
                 if (w) {
-                    const same = digest(w.policy) === digest(policy) && w.handoff_hash === before.handoff.hash;
+                    const same = digest(w.policy) === digest(policy) && w.handoff_hash === prepared.handoff.hash;
                     if (!same)
-                        await wrRows(t, 'wrPolicy', [pid, vid, before.handoff.hash, c.workflow.basis_revision_id, JSON.stringify(policy)]);
+                        await wrRows(t, 'wrPolicy', [pid, vid, prepared.handoff.hash, c.workflow.basis_revision_id, JSON.stringify(policy)]);
                 }
                 else
-                    await wrInsert(t, pid, vid, 'workflow', { run_id: null, goal_id: null, handoff_hash: before.handoff.hash, basis_revision_id: c.workflow.basis_revision_id, policy });
+                    await wrInsert(t, pid, vid, 'workflow', { run_id: null, goal_id: null, handoff_hash: prepared.handoff.hash, basis_revision_id: c.workflow.basis_revision_id, policy });
                 return { prepared: true };
             });
             return state(scope, pid, vid);
@@ -330,7 +331,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
             else
                 throw new CloudError('CONTRACT_INVALID');
         },
-        async exportHandoff(scope: Scope, pid: string, vid: string) { const s = await api.read(scope, pid, vid); const chapters = s.chapters.map(c => ({ id: c.id, key: c.logical_key, revisionId: c.current_revision_id, content: c.content, status: c.status, inputFingerprint: c.input_fingerprint })); const hash = digest(chapters); const global = s.reviews.filter(r => r.review_kind === 'global' && r.target_hash === hash).at(-1); const issues = global ? s.findings.filter(f => f.review_run_id === global.review_run_id) : []; return { schemaVersion: 1, kind: 'jadera-manuscript-handoff-1', scope: { tenantId: scope.tenantId, workspaceId: scope.workspaceId, productId: scope.productId }, projectId: pid, versionId: vid, handoffHash: s.handoff.hash, chapters, chapterSetHash: hash, reviewId: global?.id ?? null, findings: issues, evidence: s.allUnits.map(u => ({ chapterId: u.chapterId, unitKey: u.key, unitIndex: u.index, requirements: u.requirements, evidence: chapterEvidence([u]) })), materials: s.tender.materials.map(m => ({ fileVersionId: m.current_file_version_id, hash: m.current_hash })), retiredChapterIds: s.retiredChapters.map(c => c.id), releaseGaps: s.handoff.preflight.flatMap(p => p.releaseGaps), ready: !!global && !issues.some(f => ['error', 'blocking'].includes(String(f.severity))) && s.chapters.every(c => c.status === 'adopted') && !s.waiting.length }; },
+        async exportHandoff(scope: Scope, pid: string, vid: string) { const s = await api.read(scope, pid, vid); const chapters = s.chapters.map(c => ({ id: c.id, key: c.logical_key, revisionId: c.current_revision_id, content: c.content, status: c.status, inputFingerprint: c.input_fingerprint })); const hash = digest(chapters); const global = s.reviews.filter(r => r.review_kind === 'global' && r.target_hash === hash).at(-1); const issues = global ? s.findings.filter(f => f.review_run_id === global.review_run_id) : []; return { schemaVersion: 1, kind: 'jadera-manuscript-handoff-1', scope: { tenantId: scope.tenantId, workspaceId: scope.workspaceId, productId: scope.productId }, projectId: pid, versionId: vid, handoffHash: s.fullHandoff.hash, chapters, chapterSetHash: hash, reviewId: global?.id ?? null, findings: issues, evidence: s.allUnits.map(u => ({ chapterId: u.chapterId, unitKey: u.key, unitIndex: u.index, requirements: u.requirements, evidence: chapterEvidence([u]) })), materials: s.tender.materials.map(m => ({ fileVersionId: m.current_file_version_id, hash: m.current_hash })), retiredChapterIds: s.retiredChapters.map(c => c.id), releaseGaps: s.handoff.preflight.flatMap(p => p.releaseGaps), ready: !!global && !issues.some(f => ['error', 'blocking'].includes(String(f.severity))) && s.chapters.every(c => c.status === 'adopted') && !s.fullWaiting.length }; },
     };
     return Object.freeze(api);
 }

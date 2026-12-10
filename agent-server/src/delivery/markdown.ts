@@ -22,9 +22,16 @@ export function assembleMarkdown(input:RenderSnapshot){
    else{lines.push('| '+block.columns!.map(cell).join(' | ')+' |','| '+block.columns!.map(()=>'---').join(' | ')+' |');for(const row of block.rows!)lines.push('| '+row.map(cell).join(' | ')+' |');lines.push('');}
   }
  }
- for(const chapter of snapshot.chapters){
-  for(const container of chapter.containers??[])if(!containers.has(container.key)){lines.push('#'.repeat(Math.min(5,container.level+1))+' '+cell(container.title),'');containers.add(container.key);}
-  const level=Math.min(5,chapter.level+1);lines.push('#'.repeat(level)+' '+cell(chapter.title),'');
+ for(const section of snapshot.outline??snapshot.chapters){
+  const chapter=snapshot.chapters.find(c=>c.key===section.key);
+  for(const container of section.containers??[])if(!containers.has(container.key)){lines.push('#'.repeat(Math.min(5,container.level+1))+' '+cell(container.title),'');containers.add(container.key);}
+  const level=Math.min(5,section.level+1);lines.push('#'.repeat(level)+' '+cell(section.title),'');
+  if(!chapter){
+   lines.push('> 本节尚无已采用正文，保留目录位置；以下原文要求尚未完成响应。','');
+   for(const r of section.requirements)lines.push('- 原文要求：'+paragraph(r.text));
+   if('waiting' in section)for(const reason of section.waiting)lines.push('- 待补：'+paragraph(reason));
+   lines.push('');continue;
+  }
   for(const [index,block] of chapter.content.blocks.entries()){
    if(!(index===0&&block.kind==='heading'&&block.text===chapter.title))render(block,level);
    const cited=block.evidence.map(id=>chapter.evidence.find(e=>e.id===id)!);
@@ -33,5 +40,5 @@ export function assembleMarkdown(input:RenderSnapshot){
  }
  if(references.length){lines.push('## 引用依据','');for(const [index,e] of references.entries())lines.push(String(index+1)+'. '+({source:'招标原文',enterprise:'已提供企业资料',commitment:'已确认承诺'}[e.kind]??'依据')+'：'+paragraph(e.text).replace(/\n/g,'\n   '),'');}
  const bytes=Buffer.from(lines.join('\n').trimEnd()+'\n','utf8');
- return {bytes,report:{schemaVersion:1,method:'jadera-markdown-1',format:'md',draft:snapshot.draft,contentVerified:!snapshot.draft,physicalVerified:false,chapters:snapshot.chapters.length,blocks:snapshot.chapters.reduce((n,c)=>n+c.content.blocks.length,0),references:references.length,diagnostics:snapshot.diagnostics,contentHash:bytesHash(bytes)}};
+ return {bytes,report:{schemaVersion:1,method:'jadera-markdown-1',format:'md',draft:snapshot.draft,contentVerified:!snapshot.draft,physicalVerified:false,chapters:snapshot.chapters.length,sections:snapshot.outline?.length??snapshot.chapters.length,missingChapters:snapshot.outline?.filter(n=>!snapshot.chapters.some(c=>c.key===n.key)).length??0,blocks:snapshot.chapters.reduce((n,c)=>n+c.content.blocks.length,0),references:references.length,diagnostics:snapshot.diagnostics,contentHash:bytesHash(bytes)}};
 }

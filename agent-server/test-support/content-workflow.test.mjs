@@ -6,6 +6,10 @@ import {syntheticServices} from './r33-fixtures.mjs';
 import {writingServices} from './r34-fixtures.mjs';
 import {settings} from './r21-fixtures.mjs';
 import {createContentWorkflow} from '../dist/content/workflow.js';
+import {createTenderWorkflow} from '../dist/tender/workflow.js';
+import {createWritingWorkflow} from '../dist/writing/workflow.js';
+import {createDeliveryWorkflow} from '../dist/delivery/workflow.js';
+import {METHOD} from '../dist/tender/rules.js';
 import {scope} from './database-fixtures.mjs';
 import {fork} from 'node:child_process';
 import {once} from 'node:events';
@@ -47,6 +51,25 @@ test('Plan620 missing qualification stops only dependent units and exposes group
  const adopted=await env.admin.query('SELECT count(*)::int n FROM proposal.writing_adoptions WHERE project_id=$1',[f.projectId]);assert(adopted.rows[0].n>=1,'Independent technical chapter is adopted');
  const wrong=await env.admin.query("SELECT count(*)::int n FROM proposal.writing_candidates c JOIN proposal.writing_bindings b ON b.chapter_id=c.chapter_id WHERE c.project_id=$1 AND b.logical_key='qualification'",[f.projectId]);assert.equal(wrong.rows[0].n,0);
  const calls=f.calls.length;for(let i=0;i<8;i++)await f.workflow().tick('no-auto-choice');assert.equal(f.calls.length,calls,'No repeated AI requests while input is missing');
+});
+
+test('Plan630 completed partial writing retains adopted results and continues the full version',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env,{mixed:true});
+ const tender=createTenderWorkflow(f.options);await tender.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');
+ for(let i=0;i<10;i++){await tender.tick('partial-analysis');if((await tender.read(f.projectId,f.versionId)).nodes.length)break;}
+ let source=await tender.read(f.projectId,f.versionId);const base=source.nodes.find(n=>n.section_spec.logicalKey!=='qualification'),proof=source.nodes.find(n=>n.section_spec.logicalKey==='qualification');assert(base&&proof);
+ const node=(n,key,title,pages)=>({key,title,pages,parent:null,role:'content',purpose:n.section_spec.purpose,minPages:1,requirements:n.section_spec.responses.map(r=>r.requirementId),responses:n.section_spec.responses.map(r=>({...r,detail:r.detail+'；'+title+'负责本节措施核对'})),gaps:[]});
+ await tender.service.editPlanning(f.scope,f.projectId,f.versionId,cmd({plan:{schemaVersion:2,nodes:[node(base,'technical-first','技术方案一',1),node(base,'technical-extra','技术方案二',2),node(proof,'qualification','资格证明',1)]},lineage:['technical-first','technical-extra'].map(to=>({from:base.section_spec.logicalKey,to,operation:'split'}))},source.workflow.rev));
+ const writing=createWritingWorkflow({...f.options,budget:undefined});let view=await writing.read(f.projectId,f.versionId);await writing.start(f.projectId,f.versionId,cmd({autoAdopt:true,chapterKeys:['technical-first'],handoffHash:view.handoff.hash},view.workflow?.rev??'0'));
+ for(let i=0;i<15;i++){await writing.tick('partial-write');view=await writing.read(f.projectId,f.versionId);if(view.execution?.state==='succeeded')break;}
+ assert.equal(view.execution.state,'succeeded');const oldRun=view.execution.runId,oldAdoption=view.adoptions[0];assert(oldAdoption);
+ assert.equal(view.evidenceRequests.length,0);assert.equal(view.allEvidenceRequests.length,1);assert.equal(view.fullWaiting.length,1);
+ const before=f.calls.length,initial=await f.workflow().read(f.projectId,f.versionId);assert.equal(initial.evidenceRequests[0].title,'资格证明');
+ const root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint})),end=await tickUntil(f,s=>s.execution?.state==='needs_input');
+ view=await writing.read(f.projectId,f.versionId);assert.notEqual(view.execution.runId,oldRun);assert.equal(view.adoptions.filter(a=>a.id===oldAdoption.id).length,1);assert.equal(view.workflow.handoff_hash,view.handoff.hash);assert.deepEqual(view.workflow.policy.chapterKeys,[]);
+ assert.equal(f.calls.length-before,2,'Only the second independent technical unit is generated and reviewed');
+ const children=(await env.admin.query('SELECT id,content_parent_run_id FROM execution.runs WHERE content_parent_run_id=$1',[root.runId])).rows;assert(children.some(c=>c.id===view.execution.runId));assert(!children.some(c=>c.id===oldRun));
+ const preview=await createDeliveryWorkflow(f.options).service.preview(f.scope,f.projectId,f.versionId,'draft','md');assert.equal(preview.snapshot.outline.length,3);assert.equal(preview.snapshot.chapters.length,2);assert(preview.snapshot.draft);assert.equal(end.evidenceRequests[0].title,'资格证明');
 });
 
 test('Plan620 cumulative budget, pause and cancellation remain authoritative',{timeout:180000},async t=>{

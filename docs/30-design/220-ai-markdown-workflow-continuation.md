@@ -48,6 +48,8 @@ MD从当前采用快照生成，显示完整范围、待补事项、引用与内
 
 ## 6. B–E 已批准实施合同
 
+F后续的当前运行预检、旧部分任务承接和MD全目录合同详见[计划630](../70-workplan/630-full-sample-runtime-preflight.md)与[实施250](../40-implementation/250-full-sample-runtime-preflight.md)。完整范围投影独立于最后一次阶段选择；旧部分成功只复用有效结果，新父目标的剩余工作使用本次授权/预算下的新子任务。MD目录缺口为快照元数据，不伪造章节修订或采用。原7次额度已耗尽；24次/1.15CNY为新方案，尚未授权。
+
 用户2026-12-10明确要求继续B–E。采用既有execution.goals/runs/steps/artifacts/checkpoints，不新增存储或任务引擎。实际PG发现parent_run_id的旧外键包含goal_id，专供同目标重启链，不能借作跨阶段关系。保留该约束，追加0015：execution.runs.content_parent_run_id uuid NULL不可变列及完整tenant/workspace/product/project/父run外键、查询索引；77表/1185列，0004–0014原字节不动。现有FORCE RLS/owner/INSERT与SELECT权限、protect_row不可变白名单继续覆盖；不授予该列UPDATE，不在启动时迁移。目标版本一致、父目标类型/主体/有效授权、禁止套娃与自关联由服务端固定入口验证，并实际PG注入错误引用/跨Scope/尝试修改反例。
 
 父目标target为content-to-markdown，三个步骤content_analysis/content_writing/content_delivery；等待子任务使用R2 deferred及原尝试恢复，不消耗新模型次数。父步骤回执固定阶段输入指纹/子run引用/成果hash，父子使用content_parent_run_id；parent_run_id只保留原重启含义。阶段启动幂等键由业务输入固定，提交回包丢失后查询原run，不新发同一模型请求。

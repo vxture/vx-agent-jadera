@@ -259,16 +259,20 @@ export function createWritingWorkflow(options: {
     }
     const api = { service,
         async start(pid: string, vid: string, command: unknown, manual = false) {
-            const scope = await getScope(), s = await service.prepare(scope, pid, vid, command);
+            const scope = await getScope(),before=await service.state(scope,pid,vid);
+            const prior=before.workflow?.run_id?await persistence.transaction(scope,'execution.read',t=>first<Run>(t,'exReadRunUnlocked',[before.workflow!.run_id])):null;
+            const newParent=!!options.parentRunId&&!!prior&&prior.content_parent_run_id!==options.parentRunId;
+            if(newParent&&(prior!.active_slot||prior!.observed_state!=='succeeded'))throw new CloudError('REVISION_CONFLICT');
+            const s = await service.prepare(scope, pid, vid, command);
             const p = plan(s, manual);
-            const key = 'writing-' + digest({ handoff: s.handoff.hash, policy: s.workflow?.policy, manual, plan: p });
-            if (s.workflow?.run_id) {
+            const key = 'writing-' + digest({ handoff: s.handoff.hash, policy: s.workflow?.policy, manual, plan: p, parent:options.parentRunId??null });
+            if (s.workflow?.run_id&&!newParent) {
                 await persistence.transaction(scope, 'execution.control', t => renew(t, String(s.workflow!.run_id)));
                 const current = await repository.read(scope, String(s.workflow.run_id));
                 if (['unknown_outcome', 'reconciling'].includes(String(current.state)))
                     return current;
                 const same = await persistence.transaction(scope, 'execution.read', async (t) => { const run = (await first<Run>(t, 'exReadRun', [current.runId]))!, steps = (await rows(t, 'exSteps', [run.id])).filter(x => x.plan_revision_id === run.current_plan_revision_id); return digest(steps.map(x => String(x.input_fingerprint)).sort((a, b) => a.localeCompare(b, 'en'))) === digest(parsePlan(p, writingRegistry).steps.map(x => x.fingerprint).sort((a, b) => a.localeCompare(b, 'en'))); });
-                if (same || s.workflow.status === 'completed')
+                if (same || s.workflow.status==='completed'&&before.workflow?.handoff_hash===s.workflow.handoff_hash&&digest(before.workflow?.policy??null)===digest(s.workflow.policy))
                     return current;
                 const nextKey = key + '-' + current.revision;
                 return repository.control(scope, parseExecutionCommand({ schemaVersion: 2, requestId: nextKey, idempotencyKey: nextKey, expectedRevision: current.revision, operation: current.state === 'cancelled' ? 'restart' : 'replan', payload: { runId: current.runId, plan: p } }));
