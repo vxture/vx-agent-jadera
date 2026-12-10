@@ -5,7 +5,7 @@ import { planning, type Node } from './rules.js';
 export const RESPONSE_KINDS = ['method', 'proof', 'declaration', 'form', 'commitment', 'price'] as const;
 export type ResponseKind = typeof RESPONSE_KINDS[number];
 export interface Response { requirementId: string; kind: ResponseKind; detail: string }
-export interface Gap { key: string; detail: string; kind: 'fact' | 'decision'; blockingStage: 'writing' | 'release'; requirements: string[]; materialVersionId: string | null }
+export interface Gap { key: string; detail: string; kind: 'fact' | 'decision'; blockingStage: 'writing' | 'release'; requirements: string[]; materialVersionId: string | null; classification?:'implementation_prerequisite' }
 export interface QualityNode extends Node { role: 'container' | 'content' | 'legacy'; minPages: number; responses: Response[]; gaps: Gap[] }
 export interface PlanRequirement { id: string; category?: string; text?: string }
 const fail = (): never => { throw new CloudError('CONTRACT_INVALID'); };

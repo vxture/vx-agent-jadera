@@ -15,7 +15,7 @@
 | 镜像与运行应用 | ghcr.io/vxture/jadera-app；portals/cloud/Dockerfile；jadera-app |
 | 数据库、Redis、Compose及网络 | vxturebiz_jadera_prod、jadera-db、jadera-redis、jadera及jadera-net |
 | PostgreSQL角色 | jadera_svc、jadera_domain_owner；保持角色OID/密码/授权边界，不能授予owner权限代替迁移 |
-| Office目录 | /srv/md0/jadera/onlyoffice-validation；保留JWT/挂载数据和端口 |
+| Office服务与目录 | 平台独立服务，目标入口office.vxture.com。引擎/容器/持久目录不属于Jadera；平台核定独立root，不能迁到/srv/md0/jadera下 |
 | CSS、测试身份、健康/审计及当前配置示例 | jadera；新运行时拒绝旧客户端/旧productCode回退 |
 
 旧名字仅允许存在于明确的历史恢复输入、不可变DDL/架构/已验付费证据，以及解释旧→新映射的受控迁移工具。它们不参与新默认运行/发布路径。不能改写旧文件内容、旧id、HMAC派生路径或hash以求文本零命中；旧在线目录应在停写切换并验证后退出在用引用，转为独立恢复副本，最终在用链无旧名称。
@@ -24,7 +24,7 @@
 
 A 固定实时目录/容器/挂载/角色和发布链盘点；保留源码、原始数据库/文件及凭据受控副本。B 新运行时、测试、配置、Compose、镜像和发布入口统一jadera；发布必须选独立云端镜像，不借改目录继续发布旧runtime。C 通过新增增量迁移重命名数据库角色并核验RLS/所有权/密码不变；0004–0012原字节保留。DDL重放不能重新创建已退役旧角色。D 同一平台产品UUID改代码/OIDC及关联授权、Office登记和回调；客户登录态不代替运营登记权限，不复制订阅或重置凭据。
 
-E 受控准备新的jadera目录与配置；所有绝对路径、DB URL、Redis URL、Office路径、备份/运维及GitHub DEPLOY_DIR联动核对。F 候选隔离环境真实验证登录/C2/C3、文件与租户隔离、Office、任务及恢复，严格拒绝旧名配置。G 生产在既有发布保护下停旧写入、保持唯一写入者、迁移最终快照和路径/容器/数据，再切流。已有新写入的回退先保全delta。H 对实际运行进程、挂载、容器、数据库角色、部署文件、平台主体做最终旧名扫描；任何未迁移项明确失败，不能仅改显示名标完成。
+E 受控准备新的jadera目录与配置；产品绝对路径、DB URL、Redis URL、备份/运维及GitHub DEPLOY_DIR联动核对。Office引擎另由平台受管迁移，Jadera只核对服务接入和资源授权。F 候选隔离环境真实验证登录/C2/C3、文件与租户隔离、Office、任务及恢复，严格拒绝旧名配置。G 生产在既有发布保护下停旧写入、保持唯一写入者、迁移最终快照和产品路径/容器/数据，再切流。已有新写入的回退先保全delta。H 对实际运行进程、挂载、容器、数据库角色、部署文件、平台主体做最终旧名扫描；任何未迁移项明确失败，不能仅改显示名标完成。
 
 跨平台真实登记与生产门禁没满足时，本仓实现可先验证，但不得声称worker02已完成改名。需要运营登录时只要求正常登录，不向用户索取密钥。默认新增AI/解析/转换0，旧额度不重置；本任务属于R4.1/R4.2/R5的承接，不新增总批次。
 
@@ -50,4 +50,16 @@ DDL执行器在应用原文件之前记录started，成功后记applied；只有
 
 worker02只读验收明确失败：3个旧容器仍运行，3个目标容器尚无，Office有5处旧挂载/工作目录引用，目标Compose与私有env尚无，共13项失败。证据在忽略目录`out/r4-evidence/host-identity-acceptance.json`。这不是完成改名；不因源码守卫通过修改productionIdentityMigrated。
 
-生产退出条件仍是：同UUID平台改码完成，候选业务导入/Office/正式转换和订阅全链门禁通过，备份恢复及唯一写入者核验完成，现有production reviewer批准，然后停写切流、迁移DB名/路径/容器/Office，最后以实际宿主与平台登记复核0项在用旧名称。总进度仍3个大批次/6个子批次未闭合：R3.2、R3.5、R4.1、R4.2、R5.1、R5.2。
+生产退出条件仍是：同UUID平台改码完成，候选业务导入/Office/正式转换和订阅全链门禁通过，备份恢复及唯一写入者核验完成，现有production reviewer批准，然后停写切流、迁移产品DB名/路径/容器；平台Office引擎独立迁移并核验接入，最后以实际宿主与平台登记复核0项在用旧名称。总进度仍3个大批次/6个子批次未闭合：R3.2、R3.5、R4.1、R4.2、R5.1、R5.2。
+
+## 7. Office归属修正（2026-12-10）
+
+后续用户决定及执行包见[计划580](580-platform-office-l1-execution-plan.md)：Office是L1第三方共享服务，对所有受信平台产品默认不限额开放；Office接入不再以逐产品profile、用户OBO、商业开通或Jadera商业代码改名为目标前置。本节后文按上一时点保留，冲突处以计划580为准；服务器尚未迁移。
+
+前版把验证实例从旧产品root移到新产品root，仍然把共享能力归到单个智能体，这个设计错误在本节明确修正。实际jadera-office-validation虽有独立容器/网络，但宿主Compose、数据、日志、lib和受控配置挂在/srv/md0/bidproposal/onlyoffice-validation，产品清理会影响引擎。不能只把bidproposal改成jadera后延续此依赖。
+
+Office由平台拥有独立部署根、容器/网络、JWT密钥、引擎缓存/工作目录、日志、升级和备份。正式根路径由平台现有部署规范核定，当前未知即null，不在产品仓猜一个路径实施搬迁。产品目录仅保留Jadera应用/数据库/Redis和产品配置；业务原件/修订/成果继续归产品PG与私有OSS，不能把Office引擎缓存当作业务唯一存储。
+
+Jadera只按平台Office合同以用户OBO创建/读取/续租会话，授权取件并接收保存事实；不部署引擎、不持有fleet JWT密钥、不从本仓自动创建另一实例。旧验证Compose保留为迁移证据；本仓工作流移除deploy入口，检查脚本只读宿主元数据，不再读取DS密钥或自签预览JWT。
+
+真实迁移必须核对共享消费者及当前编辑会话，保留原JWT、数据/缓存、字体、override与配置挂载，按平台受保护流程切换后验证TLS/WebSocket、回调、view/edit/save/续租；产品发布/回退不再控制Office服务。此次修正未移动服务器目录、重启容器或修改平台配置。

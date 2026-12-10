@@ -334,6 +334,7 @@ jobs:
           pnpm test:workflow
           pnpm test:writing
           pnpm test:delivery
+          pnpm test:markdown
 
       - name: Retain PostgreSQL acceptance evidence
         if: always()

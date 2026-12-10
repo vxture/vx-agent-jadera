@@ -1,3 +1,5 @@
+# Historical validation topology, preserved for platform migration evidence.
+# Not a Jadera deployment target; deploy lifecycle belongs to the platform.
 name: jadera-office-validation
 services:
   documentserver:

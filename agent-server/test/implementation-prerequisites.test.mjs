@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {writingGap} from '../dist/tender/prerequisites.js';
+const requirement={id:'r1',category:'technical',text:'完成接口配置、联调及连通性验证'};
+const gap=detail=>({key:'g1',kind:'fact',detail,blockingStage:'writing',requirements:['r1'],materialVersionId:null});
+test('Implementation access inputs stay visible without blocking technical proposal writing',()=>{for(const detail of ['甲方接口规范及对接点位需甲方提供确认','API接入地址、鉴权方式和密钥获取途径待核对','测试环境、测试账号与联调时间窗口需甲方确认']){const original=gap(detail),normalized=writingGap(original,[requirement]);assert.equal(normalized.blockingStage,'release');assert.equal(normalized.classification,'implementation_prerequisite');assert.equal(normalized.detail,detail);assert.equal(original.blockingStage,'writing');}});
+test('Qualification, price, deadlines and real commitments remain blocked',()=>{for(const detail of ['测试环境采购报价待确认','接口联调工期需确认','接口规范对应验收标准需确认','测试环境必须在24小时内提供','企业资质证书缺失']){const original=gap(detail);assert.strictEqual(writingGap(original,[requirement]),original);}for(const category of ['qualification','business','scoring']){const original=gap('甲方接口规范需确认');assert.strictEqual(writingGap(original,[{...requirement,category}]),original);}});
+test('Unknown or changed evidence references cannot be downgraded',()=>{for(const original of [{...gap('接口规范需甲方提供'),materialVersionId:'00000000-0000-4000-a000-000000000001'},{...gap('接口规范需甲方提供'),requirements:['unknown']},{...gap('接口规范需甲方提供'),requirements:[]}])assert.strictEqual(writingGap(original,[requirement]),original);});

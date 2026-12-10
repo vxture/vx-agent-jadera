@@ -4,6 +4,7 @@ import { coverageQuality, pageFeasibility, type QualityNode } from './plan-quali
 import { planningFingerprint, textHash } from './rules.js';
 import type { Scope } from '../scope.js';
 import type { createTenderService } from './service.js';
+import {writingGap} from './prerequisites.js';
 
 type View = Awaited<ReturnType<ReturnType<typeof createTenderService>['read']>>;
 /** Pure, deterministic R3.4 boundary. No inference, writes, task creation or pointer changes. */
@@ -14,6 +15,8 @@ export function writingHandoff(scope: Scope, view: View) {
         const s = data(n.section_spec);
         return { key: String(s.logicalKey), parent: view.nodes.find(p => p.id === n.parent_node_id)?.section_spec.logicalKey ?? null, title: String(n.title), pages: Number(s.pages), purpose: String(s.purpose), requirements: view.links.filter(l => l.outline_node_id === n.id).map(l => String(l.requirement_revision_id)), role: s.role ?? 'legacy', minPages: s.minPages ?? 0, responses: s.responses ?? [], gaps: s.gaps ?? [] } as unknown as QualityNode;
     });
+    const obligations=requirements.map(r=>({id:String(r.id),category:String(r.category),text:String(r.text_content)}));
+    for(const node of nodes)node.gaps=node.gaps.map(g=>writingGap(g,obligations));
     const invalidCitations = view.citations.filter(q => { const u = view.units.find(u => u.id === q.source_unit_id); return !u || u.hash !== textHash(u.text) || u.text.slice(Number(q.span.start), Number(q.span.end)) !== q.quote || textHash(q.quote) !== q.quote_hash; });
     const coverage = coverageQuality(nodes, requirements.map(r => ({ id: r.id, category: String(r.category), text:String(r.text_content) })));
     const feasibility = pageFeasibility(nodes, Number(data(view.config.requirements).targetPages));

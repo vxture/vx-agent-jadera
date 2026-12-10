@@ -14,7 +14,12 @@
   "runtimeRole": "jadera_svc",
   "ownerRole": "jadera_domain_owner",
   "port": 4070,
-  "officeRoot": "/srv/md0/jadera/onlyoffice-validation",
+  "office": {
+    "owner": "platform",
+    "origin": "https://office.vxture.com",
+    "deploymentRoot": null,
+    "consumerOnly": true
+  },
   "registeredProductUuid": null,
   "productionIdentityMigrated": false
 }

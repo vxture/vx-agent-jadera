@@ -1,21 +1,103 @@
+/**
+ * Product Office response and webhook trust boundary checks.
+ * @package @bidproposal/app
+ * @layer Application
+ * @category Tests
+ * @author AI-Generated
+ * @date 2026-12-09
+ */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SignJWT, jwtVerify } from "jose";
-import { officeConfig, verifiedOfficeCallback } from "./office-contract";
-const secret = "test-only-office-key-".repeat(3);
-test("office config preserves mode and keys immutable versions separately", async () => {
-  const input = { id: "resource", version: 1, hash: "abc", name: "template.docx", downloadUrl: "https://product.test/signed-file", callbackUrl: "https://product.test/save", user: { id: "user", name: "Member" }, editable: false };
-  const config = await officeConfig(input, secret);
-  assert.equal(config.document.permissions.edit, false);
-  assert.equal(config.editorConfig.mode, "view");
-  assert.notEqual(config.document.key, (await officeConfig({ ...input, version: 2 }, secret)).document.key);
-  const verified = await jwtVerify(config.token, new TextEncoder().encode(secret));
-  assert.deepEqual(verified.payload.document, config.document);
+import { createHmac } from "node:crypto";
+import { officeAdmission, verifiedOfficeDelivery } from "./office-contract";
+const secret = "test-only-existing-product-webhook-key";
+function event() {
+  return {
+    type: "office.document.save",
+    id: "event-1",
+    sessionId: "session-1",
+    documentKey: "ab".repeat(32),
+    resourceId: "resource",
+    version: "1",
+    status: 6,
+    saveUrl: "https://office.test/cache/document.docx",
+    workspace_id: "workspace",
+    tenant_id: "tenant",
+    product: "bidproposal",
+    release_channel: "stable",
+    occurred_at: Date.now(),
+  };
+}
+function signed(body: string) {
+  const timestamp = Math.floor(Date.now() / 1000);
+  const hash = createHmac("sha256", secret)
+    .update(`${timestamp}.${body}`)
+    .digest("hex");
+  return `t=${timestamp},v1=${hash}`;
+}
+test("Office uses only platform-signed config matching the product decision", () => {
+  const value = {
+    sessionId: "session-1",
+    resourceId: "resource",
+    version: "1",
+    documentServerOrigin: "https://office.test",
+    editorConfig: {
+      token: "platform-native-signature",
+      document: { key: "ab".repeat(32), permissions: { edit: false } },
+      editorConfig: { mode: "view" },
+    },
+  };
+  assert.equal(
+    officeAdmission(value, {
+      resourceId: "resource",
+      version: 1,
+      editable: false,
+    }).editorConfig.token,
+    "platform-native-signature",
+  );
+  assert.throws(() =>
+    officeAdmission(value, {
+      resourceId: "resource",
+      version: 1,
+      editable: true,
+    }),
+  );
+  assert.throws(() =>
+    officeAdmission(
+      { ...value, resourceId: "foreign" },
+      { resourceId: "resource", version: 1, editable: false },
+    ),
+  );
+  assert.throws(() =>
+    officeAdmission(
+      { ...value, documentServerOrigin: "http://169.254.169.254" },
+      { resourceId: "resource", version: 1, editable: false },
+    ),
+  );
 });
-test("callback rejects forged signatures and foreign saved document origins", async () => {
-  const sign = (url: string) => new SignJWT({ status: 2, url }).setProtectedHeader({ alg: "HS256" }).sign(new TextEncoder().encode(secret));
-  const token = await sign("https://office.test/cache/document.docx");
-  assert.equal((await verifiedOfficeCallback(token, secret, "https://office.test")).status, 2);
-  await assert.rejects(verifiedOfficeCallback(token, "wrong-key", "https://office.test"));
-  await assert.rejects(verifiedOfficeCallback(await sign("http://169.254.169.254/metadata"), secret, "https://office.test"));
+test("Office save uses existing raw-body webhook signatures without a provider key", () => {
+  const raw = JSON.stringify(event()),
+    signature = signed(raw);
+  assert.equal(
+    verifiedOfficeDelivery(Buffer.from(raw), signature, [secret]).status,
+    6,
+  );
+  assert.throws(() =>
+    verifiedOfficeDelivery(
+      Buffer.from(raw.replace('"version":"1"', '"version":"2"')),
+      signature,
+      [secret],
+    ),
+  );
+  assert.throws(() =>
+    verifiedOfficeDelivery(Buffer.from(raw), signature, ["wrong"]),
+  );
+  const foreign = JSON.stringify({ ...event(), product: "another-product" });
+  assert.throws(() =>
+    verifiedOfficeDelivery(Buffer.from(foreign), signed(foreign), [secret]),
+  );
+  const malformed = JSON.stringify({ ...event(), status: "6" });
+  assert.throws(() =>
+    verifiedOfficeDelivery(Buffer.from(malformed), signed(malformed), [secret]),
+  );
 });

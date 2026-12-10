@@ -116,6 +116,9 @@ jobs:
           }
           ssh_opts=(-i ~/.ssh/deploy_key -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30)
 
+          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "test ! -e /srv/md0/jadera/deploy/DIRECTORY_SEPARATED" || {
+            echo '::error::Directory-only relocation requires the reviewed delta-preserving rollback.'; exit 1;
+          }
           # The checked-out target owns its verifier. An older image may not
           # expose readiness yet, so the currently installed verifier is wrong.
           scp -i ~/.ssh/deploy_key -P "$port" -o ConnectTimeout=30 \

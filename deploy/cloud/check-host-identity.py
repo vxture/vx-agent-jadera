@@ -12,13 +12,15 @@ def inspect():
         value=json.loads(call(['docker','inspect',old]))[0]
         if value['State']['Running']:
             failures.append({'code':'RETIRED_CONTAINER_RUNNING','object':old})
-    for name in ['jadera-app','jadera-db','jadera-redis','jadera-office-validation']:
+    for name in ['jadera-app','jadera-db','jadera-redis']+[n for n in names if 'office' in n.lower()]:
         if name not in names:
             failures.append({'code':'TARGET_CONTAINER_MISSING','object':name});continue
         value=json.loads(call(['docker','inspect',name]))[0];labels=value['Config'].get('Labels') or {}
         paths=[labels.get('com.docker.compose.project.working_dir','')]+[m['Source'] for m in value.get('Mounts',[])]
         for p in paths:
             if 'bidproposal' in p.lower():failures.append({'code':'RETIRED_ACTIVE_PATH','object':name,'path':p})
+            if 'office' in name.lower() and (p=='/srv/md0/jadera' or p.startswith('/srv/md0/jadera/')):
+                failures.append({'code':'PLATFORM_OFFICE_UNDER_PRODUCT_ROOT','object':name,'path':p})
         containers.append({'name':name,'running':value['State']['Running'],'image':value['Config']['Image'],'paths':paths})
     for p in ['/srv/md0/jadera/deploy/docker-compose.yml','/srv/md0/jadera/etc/.env']:
         if not Path(p).is_file():failures.append({'code':'TARGET_CONFIG_MISSING','path':p})

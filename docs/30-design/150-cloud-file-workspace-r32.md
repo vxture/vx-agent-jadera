@@ -1,5 +1,11 @@
 # R3.2 统一文件工作台、ONLYOFFICE 与版本保存设计
 
+2026-12-10后续状态：Office已实际迁入独立平台root /srv/md0/office，Jadera已实际迁入/srv/md0/jadera；两个服务容器/网络/挂载隔离，迁移证据见计划590第6节。共享Office最新create/callback及签名产品保存合同差异已核对，下一项按[计划600](../70-workplan/600-jadera-shared-office-adaptation.md)适配独立云端候选。下文旧read/renew是保留的历史设计，不代表现行兼容；本次未修改业务Office代码或宣称save/reopen已真实通过。
+
+2026-12-10最新来源校正：平台origin/main的7ad99f9d已包含PR787/788，Office逐产品profile运营入口已经移除，保留customer OBO来源保护和产品确认保存，现行只有POST create/callback。本文件下面旧GET/read/renew与租约字段是历史协议；Jadera适配尚未跟进，不能拿fixture通过当最新平台兼容。用户当前只要求Office独立宿主迁移，执行范围见[计划580第6节](../70-workplan/580-platform-office-l1-execution-plan.md)，不在本轮重写平台授权或Jadera接口。
+
+2026-12-10用户新决定：Office是与Atlas/Runos并列的L1第三方共享能力，全部受信平台产品默认不限额调用，独立部署，无Office商业开通/套餐/席位/计费运营。本设计下文的逐产品profile与强制用户OBO是旧协议事实，目标方案由[计划580](../70-workplan/580-platform-office-l1-execution-plan.md)取代；文件ACL/租户隔离、限定文档票据、回调验签及保存CAS继续有效。现有运行协议尚未实施替换，不把设计决定写成已上线。
+
 日期：2026-12-08（Asia/Shanghai）。状态：R3.2已获A–H实施批准，本仓实施与开发验收收口中；真实Office/转换外部关口未关闭。任务见[490](../70-workplan/490-cloud-file-workspace-r32-plan.md)。前述规划阶段保留在Git历史；本次实施新增0009及独立文件工作台，未启用平台或修改生产配置。
 
 ## 1. 本批定位与承接

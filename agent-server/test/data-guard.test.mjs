@@ -14,7 +14,7 @@ test('ordered DDL inputs fail closed on missing files and increment gaps',t=>{
  fs.copyFileSync(path.join(repositoryRoot,'.github/workflows/db-init.yml'),path.join(dir,'.github/workflows/db-init.yml'));
  fs.copyFileSync(path.join(repositoryRoot,'deploy/database/apply.sh'),path.join(dir,'deploy/database/apply.sh'));
  for(const f of readDdlPlan())fs.writeFileSync(path.join(dir,'deploy/database/ddl',f.name),f.sql);
- assert.equal(readDdlPlan(dir).length,16);
+ assert.equal(readDdlPlan(dir).length,17);
  fs.unlinkSync(path.join(dir,'deploy/database/ddl/incr/0002_unbounded_score.sql'));
  assert.throws(()=>readDdlPlan(dir),/Missing .*increment/);
  assert.throws(()=>readDdlPlan(path.join(dir,'missing')));

@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Inspect capacity or deploy isolated document service
+        description: Read-only Office container and mount inventory
         type: choice
-        options: [inspect, deploy]
+        options: [inspect]
         default: inspect
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
           deploy-ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
           deploy-ssh-passphrase: ${{ secrets.DEPLOY_SSH_KEY_PASSPHRASE }}
           deploy-known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-      - name: Inspect or deploy standalone ONLYOFFICE
+      - name: Inspect platform Office placement without reading engine secrets
         env:
           OFFICE_MODE: ${{ inputs.mode }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -40,18 +40,12 @@ jobs:
           port="${DEPLOY_PORT:-22}"
           target="$DEPLOY_USER@$DEPLOY_HOST"
           opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
-          if [ "$OFFICE_MODE" = deploy ]; then
-            ssh "${opts[@]}" "$target" 'mkdir -p /srv/md0/jadera/onlyoffice-validation'
-            scp -i ~/.ssh/deploy_key -P "$port" deploy/onlyoffice/compose.yml "$target:/srv/md0/jadera/onlyoffice-validation/compose.yml"
-          fi
-          ssh "${opts[@]}" "$target" "bash -s -- '$OFFICE_MODE'" < deploy/onlyoffice/validate.sh > office-validation-output.txt
-          grep -v '^OFFICE_PREVIEW_CONFIG=' office-validation-output.txt
-          if [ "$OFFICE_MODE" = inspect ]; then
-            sed -n 's/^OFFICE_PREVIEW_CONFIG=//p' office-validation-output.txt > office-preview.json
-          fi
+          test "$OFFICE_MODE" = inspect
+          ssh "${opts[@]}" "$target" 'bash -s -- inspect' < deploy/onlyoffice/validate.sh > office-host-inventory.json
+          cat office-host-inventory.json
       - uses: actions/upload-artifact@v4
         if: inputs.mode == 'inspect'
         with:
-          name: office-public-sample-preview
-          path: office-preview.json
+          name: platform-office-host-inventory
+          path: office-host-inventory.json
           retention-days: 1
