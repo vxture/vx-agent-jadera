@@ -16,7 +16,7 @@ function validConfiguration(env:Environment){
 }
 export function liveness(env:Environment=process.env){return {status:'ok',product:'jadera',runtime:'independent-cloud',version:env.APP_VERSION??'dev',revision:env.GIT_SHA??'unknown',buildTime:env.BUILD_TIME??'unknown'};}
 export async function inspectReadiness(env:Environment,probes:Record<'postgres'|'redis'|'objects',Probe>){
- const required=['JADERA_CLOUD_ORIGIN','JADERA_CLOUD_ISSUER','JADERA_CLOUD_PLATFORM_ORIGIN','JADERA_CLOUD_CLIENT_SECRET','JADERA_CLOUD_PRODUCT_ID','JADERA_CLOUD_DATABASE_URL','JADERA_CLOUD_REDIS_URL','JADERA_CLOUD_SESSION_KEY','JADERA_CLOUD_OBJECT_CONFIG','JADERA_CLOUD_READINESS_OBJECT'];
+ const required=['JADERA_CLOUD_ORIGIN','JADERA_CLOUD_ISSUER','JADERA_CLOUD_PLATFORM_ORIGIN','JADERA_CLOUD_CLIENT_SECRET','JADERA_CLOUD_PRODUCT_ID','JADERA_CLOUD_DATABASE_URL','JADERA_CLOUD_REDIS_URL','JADERA_CLOUD_SESSION_KEY','JADERA_CLOUD_OBJECT_CONFIG','JADERA_CLOUD_READINESS_OBJECT','JADERA_CLOUD_PROVISION_WEBHOOK_SECRET'];
  const present=required.every(k=>typeof env[k]==='string'&&!!env[k]),configured=present&&validConfiguration(env);
  const states:Record<string,string>={configuration:configured?'ready':present?'invalid':'missing'};
  if(configured){const results=await Promise.allSettled(Object.entries(probes).map(async([name,probe])=>{await probe();return name;}));for(const [i,result] of results.entries())states[Object.keys(probes)[i]!]=result.status==='fulfilled'?'ready':'unavailable';}

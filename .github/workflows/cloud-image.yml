@@ -50,6 +50,7 @@ jobs:
           done
           node -e 'const v=require("./out/r4-image/health.json");if(v.runtime!=="independent-cloud"||v.revision!==process.env.GITHUB_SHA)process.exit(1)'
           test "$(curl --silent --output out/r4-image/ready.json --write-out '%{http_code}' "http://127.0.0.1:$port/api/ready")" = 503
+          test "$(curl --silent --request POST --data '{}' --output out/r4-image/provisioning.json --write-out '%{http_code}' "http://127.0.0.1:$port/api/webhooks/vxture")" = 503
           docker exec jadera-cloud-smoke node -e '
             const fs=require("fs"),path=require("path");let files=0;
             function walk(p){for(const e of fs.readdirSync(p,{withFileTypes:true})){const n=path.join(p,e.name);if(/(?:better-sqlite3|@vxture\+ruyin|@bidproposal\+|\.env(?:\.|$)|\.npmrc$)/i.test(n))throw Error("forbidden deployment member");if(e.isDirectory())walk(n);else files++;}}

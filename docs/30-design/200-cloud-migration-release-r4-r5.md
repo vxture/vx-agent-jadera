@@ -35,3 +35,11 @@
 独立Linux镜像构建/启动与依赖闭包通过；配置缺失/无效时就绪503，实际PG列/RLS漂移拒绝。流式worker首包计时边界及持久化背压已修复。切换检查器只读取固定的operator-owned `out/cloud-release/active.json`（`node deploy/cloud/cutover.mjs --check`），不执行Docker/SQL或路由修改；证据缺失时不生成切换动作。有新写入的回退必须保全delta，不能恢复覆盖。
 
 当前证据及剩余关口见[实施210](../40-implementation/210-cloud-migration-release-r4-r5.md)、[R4.1迁移](assets/jadera-cloud-rebuild-2026-12-02/design/migration-r41.html)、[R4.2镜像与切换](assets/jadera-cloud-rebuild-2026-12-02/design/release-r42.html)和[R4–R5验收](assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r5.html)。两份原架构及前序设计保留。剩余3总批次/6子批次；未发布，产品UUID/规范化迁移/候选Office/正式转换关口均未隐藏。
+
+## 6. R4.2 配置核对发现的C3承接项
+
+独立BFF须保留既有`POST /api/webhooks/vxture`，不能切流后丢失订阅投递。沿既有平台合同验证原始字节的`t=整数秒,v1=HMAC-SHA256`，允许当前/下一密钥轮转，时间窗口±300秒。只接受完整workspace/tenant UUID、固定application=bidproposal及合法事件id/seq/投递头；64KiB有界读取，验签前不解析或访问PG。
+
+使用既有`vx_provision.app_instance/webhook_delivery/provision_seq`和已有bidproposal_svc列级权限，无新增DDL。每个delivery和workspace/product分别加事务锁，去重、seq水位、生命周期状态及投递记录同事务提交；失败返回可重试5xx。取消订阅仅记deprovisioned，不删除标书/文件。未知事件只留ignored回执。C2仍实时核验，不把C3状态当作用户权限授权，也不从事件重建旧任务或向模型派发。
+
+配置新增受控`JADERA_CLOUD_PROVISION_WEBHOOK_SECRET`和可选`_NEXT`，由现有产品密钥映射，不输出或重置凭据。缺配置就绪失败。需用实际隔离PG验证签名、重复/并发、乱序、首seq0、失败回滚及不同workspace；真实生产投递仍列为上线前关口。

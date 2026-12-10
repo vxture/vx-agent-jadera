@@ -526,7 +526,7 @@ test("F3 incremental interpretation reuses completed originals, preserves unrela
     const path = ["projects", pid, "tender-execution"];
     async function start() {
       const requestId = randomUUID();
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < 10; attempt++) {
         const state = await (await call(s, path)).json();
         try {
           await call(s, path, "POST", { requestId, revision: state.revision, action: "start" });
@@ -534,8 +534,9 @@ test("F3 incremental interpretation reuses completed originals, preserves unrela
         } catch (error) {
           // The background tick may win after GET. Exercise the normal refresh
           // path with the same intent; stale-write rejection remains mandatory.
-          if (attempt === 2 || (error as { status?: number; code?: string }).status !== 409 ||
+          if (attempt === 9 || (error as { status?: number; code?: string }).status !== 409 ||
               (error as { code?: string }).code !== "TENDER_COMMAND") throw error;
+          await new Promise((resolve) => setTimeout(resolve, 50));
         }
       }
     }
