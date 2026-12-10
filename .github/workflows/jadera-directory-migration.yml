@@ -1,0 +1,88 @@
+name: jadera-directory-migration
+
+on:
+  pull_request:
+    paths:
+      - deploy/migrate-jadera-directory.py
+      - deploy/jadera-directory.test.py
+      - deploy/jadera-directory.pg-test.py
+      - .github/workflows/jadera-directory-migration.yml
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      source_fingerprint:
+        description: Fixed readonly inspector SHA256 of current containers and configuration
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  directory-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate exact maintenance source before approval
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          SOURCE_FINGERPRINT: ${{ inputs.source_fingerprint }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$EXPECTED_SHA"
+          [[ "$SOURCE_FINGERPRINT" =~ ^[0-9a-f]{64}$ ]]
+      - name: Verify relocation, fault and recovery behavior
+        run: python3 deploy/jadera-directory.test.py
+      - name: Restore a real isolated PostgreSQL database with synthetic rows
+        run: python3 deploy/jadera-directory.pg-test.py
+
+  approve-manual-migration:
+    if: github.event_name == 'workflow_dispatch'
+    needs: directory-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Record approved manual operation without copying host credentials
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          SOURCE_FINGERPRINT: ${{ inputs.source_fingerprint }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$EXPECTED_SHA"
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          value={'schema':'jadera-directory-maintenance-approval/1',
+            'repository':os.environ['GITHUB_REPOSITORY'],'sourceRevision':os.environ['GITHUB_SHA'],
+            'sourceFingerprint':os.environ['SOURCE_FINGERPRINT'],
+            'scriptSha256':hashlib.sha256(Path('deploy/migrate-jadera-directory.py').read_bytes()).hexdigest(),
+            'runId':os.environ['GITHUB_RUN_ID'],'runAttempt':os.environ['GITHUB_RUN_ATTEMPT'],
+            'target':'worker02:/srv/md0/jadera','operation':'fixed manual directory/container relocation and delta-preserving rollback',
+            'businessUpgrade':False,'officeChanges':False,'credentialRotation':False,
+            'deploymentDirectorySetting':'DEPLOY_DIR=/srv/md0/jadera/deploy (existing GitHub secret scopes)'}
+          Path('jadera-directory-approval.json').write_text(json.dumps(value,sort_keys=True,indent=2)+'\n')
+          print(json.dumps(value))
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jadera-directory-approval
+          path: jadera-directory-approval.json
+          retention-days: 7

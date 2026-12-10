@@ -186,6 +186,9 @@ jobs:
           # Push only the deploy subset (deploy/, configs/, docker-compose.yml)
           # via one staged --delete rsync; the operator .env lives at
           # <root>/etc/.env, outside the rsync target, so --delete is safe.
+          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "test ! -e /srv/md0/jadera/deploy/DIRECTORY_SEPARATED" || {
+            echo '::error::Directory relocation is active; use the reviewed Jadera cloud cutover or delta-preserving rollback.'; exit 1;
+          }
           ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$deploy_dir'"
           stage="$(mktemp -d)"
           cp -a deploy/. "$stage/"
