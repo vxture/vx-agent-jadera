@@ -49,7 +49,7 @@ jobs:
           if [ "$OFFICE_MODE" = inspect ]; then
             sed -n 's/^OFFICE_PREVIEW_CONFIG=//p' office-validation-output.txt > office-preview.json
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.mode == 'inspect'
         with:
           name: office-public-sample-preview
