@@ -73,3 +73,7 @@ MD内容稿完成与正式标书交付分开。`contentVerified`只表示字节�
 原件hash、原父目标、已付费结果复用／预算、私有性、同命令保存／进程恢复均按既有事实核验。报告与机器矩阵见[HTML](../30-design/assets/product-experience-2026-12-10/business-closure.html)及同目录business-evidence.json。修前停顿日志、检查点回归失败、加载前截图和旧文案断言失败均保留。另一次单元运行与后端构建清理dist重叠，产生缺编译模块错误；待构建完成串行重跑20项通过，属于本地执行顺序问题。
 
 当前还需准确源码远端CI和最终独立备份，先前11绿检查不作为本轮证据。没有修改实际生产业务、平台登记／入口、共享Office配置或订阅。
+
+## 8. 独立镜像检查修正
+
+首轮准确候选b43f864的independent-cloud-image实际失败：新增private-draft.ts被既有.dockerignore的private-*敏感文件规则排除，普通Next构建通过但Docker上下文缺模块。将纯草稿逻辑和测试改名为draft-checkpoint，保持原排除规则与凭据保护不变；准确修正候选重新执行镜像与全部CI。此失败记录保留，不把本地构建绿灯冒充独立镜像通过。

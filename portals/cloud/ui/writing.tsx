@@ -4,7 +4,7 @@ import {useSearchParams} from 'next/navigation';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Button,Card,Checkbox,NativeSelect,Textarea,Icon,Drawer} from '@vxture/design-system';
 import {TenderProgress,type TenderView} from './tender';
-import {privateDraft,newerWritingChapters,type DraftReceipt,type DraftStatus} from './private-draft';
+import {privateDraft,newerWritingChapters,type DraftReceipt,type DraftStatus} from './draft-checkpoint';
 import type {ChapterContent,Block} from '../../../agent-server/dist/writing/content.js';
 
 type Row={id:string;[key:string]:unknown};

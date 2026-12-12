@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {privateDraft,newerWritingChapters,type DraftCommand,type DraftReceipt,type DraftStatus} from '../ui/private-draft';
+import {privateDraft,newerWritingChapters,type DraftCommand,type DraftReceipt,type DraftStatus} from '../ui/draft-checkpoint';
 const base={chapterId:'chapter-a',revision:'4',revisionId:'public-a',draftRevision:'2'};
 function deferred<T>(){let resolve!:(value:T)=>void,reject!:(error:unknown)=>void;const promise=new Promise<T>((ok,no)=>{resolve=ok;reject=no;});return {promise,resolve,reject};}
 function fixture(){const requests:{command:DraftCommand<string>;reply:ReturnType<typeof deferred<DraftReceipt>>}[]=[],states:DraftStatus[]=[],acknowledged:unknown[]=[];let key=0;
