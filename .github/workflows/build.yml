@@ -47,11 +47,11 @@ jobs:
       ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
       ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
       VXTURE_NPM_REGISTRY: ${{ vars.VXTURE_NPM_REGISTRY }}
-      # bidproposal's owned image. The product code is baked into the source tree, so
+      # jadera's owned image. The product code is baked into the source tree, so
       # there is no build-time substitution and no repo-variable indirection.
-      IMAGE: bidproposal-app
+      IMAGE: jadera-app
       IMAGE_CONTEXT: .
-      IMAGE_DOCKERFILE: ./portals/app/Dockerfile
+      IMAGE_DOCKERFILE: ./portals/cloud/Dockerfile
     steps:
       - name: Resolve build SHA
         id: sha
@@ -93,7 +93,7 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
         run: |
           set -euo pipefail
-          # bidproposal ships prod-only (ADR-002); a non-v tag never reaches deploy.yml,
+          # jadera ships prod-only (ADR-002); a non-v tag never reaches deploy.yml,
           # so anything but a v*.*.* tag is a local/manual build and stages as dev.
           case "$REF_TYPE:$REF_NAME" in
             tag:v*) stage="production" ;;
@@ -132,7 +132,7 @@ jobs:
           stage="$STAGE"
           {
             echo "app_version=$app_version"
-            echo "git_sha=${PASSED_SHA::8}"
+            echo "git_sha=${PASSED_SHA}"
             echo "build_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "deploy_stage=$stage"
           } >> "$GITHUB_OUTPUT"

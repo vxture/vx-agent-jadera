@@ -4,7 +4,7 @@ The target public origin for Jadera is `https://jadera.ruyin.work`. The existing
 shared edge terminates TLS for `*.ruyin.work` and proxies to the approved
 product runtime using the Opera registration.
 
-- `bidproposal.vxture.com.conf` is the inherited example for the retired
+- `jadera.ruyin.work.conf` is the inherited example for the retired
   candidate name. **Do not install it.** Register Bid's allocation in the
   [Vxture port registry](https://claude.ai/code/artifact/0f44735a-c6bc-4881-a440-3446a2411a5f)
   before preparing the live route.
@@ -17,13 +17,13 @@ product runtime using the Opera registration.
    set it and use the existing edge synchronization workflow. A separate
    Nginx vhost is not required.
 3. Verify that `https://jadera.ruyin.work/api/health` reports
-   `product=bidproposal` and the released Git SHA.
+   `product=jadera` and the released Git SHA.
 
 The upstream must agree with the product's published port; DNS alone
 does not establish the application route.
 
 The existing published product record, OIDC client, subscription keys, database,
-volumes and worker02 stack remain under `bidproposal` during the brand/domain
+volumes and worker02 stack remain under `jadera` during the brand/domain
 cutover. Use that same product record in Opera; do not create a second product
 or duplicate paid subscriptions. A platform-supported code migration to
 `jadera` is a separate step. Do not edit platform code or worker01 files.

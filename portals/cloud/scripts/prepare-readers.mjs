@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+const root=fileURLToPath(new URL('../',import.meta.url)),require=createRequire(import.meta.url);
+const packageRoot=path.dirname(require.resolve('pdfjs-dist/package.json')),pkg=JSON.parse(fs.readFileSync(path.join(packageRoot,'package.json'),'utf8'));
+if(pkg.version!=='6.5.438')throw Error('PDF.js resources and reader must use the same reviewed version');
+const target=path.join(root,'public/pdfjs',pkg.version);fs.mkdirSync(target,{recursive:true});
+for(const directory of ['cmaps','standard_fonts','wasm'])fs.cpSync(path.join(packageRoot,directory),path.join(target,directory),{recursive:true});
+fs.copyFileSync(path.join(packageRoot,'build/pdf.worker.min.mjs'),path.join(target,'pdf.worker.min.mjs'));
+console.log('Prepared matching PDF.js reader resources '+pkg.version);

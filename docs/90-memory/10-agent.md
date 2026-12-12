@@ -1,4 +1,483 @@
-Q3 IMPLEMENTED/DRAFT PR87: https://github.com/vxture/vx-agent-bidproposal/pull/87 .
+CURRENT2026-12-12 SHARED DOCUMENTS ADAPTATION: owner authorizes apply latest platform mode. Plan600/design240/implementation290 are current. Exact services6642f34/platformdeed2b61; private create plus Ed25519 signed product push, no active remote read/renew or Office Redis polling. Product sealed resource grants preserve original actor/RLS across logout; durable FileService/R2 receipts, idempotent replay and conflict copies. New origin shared by runtime/CSP/readiness.149backendUnit/11cloudUnit/build; final PG/browser/CI/archive receipts in out/shared-office-adaptation. Five actual process kills recover same save. No real engine validation claim, no production/paid/DDL;77tables1185columns. Old read503 observation remains unresolved. Same explicit Jadera checkout, no subagents/new worktree. Remaining3overall/6sub.
+
+CURRENT2026-12-11 UX COLLABORATION ITERATION3: owner asks continue. Plan640 section6/design230 section7/implementation280 and collaboration.html are current. Material facts explicitly select requirement targets; three material groups retain remaining requests and continue the SAME authorized content parent. Independent dirty forms preserve other decisions; all explicit saved choices automatically continue the original tender technical wait, no inferred business choice. Existing immutable change_events records protection ownership; private drafts remain RLS isolated, other holder is readonly, explicit release permits handover, stale private drafts show current public content and require comparison/rebase. Local21contentJoint/37writingJoint/143backendUnit/8cloudUnit and69browser(14content/23writing/28workflow/4project) acceptance; exact final receipts/CI/archive in out/product-ux-collaboration.0new real calls/production/DDL;77tables1185columns. No realtime coediting/force unlock/unsaved close recovery claim. Same explicit Jadera checkout,no subagents/new worktree. Remaining3overall/6sub.
+
+CURRENT2026-12-10 UX CONTINUITY ITERATION2: owner asks continue batch optimization. Plan640-U4/design230/implementation270 and continuity.html are current. Confirmed exact material facts unlock the SAME authorized content parent and original cumulative budget; upload alone does not resolve evidence. Original unit return preserved; expired draft delivery may refresh but paused/cancelled/unknown/failed/auth states never auto-resume. Editor freezes original CAS base, retains long local draft on another page saving, requires explicit comparison/rebase; unknown save receipt locks editing and replays identical command, no duplicate revision.18contentJoint(3processKills)/143backendUnit/8cloudUnit and42browser(12content/21writing/4project/5MD) passed.0new real calls/production/DDL;77tables1185columns. Exact PR97 CI and archive in out/product-ux-continuity final receipts. Complex multi-commercial decisions/cross-user long-term drafts remain open. Same explicit Jadera checkout,no subagents/new worktree. Remaining3overall/6sub.
+
+CURRENT2026-12-10 PRODUCT UX ITERATION1: owner prioritizes good flow/UX and appropriate AI across stages even for10chapters10pages; model content quality is later. Plan640/design230/implementation260 and optimization.html are current. Shared6stage navigation, one default parent launch/control, compact summary/Xiaoyu detail, full-width writing with DS context drawer, real narrow nav/Xiaoyu drawers, typed human-request destinations, collapsed overview management and file return-to-stage implemented. Local build/typecheck/8cloudUnit/10content/19writing/28workflow/20delivery/4project/10documents/5MD groups passed;27synthetic screenshots,0new real calls.1046running summary108px/business628px (initial401/254). Complex actual multi-input completion/automatic continuation and long concurrent manual work remain U4. Files/CI/independent archive use final receipts in out/product-ux-optimization. No production/DDL changes;77tables1185columns. Same explicit Jadera checkout,no subagents/new worktree. Remaining3overall/6sub. Prior audit-only checkpoints are historical.
+
+CURRENT2026-12-10 PRODUCT UX PRIORITY: owner corrects objective: assess overall business flow, AI automation, interaction and attractive coherent technology-oriented workspace; sample is only a state trigger, NOT a tender-writing engagement. Plan640/design230 supersede plan630 sample-generation next step;24call/1.15CNY proposal is withdrawn from current approval flow. No new paid calls. Actual Next/OIDC/PG audit25baseline+26after screenshots across1655/1366/1046/760,5synthetic model requests per run/0real.11issues recorded; onlyUX01 container squeeze fixed:1046running parent401->191px,scroll254->464px. Duplicate launch/control/progress,fragmented navigation,narrow drawer,writing space and actionable input tasks remain open. Local build/browser evidence under out/product-ux-audit; no production changes. Same Jadera checkout,no subagents/new worktree;77tables1185columns/noDDL. Remaining3overall/6sub.
+
+CURRENT2026-12-10 PLAN630 F RUNTIME PREFLIGHT: owner continued after B-E. Read plan630/delivery250. Restored original sample in disposable PG/OSS only:33requirements55citations95sourceUnits12nodes16units;2current-valid adopted,14missing. Full gate5groups/7direct/8waiting/6independent missing. MD13613bytes12sections2adoptedHeads10explicit gaps; source/checkpoints/paid ledgers unchanged. Fixed full-scope gates hidden by partial policy, partial-success continuation with a new parent-owned child and retained results, idempotent completed replay, complete MD outline without fake revisions.143unit/10browser and targeted partial continuation passed; final joint regression/CI receipts in out/full-sample-preflight. Proposed24newCalls/max1.15CNY is NOT AUTHORIZED; prior7-call budget EXHAUSTED, new real model/parse/Office0. No production/DDL changes;77tables1185columns. Same checkout,no subagents/new worktree. Remaining3overall/6sub.
+
+CURRENT2026-12-10 PLAN620 B-E IMPLEMENTED: user explicitly requested B-E. Read design220/delivery240. Existing R2 parent Goal+3stage steps drive tender/writing/MD; separate immutable0015 runs.content_parent_run_id preserves original same-Goal restart FK;77tables1185columns,0004-0014 exact. Parent controls/authorization/cumulative provider budget+policy revision gate children; known results not resent, unknown waits. Evidence gates group bidder/qualification/performance/price/commitments; deferred is not resolved. Main/Xiaoyu share projection, streaming counts, offline retention; server continues after page close. Local142unit/12contentPG(3realSIGKILL)/7cloudUnit/5contentBrowser passed; prior56DB32execution18cap25project29documents33tender36writing35delivery plus migration/C3/identity/DDL passed. New real model/parse/paidconversion0; prior7-call budget EXHAUSTED. Full real small-file33requirements/16units still2prior adopted,14not completed. Review/CI/source-tree mapping and independent archive are tracked in out/content-evidence receipts; no production changes. Same checkout,no subagents/new worktree. Remaining3overall/6sub.
+
+CURRENT2026-12-10 AI CONTINUATION: owner asks continue and plan. Read plan620/design220/delivery230. Plan610 exact candidate33412c92 CI48507733144 all passed, D-drive archive verified. New local read-only audit verifies full-file33requirements/55citations(48current+7historical)/12nodes/16units,2snapshot-matching adopted units,14missing. All55quotes/revisions/source hashes checked against saved checkpoint; runtime revalidation still required. Old sample has0facts/0materials/empty bidder while all12preflight writable;9units require evidence audit, not9confirmed blockers. Technical MD excerpt is different source, never combine successes.138backend tests incl6audit passed;5dispositions=2selection/2warning/1deferred,not5human confirmations; new model/parse/Office/network0. Seven-call budget EXHAUSTED. B-H version-goal automation/evidence gates/UI/full-file verification are DESIGNED, NOT runtime implemented; no production changes. Remaining3overall/6sub. Same explicit Jadera checkout, no subagents/new worktree.
+
+CURRENT2026-12-10 MARKDOWN FLOW DEVELOPMENT VERIFIED: owner prioritizes plan610/design210/delivery220; Office adaptation postponed.7realAtlas calls allsuccess,8837tokens,upstreamCost0.03617424CNY (not customer invoice),preflightUpper0.23552CNY. Current cumulative7-call authorization EXHAUSTED; no more paid calls, never reset. Real scoped excerpt4requirements/4citations/1chapter2units -> adopted/reviewed -> MD4003bytes; not entire original bid.3paid results reused by exact input without network.132unit/55PG-delivery/33tender/18continuity/11MD-chain/5MD-browser/20priorBrowser passed,4process kills recovered.0014format-only;77tables1184columns,0004-0013 preserved. First-empty-state crash and implementation prerequisites fixed; prices/qualification/deadlines still block. No production release/business writes/Office/parsing. Exact CI and PR update next; same checkout,no subagents/new worktree. Remaining3overall/6sub.
+
+CURRENT2026-12-10 MARKDOWN AI FLOW PRIORITY: owner postpones Office planning/adaptation and prioritizes continuous analysis/interpretation/writing/verification with Markdown delivery. Read plan610; it supersedes next-Office guidance below. Owner explicitly approved max5new model calls,total0.25CNY,reuse parsed small file. Independent cumulative receipts out/markdown-evidence/live; never reset or repeat unknown calls. First2real calls returned4requirements/4citations/1chapter, revealed implementation-input gaps incorrectly blocking writing; original paid checkpoint preserved before fix. No production business writes/Office/parse/convert. MD extends existing delivery tasks/files with0014format constraint only;77tables1184columns remain. New local chain/four real process kills passed; browser found first-empty-state null crash, fixed and under recheck. Same explicit Jadera checkout, no new worktree/subagents, no production publication. Remaining3overall/6sub.
+
+CURRENT2026-12-10 JADERA DIRECTORY COMPLETED: owner stonesmoker approved48497615188; exact mainCI48497583253 all passed. Approved prepare/apply/verify ACTUALLY completed. Active /srv/md0/jadera/deploy, jadera-app/db/redis, jadera-net;0old active mounts. RealPG11tables10rows/hash restored, data hashes matched,73terminal tasks preserved; production DEPLOY_DIR updated. SharedOffice remains unchanged /srv/md0/office. Recovery containers stopped/restart=no. See plan590 section6 and final receipts in out/jadera-directory plus D-drive archive. This is directory isolation, NOT independent-cloud business cutover. NextOffice contract audit/acceptance is plan600; old client read/renew is incompatible, no Office business-code changes made yet. No paid calls. Remaining3overall/6sub.
+
+CURRENT2026-12-10 JADERA DIRECTORY WAITING: plan590, PR99 merged5446ad9 after all PR CI48496777358/browser/Sonar and21Linux+realPG restore passed. Run48497615188 WAITING human production review; Jadera server writes0. Exact executor/hash/host fingerprint in out/jadera-directory/execution-handoff.json. Executor also requires five exact main checks green. After human approval, prepare/apply/verify then update existing DEPLOY_DIR scope; on failure reviewed delta-preserving rollback. Office is already independent /srv/md0/office; do not repeat its migration. Office client adaptation follows actual Jadera directory acceptance; full cloud business cutover remains separate. No paid calls/new worktree/subagents/reviewer bypass. Remaining3overall/6sub.
+
+CURRENT2026-12-10 DIRECTORY SEPARATION AUTHORIZED: latest owner asks Jadera deployment directory separation first, then shared Office adaptation. Read plan590; it supersedes Office-only pause below. Office migration ACTUALLY completed after human production run48491005288 approval; active /srv/md0/office, office-documentserver, office-net, health/API200. Do not rerun prepare/apply. Jadera directory migration preserves current images/business/credentials, isolates /srv/md0/jadera and requires its own reviewed production operation. This is NOT the full independent-cloud business cutover. No paid calls, new worktree, subagents, or reviewer bypass. Remaining3overall/6sub unchanged.
+
+CURRENT2026-12-10 OFFICE MIGRATION READY: platform PR791 merged as c4aad782 after full CI48488973802/Sonar plus10migration tests passed. Production approval run48491005288 is WAITING for owner Review deployments; server writes0 and target /srv/md0/office not created. Exact run/script/host fingerprint are in out/office-migration/execution-handoff.json. After actual GitHub approval, use execute-approved.py for prepare/apply/verify; it rechecks review receipt and pinned script. Existing platform checkout edits remain untouched. Do not self-approve, repeat platform entitlement cleanup, or resume Jadera mainline.
+
+CURRENT2026-12-10 OFFICE-ONLY MIGRATION: latest user narrows work to independent host migration. Platform main7ad99f9d (#787/#788) already retired Office profile enrollment and commercial checks; customer OBO remains, current API only POST create/callback. Prior plan580 O2 repeats completed platform work; O3/O4 deferred. Local platform HEAD2dd0fc01 is stale and dirty; fetched origin/main without changing checkout, use exact remote source. Platform PR791 contains only fixed host migration/test/manual production approval receipt; no server writes yet. Jadera old read/renew client is a later separate issue. Do not resume Jadera mainline or rewrite platform authorization in this task.
+
+CURRENT2026-12-10 OFFICE L1 POLICY: owner defines Office as third-party L1 shared capability, all trusted platform products enabled without Office subscription/tier/seat/quota/operational onboarding. Reuse service trust; product owns file ACL/tenant isolation, Office retains narrow document tickets and callback verification. Plan580 O1-O4 delivered for implementation approval, not executed. Office use is independent of Jadera commercial identity migration. Original protocols remain historical/current until controlled migration.
+
+CURRENT2026-12-10 OFFICE OWNERSHIP CORRECTION: plan570 section7 supersedes the previous product-owned Office root. Office is a platform service with independent deployment/data/secrets, never /srv/md0/jadera/onlyoffice-validation. Product config records platform ownership and unknown root=null. Jadera engine-deploy workflow retired to read-only metadata inventory; server mounts unchanged and require platform-controlled migration.
+
+CURRENT2026-12-10 ACTIVE IDENTITY: owner requires jadera throughout active runtime/deployment; plan570 supersedes retained-commercial-key guidance. Source/candidate implementation and actualPG identity/DDL tests are in progress. Production old containers and Office mounts remain; platform CATALOG_CODE_LOCKED and non-renamable OIDC require reviewed same-UUID migration. No production changes or paid calls. Remaining3overall/6sub.
+
+CURRENT2026-12-10 R4R5 PARTIAL IMPLEMENTATION: plan550/design200/delivery210 and 32-case matrix are current. Real source readonly export+58 ciphertext restore/25 originals/2044 docs/73 terminal tasks verified; independent D-drive archive copy hash verified. Offline preservation tools and actual PG/SDK protocol restart/scope checks passed, but canonical business import and historical read UI are UNFINISHED. Registered product UUID unresolved; never use fixtures for real data. Five legacy projects lack authoritative main/config and are quarantined. Independent Linux image push CI48455952061 passed at b9c7758; new exact candidate PR97 checks remain authoritative.125backend unit/5cloud unit/32R21PG/8W34continuity/24R35PG regression and migration PG test passed. Existing production native Office sample loaded, NOT candidate save/renew validation. Formal conversion/SDK watermark gate unchanged, paid/parse/convert new0. No merge/tag/config/DDL/route cutover, oldsha820f543 remains. Remaining3overall/6sub. Continue authorized independent work; do not call R4/R5 complete.
+
+CURRENT2026-12-10 R4-R5 CONTINUATION AUTHORIZED: owner explicitly authorizes continuous R4-R5 progress while resting, with results for morning review. Read plan550/design200 before implementation. This supersedes prior no-R4/no-release statements only within the reviewed Jadera migration/release scope. Keep original data, RUYIN repo, desktops and historical DDL intact; same explicit checkout, no subagents/new worktree. R35 local6/6 and R33/R34 paid budgets remain exhausted, never reset. Production/release must obey exact candidate checks, truthful Office/convert gates, verified backup/restore, explicit tenant mapping and unique-writer/rollback; never bypass GitHub reviewer protection or modify the separate platform without a reviewed authorized need. Complete independent work through gates; do not ask repeated batch approval.
+
+CURRENT2026-12-10 R35 LOCAL CORE VERIFIED, BATCH OPEN: plan540 A-H implemented. Read delivery200/design190 section12 and r35-development JSON.369backend/47priorBrowser/20deliveryBrowser,9processCuts,6concurrentStarts.77tables1184columns/0004-0012 unchanged; no0013. Official local ONLYOFFICE6/6 budget EXHAUSTED; licensed=false/watermark, never claim formal PDF. NewAtlas0/parse0/externalPaid0. Formal platform conversion/query and R32Office/AC05/AC19 retained. No production change, remote push, merge or release. Same Jadera checkout, no new worktree/subagents. Remaining3overall/6sub until real closure.
+
+CURRENT2026-12-10 R35 APPROVED: owner explicitly approved plan540 A-H/D35-01..36 implementation and LOCAL development acceptance. Read design190. Same Jadera checkout; no subagents/new worktree. Default0newAtlas/Runos/external paid conversions; max6bounded real LOCAL engine conversions. Prior budgets exhausted. Preserve77tables1184columns/0004-0012/old architectures and desktop. Minimal0013 if justified. Local reversible test setup is included; no production/platform/Office config, real business writes,R4,merge or publication. Remaining3overall/6sub until actual closure.
+
+Current2026-12-10 R3.5 PLANNING: owner requests continued local validation, no publication. Design190/plan540 A-H/D35-01..36 delivered for approval. R34 exact finalCI48351460192 passed at localdd36b4b/remote501de14.77tables1184columns;0004-0012 frozen. Planning adds0model/0parse/0conversion; R33/R34 paid budgets remain exhausted. Default proposed implementation0newAtlas/Runos/external paid conversions, max6bounded local engine conversions only with approved configuration. No production/platform/Office change or release. Remaining3overall/6sub:R3.2,R3.5,R4.1,R4.2,R5.1,R5.2.
+
+Earlier checkpoints below retain their historical approval states.
+
+CURRENT2026-12-09 R34 DEVELOPMENT-ACCEPTED: plan530 A-H/W34-01..36 passed;335backend/47workflowBrowser/24design, codeCI48343396782 all9checks/Sonar/audit/secrets.7Atlas/0parse/10240output/31528contextB exhausted. See delivery190.0012 adds9tables:77/1184;68/1047 and0004-0011 frozen. Independent backup verified. No production/platform/Office/R35/merge/release. Remaining3overall/6sub.
+
+Earlier dated checkpoints below are historical; the current R34 record supersedes their next-step and remaining counts.
+
+
+CURRENT2026-12-09 R34 IMPLEMENTATION: plan530 A-H approved incl7Atlas/0parse.
+Two real units adopted;7calls/10240configuredOutput/31528contextB, formal worst
+price0.227328CNY; all7Atlas receipts success. Budget EXHAUSTED; no new paid calls.
+Read delivery190 and writing modules. Final full regression/CI/PR97/backup pending.
+77tables1184columns minimal0012;68/1047 and0004-0011 frozen. Same checkout,
+no subagents/new worktree/production/platform/Office changes. Remaining3/7.
+Private real checkpoint out/r34-evidence/live, never commit it. Complete paid
+responses restored offline. Local source and dist may differ during testing;
+never rebuild backend dist while cloud/process tests use it.
+
+CURRENT2026-12-09 R3.4 APPROVED: owner explicitly approved plan530 A-H and
+W34-01..36 development acceptance INCLUDING bounded real validation. Max7Atlas,
+0parse,10240configuredOutput,65536totalContextB/16384perCall,0.25CNY. Reuse old
+small-file parsed checkpoint; separate durable cumulative R34 budget, never
+reset R33 budgets. Verify current formal price/enforcement before paid calls.
+Implement independent cloud writing/review/manual drafts/recovery/R35 handoff,
+minimal0012 if needed, preserve68tables/1047columns/0004-0011 and architectures.
+No production/platform/Office config, Qinling changes,R35 export,merge or
+publication. Agent completes development acceptance, docs/PR97/backup. No new
+worktree or subagents. Same explicit checkout. Remaining3overall/7sub until
+R34 truly closes. User system acceptance is at launch.
+
+CURRENT2026-12-09 R3.4 PLANNING ONLY: user requests next-batch planning.
+Design180/plan530 define A-H/W34-01..36 for Xiaoyu chapter writing/review,
+manual draft protection, bounded repair/recovery and R35 handoff. No runtime,
+DDL, production/platform, model/parse, merge or publication action approved.
+Proposed future small test max7Atlas/0parse/10240output/65536contextB/0.25CNY
+is NOT authorized until the owner approves that plan. Previous paid budgets
+stay exhausted. R33 archiveCI48304541645 also passed all9checks at remote
+99aad2b/localf037874. Remaining3overall/7sub unchanged; R32/AC05/AC19 retained.
+Same explicit historical Jadera checkout; no new worktree or subagents.
+
+CURRENT2026-12-09 R3.3 CLOSEOUT DEVELOPMENT-ACCEPTED: plan520 A-H/RC01-24
+passed,294backend/28workflowBrowser/30design checks; exact runtimeCI48302611806
+all9checks/Sonar/audit/secrets passed. See design170/delivery180 section12.
+Paid0/parse0, original33requirements48citations12nodes replayed offline.
+0011 additive68tables1047columns; prior65/997 and0004-0010 frozen.
+Private checkpoint+bundle backup verified. No production/platform changes,
+Office restore,R3.4 writing,merge or release. External R32/AC05/AC19 retained.
+Remaining3overall/7sub: R3.2,R3.4,R3.5,R4.1,R4.2,R5.1,R5.2. Next R3.4
+detailed planning/approval; user system acceptance remains at launch.
+
+CURRENT2026-12-09 R3.3 CLOSEOUT APPROVED: owner explicitly approved plan520
+A-H implementation and RC01-24 development acceptance. Implement design170
+in the same independent cloud checkout; preserve existing paid checkpoints,
+0004-0010 and frozen architecture. Minimal0011 local model/permissions allowed.
+No new Atlas or Runos invoke (budgets exhausted), R3.4 writing, platform changes,
+productionDDL/config/cutover, Qinling edits, merge or release. Office deferred.
+Agent completes development acceptance, fullCI/design/PR97/backup. No subagents
+or new worktree. Remaining3overall/8sub until R3.3 verified closure.
+
+CURRENT2026-12-09 NEXT PLAN: user requests next-step planning only. Design170
+and plan520 define R3.3 closeout A-H/RC01-24 plus R3.4 read-only handoff contract.
+Implementation is pending approval. No new batch: remaining3overall/8sub.
+New paid model/parse budget=0. Reuse6previous model calls/1parse checkpoints.
+Do not start R3.4, productionDDL/cutover or restore deferred Office configuration.
+Current verified runtime1fd7a3d/remote0f9ad6a/fullCI48285721110:268backend,
+23workflow browser,24design cases. Plan docs do not supersede actual evidence.
+
+Current2026-12-09 R3.3 SUPPLEMENT PASSED: owner-approved delta2Atlas/0parse
+completed with2formalstopreceipts.33requirements/48current exact citations
+(55including history), valid immutable baseline,12outline nodes/33covered/
+12allocated pages. Current context30874B/output1946tokens, upstream0.015028CNY.
+No extra inference during receipt restore or deterministic parent-page repair.
+Broader partial cases remain in the actual matrix; R3.3 is not declared closed.
+R32 real Office/conversion and R2 AC05/AC19 remain. Remaining3overall/8sub.
+
+Earlier dated checkpoints below preserve their historical state.
+
+CURRENT2026-12-09 SUPPLEMENT APPROVED: owner says approve/execute the concrete
+plan510 section10 supplemental verification. Delta max2Atlas/maxTokens2048/
+configured4096/context32768B, zero parsing; reuse private checkpoint and old
+scoring decision in owned temporary PG/OSS. Current route/price preflight first,
+upper upstream cost0.098304CNY at reviewed tariff; unknown/length stop, no hidden
+retry. No production/platform changes, R3.4 or release. R33 remains incomplete
+until real quality and planning evidence; all prior limits remain historical.
+
+CURRENT2026-12-09 R3.3 IMPLEMENTED/REAL INCOMPLETE: delivery180 is current.
+264backend local passes; actual Next suites retained.4Atlas/1Runos parse budget
+is exhausted (64871B/8192configured).33requirements43exact citations retained;
+no valid real baseline/outline. length terminal retained, compact aliases added
+locally only. Real completeness findings Q33-01..05 remain; do not pretend all36
+cases passed. No hidden fifth call. Preserve private paid checkpoints in ignored
+out/r33-evidence and separate controlled local backup. Current source/DDL/design
+in PR97, no merge/release. R32 real Office and AC05/19 remain; remaining3/8.
+
+CURRENT2026-12-09 R3.3 APPROVED: owner explicitly approves R3.3 A-H overall
+implementation and the bounded verification in plan510. Continue A-H without
+asking the same authorization again. Scope includes minimal0010, independent
+cloud stages and at most4Atlas calls/maxTokens2048/total8192/context64KiB and
+1Runos parse invoke on the owner's smallDOCX. Confirm actual cost enforcement
+before paid calls; unknown results never blind retry. No production/platform
+config, migration, Qinling edits, R3.4 or publication authorized. Keep R3.2 real
+Office/conversion gates and R2 AC05/AC19. Same explicit historical checkout,
+no new worktree/subagents. Remaining3overall/8sub until verified closure.
+
+HISTORICAL2026-12-09 R3.3 PLANNING: owner says platform Office is being corrected
+and asks for the next task plan. Design160/plan510 and four HTML pages deliver
+A-H/J33-01..36; implementation and bounded real test are NOT approved. Existing
+R3.2 baseline locald56466c/remotee18bb64/fullCI48207272704 passed9checks,240backend.
+R3.2 matrix24local/7partial/5external remains open; do not change platform/prod.
+Propose independent business work while Office is corrected, approval with R3.3.
+Reuse R1 Scope/PG/OSS, R2 Run/Call/checkpoint/outbox and R31/R32; no RUYIN/SQLite.
+Next scope: exact-source extraction, concentrated decisions/valid requirements,
+stable outline coverage/budget and shared real progress. At most4model/1parse
+small-file test proposed, cost enforceability checked in A; no paid calls now.
+All shell cwd stays the historical authorized Jadera checkout. No subagents,
+new worktree or changes to legacy baselines. Remaining3overall/8sub unchanged.
+Owner development-acceptance delegation remains; system acceptance at launch.
+Earlier dated checkpoints below preserve their original approval states.
+
+CURRENT2026-12-09 R3.2 CONTINUATION: implementation A-H is owner-approved.
+Read delivery170 current update, design150 and approval500 first. R3.2 is locally
+implemented; full baseline CI48091705750 at remote5e2f34a passed9checks and238
+backend cases, Linux standalone/actualPG/Redis/three cloud browser suites.
+Current Worker stop-signal fix passes80unit/29documentOffice locally (baseline240);
+verify the current PR97 head CI separately. Exact evidence: r32-worker-stop-2026-12-09
+and r32-verified-ci-2026-12-09 under docs/30-design/assets.
+Matrix24local/7partial/5external; real ONLYOFFICE/conversion remain unverified.
+Owner deferred production configuration on2026-12-08; repeated continuation does
+not revoke this. Do not ask the same approval again or change production/platform.
+Platform mainbceef8f0 includes PR783 managed Office transport and PR784 explicit
+profile revision migration; session protocol unchanged, publicOffice still404.
+Same explicit historical Jadera checkout; Jadera != RUYIN. No paid calls, new
+worktree or subagents. Remaining3overall/8subbatches; owner acceptance at launch.
+The checkpoints below are chronological historical records, not current limits.
+
+CURRENT R3.2 PLANNING2026-12-08: owner asks continued R3.2 planning only.
+Plan490/design150 deliver A-H and J32-01..36; implementation unapproved.
+Platform repo is vxture-platform/vxture-platform, not vxture/vxture-platform.
+Read main91bb731c Office create/read/renew/callback; PR777 merged, issue756 says
+production enrollment not enabled. Admission5min, lease15min, edit8h, save grace15min;
+use returned times. Session router has no verified convert/force-save endpoint.
+Do not guess endpoints, share DS secret, use old native helper or claim live readiness.
+Keep Jadera cloud independent and same historical checkout. R3.1 finalCI48017339371
+passed; remaining3 overall/8 sub-batches unchanged. Next owner approves R3.2 A-H.
+No runtime code, DDL, credentials, production config or paid calls in planning.
+
+CURRENT R3.1 DEVELOPMENT ACCEPTANCE2026-12-08: owner approved A-H; implementation
+and local/CI/Linux standalone/browser acceptance passed (CI48015588673/Sonar).
+Read delivery160. Final handoff record and supplemental tests follow PR97 checks.
+Only Jadera cloud: portals/cloud + agent-server; RUYIN/Bridge/SQLite absent from
+source/lock/deployment closure. Original code/DDL0004-0007/architecture preserved.
+Remaining3 overall/8 sub-batches: R3.2-3.5,R4.1-4.2,R5.1-5.2; next R3.2 planning.
+Retain AC05 real-user revoke/team directory and AC19 skill trust. No production
+or paid calls. Earlier planning-only instructions are historical.
+
+OWNER WORKFLOW2026-12-08: agent executes per-batch development acceptance and
+fixes/records evidence autonomously; owner acceptance consolidated at launch.
+User can log in normally when needed. Do not repeatedly wait for R2 owner
+acceptance before next approved work. Batch implementation approval and final
+production/publication approval still apply. Current request authorizes R3.1
+PLANNING only: plan480/design140, A-H/J31-01..30; no business code/DDL yet.
+Next proposed action is R3.1 A-H implementation approval. Preserve same checkout.
+
+OWNER REPORTING REQUIREMENT2026-12-08: every progress/final round must show the
+overall batch table, remaining overall/sub-batch count and next approval gate.
+Read program400 sections2/3/6. Current cloud MVP remaining: R3-R5 =3 overall,
+9 sub-batches (R3.1-3.5, R4.1-4.2, R5.1-5.2). R2.1/R2.2 development/finalCI
+passed, owner acceptance at launch; R2.2 AC05 real-user revoke and AC19 skill trust
+remain explicit. D desktop is separate/unplanned, excluded from cloud MVP count.
+Do not silently add batches or reset implemented work to planning. Scope changes
+must explain the reason and update the count. R3.1 planning is now delivered.
+
+CURRENT2026-12-08 R2.2 CONTINUATION: owner requests continued implementation.
+C2 scope/bundled-only/session failure and optional Runos feedback isolation fixed;
+75 unit and17 realPG/HTTP integration cases passed locally. Feedback follows
+durable business outbox acknowledgement and never reports pure-model work.
+Read delivery150 section9 and continuation evidence. No added paid/live calls.
+Implementation797cbbcf CI47986851976 passed all checks; archive-head CI/user
+acceptance tracked separately; skills145 and real-user revoke
+remain open. Earlier accepted implementation/CI evidence below is historical.
+
+CURRENT2026-12-08 R2.2 IMPLEMENTATION: owner approved A-H and then prod synthetic
+acceptance, prioritizing MVP. Read delivery150. Independent platform/Atlas/Runos
+code and PG0007/51-table model implemented. Real two-model/one-MarkItDown chain
+passed with existing prod identity/workspace000...210, synthetic input and owned
+local PG/object fixture. Actual service receipts total1142tokens/cost0.00228136CNY.
+No production business writes/DDL/cutover yet. External skills disabled pending
+Runos145; real-user revocation not rehearsed. No more paid reruns needed. Preserve
+R1/R2.1DDL/models and use same explicit checkout. Earlier planning below historical.
+
+CURRENT2026-12-08 R2.2 PLANNING: owner requests plan470/design130 and continuity
+across batches (isolated responsibilities, connected delivery). R2.1 PR97 all
+checks passed at remote66444fe/local765c4ca; owner acceptance still pending.
+R2.2 A-H and AC01-AC32 are planning only, not implementation authorization.
+Reuse R1 Scope/PG/FileService and R2.1 Run/Step/Worker/checkpoint/outbox/projection.
+Review current platform/Atlas/Runos contracts; do not invent retrieval or identity
+fallbacks. Runos145 remains open. No paid calls, credentials, production changes
+or implementation in this planning turn. Read plan470 for approval/cost gates.
+
+CURRENT2026-12-08 SEPARATE PRODUCTS: owner reaffirms RUYIN and Jadera are two
+products/projects/repos. Jadera=vxture/vx-agent-jadera,id1358124765; RUYIN=
+vxture/vxture-ruyin,id1256016800. Work ONLY in explicit original Jadera checkout
+C:/Users/stonesomker/.codex/worktrees/bid-shared-runtime/vxture-ruyin. Do not infer
+repo identity from its directory name or default RUYIN project context.
+Active docs corrected; independent agent-server18sources/18JS36artifacts and
+reviewed dependency graph pass. Legacy portals still retain6RUYIN dependency
+entries; migration is not complete. Read design120 and operations20. Main
+protection28979274 is now active on Jadera only, verified via actual branch rules.
+RUYIN dirty checkout only inspected, no writes. No AI/production data/deploy work.
+R2.1 remains pending owner acceptance; R2.2 not started. Run lint:product-boundary
+with --local for checkout identity, and lint:repository for metadata/archive.
+
+CURRENT2026-12-08 REPOSITORY RENAMED: owner renamed GitHub repository and
+primary local directory to vx-agent-jadera. Canonical remote is
+https://github.com/vxture/vx-agent-jadera.git. Primary local checkout:
+D:/MyWebSite/vxtureagents/vx-agent-jadera (existing dirty state preserved).
+Cloud work stays C:/Users/stonesomker/.codex/worktrees/bid-shared-runtime/vxture-ruyin.
+Both origins corrected. Rename fixes are on codex/jadera-repository-rename above
+R2.1 commit3e636a1. No new worktree, no registered product/db/OIDC/image migration.
+Read docs/60-operations/10-repository-rename.md and run lint:repository.
+Frozen inventories/architecture preserve old observed names. Twelve local-only
+source links now open source-snapshot-r11.html, retaining commit/hash.
+Earlier clone/repository descriptions below are historical.
+
+CURRENT2026-12-08 R2.1 LOCAL DELIVERY: owner approved A-F. Implementation and
+local verification passed:59 unit,30 data,24 file,30 execution groups. Read
+implementation140,design110,plan460. PG50tables739columns148FK177CHECK.
+Independent provider/controller/Worker process kills and immutable large-file
+artifacts tested. No realAI/Office/production/paidcalls/push/release. R1 owner
+accepted; R2.1 owner acceptance pending; R2.2 not started. Same original checkout
+and codex/jadera-r21-durable-execution. Preserve all R1 models and earlier backups.
+Final source/evidence/design fingerprints live under implementation/assets and
+design archive; independent retention is under established backup root/r21-durable-
+execution-2026-12-08. Default main remains unconfigured, schedulerdisabled.
+CURRENT2026-12-06 R2.1 APPROVED: owner explicitly approved R2.1 A-F full
+implementation and verification. Plan460 section8 records implementation lock.
+Same original checkout, branch codex/jadera-r21-durable-execution fromdae6bf8.
+Implement executionv2/PG0006/Worker/recovery/projection and30EX+R1regression.
+No realAI/Office/productionDDL/jobs/cutover; defaultschedulerdisabled. Prior
+planning-only statements below are superseded by this explicit authorization.
+
+CURRENT2026-12-06 R1 ACCEPTED / R2.1 PLANNING: owner explicitly states R1 passed
+and asks to plan next batch. R1.0-R1.3 fully owner-accepted; no longer pending.
+Read docs/40-implementation/130-cloud-foundation-r1-acceptance.md,
+docs/70-workplan/460-cloud-execution-r21-plan.md and
+docs/30-design/110-cloud-execution-r21.md. R2.1 A-F detailed plan only, no code,
+DDL or software tests/paid calls/production changes in this planning turn.
+Proposal: existing21 execution tables + necessary0006delta, executionv2 separate
+fromv1; typedcommands/finiteScope worker/leases+fence/checkpoints/recovery/outbox
+and safe projection;30EX realPG/multiprocess fault cases. RealAtlas/Runos R2.2,
+businessUI R3 remain separate. Await explicit R2.1 implementation approval.
+Same explicit checkout and existingbranch; preserve stable config and desktop.
+Earlier acceptance-pending records below are historical and superseded here.
+
+CURRENT2026-12-06 OSS STABLE DELIVERED: owner approved final stable availability.
+Dedicated jadera-oss-stable user created, console login disabled, no groups.
+Only JaderaOssStableObjects remains attached: Get/Put/Delete stable/files/* in
+agent-jadera-stable. Temporary JaderaOssR13Acceptance detached after owner identity
+verification; worker02 SDK proves r13-acceptance HEAD403, unrelated prefix403,
+bucket listing403. Real OSS+isolatedPG9 checks and worker02 stable8 checks PASSED,
+cleanupErrors0; exact bytes/hash, private/nooverwrite and anonymous403 verified.
+Read docs/70-workplan/450-cloud-oss-access-approval.md section6, delivery120 and
+assets/r13-real-oss-2026-12-06.json,r13-stable-oss-worker02-2026-12-06.json.
+Config /srv/md0/jadera/etc/oss-stable.json ownerstone mode600 parent700 onworker02;
+local backup C:\Users\stonesomker\.ssh\jadera-oss-stable\credentials.dpapi encrypted
+for current Windows user/ACLonlyuser. Plaintext D:\Downloads\AccessKey.csv deleted.
+Never print these values. SSH uses existing key/strictknownhosts+ignored askpass.
+Explicit verify-oss-stable.mjs staged /srv/md0/jadera/acceptance/r13-20261206/runtime,
+official deps copied with relative Linux symlinks; temporary isolated Node22.23.5
+container from existing image digest3bf230ddfa4df03ac26949064cdaf6b1150cce60549996e4acc3ae93ce9aceeb.
+No productionPG, business container restart, AIcall or bucketconfig changes.
+Stable storage foundation available; old Web app NOT switched to new OSS.
+Default main unconfigured; R2/business release remains separate, owner R1
+batch acceptance pending. Do not rerun cloud tests without a new reason.
+Earlier approval-pending entries below are historical and superseded here.
+
+CURRENT2026-12-06 OSS CONSOLE REVIEW: user explicitly authorizes inspection of
+logged-in Aliyun OSS and requires approval before ANY additions. Existing bucket
+agent-jadera-stable Beijing/standardLRS/private/BPAenabled, objectlistempty,
+BucketPolicy0/CORS0, versioningoff, defaultSSEnone, TLSnotrestricted.
+RAMusers5/noJadera; role-name searchjadera0; custompolicies3/noJadera. Generic
+power-application-user has accountwidePowerUserAccess, NOT chosen for tests.
+ECSconsole shows onlyvx-worker-01; worker02metadata region/instance/rolenames
+unavailable. Do NOT bind/change worker01 or assume worker02isAliyunECS.
+Read docs/70-workplan/450-cloud-oss-access-approval.md and consoleinspectionJSON.
+Ready proposed userjadera-oss-r13-test/noConsoleLogin, policyJaderaOssR13Acceptance:
+GetObject/PutObject/DeleteObject ONLY agent-jadera-stable/r13-acceptance/*.
+NO cloud user/key/policy/grant/config created; awaiting human approval.
+AccessKey creation/storage is user-controlled; no credentials inchat/Git/evidence.
+ActualOSS SDK tests stillnotrun; R1fullexit false;59unit/30data/24file passretained.
+
+CURRENT2026-12-06 R1.3 ACCESS RECHECK: owner reports network restored and requests retry.
+SSH100.76.219.48:22 as stone now PASSES with strict known_hosts. Existing askpass
+helper points to old path; task-local ignored wrapper uses existing passphrase file
+without exposing or changing credentials. No key/passphrase values in logs.
+Read-only metadata check: /srv/md0/bidproposal/etc/.env and bidproposal-app container
+have NO OSS/ALIYUN/ALIBABA/BUCKET/STORAGE setting names. Actual OSS not yet accessed.
+Pending question asks EXISTING RAM/STS/access config location only, no secrets.
+Previous network blocker below is historical; current blocker is config location.
+Read implementation120 section6 and assets/r13-access-recheck-2026-12-06.json.
+R1.3/R1 authorization retained; no new permission needed to complete defined tests.
+
+CURRENT2026-12-06 R1.3/R1 CONSOLIDATION: owner explicitly approved implementing
+R1.3 and completing R1. Same explicit checkout, branch codex/jadera-r13-object-foundation
+from5b77ada. Read docs/70-workplan/440-cloud-files-r13-plan.md, design100 and delivery120.
+Local59unit/30data/24file groups pass; real OSS remains UNVERIFIED.
+User provided worker02 SSH key directory (do not print/read key contents). Existing
+100.76.219.48:22 times out; no local Tailscale service/CLI/MagicDNS. Pending question
+asks reachable SSH address or restored network. No production config read or cloud writes.
+Ready explicit scripts/verify-oss-live.mjs takes config via stdin only, random
+r13-acceptance prefix, no policy changes; must pass actual OSS before R1 full exit.
+0005 appends immutable upload metadata and intent receipt FK, terminal-state trigger;
+current model r13 separate from preserved R12.50tables719columns143FK172CHECK.
+Official ali-oss6.23.0 V4/HTTPS +pg8.23.1 only direct runtime dependencies,107reviewed
+packages; audit0. Default main remains unconfigured, readyfalse, schedulerdisabled.
+R1.1/R1.2 user acceptance stays pending. R2+, liveDDL/migration/release unapproved.
+All file commands explicitly use C:\Users\stonesomker\.codex\worktrees\bid-shared-runtime\vxture-ruyin.
+
+CURRENT2026-12-06 R1.2 IMPLEMENTED: user explicitly confirmed implementing
+R1.2 after typo clarification. Same checkout; branch codex/jadera-r12-data-foundation
+from770460a. Read docs/40-implementation/110-cloud-data-r12.md. Local implementation
+and verification complete; user acceptance pending. R1.1 owner acceptance remains
+pending, R1.3+ and production/release NOT authorized.
+50tables/713columns/142scopedFK/171CHECK/150RLS/334indexes,3invokerfunctions.
+0004 self-contained DDL; frozen00/97/98/oldincr and oldPrisma/deploy unchanged.
+Explicit pg8.23.1 adapter, scoped short transactions, fixed statement registry,
+Project create/read/CAS rename+commandreceipt; defaultmain stays unavailable.
+54unit tests and30actualPG16.11groups (31node tests incl parent) pass, no skips.
+NativeWindowsNode24.20 only; Node22/Linux/remoteCI/container not claimed.
+Official EDB portable PG test runtime under ignoredout/r12-tools, own tempDB,
+random passwords/port; cleaned no system service. Never use production URL.
+R12_TEST_ADMIN_URL also requires disposable-instance ownership flag; fixedroles
+are instance-level. Catalog guard covers50rawtables +11legacyORM/67cols, negative
+mutations and poolmax1 realbackend termination. Candidate lock audit0advisories.
+CI PG service and candidate build/audit wired; SCAwatchsameargs required and
+updated necessary lock coverage, no schedule/permissions/release changes.
+DDL --check generator lives agent-server/scripts, runtime never migrates.
+Originalarchitecture/R11evidence/desktopbackup retained. No paidcalls/livewrites.
+All file work ONLY C:\Users\stonesomker\.codex\worktrees\bid-shared-runtime\vxture-ruyin.
+
+CURRENT2026-12-06 R1.2 PLANNING: owner will personally perform R1.1 systematic
+acceptance later, and requested detailed R1.2 design/plan only. R1.1 owner
+acceptance still pending; R1.2 code/DDL/DB operations/publication NOT approved.
+Read docs/30-design/90-cloud-data-isolation.md and docs/70-workplan/430-cloud-data-r12-plan.md.
+Proposal: proposal/document/execution schemas,50tables, raw-pg with old contract
+Prisma retained; Scope S tenant/workspace/product required,org nullable; RLS+FORCE,
+compositeFK+column grants, scoped transactions/poolmax1 negatives,30DBcases.
+Fixed actual DDL order00/97/98/incr; new domain increments self-contained
+create/grant/lock as existing0001. Do not edit frozen baseline or put grants
+for increment-only objects in97/98. Complete model precedes feature delivery.
+Three new HTML pages data-model-r12/data-isolation-r12/data-plan-r12 linked
+from canonical archive. All DB tests are PROPOSED, none executed this turn.
+PG16 isolated test environment not yet verified; never borrow production URL.
+Branch codex/jadera-r12-data-design fromc9c42e1; same explicit checkout ONLY:
+C:\Users\stonesomker\.codex\worktrees\bid-shared-runtime\vxture-ruyin.
+Platform baseline2dd0fc0 read-only, other tasks' dirty files preserved.
+
+CURRENT2026-12-06 R1.1 continuation: owner requested continued R1.1.
+Local technical walkthrough PASSED, owner confirmation pending; R1.2+ unapproved.
+Read docs/40-implementation/100-cloud-skeleton-r11-acceptance.md. R11-01 reproduced
+mutable CloudError code/port/retryable output bug and fixed errors.ts only with
+3 boundary regression tests; non-string request IDs reject without coercion.
+Frozen offline candidate install, strict type/build and51tests pass; lock unchanged,
+zero runtime npm deps. No real services/listener/jobs/paidcalls/livewrites/release.
+WindowsNode24.20 only; nativeLinux/Node22/container untested. Old48-test evidence
+retained as history; new dated paired JSON stores current hashes and51tests.
+Branch codex/jadera-r11-walkthrough from e56257e, same explicit checkout ONLY:
+C:\Users\stonesomker\.codex\worktrees\bid-shared-runtime\vxture-ruyin.
+Do not infer user acceptance, R1.2 approval or AI-engine implementation.
+
+CURRENT2026-12-06: owner requests AI workflow/background recovery/skills-tools
+analysis and design refinement ONLY. Read docs/30-design/80-cloud-ai-execution.md
+and docs/70-workplan/420-ai-execution-design-review.md. Four linked HTML pages
+ai-workflow/task-recovery/skills-tools/ai-collaboration under canonical archive.
+Product owns state/policy; AI proposes, skills instruct, tools act through gate.
+Checkpoint verified durable units; unknown dispatched paid outcomes reconcile,
+never blind replay. No OBO-to-service fallback; human vs policy adoption distinct.
+Old local Runos lacks delivery digest, but remote main3f2abff and closed#139
+already supply skill-package-v1. Do not duplicate that request or claim live
+failure. Owner supplement authorizes missing skill/tool requests to Runos.
+Created liaison#145 for signed-skill trust contract clarification/completion:
+https://github.com/vxture-foundation/vxture-runos/issues/145 . CapabilityGap
+lifecycle handles classification, deduplication, contracts, release/acceptance,
+safe resume; no credential/policy/customer-file authorization implied.
+No code/paid calls/live writes/new implementation approval. R1.1 pending
+walkthrough; R1.2+ unapproved. Keep original architecture hash and desktop backup.
+All file work ONLY existing explicit checkout below. No new worktree/subagents.
+
+CURRENT2026-12-02 R1.1: owner approved full bounded R1.1 implementation and
+design updates. Candidate agent-server implemented; strict type/build and48tests
+pass; pnpm nearest isolated workspace, generated frozen lock, only3public dev/type
+packages; zero runtime dependencies. Scope requires verified tenant/workspace/
+product, optional org, actor/mode/actions/expiry; defaults all5ports unavailable.
+CLI --check exits1 live=true/ready=false, scheduler disabled. No actual identity/
+PG/OSS/AI/Office adapters, listener or business scheduling; no legacy root/API/
+desktop/deploy/CI changes. WindowsNode24.20 local only; no Docker/Linux claims.
+Tests copy compiled artifact outside repo without node_modules and block egress/
+writes; Windows signal handlers via test-only parentIPC harness. Read
+docs/40-implementation/90-cloud-skeleton-r11.md and design/skeleton-r11.html in canonical
+archive. Branch codex/jadera-r11-cloud-skeleton from29d79c3. Same explicit checkout
+C:\Users\stonesomker\.codex\worktrees\bid-shared-runtime\vxture-ruyin ONLY.
+R1.1 ready for walkthrough; R1.2+ unapproved; no paid calls/live writes/push/release.
+Historical notes below describe their own earlier approval state.
+
+CURRENT2026-12-02: R1.0 owner-approved read-only preflight COMPLETED with design
+updates; owner-delegated walkthrough PASSED after correcting tenant/org design
+remnants, personal/product test coverage, root-vs-workspace count and Office/
+reasoning wording. Read docs/40-implementation/80-cloud-rebuild-r10-acceptance.md, docs/40-implementation/70-cloud-rebuild-preflight-r10.md,
+docs/70-workplan/410-cloud-skeleton-r11-plan.md and
+docs/30-design/70-cloud-rebuild-architecture.md
+and docs/70-workplan/400-cloud-rebuild-program.md FIRST. Cloud is independent
+Jadera: zero RUYIN packages/host/Bridge, zero SQLite; PostgreSQL business/tasks,
+private object files, full tenant/workspace/product isolation; ONLYOFFICE sole
+view/edit/convert engine, remove old LibreOffice only after real replacement
+acceptance. Good existing rules/ReactDS/protocol tests may be retained/adapted.
+Desktop source/package/evidence preserved outside repos; do not overwrite it.
+Canonical HTML designs now under docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/;
+out/ and localhost are preview mirrors, not authority. First inventory hash stays
+70619f9d95d2757944338e1b1d28d2d7e2fb2decaf71793e400c042647d94c6b.
+R0 docs/plan retained; R1.0 source inventory42files/41RUYINrefs/11PGtables/84keyliterals;
+OSS agent-jadera-stable Beijing/private/console0objects/nativeversioningoff,
+no RAM/test-write authorization verified; Office platform#756 still OPEN,
+native session API503/derivedPDF path not integrated; no live SQL/data counts.
+Scope corrected: tenant_id/workspace/product required, org_id nullable context;
+no tenant<-org fallback. Org slots portals/app + agent-server, NOT apps/web.
+OBO expiry cannot silently fallback service; explicit background policy gate.
+R1.1 local isolated candidate skeleton is PROPOSED/NOT APPROVED. One
+sub-batch then user acceptance/next approval. No business code, DDL, live source,
+production task/model call, credential change, deployment or platform changes
+in this turn. Continue ONLY explicit checkout
+C:\Users\stonesomker\.codex\worktrees\bid-shared-runtime\vxture-ruyin;
+remote is vx-agent-bidproposal despite folder name. No new worktree. Earlier
+implementation/release permissions below are history, not rebuild approval.
+
+Q3 IMPLEMENTED/DRAFT PR87: https://github.com/vxture/vx-agent-jadera/pull/87 .
 Explicit checkout C:\Users\stonesomker\.codex\worktrees\bid-shared-runtime\vxture-ruyin
 is standalone vx-agent-bidproposal clone; branch codex/q3-browser-delivery.
 Combined Q1/Q2 are held drafts85/86. No main merge/tag/deploy/live mutations.
@@ -17,7 +496,7 @@ Latest screenshot assertions wait for stage loading/PDF painting; final PR-head
 checks remain the authority. APIpush fallback hash-verifies canonicalGit commits
 without changing credentials; original local refs retained under refs/codex/q3*.
 
-Q2 IMPLEMENTED/DRAFT PR86: https://github.com/vxture/vx-agent-bidproposal/pull/86 .
+Q2 IMPLEMENTED/DRAFT PR86: https://github.com/vxture/vx-agent-jadera/pull/86 .
 Independent508app/183model/7desktop(698) local pass; combinedQ1+Q2at59d789f has
 518app/184model/7desktop(709) pass and types pass, no failures/skips. Local-only
 integration branch not pushed; returned to Q2. Codeee3d92d remote fivechecks/
@@ -39,7 +518,7 @@ Synthetic89p/634candidate baseline and localHTTPmetrics are retained by CI as
 ai-reliability-baseline; no live-model cost/speed claims. Local508app/183model/
 7desktop pass; final documentation-only head still requires fresh CI.
 No merge/tag/deploy/restart/live project checkpoint or original file changes.
-Q1 IMPLEMENTED/DRAFT PR85: https://github.com/vxture/vx-agent-bidproposal/pull/85 .
+Q1 IMPLEMENTED/DRAFT PR85: https://github.com/vxture/vx-agent-jadera/pull/85 .
 Local505app/175model/7desktop tests pass, zero failures/skips. Types/static/staged
 gitleaks pass. Next compile passes; Windows standalone symlinks fail EPERM.
 Final-head Linux/fivecontexts/realWriter checks remain required. No publication.
@@ -56,7 +535,7 @@ automatic doubts are pending unless an actual operation is active. Batch350 has
 test evidence and limitations. Live cancelled run remains unchanged; real-project
 and publication acceptance are separate. Older status paragraphs below are history.
 
-IMPLEMENTED/DRAFT PR84: https://github.com/vxture/vx-agent-bidproposal/pull/84 .
+IMPLEMENTED/DRAFT PR84: https://github.com/vxture/vx-agent-jadera/pull/84 .
 Final495app/174model/7desktop local tests and types/static guards pass;
 12final focusedcases include in-flight restart refusal. Exact final
 CI/fivechecks/Sonar/realWriter must finish; initial timer-dependent A1 test driver
@@ -89,7 +568,7 @@ passes646tests/fivechecks/Sonar/actualWriter; finalimage7/public29/18assets pass
 Protecteddeploy46604259790/deployment8190002052 successful16:21:39Asia/Shanghai.
 Image sha-01ebc06 digest208c6c70c0f7d5b5df27ee8973c27233c834a68a8cb4124b26b7d2b0770bada1.
 Ownerauthorizedrequiredreviewerapproved; DB/RedisRunning/appRecreated. Release
-https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.28 . Earlier
+https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.28 . Earlier
 pending/unreleased/accessunavailable paragraphsbelow arehistorical checkpoints.
 Browserworks: iab2/tab1, authenticated realprojectprj_7cf5e662ce53d3834fb5845d238cf5a3.
 MainPDFrestoredsamehash,12/12extraction/17/17reviewretained. Realcausewasold
@@ -266,7 +745,7 @@ Writer downloads/previews and final-image7 Writer checks. Protected deploy
 46484670336 / deployment8174768107 succeeded at02:35:16 Asia/Shanghai. Digest
 6c9195982df929ab209188a6f74f6c00afe5d4e286ad77bf14a0943b9945ce63; DB/Redis
 Running, app only recreated,29 public checks pass. Release notes are authoritative:
-https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.24 . Older
+https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.24 . Older
 PR76-unreleased statements below are historical. Local reviewed content was
 synced via Git Data API after git HTTPS timeout; blobs/trees verified identical,
 original local commits preserved. Exact remote PR heada1b1a6e and squash tree

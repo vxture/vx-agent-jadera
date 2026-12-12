@@ -1,0 +1,54 @@
+{
+  "schema": "jadera-r32-keyboard-closeout/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "local_keyboard_verified_current_ci_pending",
+  "failedRun": 48074729364,
+  "failedAssertion": "BODY focus checked immediately after history forward",
+  "reproduction": "after content-ready and deterministic Tab start, focus went to hidden cloud-brand link in collapsed navigation",
+  "fix": "collapsed and narrow hidden navigation use visibility:hidden, removing invisible links from sequential focus; expanded navigation remains reachable",
+  "browser": {
+    "schema": "jadera-r31-browser-acceptance/1",
+    "status": "passed",
+    "cases": [
+      "J31-23",
+      "J31-26",
+      "J31-25",
+      "J31-27"
+    ],
+    "viewports": [
+      614,
+      1046,
+      1655
+    ],
+    "normalOidc": true,
+    "productionBuild": true,
+    "standalone": false,
+    "hiddenNavigationSkipped": true,
+    "expandedNavigationKeyboardReachable": true,
+    "originalSha256": "dbcb9c4cfd60c757c902b49ba8eb2091ac85a88f9d344c15f3e14ba8166026d6",
+    "additionalSource": "f0ec75dd-be6d-4df5-90ed-caa733b04260",
+    "consoleErrors": [],
+    "paidCalls": 0,
+    "productionOperations": 0
+  },
+  "backendRelatedBaseline": 236,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "realOfficeEngine": false,
+  "sourceFiles": [
+    {
+      "path": "portals/cloud/app/styles.css",
+      "normalizedLfSha256": "b43722ecc8d7b73e15c6476b62510cff151c9c16d4d065f99dd44c912a3e4b2e"
+    },
+    {
+      "path": "portals/cloud/test-support/browser.ts",
+      "normalizedLfSha256": "8d67a238acb71218e6f57273f5dd6aba2fb96245ac634b7330f0e64009ea6ddd"
+    }
+  ],
+  "recoveryIssue": "separate unresolved intermittent TARGET_FAILED; passing keyboard does not close it",
+  "remaining": [
+    3,
+    8
+  ]
+}

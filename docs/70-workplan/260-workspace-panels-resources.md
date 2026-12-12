@@ -86,11 +86,11 @@ correctly reports the aggregate indeterminate state.
 
 ## Publication evidence
 
-- PR67: https://github.com/vxture/vx-agent-bidproposal/pull/67
-- PR CI: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46242015543
-- Exact-main CI: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46242229134
+- PR67: https://github.com/vxture/vx-agent-jadera/pull/67
+- PR CI: https://github.com/vxture/vx-agent-jadera/actions/runs/46242015543
+- Exact-main CI: https://github.com/vxture/vx-agent-jadera/actions/runs/46242229134
   All five required contexts and Sonar passed for4b2939e88a7ce7c0cb8ad779ee23d2e845a94d70.
-- Protected deployment: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46242506959
+- Protected deployment: https://github.com/vxture/vx-agent-jadera/actions/runs/46242506959
   The production reviewer gate was normally approved by stonesmoker under the
   owner's ongoing implementation/publication instruction. Image build and all seven
   actual layout regressions passed; no protection was bypassed.

@@ -1,0 +1,146 @@
+{
+  "schema": "jadera-r32-plan-sources/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "authorization": "R3.2 planning only; implementation approval pending",
+  "implementationBaseline": "187da597c555b996ad45539cdd5f5a02d3df0a2a",
+  "r31FinalCi": {
+    "head": "19384ab6bdc9e935b407855eb2da0c47d6fca68c",
+    "tree": "325de59276b2860bfc271e3d5c220c37654c331f",
+    "run": 48017339371,
+    "status": "passed"
+  },
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/files/service.ts",
+      "normalizedLfSha256": "d71fa2f1ca9b4c9b8ee189e331df9a95c8901917dcc6abc7f58b0c5a797eddce"
+    },
+    {
+      "path": "agent-server/src/objects/oss.ts",
+      "normalizedLfSha256": "d8061bfbe80a9fb71da00c8886563491c7ce59af333a87dd9b52b401c775c025"
+    },
+    {
+      "path": "agent-server/src/proposals/service.ts",
+      "normalizedLfSha256": "acb463912f046dddabc9b2d7dea91d052a5305729447683c30402ed3555c614e"
+    },
+    {
+      "path": "agent-server/src/platform/identity.ts",
+      "normalizedLfSha256": "c956a2146b4140e05ba6a3ce61900d3d1362d81426e8ec83d767c7380bcf6408"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "normalizedLfSha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "portals/cloud/server/runtime.ts",
+      "normalizedLfSha256": "b1889f96ddfc7ab334f398d1644f3f27d85fd9550c4504a52ab262a389692588"
+    },
+    {
+      "path": "portals/cloud/package.json",
+      "normalizedLfSha256": "cda8fef0016dcc9f29af7d6c25b029110ac1e54ca0e56d1eaf9ec0e255de028d"
+    },
+    {
+      "path": "portals/packages/shared/package.json",
+      "normalizedLfSha256": "226270414849dab7b6b7743b4ea9d66d77a8777afbb90a37d3b3d786293cc549"
+    },
+    {
+      "path": "portals/packages/shared/src/presentation/document-page.tsx",
+      "normalizedLfSha256": "653a749a06f4cfc1346e30bdd27271fe0757b860ced1f6cbfd2594f049038a74"
+    },
+    {
+      "path": "portals/packages/shared/src/presentation/original-file.tsx",
+      "normalizedLfSha256": "e56848e17a81f772b54eb8777a7b27d731432e9df933debf052968ff4893e59f"
+    },
+    {
+      "path": "portals/packages/shared/src/presentation/pdf-viewer.tsx",
+      "normalizedLfSha256": "5caa51ab1c383d6abfb317e9a3319311d78fc85ded97ce525ce9536a46cc19ac"
+    },
+    {
+      "path": "portals/packages/shared/src/presentation/markdown-viewer.tsx",
+      "normalizedLfSha256": "dbd33cc392dbc046809563dfa0a0f5246b43917e319c282c740d9873c889d91f"
+    },
+    {
+      "path": "portals/packages/shared/src/presentation/image-viewer.tsx",
+      "normalizedLfSha256": "942107e06776cd12e5baea8f57397994510a1d05c2d1fb91a2a48cf2bbb7d955"
+    },
+    {
+      "path": "portals/app/app/api/office/[operation]/route.ts",
+      "normalizedLfSha256": "5f80671085331a80adee6a9db6a0d7f48a51d651d19e24e518defdc80731dd49"
+    },
+    {
+      "path": "portals/app/app/workbench-server/office-contract.ts",
+      "normalizedLfSha256": "ea53cb3f1908a06272d0bd197ad9f1ab04f0d1ed121d216b432bb46e3510c90a"
+    },
+    {
+      "path": "docs/30-design/assets/r31-physical-model-2026-12-08.json",
+      "normalizedLfSha256": "f4708b020e0f8036d39341ef203997e5a78a92880c95703bec85913386d931d6"
+    },
+    {
+      "path": "docs/30-design/150-cloud-file-workspace-r32.md",
+      "normalizedLfSha256": "44fa18191bb2f061ed444489c1bc085e1ccc98f1cacfa806dc68562bc48e2795"
+    },
+    {
+      "path": "docs/70-workplan/490-cloud-file-workspace-r32-plan.md",
+      "normalizedLfSha256": "b7e67a3cad94527e88fab1dc655e07798a916360d4a4a5c8dcc0d334b4a40e7c"
+    }
+  ],
+  "platform": {
+    "repository": "vxture-platform/vxture-platform",
+    "head": "91bb731c041f6faa17662a94d96146d13e65c941",
+    "sourceFiles": [
+      {
+        "path": "bff/platform-api/src/routers/office-session.router.ts",
+        "normalizedLfSha256": "024e84f883f71d200e8765460a43efccff7a74598f6eaaaa303542887e335dac",
+        "url": "https://github.com/vxture-platform/vxture-platform/blob/91bb731c041f6faa17662a94d96146d13e65c941/bff/platform-api/src/routers/office-session.router.ts"
+      },
+      {
+        "path": "bff/platform-api/src/authn/office-session.guard.ts",
+        "normalizedLfSha256": "357a87db0c0049adb5e50765b99d71a8fb854e0cb6fcac1bfa51c02c64aa5581",
+        "url": "https://github.com/vxture-platform/vxture-platform/blob/91bb731c041f6faa17662a94d96146d13e65c941/bff/platform-api/src/authn/office-session.guard.ts"
+      },
+      {
+        "path": "services/infrastructure/office/src/office-session.service.ts",
+        "normalizedLfSha256": "c1047334df88f4d0e78b08cbfddad132080e77ee85eeb77adead8e7a85d84d08",
+        "url": "https://github.com/vxture-platform/vxture-platform/blob/91bb731c041f6faa17662a94d96146d13e65c941/services/infrastructure/office/src/office-session.service.ts"
+      },
+      {
+        "path": "services/infrastructure/office/src/office-session.repository.ts",
+        "normalizedLfSha256": "1a5d2b9e22d07732ec2480eb9d5b39459b76d3ad9ee14c0a88470a4d0715dc43",
+        "url": "https://github.com/vxture-platform/vxture-platform/blob/91bb731c041f6faa17662a94d96146d13e65c941/services/infrastructure/office/src/office-session.repository.ts"
+      },
+      {
+        "path": "services/infrastructure/office/src/office.types.ts",
+        "normalizedLfSha256": "deabc81cd2dcd8ee8294692fd11e82b5cea8de7abad326368dd8abd4bd645fff",
+        "url": "https://github.com/vxture-platform/vxture-platform/blob/91bb731c041f6faa17662a94d96146d13e65c941/services/infrastructure/office/src/office.types.ts"
+      },
+      {
+        "path": "services/infrastructure/office/src/office-session.service.spec.ts",
+        "normalizedLfSha256": "1a641516856e74dfda75c683446f211d0b2880f0562dc265c6b5b4c3b3bea5d2",
+        "url": "https://github.com/vxture-platform/vxture-platform/blob/91bb731c041f6faa17662a94d96146d13e65c941/services/infrastructure/office/src/office-session.service.spec.ts"
+      }
+    ]
+  },
+  "officeIssue": {
+    "number": 756,
+    "state": "OPEN",
+    "title": "Office OBO正式接入：安全登记、Jadera会话适配与保存验收",
+    "updatedAt": "2026-12-08T03:04:00Z",
+    "url": "https://github.com/vxture-platform/vxture-platform/issues/756"
+  },
+  "facts": [
+    "R31 download only; no cloud document reader/editor",
+    "legacy office session route returns503",
+    "platform PR777 merged f1b67d92; actual production enrollment not attested",
+    "new lease contract: admission300s/lease900s/edit28800s/grace900s",
+    "session router has no verified force-save or conversion API",
+    "current identity exchange enum excludes office; must extend in implementation",
+    "existing file read validates full bytes/hash, noRange",
+    "existing assets/asset_versions/office_sessions/save_receipts reused; minimal0009 planned"
+  ],
+  "remainingOverall": 3,
+  "remainingSubBatches": 8,
+  "runtimeCodeChanged": false,
+  "ddlChanged": false,
+  "paidCalls": 0,
+  "productionChanges": 0
+}

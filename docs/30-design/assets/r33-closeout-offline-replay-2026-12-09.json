@@ -1,0 +1,20 @@
+{
+  "schema": "jadera-r33-closeout-offline/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "paidCalls": 0,
+  "parseInvokes": 0,
+  "networkAccess": false,
+  "source": "Existing authorized small-file checkpoint; no re-parse or inference",
+  "requirements": 33,
+  "citations": 48,
+  "historicalCitations": 55,
+  "nodes": 12,
+  "pages": 12,
+  "legacyReadable": true,
+  "oldPlanRewritten": false,
+  "legacyPreflight": "waiting for explicit response/role quality review",
+  "sourceWarnings": 0,
+  "hash": "990feea617ad6225d2e5319e7d60cdd7f91b7fe47c04ae3dbb9f0bb5371a05a4",
+  "checkpointHash": "cb08fc9593a664b3c9adb9a43e9c0b2580e7aa9f3ec6718a7c968f318f6b61f4"
+}

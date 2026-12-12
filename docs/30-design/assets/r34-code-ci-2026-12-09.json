@@ -1,0 +1,66 @@
+{
+  "schema": "jadera-r34-code-ci/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "runId": 48343396782,
+  "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343396782",
+  "localHead": "6c23cbf3ea39918d05f9904ff0dea54f64ec8a01",
+  "remoteHead": "efa61dc56103d47cfa120454a142afac14bf8f7b",
+  "tree": "23021b4f8112999421803f495a48e4bb9fab50a4",
+  "checks": [
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343396782/job/148444053029",
+      "name": "quality-gate",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343396782/job/148443802820",
+      "name": "static-checks",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343397105/job/148443803837",
+      "name": "gitleaks",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343396782/job/148443802213",
+      "name": "browser-delivery",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343396782/job/148443802770",
+      "name": "test-coverage",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://sonarcloud.io/dashboard?id=vxture_vx-agent-bid&pullRequest=97",
+      "name": "SonarCloud Code Analysis",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343396782/job/148443802862",
+      "name": "audit",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343396782/job/148443802982",
+      "name": "build",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/48343376355/job/148443735768",
+      "name": "gitleaks",
+      "state": "SUCCESS"
+    }
+  ],
+  "backend": 335,
+  "workflowBrowser": 47,
+  "designLayout": 24,
+  "independentBackup": {
+    "verified": true,
+    "bundleHead": "6c23cbf3ea39918d05f9904ff0dea54f64ec8a01",
+    "filesVerified": 276
+  },
+  "productionChanges": 0
+}

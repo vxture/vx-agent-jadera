@@ -1,91 +1,61 @@
-# Three-container stack for bidproposal: bidproposal-app (Next.js) + bidproposal-redis (RP session
-# store) + bidproposal-db (business data). PROJECT_NAME drives the compose project +
-# container-name prefix, so a second stack on the same host never collides.
-# Backing services are internal-only; only the app publishes a port.
-#
-# ONE NUMBER, AND ONE VARIABLE. Registry rule R3 makes three things equal - the
-# dev port, the in-code fallback default, and the port the app listens on INSIDE
-# the container. It deliberately does NOT include the published host port, which
-# stays a variable: that is what lets a prod and a beta stack of the same product
-# share a host (arda publishes 3230 and 3231 into two containers that both listen
-# on 3230). The number is allocated by the port registry, the only source that
-# may assign one.
-#
-# The container side is a LITERAL on purpose. Making it a variable too - which
-# this file briefly did - means the port the app listens on depends on an env
-# value reaching every consumer of it, and on 2026-08-17 one consumer did not get
-# it: deploy.sh probed the default while the container listened on the operator's
-# value, and reported a health failure against a container Docker had already
-# marked healthy. A literal cannot drift. Every other product on the deploy host
-# (atlas 3100, runos 3120, arda 3230) is written this way.
-name: ${PROJECT_NAME:-bidproposal}
-
+# Jadera independent cloud. Data/DDL/platform migration is explicit.
+name: jadera
 services:
   app:
-    container_name: ${PROJECT_NAME:-bidproposal}-app
+    container_name: jadera-app
+    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_NAMESPACE:-vxture}/jadera-app:${IMAGE_TAG:-local}
     build:
       context: .
-      dockerfile: portals/app/Dockerfile
-      # Local `compose build` only; the deploy path pulls the CI-built image (which
-      # injects real provenance). Honest dev/unknown defaults for local builds.
+      dockerfile: portals/cloud/Dockerfile
       args:
         APP_VERSION: ${APP_VERSION:-dev}
         GIT_SHA: ${GIT_SHA:-unknown}
         BUILD_TIME: ${BUILD_TIME:-unknown}
-        DEPLOY_STAGE: ${DEPLOY_STAGE:-dev}
-    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_NAMESPACE:-vxture}/${PRODUCT_CODE:-bidproposal}-app:${IMAGE_TAG:-local}
-    # Load the full operator .env into the app so ALL runtime config (OIDC,
-    # platform client, webhook, INTERNAL_JOB_TOKEN, STATUS_PAGE, ...) reaches it -
-    # not just the few keys in `environment:` below. APP_ENV_FILE is the absolute
-    # path deploy.sh passes (<root>/etc/.env); local dev falls back to ./.env.
     env_file:
       - path: ${APP_ENV_FILE:-.env}
-        required: false
+        required: true
     environment:
       NODE_ENV: production
       PORT: "4070"
-      REDIS_URL: redis://${PROJECT_NAME:-bidproposal}-redis:6379
-      DATABASE_URL: ${DATABASE_URL:-}
-    volumes:
-      - ${DATA_DIR:-./data}/workbench:/data/workbench
+      HOSTNAME: 0.0.0.0
+      JADERA_CLOUD_REDIS_URL: redis://jadera-redis:6379
+      JADERA_CLOUD_CLIENT_ID: jadera
     ports:
       - "${APP_PUBLISH_PORT:-4070}:4070"
-    depends_on:
-      - redis
-      - db
+    depends_on: [db, redis]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 768m
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4070/api/health"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:4070/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3
-    networks: [appnet]
     restart: unless-stopped
-
-  redis:
-    container_name: ${PROJECT_NAME:-bidproposal}-redis
-    image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - ${DATA_DIR:-./data}/redis:/data
     networks: [appnet]
-    restart: unless-stopped
-
   db:
-    container_name: ${PROJECT_NAME:-bidproposal}-db
+    container_name: jadera-db
     image: postgres:16-alpine
     environment:
-      # The container superuser is the DB OWNER, NOT the service role. The DDL
-      # (db-init, as this owner) creates the least-privilege bidproposal_svc role that
-      # the app connects as via DATABASE_URL (product_240 section 2.7: connect
-      # identity = bidproposal_svc, never owner-direct).
-      POSTGRES_DB: ${POSTGRES_DB:-vxturebiz_${PRODUCT_CODE_SNAKE:-bidproposal}_prod}
+      POSTGRES_DB: vxturebiz_jadera_prod
       POSTGRES_USER: ${POSTGRES_DB_OWNER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?existing protected database configuration required}
     volumes:
       - ${DATA_DIR:-./data}/db:/var/lib/postgresql/data
-    networks: [appnet]
     restart: unless-stopped
-
+    networks: [appnet]
+  redis:
+    container_name: jadera-redis
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes"]
+    volumes:
+      - ${DATA_DIR:-./data}/redis:/data
+    restart: unless-stopped
+    networks: [appnet]
 networks:
   appnet:
-    name: ${PROJECT_NAME:-bidproposal}-net
+    name: jadera-net

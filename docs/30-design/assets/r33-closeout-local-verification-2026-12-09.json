@@ -1,0 +1,73 @@
+{
+  "schema": "jadera-r33-closeout-local/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "backendCounts": {
+    "unit": 101,
+    "database": 56,
+    "execution": 32,
+    "capabilities": 18,
+    "projects": 25,
+    "documentsOffice": 29,
+    "tender": 33
+  },
+  "backendTotal": 294,
+  "workflowBrowserCases": 28,
+  "designBrowserCases": 30,
+  "existingCloudSuites": [
+    "project",
+    "documents",
+    "office-protocol"
+  ],
+  "realOfficeEngine": false,
+  "paidCalls": 0,
+  "parseInvokes": 0,
+  "productionChanges": 0,
+  "killedProcessCuts": 8,
+  "logs": [
+    {
+      "suite": "unit",
+      "tests": 101,
+      "failed": 0,
+      "sha256": "c123aa93776fc48bdf8e1dd4762a06fe2b6ea4d1b1a58d0c0b99c5509e593afe"
+    },
+    {
+      "suite": "database",
+      "tests": 56,
+      "failed": 0,
+      "sha256": "37c696c652f8c163cd23a2ac68aa7c45d6010e94bfa5a6061145290247d57a11"
+    },
+    {
+      "suite": "execution",
+      "tests": 32,
+      "failed": 0,
+      "sha256": "6e630f36cc0b48b17718ed586192123c1f35d237866a40aa88ecec57fc5a4bb5"
+    },
+    {
+      "suite": "capabilities",
+      "tests": 18,
+      "failed": 0,
+      "sha256": "5db5ad2453c28220cd9efe99a296b0fb5baf5ea1326a9b4250c8a2bc4dd31d70"
+    },
+    {
+      "suite": "projects",
+      "tests": 25,
+      "failed": 0,
+      "sha256": "a818bf78bc82070cd129907b7ff5bd782cee8b9c08a9ad72d1935fa2d24e18e3"
+    },
+    {
+      "suite": "documentsOffice",
+      "tests": 29,
+      "failed": 0,
+      "sha256": "7aa316cffd392d8ce28b446504ff0d3fce3a5d3826037090fca7c48b57a3e800"
+    },
+    {
+      "suite": "tender",
+      "tests": 33,
+      "failed": 0,
+      "sha256": "5fb8825a9c85b8fab9a7307579d2350e467fd12585d9bd4a0bded746cc9db552"
+    }
+  ],
+  "sourceFingerprints": "r33-closeout-source-fingerprints-2026-12-09.json",
+  "currentCi": 48302611806
+}

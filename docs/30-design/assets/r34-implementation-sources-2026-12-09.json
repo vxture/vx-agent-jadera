@@ -1,0 +1,73 @@
+{
+  "schema": "jadera-r34-sources/1",
+  "files": [
+    {
+      "path": "agent-server/src/writing/content.ts",
+      "sha256": "7a0ca946dc865be1121ada1b35da2a08a1e149ebacf4ef3bc1856cbc13781ad2"
+    },
+    {
+      "path": "agent-server/src/writing/context.ts",
+      "sha256": "4fd99a29649b913b8022fd622c6095998a0427002844de645cb6f43f8dc8731c"
+    },
+    {
+      "path": "agent-server/src/writing/prompts.ts",
+      "sha256": "269df3878f4bcc81682a7841188852a827fd2941c247cbd8f73e7a115584abb4"
+    },
+    {
+      "path": "agent-server/src/writing/service.ts",
+      "sha256": "e1c612b6168eac53b2c03d7b725c53d344fd1674b71e960795e2268c58050a52"
+    },
+    {
+      "path": "agent-server/src/writing/sql.ts",
+      "sha256": "7830b735f3dcc908691bf61c686ecd4c77a9e6a38c25abb84904815c0fa4060e"
+    },
+    {
+      "path": "agent-server/src/writing/workflow.ts",
+      "sha256": "00301c42f8634ab5c0fdb01a3938c7e4c0bc422cc17c1e805500748afb112c3f"
+    },
+    {
+      "path": "portals/cloud/ui/writing.tsx",
+      "sha256": "8d61e3cf893f7593aa303ec0684c204be988964ae025ff8e141ac172e01abc6a"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0012_jadera_writing_review.sql",
+      "sha256": "4211681c24b1081ea76aee3965af01e57ac6201d06452658845370eee9ae5713"
+    },
+    {
+      "path": "docs/40-implementation/190-cloud-writing-review-r34.md",
+      "sha256": "812330c76894a959e8de094f1602492f2858b60dd46b1b7911c2a56675cd7665"
+    },
+    {
+      "path": "portals/cloud/server/runtime.ts",
+      "sha256": "9ca65210b963d9f20ddaa579292391342ff90a88c02c936f155c28e92f5786a9"
+    },
+    {
+      "path": "portals/cloud/server/vault.ts",
+      "sha256": "3ed6174e63b76693b9076de261b885c75a939f95cad5c68b333d14bef2b82743"
+    },
+    {
+      "path": "portals/cloud/test/vault.test.ts",
+      "sha256": "bdb58c7dc41870b85ea010ee5ad0e77b6e61506229e37255d5cdf3b741a2c81a"
+    },
+    {
+      "path": "portals/cloud/test-support/r34-browser.ts",
+      "sha256": "e0a853f54eb009399b7522c429f534f3fa2aa0596646e529badf2e20dde17816"
+    },
+    {
+      "path": "agent-server/test-support/r34-writing.test.mjs",
+      "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+    },
+    {
+      "path": "agent-server/test-support/r34-continuity.test.mjs",
+      "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+    },
+    {
+      "path": "agent-server/test-support/r34-fixtures.mjs",
+      "sha256": "0eca8b8593ce432df2b659ddaf33fe70d061738b5a0d5a6bbacc741bb85269cc"
+    },
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "sha256": "f7ae5c454f72f55a5ba1917d511c5b0fe2f95ff6522b251cf1f88126b52416ac"
+    }
+  ]
+}

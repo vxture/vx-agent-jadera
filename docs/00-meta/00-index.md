@@ -1,5 +1,15 @@
 # 00-meta - Documentation map
 
+Current2026-12-12: [Shared Office adaptation](../40-implementation/290-shared-documents-office-adaptation.md), [design240](../30-design/240-shared-documents-office-adaptation.md), [actual local screens](../30-design/assets/shared-office-adaptation-2026-12-12/index.html). Private admission and signed product push replace remote read/renew; real engine and release gates remain. No production/paid/DDL changes. Remaining3overall/6sub.
+
+Current2026-12-11: [Multiple inputs and collaboration](../40-implementation/280-product-multiple-input-collaboration.md), [actual screens](../30-design/assets/product-experience-2026-12-10/collaboration.html). Explicit material targets, independent decision saves and protected cross-user private drafts; exact acceptance/CI/archive in final receipts. No production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.
+
+Current2026-12-10: [UX continuity iteration2](../40-implementation/270-product-evidence-continuity.md), [actual screens](../30-design/assets/product-experience-2026-12-10/continuity.html). Confirmed material continuation and concurrent/uncertain manual saves locally verified; no production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.
+
+Current2026-12-10: [Product UX iteration1](../40-implementation/260-product-workflow-experience-optimization.md), [design230](../30-design/230-product-workflow-experience-review.md), [plan640](../70-workplan/640-product-workflow-experience-review.md), [actual screens](../30-design/assets/product-experience-2026-12-10/optimization.html). Structure and local interaction checks implemented; complex human continuation remains open. No production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.
+
+Current2026-12-10: [R3.5 design190](../30-design/190-cloud-layout-delivery-r35.md) and [plan540](../70-workplan/540-cloud-layout-delivery-r35-plan.md), local validation only; implementation pending approval. [Multipage review](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r35.html). Remaining3overall/6sub. Earlier checkpoints are historical.
+
 Top-level index for this repository's `docs/`. The tree follows the org docs
 taxonomy (`070-docs-taxonomy.md`): ten decade-numbered top directories,
 `00-index.md` in every directory, `NN-slug.md` files with 10-step gaps, and the
@@ -22,7 +32,7 @@ The `lint:docs-numbering --strict` guardrail enforces this on every push.
 
 ## Authority
 
-This repo IS `vxture-bidproposal` - the deployed product other product repos are copied
+This repo IS `vx-agent-jadera` - the deployed product other product repos are copied
 from. The governing standards are NOT copied here; they live in the platform repo
 (`D:\MyWebSite\vxture`):
 
@@ -33,3 +43,17 @@ from. The governing standards are NOT copied here; they live in the platform rep
 
 A gap not covered by those standards is fixed in the platform repo first and
 mirrored here - never invented in a product repo, including this one.
+
+- [R3.4 cloud writing/review delivery190](../40-implementation/190-cloud-writing-review-r34.md) - plan530 approved implementation and bounded real sample evidence.
+
+- [R3.5 local layout and delivery implementation200](../40-implementation/200-cloud-layout-delivery-r35.md) - local evidence, license/conversion gates retained.
+
+R4-R5 current: [design200](../30-design/200-cloud-migration-release-r4-r5.md), [plan550](../70-workplan/550-cloud-migration-release-r4-r5-plan.md), [implementation210](../40-implementation/210-cloud-migration-release-r4-r5.md). These supersede earlier no-R4 checkpoints within the owner-authorized scope; open gates remain open.
+
+Current AI-to-Markdown continuation: [plan620](../70-workplan/620-ai-markdown-full-workflow-closeout.md), [design220](../30-design/220-ai-markdown-workflow-continuation.md), [implementation230](../40-implementation/230-ai-markdown-continuation-audit.md). Office remains deferred; this record does not close production migration or release.
+
+Plan620 B-E implementation: [delivery240](../40-implementation/240-ai-markdown-content-target.md), [development evidence](../30-design/assets/content-development-2026-12-10.json). Local development verified; production and full-source real-model acceptance remain separate.
+
+Full original sample runtime preflight: [plan630](../70-workplan/630-full-sample-runtime-preflight.md), [implementation250](../40-implementation/250-full-sample-runtime-preflight.md). New paid authorization remains pending; historical seven-call budget is exhausted.
+
+Current owner correction: evaluate overall workflow, AI collaboration and visual usability, using samples only as state triggers. [Plan640](../70-workplan/640-product-workflow-experience-review.md), [review230](../30-design/230-product-workflow-experience-review.md). The plan630 sample-generation budget is no longer the current approval item.

@@ -80,7 +80,7 @@ jobs:
           # dependencies, so the lockfile lists 0 packages; without this flag
           # osv-scanner exits 128 ("no package sources"). Once batch 2 adds real
           # dependencies the flag is a no-op and this becomes a real scan.
-          /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles
+          /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml -L agent-server/pnpm-lock.yaml -L portals/cloud/pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles
 
   # -- Static checks (feed quality-gate) --------------------------------------
   # Pure-node, zero-dependency checks that run without a pnpm install: the docs
@@ -97,14 +97,44 @@ jobs:
       - name: Whitespace and conflict-marker check
         run: git diff --check
 
+      - name: Repository identity and retained-link guardrail
+        run: node scripts/guardrails/check-repository-identity.mjs
+
+      - name: Independent Jadera product and cloud boundary
+        run: node scripts/guardrails/check-product-boundary.mjs && node scripts/guardrails/check-active-identity.mjs
+
       - name: Product deployment readiness gate
         run: bash deploy/verify.test.sh
 
       - name: Docs numbering guardrail (strict)
         run: node scripts/guardrails/check-docs-numbering.mjs --strict
 
-      - name: Data architecture guardrail (DDL <-> Prisma lockstep)
+      - name: Static data ownership inventory (real PostgreSQL verification below)
         run: node scripts/guardrails/check-data-architecture.mjs --strict
+
+      - name: Reviewed cloud data manifest matches DDL
+        run: python3 agent-server/scripts/generate-data-ddl.py --check
+
+      - name: Reviewed R3.1 project configuration increment
+        run: python3 agent-server/scripts/generate-project-ddl.py --check
+
+      - name: Reviewed R3.2 document workspace increment
+        run: python3 agent-server/scripts/generate-document-ddl.py --check
+
+      - name: Reviewed R3.3 tender planning increment
+        run: python3 agent-server/scripts/generate-tender-ddl.py --check
+
+      - name: Reviewed R3.3 closeout increment
+        run: python3 agent-server/scripts/generate-tender-closeout-ddl.py --check
+
+      - name: Reviewed R3.4 writing review increment
+        run: python3 agent-server/scripts/generate-writing-ddl.py --check
+
+      - name: Reviewed durable execution increment matches final manifest
+        run: python3 agent-server/scripts/generate-execution-ddl.py --check
+
+      - name: Reviewed capability ledger increment matches final manifest
+        run: python3 agent-server/scripts/generate-capability-ddl.py --check
 
       # ADR-001 removed the build-time substitution step so the deployed
       # artifact IS the repo. Without a check that stays true only as long as
@@ -177,14 +207,19 @@ jobs:
           # Provenance is read at runtime (server env), not baked by `next build`;
           # set GIT_SHA so the CI build environment is representative.
           GIT_SHA: ${{ github.sha }}
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
       - name: Smoke the standalone product API artifact
         run: node scripts/guardrails/check-product-release.mjs
 
+      - name: Build independent cloud data candidate
+        working-directory: agent-server
+        run: pnpm install --frozen-lockfile && pnpm type-check && pnpm build
+
   browser-delivery:
     name: browser-delivery
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     services:
       redis:
         image: redis:7.4-alpine
@@ -204,16 +239,17 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
       - name: Install actual document engines and browser
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml python3-venv poppler-utils fonts-noto-cjk fonts-crosextra-carlito
+          sudo python3 scripts/ci/configure-ubuntu-mirror.py
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml python3-venv poppler-utils fonts-noto-cjk fonts-crosextra-carlito
           python3 -m venv /tmp/q3-reader
           /tmp/q3-reader/bin/pip install --require-hashes -r portals/app/node_modules/@vxture/ruyin-node-runtime/dist/requirements.lock
           pnpm --filter @bidproposal/app exec playwright install --with-deps chromium
           node portals/app/workbench/build.mjs
           pnpm --filter @bidproposal/app prisma:generate
           /tmp/q3-reader/bin/python portals/app/test-support/browser/template.py /tmp/q3-template.docx
-      - name: Build the actual production application for browser acceptance
-        run: pnpm build
+      - name: Build preserved legacy application for recovery regression
+        run: pnpm --filter @bidproposal/app build
       - name: Actual application interactions and browser downloads
         run: pnpm --filter @bidproposal/app test:browser
         env:
@@ -234,8 +270,16 @@ jobs:
   # -- Test coverage (required check): run the app unit tests (node:test + tsx).
   test-coverage:
     name: test-coverage
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -258,6 +302,62 @@ jobs:
       - name: Run tests
         run: pnpm --filter @bidproposal/app test
 
+      - name: Install owned PostgreSQL16 cluster binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo python3 scripts/ci/configure-ubuntu-mirror.py
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends postgresql-16
+          test -x /usr/lib/postgresql/16/bin/initdb
+          echo 'R12_PG_BIN=/usr/lib/postgresql/16/bin' >> "$GITHUB_ENV"
+
+      - name: Verify cloud candidate and actual PostgreSQL isolation
+        working-directory: agent-server
+        run: pnpm install --frozen-lockfile && pnpm verify:database && pnpm test:migration && pnpm test:provisioning && pnpm test:identity && pnpm test:ddl
+
+      - name: Build and accept independent Jadera cloud artifact
+        working-directory: portals/cloud
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+          R31_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm type-check
+          pnpm build
+          pnpm check:boundary
+          pnpm exec playwright install --with-deps chromium
+          pnpm test
+          pnpm test:browser
+          pnpm test:documents
+          pnpm test:office
+          pnpm test:workflow
+          pnpm test:writing
+          pnpm test:delivery
+          pnpm test:markdown
+          pnpm test:content
+
+      - name: Retain PostgreSQL acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: r12-database-acceptance
+          path: |
+            out/r12-evidence
+            out/r13-evidence
+            out/r21-evidence
+            out/r22-evidence
+            out/r31-evidence
+            out/r32-evidence
+            out/r33-evidence/browser
+            out/r34-evidence/browser
+            out/content-evidence/browser
+            out/r33-evidence/domain-results.json
+            out/r33-closeout/domain-results.json
+            out/r4-evidence/*identity*.json
+            out/r4-evidence/*rename*.log
+          retention-days: 7
+
       - name: Record synthetic AI planning baseline
         working-directory: portals/app
         run: node --import tsx test-support/q2-ai-baseline.ts --write-report
@@ -271,7 +371,10 @@ jobs:
           retention-days: 7
 
       - name: Install isolated original-preview regression dependencies
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml poppler-utils fonts-noto-cjk fonts-crosextra-carlito
+        run: |
+          sudo python3 scripts/ci/configure-ubuntu-mirror.py
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml poppler-utils fonts-noto-cjk fonts-crosextra-carlito
 
       - name: Verify real read-only original conversion
         run: /usr/bin/python3 -B portals/app/document-engine/source_preview_test.py

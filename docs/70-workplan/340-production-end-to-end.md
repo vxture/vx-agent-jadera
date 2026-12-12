@@ -37,7 +37,7 @@
 - 本地全量 569 项（420 app、142 模型/资源、7 desktop）、所有工作区类型、可重复未签名包通过。
   后续单节同名标题去重和模板排除补充了相应测试，最终项数与检查以最新提交 CI 为准。
 - `936be6b` 五项必需检查和 Sonar 通过，CI：
-  https://github.com/vxture/vx-agent-bidproposal/actions/runs/46439736682 。实际 Linux Writer 生成
+  https://github.com/vxture/vx-agent-jadera/actions/runs/46439736682 。实际 Linux Writer 生成
   6 页默认成果和 5 页沿用模板成果，DOCX/PDF 均从产品下载/保留路径取出；固定版本模板预览成功，
   SHA256 与原件下载保持一致，缺失版本拒绝。封面、目录、中文正文、页眉页脚及页码逐页检查。
   模板和默认格式采用不同布局，派生预览会重排页数，不作为原件字节替代。
@@ -55,7 +55,7 @@ PR75 仍为草稿，未合并、未发布。线上继续 v0.3.22，真实项目�
 最终 570 项回归及实际 Linux Writer 默认/模板 DOCX/PDF 与模板预览通过。
 发布运行 `46456230832` 在原 production 审批规则下完成，镜像内 7 项真实排版回归通过。
 没有 SQL、Redis、凭据或生产配置迁移，仅重建应用。公开健康、入口资源和匿名保护探测通过。
-完整证据见 [v0.3.23 发布说明](https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.23)。
+完整证据见 [v0.3.23 发布说明](https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.23)。
 
 后续用户报告“继续自动处理”短暂运行后回退，并要求追查迁移故障。该新修复在 batch330 第 22 节
 登记，尚未上线。实际第 5 批最初错误、真实 AI 业务结果及用户模板线上验收仍未由自动工具确认。

@@ -1,0 +1,40 @@
+{
+  "schema": "jadera-r22-server-receipts/1",
+  "date": "2026-12-08",
+  "source": "read-only Atlas reqlog on worker02; no customer text",
+  "records": [
+    {
+      "requestId": "f8c69d16-4675-4837-bcc6-8d273f40ceb4",
+      "status": "success",
+      "model": "deepseek-v4-flash",
+      "input": 420,
+      "output": 114,
+      "cachedInput": 0,
+      "latencyMs": 1446,
+      "billedAmount": 534,
+      "upstreamCost": 0.001752,
+      "currency": "CNY",
+      "usageType": "normal",
+      "taskId": "a20d17bd-644e-4b8a-b221-cefc5ddfa124",
+      "finishReason": "tool_calls"
+    },
+    {
+      "requestId": "8bbe9367-05fe-4aa2-9d66-a35fcfabddc6",
+      "status": "success",
+      "model": "deepseek-v4-flash",
+      "input": 597,
+      "output": 11,
+      "cachedInput": 384,
+      "latencyMs": 1123,
+      "billedAmount": 608,
+      "upstreamCost": 0.00052936,
+      "currency": "CNY",
+      "usageType": "normal",
+      "taskId": "a20d17bd-644e-4b8a-b221-cefc5ddfa124",
+      "finishReason": "stop"
+    }
+  ],
+  "upstreamCostCny": 0.00228136,
+  "usageMetricAmount": 1142,
+  "commercialInvoice": false
+}

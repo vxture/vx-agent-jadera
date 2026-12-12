@@ -1,0 +1,107 @@
+{
+  "schema": "jadera-r33-real-quality/1",
+  "date": "2026-12-09",
+  "status": "incomplete",
+  "scope": "Approved small DOCX, isolated local business PG/OSS, real existing Atlas/Runos identities. No production business mutation.",
+  "sourceSha256": "846bc6e4aaae8c8039c4b3bdc33f75a4eac30898950858bde5db57e037407dcf",
+  "sourceBytes": 22527,
+  "sourceUnits": 95,
+  "requirements": 33,
+  "citations": 43,
+  "all43QuoteSpanHashChecksPassed": true,
+  "validBaseline": false,
+  "validPlanning": false,
+  "paidTotals": {
+    "atlas": 4,
+    "runosParseInvoke": 1,
+    "configuredOutput": 8192,
+    "normalizedModelContextBytes": 64871,
+    "inputTokens": 17903,
+    "outputTokens": 7401,
+    "upstreamCny": 0.09476312,
+    "serverBilledAmountRaw": 25304,
+    "billingAmountUnit": "Not inferred; authoritative raw Atlas ledger units, not CNY",
+    "conservativePriorUpstreamCnyBound": 0.196608
+  },
+  "receipts": [
+    {
+      "requestId": "285435d0-5c4c-4b9c-b7fa-12c3dae4a738",
+      "status": "success",
+      "model": "deepseek-v4-flash",
+      "finishReason": "length",
+      "inputTokens": 9411,
+      "outputTokens": 2048,
+      "latencyMs": 5631,
+      "upstreamCny": 0.035206
+    },
+    {
+      "requestId": "505e6796-4594-4ba0-b4c3-cc3bb9a2a037",
+      "status": "success",
+      "model": "deepseek-v4-flash",
+      "finishReason": "stop",
+      "inputTokens": 2181,
+      "outputTokens": 1377,
+      "latencyMs": 4433,
+      "upstreamCny": 0.015378
+    },
+    {
+      "requestId": "15640ca2-a014-4eb2-bfce-9e227af70f9c",
+      "status": "success",
+      "model": "deepseek-v4-flash",
+      "finishReason": "stop",
+      "inputTokens": 2454,
+      "outputTokens": 1928,
+      "latencyMs": 6409,
+      "upstreamCny": 0.02008112
+    },
+    {
+      "requestId": "47ef2a8c-a0ef-44c1-aa29-a7eeaabb6493",
+      "status": "success",
+      "model": "deepseek-v4-flash",
+      "finishReason": "length",
+      "inputTokens": 3857,
+      "outputTokens": 2048,
+      "latencyMs": 7433,
+      "upstreamCny": 0.024098
+    }
+  ],
+  "findings": [
+    {
+      "id": "Q33-01",
+      "severity": "high",
+      "finding": "Exact citations do not establish complete extraction. The price formula, score bands and multiple qualification attachments are compressed or absent in the adopted candidate text.",
+      "action": "No real baseline or plan was adopted. Retain full original quotes; targeted completeness/semantic verification is still required.",
+      "status": "open"
+    },
+    {
+      "id": "Q33-02",
+      "severity": "high",
+      "finding": "The first extraction batch reported a referenced scoring chapter as missing although the later source batch contained scoring details.",
+      "action": "Cross-batch previous requirements and evidence-backed combined review implemented; compact IDs locally verified. Actual repaired review has not completed.",
+      "status": "partial"
+    },
+    {
+      "id": "Q33-03",
+      "severity": "medium",
+      "finding": "Candidate response-template boundary and framework-volume risks are not necessarily contradictory obligations. They must remain traceable warnings or substantive decisions rather than mass human checklist items.",
+      "action": "Evidence-backed source_warning/deferred/needs_input added. No automatic business option selection; actual model review truncated.",
+      "status": "partial"
+    },
+    {
+      "id": "Q33-04",
+      "severity": "medium",
+      "finding": "Both all-at-once extraction and final review/planning reached the configured output limit.",
+      "action": "Known complete length receipts retained; no partial JSON adoption/no blind retry. Natural-unit two-batch extraction succeeded. Compact server aliases added after paid budget ended.",
+      "status": "partial"
+    },
+    {
+      "id": "Q33-05",
+      "severity": "medium",
+      "finding": "Repeated semantic obligations remain as separate source-specific requirements, while deterministic duplicate handling merges exact matches only.",
+      "action": "Preserve distinct obligations and citations; semantic equivalence needs a verified reconciliation result.",
+      "status": "open"
+    }
+  ],
+  "privatePayloadPolicy": "Original text, raw model outputs, auth tokens and private checkpoints are not committed or uploaded as CI artifacts.",
+  "productionChanges": 0
+}

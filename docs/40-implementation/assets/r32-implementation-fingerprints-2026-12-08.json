@@ -1,0 +1,54 @@
+{
+  "schema": "jadera-r32-implementation-fingerprints/1",
+  "date": "2026-12-08",
+  "baseline": "6dfd9aea17f15f56481a3e147bac85f3295b38c7",
+  "product": "Jadera",
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "files": [
+    {
+      "path": "agent-server/src/documents/service.ts",
+      "normalizedLfSha256": "0d4dcfa566d780ac7f13abc28d5b30a2d8649766ca6f403760834aa1de115344"
+    },
+    {
+      "path": "agent-server/src/documents/office.ts",
+      "normalizedLfSha256": "2656187c3e8f164b675db95895459b66e29a2ac847cfc6462dafcb33edb621f9"
+    },
+    {
+      "path": "agent-server/src/capabilities/office.ts",
+      "normalizedLfSha256": "4ea5804f378bfe2cc97718bbfe8161d66ed960955fb68d13b0f48f678d705730"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0009_jadera_document_workspace.sql",
+      "normalizedLfSha256": "0aedc0a0d498ffb735ed92b1cad9b8e0b7c0395d955a28adb520f5ea16be2416"
+    },
+    {
+      "path": "docs/30-design/assets/r32-physical-model-2026-12-08.json",
+      "normalizedLfSha256": "eedec3d5ea2808f28d4986c5e3b0b93f19905bfbe9be31a999207fad22fff7bf"
+    },
+    {
+      "path": "portals/cloud/pnpm-lock.yaml",
+      "normalizedLfSha256": "0a8ed25861a9248157ac103369a3d9515307502c1eef6ce3d2782df6c80b73a4"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "normalizedLfSha256": "9ce179df1ea91323709b07c4090f8d3650c9b9b70fc6a1409684db67860a3dd2"
+    },
+    {
+      "path": "portals/cloud/ui/documents/pdf.tsx",
+      "normalizedLfSha256": "d2b9c06e349555993b0c7a3c9799207b74e43de46623e1c22d4e24463ed54e57"
+    },
+    {
+      "path": "portals/cloud/ui/documents/workspace.tsx",
+      "normalizedLfSha256": "06c5d728440f12ff7eec3a786406d9238c083e8ee09308baeb72bee044bdf95f"
+    },
+    {
+      "path": "portals/cloud/server/runtime.ts",
+      "normalizedLfSha256": "c40db70e5dca139ca2a8bae50cfc916b2d6c15f1e2a95933211eeb2430c68395"
+    },
+    {
+      "path": "agent-server/src/documents/sql.ts",
+      "normalizedLfSha256": "f8e29b178a9e6d17503f1be979cd77998ce9a4e51a2992b180ae2b57d82df805"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "jadera-product-ux-review/1",
+  "date": "2026-12-10",
+  "status": "initial-product-review-open",
+  "priority": "Product flow, AI collaboration, usability and coherent visual quality; sample only triggers states",
+  "baselineScreens": 25,
+  "afterScreens": 26,
+  "fixtureModelRequestsPerAuditRun": 5,
+  "newRealModelCalls": 0,
+  "productionChanges": 0,
+  "previousSampleFundingProposalSuperseded": true,
+  "browserErrors": [],
+  "UX01": {
+    "state": "fixed-locally",
+    "viewport": [
+      1046,
+      881
+    ],
+    "before": {
+      "parentHeight": 401,
+      "businessScrollHeight": 254
+    },
+    "after": {
+      "parentHeight": 191,
+      "businessScrollHeight": 464
+    },
+    "runningWidthsInRegression": [
+      1366,
+      1046
+    ]
+  },
+  "openIssues": [
+    "UX02",
+    "UX03",
+    "UX04",
+    "UX05",
+    "UX06",
+    "UX07",
+    "UX08",
+    "UX09",
+    "UX10",
+    "UX11"
+  ],
+  "limits": [
+    "Synthetic capability fixtures do not prove real AI quality",
+    "Necessary human decisions, dirty edits, unknown outcomes and all file return paths require further product-level review"
+  ],
+  "remainingMajor": 3,
+  "remainingSub": [
+    "R3.2",
+    "R3.5",
+    "R4.1",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ]
+}

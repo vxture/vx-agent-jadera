@@ -274,11 +274,11 @@ v0.3.20 及更早镜像缺少本批原件保护，禁止作为本批数据的回
 
 v0.3.21 已于 2026-11-30 16:12（Asia/Shanghai）发布；16:11 公开验证通过，16:23 再次检查就绪状态仍正常。来源为 PR73 squash 提交 `5593b8821351abfd4eaa651582a71d3cd808b579`。
 
-- [PR 最终检查](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46377476342)、[精确 main 检查](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46377791451)的五项必需检查及 Sonar 通过；Linux 真实 Word 预览及 OOXML 安全回归通过。
-- [受保护发布](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46378174396)成功，原有 production reviewer stonesmoker 按用户授权完成审批，未修改门禁；镜像内 7 项真实 Writer 排版回归通过。
+- [PR 最终检查](https://github.com/vxture/vx-agent-jadera/actions/runs/46377476342)、[精确 main 检查](https://github.com/vxture/vx-agent-jadera/actions/runs/46377791451)的五项必需检查及 Sonar 通过；Linux 真实 Word 预览及 OOXML 安全回归通过。
+- [受保护发布](https://github.com/vxture/vx-agent-jadera/actions/runs/46378174396)成功，原有 production reviewer stonesmoker 按用户授权完成审批，未修改门禁；镜像内 7 项真实 Writer 排版回归通过。
 - 主仓库拉取超时后沿用既有 ACR 备用链，所拉摘要与构建一致：`sha256:fd775f95aa03ee23a491cb1366842b7c002ecfb00c2c1a3afe7ce3b1d3afa296`，标签 `sha-5593b88`。这是第 13 节的兼容恢复基线。
 - 公开 health/ready 返回 v0.3.21、5593b882、production；configuration/db/redis 均正常。18 项入口静态资源 200，5 项匿名项目/来源/原件/预览接口 401，匿名 /app 正确进入 gate。DB/Redis 容器保持 Running，仅 app Recreated。
-- [正式发布记录](https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.21)已补齐证据和回退边界；无 SQL、原件搬迁、凭据或环境配置变更。
+- [正式发布记录](https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.21)已补齐证据和回退边界；无 SQL、原件搬迁、凭据或环境配置变更。
 
 用户要求继续收口真实项目验收。此部分只使用已登录的正常浏览器入口，项目按实际名称“秦岭项目四期”识别，不猜测内部 ID，不通过会话提取、数据库或管理旁路替代。当前工具返回 `Local browser access is unavailable for this chat`，因此下表仍为待验；没有读取、替换或修改该项目原件。
 
@@ -332,15 +332,15 @@ v0.3.21 已于 2026-11-30 16:12（Asia/Shanghai）发布；16:11 公开验证通
 ## 18. v0.3.22 发布结果（2026-11-30）
 
 PR74 已合并，main 提交 `37e0a21e8c2994e56224c09d0a4c9aa6833f4b03`。
-[精确 PR 检查](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46400049037)、
-[精确 main 检查](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46400470555)
+[精确 PR 检查](https://github.com/vxture/vx-agent-jadera/actions/runs/46400049037)、
+[精确 main 检查](https://github.com/vxture/vx-agent-jadera/actions/runs/46400470555)
 的五项必需检查及 Sonar 通过；545 项回归、类型、可重复未签名桌面兼容包及镜像内 7 项真实 Writer 测试通过。
-[受保护发布](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46400896505)成功。
+[受保护发布](https://github.com/vxture/vx-agent-jadera/actions/runs/46400896505)成功。
 镜像 `sha-37e0a21` 的摘要为
 `sha256:072bbcd3f3aa29ddd4c32e27861b56ffc9b6c38af61ad85b75ca1069e33b9714`。
 18:42（Asia/Shanghai）公开 health/ready 版本和提交、配置/DB/Redis、18 项入口资源、
 5 项匿名保护和登录重定向通过。DB/Redis 保持 Running，仅应用重建，无 SQL、凭据或配置迁移。
-完整证据在[正式发布说明](https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.22)。
+完整证据在[正式发布说明](https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.22)。
 公开探测不证明特定批次仍在运行，不替代真实 AI 结果验收。
 
 ## 19. 真实任务状态与自动超时停止（2026-11-30）
@@ -429,14 +429,14 @@ PR74 已合并，main 提交 `37e0a21e8c2994e56224c09d0a4c9aa6833f4b03`。
 
 用户后续批准上线验收，PR75 已合并，前述“草稿/未发布”成为历史记录。
 精确 main `b7e249f46d1b6bc209304f964eeb6815a059b235` 的五项必需检查和 Sonar 通过：
-[CI 46449373797](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46449373797)。
-[受保护发布 46456230832](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46456230832)
+[CI 46449373797](https://github.com/vxture/vx-agent-jadera/actions/runs/46449373797)。
+[受保护发布 46456230832](https://github.com/vxture/vx-agent-jadera/actions/runs/46456230832)
 沿用 production 必需审批人，没有修改审批门槛。线上镜像摘要：
 `sha256:9cc5007f9b7cd3a62e3ff98193946a7997acf047cfb91356f31bcfdfcae7e7b9`。
 镜像内 7 项真实 Writer 回归、健康/readiness、18 份入口资源、5 项匿名业务保护及登录重定向通过。
 仅应用重建，DB/Redis 保持 Running；无 SQL、凭据或配置迁移。
 实际默认/上传模板 DOCX/PDF 和固定模板预览证据见
-[正式发布说明](https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.23)。
+[正式发布说明](https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.23)。
 发布及公开探测不等于真实第 5 批模型故障已定位或真实项目已经完整跑通。
 
 ## 22. 继续回退与原始故障诊断（2026-12-01）
@@ -545,13 +545,13 @@ Sonar 和真实 Writer 检查，通过后 squash 合并，再等待精确 main �
 本地模拟恢复及公开健康均不代表线上第 5 批首次错误已定位，不伪造完整真实 AI 成果验收。
 
 发布已完成：PR76 合并为 `5ed0c53f1001c9d2e6e35950393573cf055e4499`，受保护部署
-[46484670336](https://github.com/vxture/vx-agent-bidproposal/actions/runs/46484670336) 于
+[46484670336](https://github.com/vxture/vx-agent-jadera/actions/runs/46484670336) 于
 2026-12-01 02:35:16（Asia/Shanghai）报告 success，deployment `8174768107`。
 正式镜像摘要 `sha256:6c9195982df929ab209188a6f74f6c00afe5d4e286ad77bf14a0943b9945ce63`；
 GHCR 主源拉取成功，DB/Redis 保持 Running，仅应用重建。精确 PR/main 五项必需检查、Sonar、
 591 项测试、真实 Writer 下载/模板预览和正式镜像内 7 项排版测试通过；29 项公开检查通过。
 沿用原 production 必需审批人，无配置/凭据/数据库迁移。
-[发布说明](https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.24) 保存不可变证据与回退。
+[发布说明](https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.24) 保存不可变证据与回退。
 Git HTTPS 推送超时，后以 Git Data API 同步未推送提交，逐个核对 blob/tree 一致；仅提交元数据改变，
 原本地提交由 refs/codex/release-local-before-api 保留。发布标签仍指向原受检 main，不绕过检查。
 
@@ -939,7 +939,7 @@ v0.3.28 protecteddeploy46604259790/deployment8190002052 succeeded at
 Image sha-01ebc06 digest208c6c70c0f7d5b5df27ee8973c27233c834a68a8cb4124b26b7d2b0770bada1;
 7finalimageWriter checks and29public checks/18assets passed. Primaryregistry
 pull timedout; theexistingACRfallback deliveredthesamedigest. DB/RedisRunning,
-onlyappRecreated. Release https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.28 .
+onlyappRecreated. Release https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.28 .
 
 Normal authenticated UI retry reopened/resolved the actual controller incident,
 retainingoldresolutionhistory, then upgraded theprojectthrough existingruntime

@@ -1,0 +1,8 @@
+import {sha} from '../scripts/migration/manifest.mjs';
+export const mapping={legacyOrgId:'00000000-0000-4000-a000-000000000200',scope:{tenantId:'10000000-0000-4000-a000-000000000001',workspaceId:'20000000-0000-4000-a000-000000000001',productId:'30000000-0000-4000-a000-000000000001',orgId:null},authority:{scopeReceiptHash:'a'.repeat(64),productReceiptHash:'b'.repeat(64)}};
+mapping.namespace=sha(Buffer.from(JSON.stringify([mapping.legacyOrgId,mapping.scope.workspaceId])));
+export function fixture(){
+ const db=Buffer.from('synthetic encrypted backup'),body=Buffer.from('合成历史原件。'),container='projects/prj_abcd',path=mapping.namespace+'/'+container+'/project.db',file={path,sha256:sha(db),size:db.length};
+ const rows={kv:[{key:'product-document:'+JSON.stringify(['bidproposal','bid_requirements']),value:JSON.stringify({id:'bid_requirements',markdown:'保留已付费提取结果',revision:2})}],files:[{id:'f1',hash:sha(body),bytes:body.length}],task_instances:[{id:'t1',data:JSON.stringify({state:'completed',result:'historical-paid-result'})}],audit_events:[{seq:1,data:'{}'}],journal:[{seq:1,data:'{}'}]};
+ return {schema:'jadera-legacy-export/1',executionPolicy:'historical-only-no-automatic-dispatch',includesCredentials:false,sourceFiles:[file],sourceFingerprint:sha(Buffer.from(JSON.stringify([file]))),encryptedSnapshots:[{...file,base64:db.toString('base64')}],objects:[{sha256:sha(body),size:body.length,base64:body.toString('base64')}],containers:[{namespace:mapping.namespace,container,rows,sourceCounts:Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,v.length]))}],redactions:{rows:0,fields:0}};
+}

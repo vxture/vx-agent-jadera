@@ -1,0 +1,1559 @@
+{
+  "schema": "jadera-r13-file-foundation/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "observedAt": "2026-12-06T14:20:18.932Z",
+  "baseCommit": "5b77adaa5889db9e5513e7b7f2d5980f84fa83e5",
+  "branch": "codex/jadera-r13-object-foundation",
+  "authorization": "owner approves R1.3 and R1 consolidation; owner acceptance and release are separate",
+  "status": "local implementation/verification passed; private OSS bucket and RAM console inspected; dedicated test identity/policy awaits owner approval; actual OSS acceptance pending",
+  "environment": {
+    "platform": "win32",
+    "node": "v24.20.0",
+    "pnpm": "10.30.3",
+    "postgres": "16.11",
+    "realCloudOssTested": false,
+    "remoteCiRun": false,
+    "linuxNode22Tested": false
+  },
+  "unitTests": {
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0
+  },
+  "integration": {
+    "dataGroups": 30,
+    "fileGroups": 24,
+    "nodeReportedIncludingParents": 56,
+    "failed": 0,
+    "skipped": 0
+  },
+  "database": {
+    "schema": "jadera-r12-database-acceptance/1",
+    "date": "2026-12-06T13:06:27.703Z",
+    "environment": "postgres (PostgreSQL) 16.11",
+    "ownedCluster": true,
+    "tables": 50,
+    "columns": 719,
+    "foreignKeys": 143,
+    "checks": 172,
+    "policies": 150,
+    "indexes": 335,
+    "functions": 4,
+    "legacyOrmModels": 11,
+    "legacyOrmColumns": 67,
+    "clientUuidDefaults": "client generated; DDL UUID defaults retained",
+    "ddlOnlyObjects": "Domain model lists each raw-pg table; legacy CHECK/FK/partial indexes are catalog-validated through init/upgrade and actual SQL tests",
+    "scopeProbes": {
+      "crossScopeReads": 150,
+      "crossScopeInserts": 150,
+      "basisGuardInsertDenials": 3,
+      "missingScopeReads": 50,
+      "unfilteredReads": 50,
+      "unfilteredUpdates": 23,
+      "deniedDeletes": 50
+    },
+    "foreignKeyIsolationProbes": {
+      "count": 143,
+      "method": "Each installed catalog FK is tested alone in a rolled-back probe schema with a valid/absent control then a fully non-null invalid tuple; service-role RLS and combined-constraint checks are separate cases.",
+      "constraints": [
+        {
+          "table": "proposal.projects",
+          "constraint": "fk_projects_0"
+        },
+        {
+          "table": "proposal.compilation_versions",
+          "constraint": "fk_compilation_versions_0"
+        },
+        {
+          "table": "proposal.compilation_versions",
+          "constraint": "fk_compilation_versions_1"
+        },
+        {
+          "table": "proposal.compilation_versions",
+          "constraint": "fk_compilation_versions_2"
+        },
+        {
+          "table": "proposal.sources",
+          "constraint": "fk_sources_0"
+        },
+        {
+          "table": "proposal.sources",
+          "constraint": "fk_sources_1"
+        },
+        {
+          "table": "proposal.source_versions",
+          "constraint": "fk_source_versions_0"
+        },
+        {
+          "table": "proposal.source_versions",
+          "constraint": "fk_source_versions_1"
+        },
+        {
+          "table": "proposal.source_versions",
+          "constraint": "fk_source_versions_2"
+        },
+        {
+          "table": "proposal.source_versions",
+          "constraint": "fk_source_versions_3"
+        },
+        {
+          "table": "proposal.basis_revisions",
+          "constraint": "fk_basis_revisions_0"
+        },
+        {
+          "table": "proposal.basis_revisions",
+          "constraint": "fk_basis_revisions_1"
+        },
+        {
+          "table": "proposal.basis_revisions",
+          "constraint": "fk_basis_revisions_2"
+        },
+        {
+          "table": "proposal.basis_entries",
+          "constraint": "fk_basis_entries_0"
+        },
+        {
+          "table": "proposal.basis_entries",
+          "constraint": "fk_basis_entries_1"
+        },
+        {
+          "table": "proposal.basis_entries",
+          "constraint": "fk_basis_entries_2"
+        },
+        {
+          "table": "proposal.basis_entries",
+          "constraint": "fk_basis_entries_3"
+        },
+        {
+          "table": "proposal.source_units",
+          "constraint": "fk_source_units_0"
+        },
+        {
+          "table": "proposal.source_units",
+          "constraint": "fk_source_units_1"
+        },
+        {
+          "table": "proposal.requirements",
+          "constraint": "fk_requirements_0"
+        },
+        {
+          "table": "proposal.requirements",
+          "constraint": "fk_requirements_1"
+        },
+        {
+          "table": "proposal.requirements",
+          "constraint": "fk_requirements_2"
+        },
+        {
+          "table": "proposal.requirement_revisions",
+          "constraint": "fk_requirement_revisions_0"
+        },
+        {
+          "table": "proposal.requirement_revisions",
+          "constraint": "fk_requirement_revisions_1"
+        },
+        {
+          "table": "proposal.requirement_revisions",
+          "constraint": "fk_requirement_revisions_2"
+        },
+        {
+          "table": "proposal.requirement_revisions",
+          "constraint": "fk_requirement_revisions_3"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_0"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_1"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_2"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_3"
+        },
+        {
+          "table": "proposal.citations",
+          "constraint": "fk_citations_4"
+        },
+        {
+          "table": "proposal.outline_revisions",
+          "constraint": "fk_outline_revisions_0"
+        },
+        {
+          "table": "proposal.outline_revisions",
+          "constraint": "fk_outline_revisions_1"
+        },
+        {
+          "table": "proposal.outline_revisions",
+          "constraint": "fk_outline_revisions_2"
+        },
+        {
+          "table": "proposal.outline_nodes",
+          "constraint": "fk_outline_nodes_0"
+        },
+        {
+          "table": "proposal.outline_nodes",
+          "constraint": "fk_outline_nodes_1"
+        },
+        {
+          "table": "proposal.outline_nodes",
+          "constraint": "fk_outline_nodes_2"
+        },
+        {
+          "table": "proposal.outline_nodes",
+          "constraint": "fk_outline_nodes_3"
+        },
+        {
+          "table": "proposal.requirement_links",
+          "constraint": "fk_requirement_links_0"
+        },
+        {
+          "table": "proposal.requirement_links",
+          "constraint": "fk_requirement_links_1"
+        },
+        {
+          "table": "proposal.requirement_links",
+          "constraint": "fk_requirement_links_2"
+        },
+        {
+          "table": "proposal.requirement_links",
+          "constraint": "fk_requirement_links_3"
+        },
+        {
+          "table": "proposal.chapters",
+          "constraint": "fk_chapters_0"
+        },
+        {
+          "table": "proposal.chapters",
+          "constraint": "fk_chapters_1"
+        },
+        {
+          "table": "proposal.chapters",
+          "constraint": "fk_chapters_2"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_0"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_1"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_2"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_3"
+        },
+        {
+          "table": "proposal.chapter_revisions",
+          "constraint": "fk_chapter_revisions_4"
+        },
+        {
+          "table": "proposal.review_runs",
+          "constraint": "fk_review_runs_0"
+        },
+        {
+          "table": "proposal.review_runs",
+          "constraint": "fk_review_runs_1"
+        },
+        {
+          "table": "proposal.review_runs",
+          "constraint": "fk_review_runs_2"
+        },
+        {
+          "table": "proposal.findings",
+          "constraint": "fk_findings_0"
+        },
+        {
+          "table": "proposal.findings",
+          "constraint": "fk_findings_1"
+        },
+        {
+          "table": "proposal.findings",
+          "constraint": "fk_findings_2"
+        },
+        {
+          "table": "proposal.findings",
+          "constraint": "fk_findings_3"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_0"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_1"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_2"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_3"
+        },
+        {
+          "table": "proposal.dispositions",
+          "constraint": "fk_dispositions_4"
+        },
+        {
+          "table": "document.file_versions",
+          "constraint": "fk_file_versions_0"
+        },
+        {
+          "table": "document.file_versions",
+          "constraint": "fk_file_versions_1"
+        },
+        {
+          "table": "document.assets",
+          "constraint": "fk_assets_0"
+        },
+        {
+          "table": "document.asset_versions",
+          "constraint": "fk_asset_versions_0"
+        },
+        {
+          "table": "document.asset_versions",
+          "constraint": "fk_asset_versions_1"
+        },
+        {
+          "table": "document.office_sessions",
+          "constraint": "fk_office_sessions_0"
+        },
+        {
+          "table": "document.save_receipts",
+          "constraint": "fk_save_receipts_0"
+        },
+        {
+          "table": "document.save_receipts",
+          "constraint": "fk_save_receipts_1"
+        },
+        {
+          "table": "document.deliveries",
+          "constraint": "fk_deliveries_0"
+        },
+        {
+          "table": "document.deliveries",
+          "constraint": "fk_deliveries_1"
+        },
+        {
+          "table": "document.deliveries",
+          "constraint": "fk_deliveries_2"
+        },
+        {
+          "table": "document.deliveries",
+          "constraint": "fk_deliveries_3"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_0"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_1"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_2"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_3"
+        },
+        {
+          "table": "document.delivery_manifests",
+          "constraint": "fk_delivery_manifests_4"
+        },
+        {
+          "table": "document.delivery_entries",
+          "constraint": "fk_delivery_entries_0"
+        },
+        {
+          "table": "document.delivery_entries",
+          "constraint": "fk_delivery_entries_1"
+        },
+        {
+          "table": "document.delivery_entries",
+          "constraint": "fk_delivery_entries_2"
+        },
+        {
+          "table": "document.delivery_entries",
+          "constraint": "fk_delivery_entries_3"
+        },
+        {
+          "table": "document.formal_approvals",
+          "constraint": "fk_formal_approvals_0"
+        },
+        {
+          "table": "document.formal_approvals",
+          "constraint": "fk_formal_approvals_1"
+        },
+        {
+          "table": "document.formal_approvals",
+          "constraint": "fk_formal_approvals_2"
+        },
+        {
+          "table": "document.formal_approvals",
+          "constraint": "fk_formal_approvals_3"
+        },
+        {
+          "table": "execution.goals",
+          "constraint": "fk_goals_0"
+        },
+        {
+          "table": "execution.goals",
+          "constraint": "fk_goals_1"
+        },
+        {
+          "table": "execution.goals",
+          "constraint": "fk_goals_2"
+        },
+        {
+          "table": "execution.runs",
+          "constraint": "fk_runs_0"
+        },
+        {
+          "table": "execution.runs",
+          "constraint": "fk_runs_1"
+        },
+        {
+          "table": "execution.runs",
+          "constraint": "fk_runs_2"
+        },
+        {
+          "table": "execution.runs",
+          "constraint": "fk_runs_3"
+        },
+        {
+          "table": "execution.plan_revisions",
+          "constraint": "fk_plan_revisions_0"
+        },
+        {
+          "table": "execution.plan_revisions",
+          "constraint": "fk_plan_revisions_1"
+        },
+        {
+          "table": "execution.plan_revisions",
+          "constraint": "fk_plan_revisions_2"
+        },
+        {
+          "table": "execution.steps",
+          "constraint": "fk_steps_0"
+        },
+        {
+          "table": "execution.steps",
+          "constraint": "fk_steps_1"
+        },
+        {
+          "table": "execution.step_dependencies",
+          "constraint": "fk_step_dependencies_0"
+        },
+        {
+          "table": "execution.step_dependencies",
+          "constraint": "fk_step_dependencies_1"
+        },
+        {
+          "table": "execution.step_dependencies",
+          "constraint": "fk_step_dependencies_2"
+        },
+        {
+          "table": "execution.attempts",
+          "constraint": "fk_attempts_0"
+        },
+        {
+          "table": "execution.attempts",
+          "constraint": "fk_attempts_1"
+        },
+        {
+          "table": "execution.attempts",
+          "constraint": "fk_attempts_2"
+        },
+        {
+          "table": "execution.tool_calls",
+          "constraint": "fk_tool_calls_0"
+        },
+        {
+          "table": "execution.tool_calls",
+          "constraint": "fk_tool_calls_1"
+        },
+        {
+          "table": "execution.artifacts",
+          "constraint": "fk_artifacts_0"
+        },
+        {
+          "table": "execution.artifacts",
+          "constraint": "fk_artifacts_1"
+        },
+        {
+          "table": "execution.artifacts",
+          "constraint": "fk_artifacts_2"
+        },
+        {
+          "table": "execution.input_manifests",
+          "constraint": "fk_input_manifests_0"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_0"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_1"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_2"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_3"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_4"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_5"
+        },
+        {
+          "table": "execution.manifest_entries",
+          "constraint": "fk_manifest_entries_6"
+        },
+        {
+          "table": "execution.checkpoints",
+          "constraint": "fk_checkpoints_0"
+        },
+        {
+          "table": "execution.checkpoints",
+          "constraint": "fk_checkpoints_1"
+        },
+        {
+          "table": "execution.authorizations",
+          "constraint": "fk_authorizations_0"
+        },
+        {
+          "table": "execution.authorizations",
+          "constraint": "fk_authorizations_1"
+        },
+        {
+          "table": "execution.human_requests",
+          "constraint": "fk_human_requests_0"
+        },
+        {
+          "table": "execution.human_requests",
+          "constraint": "fk_human_requests_1"
+        },
+        {
+          "table": "execution.human_requests",
+          "constraint": "fk_human_requests_2"
+        },
+        {
+          "table": "execution.decision_events",
+          "constraint": "fk_decision_events_0"
+        },
+        {
+          "table": "execution.decision_events",
+          "constraint": "fk_decision_events_1"
+        },
+        {
+          "table": "execution.decision_events",
+          "constraint": "fk_decision_events_2"
+        },
+        {
+          "table": "execution.decision_events",
+          "constraint": "fk_decision_events_3"
+        },
+        {
+          "table": "execution.leases",
+          "constraint": "fk_leases_0"
+        },
+        {
+          "table": "execution.leases",
+          "constraint": "fk_leases_1"
+        },
+        {
+          "table": "execution.command_receipts",
+          "constraint": "fk_command_receipts_0"
+        },
+        {
+          "table": "execution.execution_events",
+          "constraint": "fk_execution_events_0"
+        },
+        {
+          "table": "execution.execution_events",
+          "constraint": "fk_execution_events_1"
+        },
+        {
+          "table": "execution.outbox_entries",
+          "constraint": "fk_outbox_entries_0"
+        },
+        {
+          "table": "execution.outbox_entries",
+          "constraint": "fk_outbox_entries_1"
+        },
+        {
+          "table": "execution.projections",
+          "constraint": "fk_projections_0"
+        },
+        {
+          "table": "execution.projections",
+          "constraint": "fk_projections_1"
+        },
+        {
+          "table": "execution.dispatch_entries",
+          "constraint": "fk_dispatch_entries_0"
+        },
+        {
+          "table": "execution.dispatch_entries",
+          "constraint": "fk_dispatch_entries_1"
+        },
+        {
+          "table": "execution.budget_reservations",
+          "constraint": "fk_budget_reservations_0"
+        },
+        {
+          "table": "execution.budget_reservations",
+          "constraint": "fk_budget_reservations_1"
+        },
+        {
+          "table": "execution.budget_reservations",
+          "constraint": "fk_budget_reservations_2"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "id": "DB01",
+        "title": "personal tenant without org uses all 50 domain tables"
+      },
+      {
+        "id": "DB02",
+        "title": "cross tenant/workspace/product cannot read or insert"
+      },
+      {
+        "id": "DB03",
+        "title": "missing/malformed scope has no fallback and fake scopes reject"
+      },
+      {
+        "id": "DB04",
+        "title": "queries without WHERE remain scoped and historical rows cannot change"
+      },
+      {
+        "id": "DB05",
+        "title": "composite FKs reject cross scope/project/parent links"
+      },
+      {
+        "id": "DB06",
+        "title": "deferred current-head FKs retain same entity identity"
+      },
+      {
+        "id": "DB07",
+        "title": "runtime cannot update anchors or acquire owner/DDL privileges"
+      },
+      {
+        "id": "DB08",
+        "title": "all history/link records and source bytes are immutable"
+      },
+      {
+        "id": "DB09",
+        "title": "requirement confirmation locks project main and cannot undo it"
+      },
+      {
+        "id": "DB10",
+        "title": "attachment upload and adoption are distinct persisted facts"
+      },
+      {
+        "id": "DB11",
+        "title": "concurrent expectedRevision allows one update"
+      },
+      {
+        "id": "DB12",
+        "title": "lost-response replay returns same receipt and changed payload conflicts"
+      },
+      {
+        "id": "DB13",
+        "title": "single connection reuses A/B/no-scope after rollback and expiry"
+      },
+      {
+        "id": "DB14",
+        "title": "expired transaction handles and failed rollback never reuse unsafe client"
+      },
+      {
+        "id": "DB15",
+        "title": "row_security off errors rather than bypasses FORCE policy"
+      },
+      {
+        "id": "DB16",
+        "title": "invalid FK/check/unique values roll back and public errors are safe"
+      },
+      {
+        "id": "DB17",
+        "title": "lease uniqueness and fence records persist without starting a scheduler"
+      },
+      {
+        "id": "DB18",
+        "title": "event/outbox and business changes roll back atomically"
+      },
+      {
+        "id": "DB19",
+        "title": "BIGINT above 2^53 is exact through driver and command repository"
+      },
+      {
+        "id": "DB20",
+        "title": "JSON schema/size and typed manifest references reject malformed data"
+      },
+      {
+        "id": "DB21",
+        "title": "fresh install and old-contract upgrade give equal catalogs"
+      },
+      {
+        "id": "DB22",
+        "title": "replay preserves data and malformed ordered DDL cannot succeed"
+      },
+      {
+        "id": "DB23",
+        "title": "missing/invalid targets and required SQL inputs fail closed"
+      },
+      {
+        "id": "DB24",
+        "title": "catalog guard rejects column null/type/default/identity drift"
+      },
+      {
+        "id": "DB25",
+        "title": "catalog guard rejects FK/CHECK/index semantics drift"
+      },
+      {
+        "id": "DB26",
+        "title": "catalog guard rejects policy/role/table/column/function privilege expansion"
+      },
+      {
+        "id": "DB27",
+        "title": "adapter rejects implicit environment/admin authority; default idle remains separate"
+      },
+      {
+        "id": "DB28",
+        "title": "required DB checks have no skip and malformed DDL rolls back"
+      },
+      {
+        "id": "DB29",
+        "title": "driver errors and credentials never cross public envelope"
+      },
+      {
+        "id": "DB30",
+        "title": "final catalog"
+      }
+    ],
+    "paidCalls": 0,
+    "productionOperations": 0
+  },
+  "fileProtocol": {
+    "schema": "jadera-r13-files-acceptance/1",
+    "date": "2026-12-06T13:06:34.557Z",
+    "kind": "actual PG16 + local HTTP official OSS SDK V4; not real cloud",
+    "catalog": {
+      "tables": 50,
+      "columns": 719,
+      "foreignKeys": 143
+    },
+    "cases": [
+      {
+        "id": "F01",
+        "title": "prepare is idempotent and changed metadata conflicts"
+      },
+      {
+        "id": "F02",
+        "title": "unconfirmed bytes are not readable"
+      },
+      {
+        "id": "F03",
+        "title": "wrong hash or length never sends a PUT"
+      },
+      {
+        "id": "F04",
+        "title": "real SDK V4 PUT uses private ACL and no overwrite"
+      },
+      {
+        "id": "F05",
+        "title": "upload is not version confirmation"
+      },
+      {
+        "id": "F06",
+        "title": "concurrent confirmation creates exactly one version"
+      },
+      {
+        "id": "F07",
+        "title": "download is original exact bytes with safe Chinese filename"
+      },
+      {
+        "id": "F08",
+        "title": "cross tenant/workspace/product fails before storage request"
+      },
+      {
+        "id": "F09",
+        "title": "other actor cannot hijack a pending intent"
+      },
+      {
+        "id": "F10",
+        "title": "same hash in another tenant uses distinct object and version"
+      },
+      {
+        "id": "F11",
+        "title": "lost PUT response is reconciled by actual bytes"
+      },
+      {
+        "id": "F12",
+        "title": "existing object is never overwritten by retry"
+      },
+      {
+        "id": "F13",
+        "title": "storage corruption cannot be confirmed or returned"
+      },
+      {
+        "id": "F14",
+        "title": "expired intent is sealed before cleanup and cannot confirm"
+      },
+      {
+        "id": "F15",
+        "title": "failed delete remains sealed and cleanup is reentrant"
+      },
+      {
+        "id": "F16",
+        "title": "confirmed bytes are immune to orphan cleanup"
+      },
+      {
+        "id": "F17",
+        "title": "read-only grants cannot upload or delete"
+      },
+      {
+        "id": "F18",
+        "title": "bad names and missing/unsafe inputs reject before effects"
+      },
+      {
+        "id": "F19",
+        "title": "metadata, receipt and terminal upload states are protected by database"
+      },
+      {
+        "id": "F20",
+        "title": "missing object has no invented content and no secret in errors"
+      },
+      {
+        "id": "F21",
+        "title": "confirmation failure rolls back object metadata and can resume"
+      },
+      {
+        "id": "F22",
+        "title": "cleanup during network verification cannot yield a confirmed file"
+      },
+      {
+        "id": "F23",
+        "title": "late PUT after cleanup is removed by a later cleanup pass"
+      },
+      {
+        "id": "F24",
+        "title": "catalog and receipts"
+      }
+    ],
+    "requests": 45,
+    "allPutV4": true,
+    "productionOperations": 0,
+    "paidModelCalls": 0
+  },
+  "closure": {
+    "javascriptFiles": 12,
+    "artifactFiles": 24,
+    "runtimeDependencies": 2,
+    "installedPackages": {
+      "@types/ali-oss@6.23.5": "6.23.5",
+      "@types/node@22.19.1": "22.19.1",
+      "undici-types@6.21.0": "6.21.0",
+      "@types/pg@8.23.1": "8.23.1",
+      "pg-protocol@1.16.1": "1.16.1",
+      "pg-types@2.2.0": "2.2.0",
+      "pg-int8@1.0.1": "1.0.1",
+      "postgres-array@2.0.0": "2.0.0",
+      "postgres-bytea@1.0.1": "1.0.1",
+      "postgres-date@1.0.7": "1.0.7",
+      "postgres-interval@1.2.0": "1.2.0",
+      "xtend@4.0.2": "4.0.2",
+      "typescript@5.9.3": "5.9.3",
+      "ali-oss@6.23.0": "6.23.0",
+      "address@1.2.2": "1.2.2",
+      "agentkeepalive@3.5.3": "3.5.3",
+      "humanize-ms@1.2.1": "1.2.1",
+      "ms@2.1.3": "2.1.3",
+      "bowser@1.9.4": "1.9.4",
+      "copy-to@2.0.1": "2.0.1",
+      "dateformat@2.2.0": "2.2.0",
+      "debug@4.4.3": "4.4.3",
+      "destroy@1.2.0": "1.2.0",
+      "end-or-error@1.0.1": "1.0.1",
+      "get-ready@1.0.0": "1.0.0",
+      "is-type-of@1.4.0": "1.4.0",
+      "core-util-is@1.0.3": "1.0.3",
+      "is-class-hotfix@0.0.6": "0.0.6",
+      "isstream@0.1.2": "0.1.2",
+      "js-base64@2.6.4": "2.6.4",
+      "jstoxml@2.2.9": "2.2.9",
+      "lodash@4.18.1": "4.18.1",
+      "merge-descriptors@1.0.3": "1.0.3",
+      "mime@2.6.0": "2.6.0",
+      "platform@1.3.6": "1.3.6",
+      "pump@3.0.4": "3.0.4",
+      "end-of-stream@1.4.5": "1.4.5",
+      "once@1.4.0": "1.4.0",
+      "wrappy@1.0.2": "1.0.2",
+      "qs@6.17.1": "6.17.1",
+      "es-define-property@1.0.1": "1.0.1",
+      "side-channel@1.1.1": "1.1.1",
+      "es-errors@1.3.0": "1.3.0",
+      "object-inspect@1.14.0": "1.14.0",
+      "side-channel-list@1.0.1": "1.0.1",
+      "side-channel-map@1.0.1": "1.0.1",
+      "call-bound@1.0.4": "1.0.4",
+      "call-bind-apply-helpers@1.0.2": "1.0.2",
+      "function-bind@1.1.2": "1.1.2",
+      "get-intrinsic@1.3.0": "1.3.0",
+      "es-object-atoms@1.1.2": "1.1.2",
+      "get-proto@1.0.1": "1.0.1",
+      "dunder-proto@1.0.1": "1.0.1",
+      "gopd@1.2.0": "1.2.0",
+      "has-symbols@1.1.0": "1.1.0",
+      "hasown@2.0.4": "2.0.4",
+      "math-intrinsics@1.1.0": "1.1.0",
+      "side-channel-weakmap@1.0.2": "1.0.2",
+      "sdk-base@2.0.1": "2.0.1",
+      "stream-http@2.8.2": "2.8.2",
+      "builtin-status-codes@3.0.0": "3.0.0",
+      "inherits@2.0.4": "2.0.4",
+      "readable-stream@2.3.8": "2.3.8",
+      "isarray@1.0.0": "1.0.0",
+      "process-nextick-args@2.0.1": "2.0.1",
+      "safe-buffer@5.1.2": "5.1.2",
+      "string_decoder@1.1.1": "1.1.1",
+      "util-deprecate@1.0.2": "1.0.2",
+      "to-arraybuffer@1.0.1": "1.0.1",
+      "stream-wormhole@1.1.0": "1.1.0",
+      "urllib@2.44.1": "2.44.1",
+      "any-promise@1.3.0": "1.3.0",
+      "content-type@1.0.5": "1.0.5",
+      "default-user-agent@1.0.0": "1.0.0",
+      "os-name@1.0.3": "1.0.3",
+      "osx-release@1.1.0": "1.1.0",
+      "minimist@1.2.8": "1.2.8",
+      "win-release@1.1.1": "1.1.1",
+      "semver@5.7.3": "5.7.3",
+      "digest-header@1.1.0": "1.1.0",
+      "ee-first@1.1.1": "1.1.1",
+      "formstream@1.5.3": "1.5.3",
+      "node-hex@1.0.1": "1.0.1",
+      "pause-stream@0.0.11": "0.0.11",
+      "through@2.3.8": "2.3.8",
+      "iconv-lite@0.6.3": "0.6.3",
+      "safer-buffer@2.1.2": "2.1.2",
+      "statuses@1.5.0": "1.5.0",
+      "utility@1.18.0": "1.18.0",
+      "escape-html@1.0.3": "1.0.3",
+      "mkdirp@0.5.6": "0.5.6",
+      "mz@2.7.0": "2.7.0",
+      "object-assign@4.1.1": "4.1.1",
+      "thenify-all@1.6.0": "1.6.0",
+      "thenify@3.3.1": "3.3.1",
+      "unescape@1.0.1": "1.0.1",
+      "extend-shallow@2.0.1": "2.0.1",
+      "is-extendable@0.1.1": "0.1.1",
+      "xml2js@0.6.2": "0.6.2",
+      "sax@1.6.1": "1.6.1",
+      "xmlbuilder@11.0.1": "11.0.1",
+      "pg@8.23.1": "8.23.1",
+      "pg-connection-string@2.14.1": "2.14.1",
+      "pg-pool@3.14.0": "3.14.0",
+      "pgpass@1.0.5": "1.0.5",
+      "split2@4.2.0": "4.2.0",
+      "pg-cloudflare@1.4.1": "1.4.1"
+    },
+    "lockSha256": "dd1956cd6022cc98ce69188cb85749cb72f535d2b313b21a3f26fcc94cfae71a"
+  },
+  "audit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "replacesRemoteOsv": false
+  },
+  "checks": {
+    "frozenOfflineInstall": true,
+    "typeCheck": true,
+    "build": true,
+    "allTableScopeNegatives": true,
+    "allFkNegatives": true,
+    "pgFreshUpgradeReplay": true,
+    "originalBaselineDdlReproduction": true,
+    "docsNumbering": true,
+    "scaConsistency": true,
+    "rulesetFiveContexts": true
+  },
+  "realOss": {
+    "status": "blocked before cloud execution",
+    "reason": "bucket is usable; product has no configured dedicated access identity; new prefix-scoped test identity/policy requires owner approval",
+    "credentialsPrinted": false,
+    "remoteConfigurationRead": true,
+    "credentialValuesReturned": false,
+    "sshConnectivityVerified": true,
+    "cloudObjectsWritten": 0,
+    "readyEntry": "agent-server/scripts/verify-oss-live.mjs --config-stdin",
+    "testPrefixPolicy": "only unique r13-acceptance/<random>/",
+    "pendingUserInput": "explicit owner approval of dedicated test RAM principal and prefix-scoped policy"
+  },
+  "boundaries": {
+    "productionDatabaseOperations": 0,
+    "productionConfigurationChanges": 0,
+    "bucketPolicyChanges": 0,
+    "nonTestObjectOperations": 0,
+    "modelCalls": 0,
+    "pushed": false,
+    "published": false,
+    "r2Started": false,
+    "r1FullExitPassed": false,
+    "r11OwnerAcceptanceRecorded": false,
+    "r12OwnerAcceptanceRecorded": false,
+    "r13OwnerAcceptanceRecorded": false,
+    "defaultReadiness": false,
+    "defaultScheduler": "disabled"
+  },
+  "protectedBaselinePaths": [
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc",
+    ".github/workflows/db-init.yml",
+    "deploy/database/ddl/00_baseline.sql",
+    "deploy/database/ddl/97_service_role.sql",
+    "deploy/database/ddl/98_column_locks.sql",
+    "deploy/database/ddl/incr/0001_bidproposal_game.sql",
+    "deploy/database/ddl/incr/0002_unbounded_score.sql",
+    "deploy/database/ddl/incr/0003_usage_end_user.sql",
+    "deploy/database/ddl/incr/0004_jadera_data_foundation.sql",
+    "portals/app/prisma/schema.prisma",
+    "docs/30-design/assets/r12-physical-model-2026-12-06.json",
+    "docs/40-implementation/assets/r12-data-foundation-verification-2026-12-06.json",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/r12-data-foundation-verification-2026-12-06.json",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/r12-physical-model-2026-12-06.json",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/r11-cloud-skeleton-verification.json",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/r11-cloud-skeleton-acceptance-2026-12-06.json",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/jadera-system-architecture-2026-12-02.html"
+  ],
+  "sourceFiles": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 13419,
+      "normalizedLfSha256": "c3d7aa64f438e663c883dd3018dda9b53d78d06ef7819b4bd690f22e21770880"
+    },
+    {
+      "path": "agent-server/.npmrc",
+      "bytes": 76,
+      "normalizedLfSha256": "dd3febde4a0aed3adf01ac31d1b7d43c1a7afdd60dbd4bcf88bdfdf2acf8110b"
+    },
+    {
+      "path": "agent-server/AGENTS.md",
+      "bytes": 1108,
+      "normalizedLfSha256": "9dd219cfc86a5f4c8a85e0573b4ceec8b42ffa6da25d161d59a93b58d5af11ea"
+    },
+    {
+      "path": "agent-server/README.md",
+      "bytes": 4231,
+      "normalizedLfSha256": "18b5557edc21498c39849266cd8370156fea9b2a56eb71351fceb973d9b27a94"
+    },
+    {
+      "path": "agent-server/package.json",
+      "bytes": 925,
+      "normalizedLfSha256": "e79791bbb8c667f1cee40db741645e7edbf25f8336e38fd6b1a5f0107759f434"
+    },
+    {
+      "path": "agent-server/pnpm-lock.yaml",
+      "bytes": 25459,
+      "normalizedLfSha256": "dd1956cd6022cc98ce69188cb85749cb72f535d2b313b21a3f26fcc94cfae71a"
+    },
+    {
+      "path": "agent-server/pnpm-workspace.yaml",
+      "bytes": 90,
+      "normalizedLfSha256": "61bbbe97cad7db4ac611ed9b26332e471120c0f764cf485a825ebe7be1d1586d"
+    },
+    {
+      "path": "agent-server/scripts/build.mjs",
+      "bytes": 1086,
+      "normalizedLfSha256": "69845fe427ed08d16a00288add27f137bda25e4c88864a3b7081a65263122d32"
+    },
+    {
+      "path": "agent-server/scripts/check-artifact.mjs",
+      "bytes": 6334,
+      "normalizedLfSha256": "68296f99cdc6cf4e20d11fe226db1979bc7a9fdb7542d138cc58cadae765da33"
+    },
+    {
+      "path": "agent-server/scripts/check-database.mjs",
+      "bytes": 12564,
+      "normalizedLfSha256": "f94b625ccc531d7889e348fc579d75ff1ed21dabe18cf98a05617426dca12712"
+    },
+    {
+      "path": "agent-server/scripts/check-legacy-orm.mjs",
+      "bytes": 5699,
+      "normalizedLfSha256": "5bb26ac851ba34b1605ac9ff3a876ac1fc3d0a6f309243cfeed88512c43f15b1"
+    },
+    {
+      "path": "agent-server/scripts/data-model.mjs",
+      "bytes": 1772,
+      "normalizedLfSha256": "368f03bb12ed93da75415d2dc83b529d9be03bb630ab01269ba07ff982e321ee"
+    },
+    {
+      "path": "agent-server/scripts/generate-data-ddl.py",
+      "bytes": 9222,
+      "normalizedLfSha256": "429212bc06a48e4203aee620efbb601069da75b58957a42d21e255b1a816453f"
+    },
+    {
+      "path": "agent-server/scripts/reviewed-dependencies.json",
+      "bytes": 2830,
+      "normalizedLfSha256": "2db7d25684ba6e7f869ed932c5fb02d2f8b1b132cce57ff1e6cc77e5b7f1505f"
+    },
+    {
+      "path": "agent-server/scripts/verify-oss-live.mjs",
+      "bytes": 5783,
+      "normalizedLfSha256": "73c6e2be892f1910c847c8a297b185f92fb0666a7fbdb502e730fcda102c939e"
+    },
+    {
+      "path": "agent-server/src/contracts.ts",
+      "bytes": 5078,
+      "normalizedLfSha256": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521"
+    },
+    {
+      "path": "agent-server/src/errors.ts",
+      "bytes": 3690,
+      "normalizedLfSha256": "acf2336b9be0b9205ed7ef3aebadea5c80c07b74e5d011284b456552e9502e27"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "bytes": 8022,
+      "normalizedLfSha256": "cbaa2ac7bd18023773a696b049c8c435e7ea5939d45e8ce6c36ee386d461361b"
+    },
+    {
+      "path": "agent-server/src/lifecycle.ts",
+      "bytes": 1524,
+      "normalizedLfSha256": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c"
+    },
+    {
+      "path": "agent-server/src/main.ts",
+      "bytes": 1266,
+      "normalizedLfSha256": "9328fc71936942c7e3f208f8c2eeec5d15738163640c238238ac5dc1f3237139"
+    },
+    {
+      "path": "agent-server/src/objects/integrity.ts",
+      "bytes": 1707,
+      "normalizedLfSha256": "93a04742469e7edf9905c0e89428d4c975fe4fb87ac6ca79a5ec2cccbc77e7ad"
+    },
+    {
+      "path": "agent-server/src/objects/oss.ts",
+      "bytes": 4074,
+      "normalizedLfSha256": "fac29f5e0d5e75001df9e80ad317efb993c869d1a6afbefb1c39de50fb0dd208"
+    },
+    {
+      "path": "agent-server/src/persistence/postgres.ts",
+      "bytes": 5485,
+      "normalizedLfSha256": "6c5769b182915e8b58047a290cbda3fabc68468cd54e5cad7a918b88561b036d"
+    },
+    {
+      "path": "agent-server/src/persistence/projects.ts",
+      "bytes": 3875,
+      "normalizedLfSha256": "ed93cab38ad52319a64a19b5417cf96ccf0c955ed1066ccc7ade953c6966577c"
+    },
+    {
+      "path": "agent-server/src/persistence/session.ts",
+      "bytes": 5090,
+      "normalizedLfSha256": "933434a85da455f78a8be54f9de274e45e78920356dde2a1ddb4eba5893b5cf7"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "bytes": 2974,
+      "normalizedLfSha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "agent-server/src/scope.ts",
+      "bytes": 4789,
+      "normalizedLfSha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0"
+    },
+    {
+      "path": "agent-server/test-support/database-fixtures.mjs",
+      "bytes": 4679,
+      "normalizedLfSha256": "a5dda9f94c61d3038c84d9b3afa54aca36a5a2b0e01380956be814a41e952ee5"
+    },
+    {
+      "path": "agent-server/test-support/oss-fixture.mjs",
+      "bytes": 2430,
+      "normalizedLfSha256": "439c643ce0a8eaa9b2b01b3577cccc7dde4fd9b90c9c6fdbfa076459160b7b7e"
+    },
+    {
+      "path": "agent-server/test-support/pg-cluster.mjs",
+      "bytes": 4517,
+      "normalizedLfSha256": "1ad45cf7aac35e7c3c30248f25261573672ff4c48a250f58f9d8073d8a59a7b5"
+    },
+    {
+      "path": "agent-server/test-support/r12-database.test.mjs",
+      "bytes": 27702,
+      "normalizedLfSha256": "e28b71ff8fa956eeb2848d53dd61bea58a97f540fc0a859cd11a5444c332466c"
+    },
+    {
+      "path": "agent-server/test-support/r13-files.test.mjs",
+      "bytes": 13217,
+      "normalizedLfSha256": "d4e6d6f2596aef6c2b13d3950477e87b0d362fd621000503aa6b2f0d7b0528a8"
+    },
+    {
+      "path": "agent-server/test/artifact-process.test.mjs",
+      "bytes": 5814,
+      "normalizedLfSha256": "e498e69d9ca0bd0530f21b3bc4f6a626f725a689d7a941f67c46e97030b341e0"
+    },
+    {
+      "path": "agent-server/test/contracts.test.mjs",
+      "bytes": 5146,
+      "normalizedLfSha256": "ed8c0d53a6a07f30afb21dfd4b3bbef56657986ef43417916901391e1def5949"
+    },
+    {
+      "path": "agent-server/test/data-guard.test.mjs",
+      "bytes": 2834,
+      "normalizedLfSha256": "093bd2a23197814807edb3a49286ec25f01ba89b15928926695100cd6a4c7346"
+    },
+    {
+      "path": "agent-server/test/fixtures.mjs",
+      "bytes": 1471,
+      "normalizedLfSha256": "3666503e9a0be8f5ce1ce04ddecd50f0ae0b3c5e5b4e759d3fc201886d5f2c56"
+    },
+    {
+      "path": "agent-server/test/no-egress.mjs",
+      "bytes": 1489,
+      "normalizedLfSha256": "0d0471a14e5fe2dc65fb27f52750622c5ddc7e6688f2ecfc6fa178e1384716fc"
+    },
+    {
+      "path": "agent-server/test/objects.test.mjs",
+      "bytes": 3253,
+      "normalizedLfSha256": "ee2d5bd9df9c7dfcc7154044342db26933b4d403694ee3e15c55a6ad7693f8cc"
+    },
+    {
+      "path": "agent-server/test/ports-lifecycle.test.mjs",
+      "bytes": 3012,
+      "normalizedLfSha256": "3bb1bb3d810e1e28eaeb8a0c373e3aaca6dc05127f4fc96b8d05f8da55f13d7b"
+    },
+    {
+      "path": "agent-server/test/scope.test.mjs",
+      "bytes": 5010,
+      "normalizedLfSha256": "21faaf5bcc1f38d761016578ec92f3b31c41bfab2b0cdb181bca15f1168929f3"
+    },
+    {
+      "path": "agent-server/tsconfig.json",
+      "bytes": 625,
+      "normalizedLfSha256": "7d6a56289911d68653f7987b0492402b84d8570aac1ce05a17338c00ff366ce0"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0005_jadera_file_access.sql",
+      "bytes": 3036,
+      "normalizedLfSha256": "af3c46d3355e962b79bf5eebbe0748a80f029b05ff0a5f13eb6ce299b849147a"
+    },
+    {
+      "path": "docs/30-design/assets/r13-physical-model-2026-12-06.json",
+      "bytes": 269870,
+      "normalizedLfSha256": "514fa08757e577dd2720a6d46dc7f60b6b61f5bac6a03235336aeaa003f65b4c"
+    }
+  ],
+  "compiledFiles": [
+    {
+      "path": "agent-server/dist/contracts.d.ts",
+      "bytes": 2357,
+      "sha256": "15912b394674b2ae2eb23e2c9474854cb8ffb63a9351e7ed401c8268c11532fd"
+    },
+    {
+      "path": "agent-server/dist/contracts.js",
+      "bytes": 3082,
+      "sha256": "edf9615daa45f73b41c2ed3af1a32b6fb821d7d633cbd5a574b650d8b4dd49ea"
+    },
+    {
+      "path": "agent-server/dist/errors.d.ts",
+      "bytes": 4751,
+      "sha256": "f50174c4aa13808560326a8ef33ccdf3e7967f5606bf14167029723492cfb4d7"
+    },
+    {
+      "path": "agent-server/dist/errors.js",
+      "bytes": 3561,
+      "sha256": "1b8fb0e60785001272f1d9ee3e1fe8cb7e5e3f9caaed4f7c696f698c2d1d4398"
+    },
+    {
+      "path": "agent-server/dist/files/service.d.ts",
+      "bytes": 1581,
+      "sha256": "a0933f6492c2da941e28b30452e1d610187a53eeb9239ac0647ea54e888e36a7"
+    },
+    {
+      "path": "agent-server/dist/files/service.js",
+      "bytes": 7996,
+      "sha256": "94c9d3dbb145598716043123db7eda0e780e14df97e2f8a211aadfb88f590e6c"
+    },
+    {
+      "path": "agent-server/dist/lifecycle.d.ts",
+      "bytes": 721,
+      "sha256": "15dbf07066b398007e90c75f7eed6fab324e35b1c04197777539da5d3dddb05d"
+    },
+    {
+      "path": "agent-server/dist/lifecycle.js",
+      "bytes": 1169,
+      "sha256": "74050b942bbde301de0ac01cc4bf504f16e02cb9cf4ab53e9eb47a7f55eb565f"
+    },
+    {
+      "path": "agent-server/dist/main.d.ts",
+      "bytes": 61,
+      "sha256": "20d05989371f8ea965cabd37b729435424b92ceae51827c8f3b5398125ce12b2"
+    },
+    {
+      "path": "agent-server/dist/main.js",
+      "bytes": 1308,
+      "sha256": "5924017e2d4f1a38bf2f77a8200e1ecb0111832cd76069bb871504f160d7826d"
+    },
+    {
+      "path": "agent-server/dist/objects/integrity.d.ts",
+      "bytes": 267,
+      "sha256": "60993b5f37c067b1f04998a5e5b3a6944749965f2a1917b487673a52b4fdea47"
+    },
+    {
+      "path": "agent-server/dist/objects/integrity.js",
+      "bytes": 1800,
+      "sha256": "a877eb19b2e3e118127ec4d1b06698d186e9774686576ff16fd6210b8670c73e"
+    },
+    {
+      "path": "agent-server/dist/objects/oss.d.ts",
+      "bytes": 1069,
+      "sha256": "d2381b4ccf3219892ba6ea3f2ee491d0f33cf261bd181d3b504cc0f467fb1452"
+    },
+    {
+      "path": "agent-server/dist/objects/oss.js",
+      "bytes": 3765,
+      "sha256": "5b780fd62c049fbbb7b1d4a3514411dea870820953bd18a1c077d9ed1c88e9b2"
+    },
+    {
+      "path": "agent-server/dist/persistence/postgres.d.ts",
+      "bytes": 1087,
+      "sha256": "8b2cc0081ad08d4cdfdb9e4c47c5dcb3f728b15e8a5f7c0b7cc236b3478564f7"
+    },
+    {
+      "path": "agent-server/dist/persistence/postgres.js",
+      "bytes": 5601,
+      "sha256": "75b7aabcfcfe4419f879053a9faab144a3b8cf53e53bea78d6e0ef134657b7a2"
+    },
+    {
+      "path": "agent-server/dist/persistence/projects.d.ts",
+      "bytes": 972,
+      "sha256": "559f7bacc5cdb085e1b2d60f738e0ebaf0120006d096b6a4471952f3756fba3c"
+    },
+    {
+      "path": "agent-server/dist/persistence/projects.js",
+      "bytes": 3514,
+      "sha256": "f3f5ed2ae0fcb554e4b2d1cfa0c7ba565314b45b729b8c396b33c77ce0b38fb4"
+    },
+    {
+      "path": "agent-server/dist/persistence/session.d.ts",
+      "bytes": 4183,
+      "sha256": "5dd33627a26a272c57340bf76a59c719c935c300dcbf89b7ed8296051e222862"
+    },
+    {
+      "path": "agent-server/dist/persistence/session.js",
+      "bytes": 4797,
+      "sha256": "7ab71afcbcd24eeda3b4b03d571481a24fe051bf98a5c932d5ee7cdd22e592f6"
+    },
+    {
+      "path": "agent-server/dist/ports.d.ts",
+      "bytes": 1479,
+      "sha256": "17b6ff5ce976f0933709c0a4155528f8558156151ea3f9e92be066443e46e0ce"
+    },
+    {
+      "path": "agent-server/dist/ports.js",
+      "bytes": 1843,
+      "sha256": "53471e42a7b295e24188e336eaf50f643de0b20a2028f446ce817faa92eb98c0"
+    },
+    {
+      "path": "agent-server/dist/scope.d.ts",
+      "bytes": 1480,
+      "sha256": "f916daa83b1dc6fefa88fb5307b1e660168e6f95e38585136f196446fc4add81"
+    },
+    {
+      "path": "agent-server/dist/scope.js",
+      "bytes": 3880,
+      "sha256": "2aea34d13a603bc8e4641d0a1a6036049f5e37c4afc7d19e4940151fdf8d299b"
+    }
+  ],
+  "logHashes": {
+    "integrated": "ab9dc4a72aa770c7b00144692695f8e2391d862cf7f0cf843aaa8d91de271184"
+  },
+  "limitations": [
+    "Local HTTP fixture does not establish real OSS authentication or access",
+    "Real identity/revocation, AI, Office, business routes and task scheduling remain R2/R3",
+    "64MiB bounded proxy; no multipart/resume/range or production capacity claim",
+    "R1 whole-batch technical exit remains open until actual OSS succeeds; owner acceptance is pending"
+  ],
+  "accessRecheck": {
+    "schema": "jadera-r13-access-recheck/1",
+    "observedAt": "2026-12-06T13:46:58.250941+00:00",
+    "date": "2026-12-06",
+    "timezone": "Asia/Shanghai",
+    "userAuthorization": "owner reports connectivity restored and requests retry; existing R1.3 acceptance authorization retained",
+    "ssh": {
+      "status": "passed",
+      "host": "100.76.219.48",
+      "port": 22,
+      "user": "stone",
+      "hostKeyVerification": "strict existing known_hosts",
+      "authentication": "existing encrypted key via task-local askpass; original helper had stale path",
+      "credentialValuesPrinted": false,
+      "credentialsChanged": false
+    },
+    "configurationChecks": [
+      {
+        "location": "/srv/md0/bidproposal/etc/.env",
+        "exists": true,
+        "readable": true,
+        "ossSettingNames": []
+      },
+      {
+        "location": "bidproposal-app container environment",
+        "readable": true,
+        "ossSettingNames": []
+      }
+    ],
+    "actualOss": {
+      "status": "not executed; existing access configuration location unknown",
+      "bucketExpected": "agent-jadera-stable",
+      "regionExpected": "oss-cn-beijing",
+      "bucketExistenceReverified": false,
+      "cloudObjectsWritten": 0,
+      "pendingInput": "existing RAM/STS/access configuration location only; no secrets requested in chat"
+    },
+    "productionChanges": 0,
+    "productionDatabaseAccess": false,
+    "serviceRestarts": 0,
+    "bucketPolicyChanges": 0,
+    "r1FullExitPassed": false,
+    "modelCalls": 0
+  },
+  "consoleInspection": {
+    "schema": "jadera-r13-oss-console-inspection/1",
+    "observedAt": "2026-12-06T14:20:16.941873+00:00",
+    "date": "2026-12-06",
+    "timezone": "Asia/Shanghai",
+    "authorization": "owner requests inspection of logged-in Aliyun OSS; any addition requires owner approval",
+    "mode": "read only; no cloud configuration mutation",
+    "bucket": {
+      "name": "agent-jadera-stable",
+      "region": "oss-cn-beijing",
+      "storageClass": "Standard",
+      "redundancy": "LRS",
+      "acl": "private",
+      "blockPublicAccess": true,
+      "objectList": "empty",
+      "overviewObjectCount": 0,
+      "overviewBytes": 0,
+      "metricsMayLag": true,
+      "versioning": "disabled",
+      "transferAcceleration": "disabled",
+      "defaultServerSideEncryption": "none",
+      "allowedTlsVersions": "not restricted at bucket",
+      "bucketPolicyRows": 0,
+      "corsRules": 0,
+      "publicEndpoint": "oss-cn-beijing.aliyuncs.com",
+      "bucketDomain": "agent-jadera-stable.oss-cn-beijing.aliyuncs.com"
+    },
+    "ramInspection": {
+      "userListCount": 5,
+      "jaderaDedicatedUserObserved": false,
+      "roleNameSearch": "jadera",
+      "roleNameSearchRows": 0,
+      "customPolicyCountObserved": 3,
+      "jaderaDedicatedCustomPolicyObserved": false,
+      "generalPurposeUser": "power-application-user",
+      "generalPurposePolicy": "PowerUserAccess",
+      "generalPurposeScope": "account wide; not selected for product tests",
+      "accessKeySecretsRead": false,
+      "newUserCreated": false,
+      "newPolicyCreated": false,
+      "newGrantCreated": false
+    },
+    "hostIdentity": {
+      "worker02Ssh": "verified in prior recheck",
+      "worker02MetadataProbe": "region/instance/role-name endpoints unavailable; no credential body requested",
+      "ecsConsole": "one visible instance vx-worker-01 in Beijing; worker02 ECS role attachment not established",
+      "existingInstanceRoleChanged": false
+    },
+    "proposedAddition": {
+      "status": "awaiting explicit owner approval",
+      "principal": "jadera-oss-r13-test",
+      "consoleLogin": false,
+      "policyName": "JaderaOssR13Acceptance",
+      "policyFile": "docs/30-design/assets/r13-oss-test-policy-2026-12-06.json",
+      "resources": [
+        "acs:oss:*:*:agent-jadera-stable/r13-acceptance/*"
+      ],
+      "actions": [
+        "oss:GetObject",
+        "oss:PutObject",
+        "oss:DeleteObject"
+      ],
+      "productionPrefixesIncluded": false,
+      "accessKeyHandling": "user-controlled creation/storage; never posted to chat or repository",
+      "bucketChangesProposedForThisApproval": []
+    },
+    "sources": [
+      "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/overview",
+      "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/permission/block-access",
+      "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/permission/policy",
+      "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/data-security/encryption",
+      "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/data-security/cors",
+      "https://ram.console.aliyun.com/users",
+      "https://ram.console.aliyun.com/roles",
+      "https://ram.console.aliyun.com/policies",
+      "https://help.aliyun.com/zh/oss/user-guide/access-control-base-on-ram-policy",
+      "https://help.aliyun.com/zh/oss/developer-reference/putobject"
+    ],
+    "boundaries": {
+      "cloudObjectWrites": 0,
+      "bucketChanges": 0,
+      "identityChanges": 0,
+      "credentialChanges": 0,
+      "productionDatabaseAccess": false,
+      "modelCalls": 0,
+      "actualOssSdkAcceptancePassed": false,
+      "r1FullExitPassed": false
+    }
+  },
+  "browser": {
+    "status": "passed",
+    "date": "2026-12-06",
+    "surface": "Codex in-app browser",
+    "page": "http://127.0.0.1:56012/design/files-implementation-r13.html",
+    "viewportWidth": 821,
+    "documentWidth": 806,
+    "horizontalOverflow": false,
+    "pageErrors": [],
+    "sections": 6,
+    "visualInspection": "passed",
+    "machineEvidence": {
+      "unit": 59,
+      "data": 30,
+      "file": 24,
+      "actualOss": false,
+      "r1FullExit": false
+    },
+    "scope": "Local design and evidence only; no business or real OSS acceptance"
+  }
+}

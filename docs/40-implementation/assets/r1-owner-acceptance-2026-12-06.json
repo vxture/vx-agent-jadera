@@ -1,0 +1,19 @@
+{
+  "schema": "jadera-r1-owner-acceptance/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "ownerStatement": "R1 通过，继续规划下一批次",
+  "acceptedBatches": [
+    "R1.0",
+    "R1.1",
+    "R1.2",
+    "R1.3"
+  ],
+  "baselineCommit": "911164d4d801f0af244dfc737b53b53cf0a986b8",
+  "r1OwnerAcceptance": "passed",
+  "nextBatch": "R2.1",
+  "nextBatchAuthorization": "planning only",
+  "implementationApproved": false,
+  "newSoftwareTestsRun": false,
+  "productionReleaseApproved": false
+}

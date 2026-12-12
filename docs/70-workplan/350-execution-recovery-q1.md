@@ -119,7 +119,7 @@ HTTP adapter when obtaining a revision and sending its initial control commands;
 the earlier unlocked helper could race the deliberately accelerated scheduler.
 
 Review is held in draft PR85:
-https://github.com/vxture/vx-agent-bidproposal/pull/85 . Remote Linux build,
+https://github.com/vxture/vx-agent-jadera/pull/85 . Remote Linux build,
 all five check contexts and real Writer checks must finish on the final head.
 
 These are software-control checks, not live-model or document-quality acceptance.

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Jadera 系统架构分析 · v0.3.35</title>
+<style>
+:root{--bg:#0b1120;--surface:#121c2e;--raised:#18243a;--text:#e9eef8;--muted:#a2b1ca;--line:#2a3952;--primary:#84b1ff;--cyan:#62ded2;--green:#7bdfb0;--amber:#f6cb7e;--red:#ff9baf;--soft:rgba(132,177,255,.09);--shadow:0 12px 35px rgba(0,0,0,.1);--rail:248px}
+html[data-theme="light"]{--bg:#f4f6fb;--surface:#fff;--raised:#edf2fa;--text:#19273e;--muted:#536581;--line:#d6dfed;--primary:#225cc8;--cyan:#087c78;--green:#17724d;--amber:#8f5708;--red:#b12f51;--soft:rgba(34,92,200,.055);--shadow:0 12px 35px rgba(31,60,101,.05)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}a{color:var(--primary);text-decoration:none}a:hover{color:var(--cyan)}button{font:inherit;cursor:pointer}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}button{border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--surface);padding:7px 12px}button:hover{background:var(--raised)}.skip{position:fixed;left:260px;top:-60px;z-index:20;background:var(--surface);padding:10px}.skip:focus{top:8px}.rail{width:var(--rail);position:fixed;inset:0 auto 0 0;padding:27px 19px;background:var(--surface);border-right:1px solid var(--line);overflow-y:auto;z-index:4}.brand{font-size:20px;font-weight:700;letter-spacing:2px}.brand span{color:var(--cyan)}.rail small{color:var(--muted);font-size:12px}.rail nav{display:grid;gap:3px;margin:23px 0}.rail nav a{padding:7px 11px;color:var(--muted);border-radius:7px;font-size:13px;line-height:1.55}.rail nav a.active,.rail nav a:hover{color:var(--text);background:var(--soft)}.rail nav b{font:11px/1 monospace;color:var(--primary);margin-right:9px}.rail .tools{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}.rail .tools button{font-size:12px}.rail .foot{font-size:11px;line-height:1.7;color:var(--muted);margin-top:17px}.main{margin-left:var(--rail);max-width:1530px;padding:46px 54px 84px}.hero{padding:0 0 42px;border-bottom:1px solid var(--line)}.eyebrow{font:12px/1.5 monospace;letter-spacing:1.6px;color:var(--cyan);text-transform:uppercase}.hero h1{font-size:clamp(32px,3.8vw,52px);line-height:1.2;letter-spacing:-1px;margin:17px 0}.hero .lead{max-width:850px;font-size:19px;color:var(--muted);line-height:1.75}.hero .meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}.pill,.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12px;line-height:1.7}.pill:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan)}.tag{padding:1px 8px;white-space:nowrap;vertical-align:middle}.ok{color:var(--green)}.warn{color:var(--amber)}.note{color:var(--primary)}.bad{color:var(--red)}section{margin-top:48px;scroll-margin-top:26px}.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:19px}.sec-head .num{font:14px/1 monospace;color:var(--primary)}h2{font-size:26px;line-height:1.4;margin:0;letter-spacing:-.3px}h3{font-size:18px;line-height:1.5;margin:0 0 9px}h4{font-size:15px;margin:0 0 6px}p{margin:9px 0 15px}.muted{color:var(--muted)}.intro{color:var(--muted);max-width:900px;margin-bottom:22px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:23px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);min-width:0}.card p:last-child{margin-bottom:0}.card .kicker{color:var(--cyan);font-size:12px;margin-bottom:10px}.callout{border-left:3px solid var(--primary);padding:17px 21px;background:var(--soft);border-radius:0 10px 10px 0;margin:20px 0}.callout.warnbox{border-left-color:var(--amber)}.callout strong{font-weight:650}ul,ol{padding-left:22px;margin:8px 0 13px}li{margin:7px 0}.compact li{margin:4px 0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;margin:17px 0;background:var(--surface)}table{width:100%;border-collapse:collapse;min-width:660px;font-size:13px;line-height:1.75}th{text-align:left;color:var(--muted);background:var(--raised);font-size:12px;font-weight:600;white-space:nowrap}th,td{padding:13px 15px;vertical-align:top;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td:first-child{font-weight:550}code{font:12px/1.6 Consolas,"Cascadia Code",monospace;overflow-wrap:anywhere;color:var(--cyan);background:var(--soft);padding:2px 5px;border-radius:4px}pre{font:12px/1.8 Consolas,monospace;overflow:auto;white-space:pre;background:var(--raised);border:1px solid var(--line);padding:20px;border-radius:10px;color:var(--text)}.ref{font-size:11px;vertical-align:super;margin-left:4px}.legend{display:flex;gap:17px;flex-wrap:wrap;margin:15px 0;font-size:12px;color:var(--muted)}.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}.arch{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}.arch-row{display:grid;grid-template-columns:125px 1fr;gap:18px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}.arch-row:last-of-type{border-bottom:0}.lane-name{font-size:12px;color:var(--muted)}.lane-name b{display:block;color:var(--text);font-size:14px}.nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.node{text-align:left;padding:13px 15px;background:var(--raised);border-color:transparent;border-radius:9px;line-height:1.5;transition:background .15s,border .15s}.node strong{display:block;font-size:14px}.node small{font-size:11px;color:var(--muted)}.node[aria-pressed="true"]{border-color:var(--primary);background:var(--soft)}.node-detail{padding:21px 24px;background:var(--soft);border-top:1px solid var(--line);min-height:110px}.node-detail p{margin:7px 0 0;font-size:13px}.connector{text-align:center;font-size:12px;color:var(--muted);padding:7px;border-bottom:1px solid var(--line)}.flow{display:flex;gap:10px;align-items:stretch;margin:20px 0}.flow>div{flex:1;background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:15px 13px;font-size:13px;position:relative}.flow>div+div:before{content:"→";position:absolute;left:-15px;top:17px;color:var(--primary);background:var(--surface)}.flow b{display:block;margin-bottom:4px}.flow small{color:var(--muted);font-size:11px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:17px 0}.tabs button[aria-pressed="true"]{background:var(--primary);color:var(--bg);border-color:var(--primary)}.scenario{border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:24px}.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.step{text-align:left;padding:12px;background:var(--raised);border:1px solid transparent;line-height:1.6;font-size:12px}.step b{display:block;color:var(--primary);margin-bottom:7px;font:12px monospace}.step[aria-pressed="true"]{border-color:var(--cyan)}#stepDetail{padding:19px 0 0;min-height:112px}#stepDetail h3{font-size:16px}#stepDetail p{font-size:13px;margin:7px 0 0}.rule{color:var(--cyan)}.split-note{display:grid;grid-template-columns:120px 1fr;gap:18px;border-top:1px solid var(--line);padding:17px 0}.split-note:first-child{border-top:0}.split-note .label{font-size:13px;font-weight:600;color:var(--primary)}.split-note p{font-size:14px;margin:0}.number{font:30px/1.3 Consolas,monospace;color:var(--primary);margin-bottom:10px}.source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.source{padding:14px 17px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:12px;overflow-wrap:anywhere}.source b{display:block;font-size:13px;margin-bottom:5px}.source p{color:var(--muted);font-size:12px;margin:5px 0 0}details{border:1px solid var(--line);border-radius:10px;margin:12px 0;background:var(--surface)}summary{cursor:pointer;padding:15px 19px;font-weight:550;font-size:14px}details[open] summary{border-bottom:1px solid var(--line)}details .inside{padding:6px 21px 16px;font-size:14px}.small{font-size:12px;color:var(--muted)}.footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.verdict{font-size:19px;line-height:1.85;max-width:950px}.priority{font:12px/1.5 monospace;color:var(--amber)}.context-map{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:16px;align-items:stretch}.context-map .center{border-color:var(--primary);background:var(--soft)}.context-map .card{padding:21px}.context-map .side{display:grid;gap:12px}.context-map .side .card{box-shadow:none}.statusline{border-top:1px solid var(--line);padding-top:13px;margin-top:15px;color:var(--muted);font-size:12px}.risk-table td:nth-child(1){min-width:140px}.risk-table td:nth-child(2){min-width:200px}.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.timeline .card{border-top:3px solid var(--primary)}.timeline .card .priority{display:block;margin-bottom:9px}.evidence-title{display:flex;gap:9px;align-items:center;flex-wrap:wrap}a.external{font-size:12px}.nowrap{white-space:nowrap}
+@media(min-width:1600px){.main{padding-left:68px;padding-right:68px}.hero h1{font-size:54px}}
+@media(max-width:1100px){:root{--rail:218px}.rail{padding:23px 14px}.main{padding:34px 28px}.grid{grid-template-columns:1fr}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.arch-row{grid-template-columns:100px 1fr;padding:16px}.context-map{grid-template-columns:1fr}.context-map .side{grid-template-columns:1fr 1fr}.timeline{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.rail{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:18px}.rail nav{display:flex;overflow:auto;margin:15px 0 0;padding-bottom:5px}.rail nav a{flex-shrink:0}.rail .tools{position:absolute;top:16px;right:15px;border:0;padding:0}.rail .foot,.rail small{display:none}.main{margin:0;padding:28px 18px 50px}.hero{padding-bottom:29px}.hero h1{font-size:34px}.hero .lead{font-size:16px}.grid.two,.source-list{grid-template-columns:1fr}.sec-head{gap:9px}h2{font-size:22px}.card{padding:19px}.arch-row{grid-template-columns:1fr;gap:10px}.lane-name b{display:inline;margin-right:7px}.nodes{grid-template-columns:1fr}.flow{flex-direction:column;gap:12px}.flow>div+div:before{content:"↓";left:50%;top:-19px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline{grid-template-columns:1fr}.context-map .side{grid-template-columns:1fr}.split-note{grid-template-columns:1fr;gap:6px}.skip{left:10px}.hero .meta{gap:7px}.node-detail{min-height:140px}}
+@media print{html[data-theme],:root{--bg:#fff;--surface:#fff;--raised:#f3f5f8;--text:#13213a;--muted:#4b5e78;--line:#c8d1df;--primary:#225cc8;--cyan:#087c78;--green:#17724d;--amber:#8f5708;--red:#b12f51;--soft:#f4f7fc;--shadow:none}.rail,.skip,.tools,.tabs{display:none}.main{margin:0;padding:0;max-width:none}.hero h1{font-size:36px}section{margin-top:30px}h2{font-size:22px}.card,.arch,.scenario,tr,details,.source{break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0;font-size:11px}th,td{padding:8px}.source-list{grid-template-columns:1fr 1fr}.hero{padding-bottom:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.two{grid-template-columns:1fr 1fr}.node-detail{min-height:0}a{color:inherit}.footer{margin-top:20px}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">跳转到正文</a>
+<aside class="rail" aria-label="报告导航">
+  <div class="brand">JADERA<span> /</span></div><small>SYSTEM ARCHITECTURE REVIEW</small>
+  <nav aria-label="目录">
+    <a href="#judgment"><b>01</b>架构判断</a><a href="#boundary"><b>02</b>系统边界</a><a href="#blueprint"><b>03</b>整体架构图</a><a href="#modules"><b>04</b>代码与模块</a><a href="#frontend"><b>05</b>前端与协作界面</a><a href="#execution"><b>06</b>后台执行与状态</a><a href="#ai"><b>07</b>AI 调用与可信结果</a><a href="#data"><b>08</b>数据、版本与依据</a><a href="#documents"><b>09</b>文档生成与交付</a><a href="#security"><b>10</b>身份、权限与隔离</a><a href="#deployment"><b>11</b>部署与运行边界</a><a href="#journeys"><b>12</b>关键链路交互图</a><a href="#risks"><b>13</b>架构问题与取舍</a><a href="#roadmap"><b>14</b>演进顺序与验收</a><a href="#sources"><b>15</b>证据与阅读索引</a>
+  </nav>
+  <div class="tools"><button type="button" id="themeButton" aria-label="切换明暗主题">浅色模式</button><button type="button" id="printButton">打印 / PDF</button></div>
+  <p class="foot">静态架构快照 · 无后台连接<br>代码基线 v0.3.35 / 74af8723<br>分析日期 2026-12-02（上海）</p>
+</aside>
+<main class="main" id="main">
+<header class="hero">
+  <div class="eyebrow">Architecture / Evidence / Evolution</div>
+  <h1>从一份原文，<br>到一份可交付的标书。</h1>
+  <p class="lead">Jadera 当前系统架构的完整说明：产品如何组织协作、后台如何持续执行、AI 结果如何成为可信业务数据，以及这套设计下一步应当怎样演进。</p>
+  <div class="meta"><span class="pill">线上基线 v0.3.35</span><span class="pill">Next.js 15.5.29 · React 19</span><span class="pill">共享 RUYIN 内核 0.2.2</span><span class="pill">源码分析 + 已有线上验收</span></div>
+  <div class="callout"><strong>报告范围：</strong>分析当前 <b>Jadera / 瑜章标书智能体</b>及其使用的 RUYIN 运行时。工作副本目录虽然名为 <code>vxture-ruyin</code>，其 Git 远端实际是 <code>vxture/vx-agent-bidproposal</code>。这份报告不把它当作 RUYIN 桌面宿主仓库，也不把规划中的云端能力写成已实现。<a class="ref" href="#s01">[1]</a></div>
+</header>
+
+<section id="judgment">
+  <div class="sec-head"><span class="num">01</span><h2>先给出架构判断</h2></div>
+  <p class="verdict">当前系统可以概括为：<strong>以证据和版本化文档为核心、以内嵌运行时执行任务、由 AI 辅助决策与生成的模块化 Web 单体。</strong>它已经超出普通聊天应用，但还没有成为具备独立调度、统一状态投影和可横向扩展能力的生产平台。</p>
+  <div class="grid">
+    <article class="card"><div class="kicker">值得保留的基础</div><h3>业务结果可追溯</h3><p>原文件哈希、引用位置、版本快照、需求绑定、任务结果、人工决策和输出清单串成证据链。AI 不能只凭“已完成”改变业务事实。</p></article>
+    <article class="card"><div class="kicker">当前实际形态</div><h3>单服务 + 多层状态机</h3><p>Next.js 同时承载页面、API、业务协调、任务调度和文档子进程。运行状态有持久化，但调度器与任务队列仍在服务进程内。</p></article>
+    <article class="card"><div class="kicker">主要改进方向</div><h3>收敛状态与读取路径</h3><p>当前优先事项是统一状态投影、测量加载链路、合并重复读取、正确继承用户决策；不宜先进行全面微服务拆分或框架重写。</p></article>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>维度</th><th>判断</th><th>实际含义</th></tr></thead><tbody>
+    <tr><td>产品组织</td><td>六环节业务工作台，AI 贯穿</td><td>小瑜承担推进与反馈；人工提供资料、事实与实质选择。六个页面不是六次彼此独立的聊天。</td></tr>
+    <tr><td>后端形态</td><td>模块化单体 / 嵌入式运行时</td><td>业务模块边界已存在，部署单元仍是一个 Next.js 应用容器。没有独立消息队列 Worker 集群。</td></tr>
+    <tr><td>数据架构</td><td>加密业务文档 + 文件；配套关系库</td><td>标书主数据不是全部存 PostgreSQL。SQLite、文件区、Redis、PostgreSQL 分别有不同职责。</td></tr>
+    <tr><td>AI 架构</td><td>业务侧编排，Atlas 提供模型</td><td>产品组装上下文、提示词与验证规则；Atlas 负责模型路由与调用。模型名称由上游路由决定。</td></tr>
+    <tr><td>成熟度</td><td>核心机制已建，端到端验收未闭合</td><td>已验证真实单项恢复、真实模型与文件下载机制；当前小文件整份标书尚未完成业务验收。</td></tr>
+  </tbody></table></div>
+  <div class="legend"><span class="ok">源码确认 / 已实现</span><span class="note">架构分析 / 待测量</span><span class="warn">规划建议 / 未实施</span></div>
+</section>
+
+<section id="boundary">
+  <div class="sec-head"><span class="num">02</span><h2>先分清三个系统的责任</h2></div>
+  <p class="intro">产品、运行时、平台是三种责任边界。它们共享接口与包，并不意味着部署在同一个系统，也不意味着已经实现跨端数据同步。</p>
+  <div class="context-map">
+    <div class="side"><article class="card"><h3>用户与企业</h3><p>提交外部原文、企业资料、模板；提出编制目标；处理确实无法从资料推导的事项；验收成果。</p></article><article class="card"><h3>RUYIN 桌面宿主</h3><p>产品包的桌面运行环境。提供宿主能力与本地设施；产品业务规则由 Jadera 自己维护。</p><span class="tag warn">桌面签名 / 安装另行验收</span></article></div>
+    <article class="card center"><div class="kicker">当前分析主体</div><h3>Jadera / 瑜章</h3><p>Web 工作台、标书项目和版本、资料采用、需求与目录、正文与审核、模板排版、下载交付。</p><p>业务任务定义、提示词、证据规则与人工决策都属于产品。它消费 RUYIN 内核及 Node 适配包，而不是把桌面宿主作为线上 Web 的依赖进程。</p><div class="statusline">现有商业产品标识仍为 <code>bidproposal</code><br>线上入口 <a href="https://jadera.ruyin.work" target="_blank" rel="noreferrer">jadera.ruyin.work</a></div></article>
+    <div class="side"><article class="card"><h3>Vxture 平台 / 身份</h3><p>OIDC 登录、组织与工作区、产品开通、成员分配、权益额度、用量接入和短期服务令牌。</p></article><article class="card"><h3>Atlas / Runos</h3><p><b>Atlas：</b>统一模型供应与路由。<br><b>Runos：</b>可选的技能 / 能力服务；不能据此认定当前每一条标书任务都经过 Runos。</p></article></div>
+  </div>
+  <div class="callout"><strong>重要边界：</strong>共享的是业务模型、任务契约、数据格式与部分呈现组件。Web 已使用 React + DS 直接渲染；桌面保留自身适配与旧渲染入口。跨端项目同步当前没有实施，不能宣传为“云桌面自动同步”。<a class="ref" href="#s01">[1]</a><a class="ref" href="#s02">[2]</a></div>
+</section>
+
+<section id="blueprint">
+  <div class="sec-head"><span class="num">03</span><h2>当前整体架构图</h2></div>
+  <p class="intro">点击模块查看职责、输入输出与运行约束。图中同一“Web 应用”边界内的模块是逻辑分层，并非已经拆开的微服务。</p>
+  <div class="arch">
+    <div class="arch-row"><div class="lane-name"><b>交互层</b>浏览器</div><div class="nodes"><button class="node" data-node="ui" aria-pressed="true"><strong>React + DS 工作台</strong><small>持久化布局 / 六环节 / 小瑜</small></button><button class="node" data-node="session" aria-pressed="false"><strong>页面会话与状态投影</strong><small>读模型 / 本地编辑 / 进度轮询</small></button><button class="node" data-node="preview" aria-pressed="false"><strong>原件与成果阅读器</strong><small>PDF.js / DOCX 派生预览</small></button></div></div>
+    <div class="connector">同源 HTTPS · 产品 Cookie · typed API · revision + requestId</div>
+    <div class="arch-row"><div class="lane-name"><b>产品服务</b>Next.js / Node</div><div class="nodes"><button class="node" data-node="api" aria-pressed="false"><strong>API 与授权入口</strong><small>身份 / 权益 / 项目成员 / 路由</small></button><button class="node" data-node="goals" aria-pressed="false"><strong>Production / 阶段协调</strong><small>总目标 / 阶段目标 / 恢复与决策</small></button><button class="node" data-node="runtime" aria-pressed="false"><strong>BidRuntime + RUYIN</strong><small>任务 / 作业 / 存储端口 / 事件</small></button></div></div>
+    <div class="connector">固定证据、任务契约、授权主体与执行记录；业务结果验证通过后才采纳</div>
+    <div class="arch-row"><div class="lane-name"><b>执行设施</b>当前进程 / 子进程</div><div class="nodes"><button class="node" data-node="gateway" aria-pressed="false"><strong>执行网关 → Atlas</strong><small>S2S / 流式生成 / 独立核验</small></button><button class="node" data-node="engines" aria-pressed="false"><strong>文档解析与排版</strong><small>Python Reader / LibreOffice</small></button><button class="node" data-node="persistence" aria-pressed="false"><strong>加密业务持久化</strong><small>SQLite / 内容寻址文件区</small></button></div></div>
+    <div class="arch-row"><div class="lane-name"><b>配套依赖</b>独立容器 / 平台</div><div class="nodes"><button class="node" data-node="redis" aria-pressed="false"><strong>Redis</strong><small>产品登录会话 / 认证辅助状态</small></button><button class="node" data-node="postgres" aria-pressed="false"><strong>PostgreSQL</strong><small>开通 / 成员授权 / 用量台账</small></button><button class="node" data-node="platform" aria-pressed="false"><strong>平台 + 模型服务</strong><small>身份权益 / Token / 路由与计量</small></button></div></div>
+    <div class="node-detail" id="nodeDetail" aria-live="polite"><h3>React + DS 工作台</h3><p>六个业务环节由 Next.js App Router 页面直接渲染。版本布局在切换环节时保留工作台会话、独立导航、上下文与小瑜面板。Web 主业务内容不再通过旧 iframe 或 DOM 镜像展示。</p></div>
+  </div>
+  <p class="small">依据：运行时组合、宿主、授权 API、工作台 Provider、模型网关与部署配置。<a class="ref" href="#s03">[3]</a><a class="ref" href="#s04">[4]</a><a class="ref" href="#s05">[5]</a></p>
+</section>
+
+<section id="modules">
+  <div class="sec-head"><span class="num">04</span><h2>代码分层与依赖方向</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>代码区域</th><th>主要职责</th><th>边界与实际状态</th></tr></thead><tbody>
+    <tr><td><code>portals/app</code></td><td>Next.js 应用、Web 授权、API、后台业务宿主、文档设施</td><td>线上生产服务；Node 运行时，不是纯静态前端，也不是可以随意迁入无状态边缘函数的应用。</td></tr>
+    <tr><td><code>app/workbench/workflow</code></td><td>React 六阶段页面、页面会话、进度投影、编辑与导航保护</td><td>通过同源适配器请求 API。前端可以预校验，但不是服务端权限与结果有效性的最终裁判。</td></tr>
+    <tr><td><code>app/workbench-server</code></td><td>产品运行时组合、阶段协调、文件 / 版本、执行身份与恢复</td><td>产品环境适配层；承担大量协调职责，复杂度已经偏高。</td></tr>
+    <tr><td><code>@bidproposal/workbench</code></td><td>宿主无关的需求、目录、正文、审核、交付模型和任务规则</td><td>同一份业务规则被 Web 和桌面消费；其中仍有保留的原生渲染代码，不能把整个包视为纯领域层。</td></tr>
+    <tr><td><code>@bidproposal/shared</code></td><td>品牌、业务类型、配置、公共展示组件和表格 / 阅读器</td><td>提供共享语言和统一呈现；不应引入 Web 凭据或桌面桥接细节。</td></tr>
+    <tr><td><code>portals/desktop</code></td><td>RUYIN 桥接、资源收集、产品包构建与校验</td><td>桌面交付适配。独立于 Web 发布；签名、可信安装和桌面交互仍有独立验收。</td></tr>
+    <tr><td><code>@vxture/ruyin-core</code></td><td>ProjectRuntime、任务实例 / Harness、端口与检查点</td><td>通用执行内核，当前应用消费精确版本 0.2.2。</td></tr>
+    <tr><td><code>@vxture/ruyin-node-runtime</code></td><td>加密 SQLite、文件区、后台作业、任务队列、读取 / 渲染记录</td><td>通用 Node 设施，不自带 HTTP 服务、租户规则或分布式锁；这些由产品宿主提供。</td></tr>
+    <tr><td><code>@vxture/ruyin-document</code></td><td>文档构造、渲染接口等通用文档能力</td><td>产品显式注入 Linux 服务端排版设施；不是在容器里调用用户电脑的 Word。</td></tr>
+  </tbody></table></div>
+  <pre aria-label="关键依赖方向">React 页面 → Web 会话 / transport → 受保护产品 API → 业务协调器
+                                                 ↓
+共享产品模型 ←────────────────────────── BidRuntime 宿主组合
+                                                 ↓
+RUYIN Core 端口 ← Node 适配器 / 文档引擎 / 产品 AI Gateway
+                                                 ↓
+                                 Atlas 与平台身份、权益服务</pre>
+  <p>这里存在一个合理的“依赖倒置”：内核不理解租户与产品商业规则；产品把经过验证的身份、存储、时钟、AI 和文档设施注入进去。需要治理的是宿主组合层的规模与职责，而不是为每个业务阶段再造一套内核。<a class="ref" href="#s03">[3]</a><a class="ref" href="#s06">[6]</a></p>
+</section>
+
+<section id="frontend">
+  <div class="sec-head"><span class="num">05</span><h2>前端：协作工作台，而非任务执行器</h2></div>
+  <div class="grid two">
+    <article class="card"><h3>路由与常驻布局</h3><p>业务路由为 <code>/projects/{rootId}/versions/{versionId}/{stage}</code>。版本布局持有 <code>WritingWorkspaceProvider</code>，页面通过共享会话切换环节；保留旧 hash 链接兼容。</p><p>左侧流程导航是框架面板；中间是当前业务协作空间；小瑜负责目标、进度和决策；任务 / 资料面板提供上下文证据。功能定位不是新的产品命名。</p></article>
+    <article class="card"><h3>状态如何进入页面</h3><p>会话使用 <code>useSyncExternalStore</code> 暴露快照，分别读取 tender / planning / manuscript / production。当前页面在可见时每轮完成后约 2.5 秒继续轮询；宿主还提供独立的事件失效通知 SSE。</p><p>页面离开不应停止服务端任务。浏览器只发送用户操作、读取结果和展示真实活动，不通过页面定时器调度 AI 批次。</p></article>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>页面层状态</th><th>存放位置</th><th>应当遵守的规则</th></tr></thead><tbody>
+    <tr><td>业务目标 / 任务进度</td><td>服务端持久化，再投影到页面</td><td>刷新、切页不构造新的业务完成状态，也不自动重放付费操作。</td></tr>
+    <tr><td>未保存正文 / 目录编辑</td><td>当前会话与对应编辑草稿</td><td>脏数据阻止危险导航；保存失败保留输入；CAS 冲突必须显式处理。</td></tr>
+    <tr><td>读取或命令提交中的 busy</td><td>前端会话快照</td><td>与“AI 正在执行”分开。当前 busy 仍会阻止导航，这是加载体验的重要限制。</td></tr>
+    <tr><td>导航 / 小瑜面板显隐</td><td>应用框架的全局控制态</td><td>跨业务页面连续，不由单页自行决定有无。</td></tr>
+    <tr><td>源文件与模板预览</td><td>共享阅读器 + 受保护文件端点</td><td>外部依据只读，原件与派生 PDF 分开；模板示例不能成为企业事实。</td></tr>
+  </tbody></table></div>
+  <div class="callout warnbox"><strong>当前加载慢的架构线索：</strong><code>initialize()</code> 串行读取历史、整体有效性、多个阶段目标；<code>perform()</code> 在操作后还会刷新整体状态。整体有效性又会检查需求来源、目录、正文、审核与渲染。多次同源读取各自经过授权，构成可测量的请求瀑布。<b>这些是源码确认的调用结构，不是已经测得的耗时归因。</b>v0.3.35 的 30 秒是每个业务 GET 的恢复边界，不是整个页面的总加载承诺；Provider 的项目 / 版本归属预检还直接使用 fetcher。<a class="ref" href="#s05">[5]</a><a class="ref" href="#s07">[7]</a></div>
+</section>
+
+<section id="execution">
+  <div class="sec-head"><span class="num">06</span><h2>后台执行：目标、阶段、作业与任务</h2></div>
+  <p class="intro">系统不是把一个巨大提示词交给模型后等待。业务目标被拆成持久化阶段，再由后台作业组织任务实例。这里同时存在多种状态，这是恢复能力的来源，也是显示不一致的根源。</p>
+  <div class="flow"><div><b>Production 总目标</b><small>自动编制到成果<br>授权 / 阶段 / 重试意图</small></div><div><b>阶段目标</b><small>Tender / Planning / Manuscript<br>业务推进和决策门槛</small></div><div><b>Background Job</b><small>固定 inputs / steps<br>已完成批次与残余批次</small></div><div><b>Task / Harness</b><small>执行 / 核验 / 检查点<br>真实 taskInstanceId</small></div><div><b>Capability Turn</b><small>一次模型生成或核验<br>Atlas requestId / trace</small></div></div>
+  <div class="grid two">
+    <article class="card"><h3>总流程如何串联</h3><p>Production 按“依据解读 → 目录规划 → 企业资料匹配 → 正文编写 → 审核修订 → 生成成果”推进，协调已有子流程，不自己执行模型任务。</p><p>UI 的“需求确认”包含在依据解读与整理中；“资料匹配”是自动编制内部阶段。因此，后台六阶段与导航六页面不是一一对应。</p></article>
+    <article class="card"><h3>调度与并发在哪里</h3><p>Tender 协调器以服务端定时器推进，常规间隔约 1.8 秒，事件可提前唤醒。TaskRunner 在每个工作区运行时内最多并发 2 个任务；这不是全站统一并发上限。</p><p>原文解析受跨工作区的进程内限制：并发 2、总容量 32；排版串行、容量 16；源文件预览串行、容量 4。它们均不是分布式队列。<a class="ref" href="#s08">[8]</a></p></article>
+  </div>
+  <div class="callout"><strong>小瑜与编排器不是同一个东西：</strong>当前总流程的阶段顺序、迁移规则、守卫与停止条件主要写在确定性的业务协调代码中，模型在这些边界内完成分析、生成和核验。小瑜会话先识别已支持的工作流指令，映射为受保护命令；普通聊天回复不会因此获得任意改写项目的权力。当前不是让一个通用 Agent 自主发明并执行整套流程。这个边界利于控制与恢复，但也意味着复杂意图理解、跨事项决策继承仍需产品层继续建设。</div>
+  <details open><summary>关键特殊路径：自动疑点复核不是普通 TaskRunner 任务</summary><div class="inside"><p><code>TenderAutomaticReview</code> 使用自己的持久化 operation（<code>ar_*</code>）、generation / verification 阶段和活动记录，直接调用同一个产品 AI Gateway。它仍执行授权、输入哈希、本地结果校验和独立 AI 核验，但没有伪造一个内核 taskInstanceId。</p><p>因此，统一 UI 必须同时识别“内核任务”和“复核 operation”。仅检查任务列表会误报“没有工作”；将 operation 伪装成任务又会破坏诊断与控制语义。后续宜统一 <b>执行证据接口</b>，保持两类实体的真实身份。TaskRunner 的并发 2 只约束它管理的任务，不等于助手会话和这类直接网关操作共享同一个全站限流器。<a class="ref" href="#s09">[9]</a></p></div></details>
+  <div class="split-note"><div class="label">命令一致性</div><p>命令使用 <code>requestId</code> 防重复，使用 <code>revision</code> 做并发校验。同一项目组的变更在进程内串行；多步操作通过 pending / intent / receipt 等记录恢复，而不是跨所有文档的一次全局事务。</p></div>
+  <div class="split-note"><div class="label">重启恢复</div><p>宿主先恢复待完成结构变更与停止意图，再处理读取 / 渲染、任务和业务目标。对已经可能发往模型的中断执行，保留未知结果，不假设没调用过，也不自动重付费重放。</p></div>
+  <div class="split-note"><div class="label">暂停与局部重试</div><p>总目标暂停不等于不能做授权的局部复核。局部重试固定所选事项，完成后返回原来的暂停 / 等待态，不自动启动其他疑点、关系核验或后续生产。</p></div>
+  <div class="callout"><strong>必须采用四层语义：</strong>请求已受理 ≠ 有真实执行活动 ≠ 任务成功 ≠ 当前成果可交付。进度条、按钮和统计都应来自同一套带版本号的事实投影，而不是分别猜测。</div>
+</section>
+
+<section id="ai">
+  <div class="sec-head"><span class="num">07</span><h2>AI：从模型输出到可采用结论</h2></div>
+  <div class="flow"><div><b>固定上下文</b><small>依据 / 哈希 / 范围<br>目标与约束</small></div><div><b>调用前授权</b><small>原任务身份<br>权益 / 成员 / Token</small></div><div><b>Atlas 流式响应</b><small>text / reasoning / tool_call<br>done + [DONE]</small></div><div><b>结果验证</b><small>结构 / 精确引用 / 范围<br>独立 AI verdict</small></div><div><b>业务采纳</b><small>再次核对当前依据<br>CAS 保存 / 决策记录</small></div></div>
+  <div class="grid two">
+    <article class="card"><h3>产品掌握语义，模型提供能力</h3><p>任务目标、上下文来源、约束、允许工具与结果格式由产品组装。Atlas 通过稳定端点 <code>chat/default</code> 路由到实际模型；模型供应商及账单状态不由页面决定。</p><p>生成返回 <code>content</code> 或结构化工具调用；独立核验必须返回 <code>report_verdict</code>，包含布尔 <code>passed</code>。普通文字“通过”不能替代核验结果。<a class="ref" href="#s10">[10]</a></p></article>
+    <article class="card"><h3>为什么不能把转圈当进展</h3><p>执行网关记录授权、令牌换取、请求、响应与流式接收；保留调用关联号、输入字节数、正文 / 思考字符计数、最近数据时间等安全诊断。</p><p>展示思考<b>计数</b>与活动即可，不展示模型私有推理文本。字符数证明有数据到达，不等于 token 账单，也不代表业务质量。</p></article>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>规则</th><th>当前实现</th><th>避免的误判</th></tr></thead><tbody>
+    <tr><td>流式完成判定</td><td>业务调用启用 SSE；必须收到合法终止信息与 <code>[DONE]</code>，截断结果不采纳</td><td>HTTP 200 不等于完整成功；有部分正文也不能标记批次完成。</td></tr>
+    <tr><td>活跃超时</td><td>Atlas 连续 120 秒无有效模型数据才超时；有效 text / reasoning / tool_call 更新活动</td><td>持续输出的长任务不受旧 90 / 240 秒总时长硬切断。纯心跳不能假装模型在工作。</td></tr>
+    <tr><td>调度停滞</td><td>批次 10 分钟无真实推进、排队 15 分钟的监测；人工等待与主动暂停单独处理</td><td>轮询本身不延长工作寿命；不因页面一直刷新就永远保持“执行中”。</td></tr>
+    <tr><td>浏览器 GET</td><td>v0.3.35 的单个业务读取限时 30 秒，覆盖响应体读取；提示显式重试</td><td>这是 UI 读取保护，不是停止后台 AI；不应用到提交命令或自动重放写入。</td></tr>
+    <tr><td>可重试性</td><td>区分身份交换、未授权、配额、路由、断流、格式和引用错误</td><td>已经派发后的本地超时无法证明上游未完成，不能盲目自动重试付费请求。</td></tr>
+    <tr><td>独立核验</td><td>使用独立调用与核验提示词，但可走同一模型路由</td><td>“独立核验”是独立推理轮次，不等于异构模型、外部审计或人工合规认证。</td></tr>
+  </tbody></table></div>
+  <div class="callout"><strong>证据优先的复核策略：</strong>自动化可以修复有依据的表格映射、引用归属和明确的适用范围。真实分值冲突、不可读图片、关键事实缺失、企业资格和投标取舍必须保留。v0.3.35 将明确关联的远处冲突条款一起送入复核；预算不足时拒绝整项，不截掉证据凑请求。<a class="ref" href="#s11">[11]</a></div>
+  <details><summary>为什么目前仍会出现很多“需要你参与”？</summary><div class="inside"><p>待办混合了四类性质不同的事情：真实业务选择、外部资料缺失、可自动处理的结构疑点、系统执行失败。系统已经开始分组，但历史队列和派生需求仍可能让一个实质问题形成多个待办。</p><p>正确方向是合并同源问题、固定用户已给出的决策，并让 AI 自动处理可证实的技术事项。不能用“全部忽略”“全部适用”清空队列，否则会丢失评分与资格风险。也不应每次都让模型重新讨论用户已批准的测试口径。</p></div></details>
+</section>
+
+<section id="data">
+  <div class="sec-head"><span class="num">08</span><h2>数据：以不可变原件和版本为中心</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>存储</th><th>实际存放内容</th><th>持久性与限制</th></tr></thead><tbody>
+    <tr><td>加密 SQLite / 工作区与项目容器</td><td>业务文档 KV、任务实例、审计 / journal、文件索引、FTS 等</td><td>基于 <code>better-sqlite3-multiple-ciphers</code> 的 SQLCipher 兼容模式；当前由独占进程管理，不具备跨实例写锁和复制。</td></tr>
+    <tr><td>内容寻址加密文件区</td><td>原始招标文件、企业资料、生成的 DOCX/PDF 等大字节内容</td><td>按内容哈希寻址，分块 AES-256-GCM；原件与派生结果区分。元数据与字节须共同备份。</td></tr>
+    <tr><td>Redis 7</td><td>OIDC 登录握手、产品 RP 会话、资料缓存与注销重放保护</td><td>Compose 开启 AOF。当前它不是标书生产的分布式任务队列，也不承载标书正文主数据。</td></tr>
+    <tr><td>PostgreSQL 16</td><td>产品开通 / webhook、成员角色权限、用量台账；仍含模板示例数据结构</td><td>Prisma 是客户端生成源，正式结构由 DDL / db-init 管理。不能据有 PostgreSQL 就认定业务文档已关系化。</td></tr>
+    <tr><td>进程内临时状态</td><td>宿主池、活动任务、定时器、预览缓存、部分下载票据</td><td>重启丢失，需靠持久化事实恢复；不要把它当高可用共享状态。</td></tr>
+  </tbody></table></div>
+  <div class="grid two">
+    <article class="card"><h3>项目与版本的关系</h3><p>项目级记录保存整份标书共用信息与唯一主招标文件；版本保存编制范围、负责人 / 投标人、资料采用、目录、正文和输出设置。</p><p>实现上每个编制版本可对应自己的 runtime 项目容器，由 workspace 版本目录关联到业务 root。<code>rootId</code> 与 <code>versionId</code> 的授权关系要先确认，不能仅按 URL 拼接放行。<a class="ref" href="#s12">[12]</a></p></article>
+    <article class="card"><h3>主文件锁与资料采用</h3><p>首次有效需求确认后，项目主文件形成持续锁，撤回确认不自动解锁；同一项目不同版本不能各自覆盖主文件。</p><p>附件、澄清可以追加；“上传”与“本版采用”分开，采用变化影响下游有效性。原件只能浏览，修正来源说明属于新增记录，不改写原始字节。<a class="ref" href="#s13">[13]</a></p></article>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>核心记录</th><th>业务含义</th><th>绑定关系</th></tr></thead><tbody>
+    <tr><td><code>runtime_auth_sources_{rootId}</code></td><td>项目原始依据登记、唯一主文件、锁与变更记录</td><td>文件 owner / fileId / hash、来源角色、发布时间、追加命令。</td></tr>
+    <tr><td><code>bid_source_adoption</code></td><td>本版采用哪些依据</td><td>精确来源与哈希，不自动随最新上传变化。</td></tr>
+    <tr><td><code>bid_tender_execution</code></td><td>招标解读目标、疑点、自动复核与关系</td><td>依据摘要、范围、子任务与决策状态。</td></tr>
+    <tr><td><code>bid_requirements</code></td><td>结构化需求矩阵，包含待处理与历史状态</td><td>原文引文、段 / 行 / 单元格位置、核验结果、适用范围。</td></tr>
+    <tr><td><code>bid_plan</code> / <code>bid_draft</code></td><td>目录篇幅与正文，稳定章节身份</td><td>需求版本、配置、资料事实、已保存正文与候选历史。</td></tr>
+    <tr><td><code>bid_*_execution</code> / <code>runtime_auth_*</code></td><td>业务目标与内部执行授权 / 诊断</td><td>公共视图与私有身份分离，内部记录不供通用客户端任意改写。</td></tr>
+    <tr><td>审核 / 渲染 / 交付确认清单</td><td>某次当前内容是否满足审核与交付条件</td><td>精确源版本、渲染 ID 和真人确认；历史确认不能替后来修改背书。</td></tr>
+  </tbody></table></div>
+  <div class="grid two">
+    <article class="card"><h3>企业知识如何进入编写</h3><p>版本先固定采用的资源和材料，再通过 EvidenceSession 抽取企业事实、校验原文、匹配响应要求，最终将相关事实快照绑定到章节。没有选择资料时，系统可以保存诚实的空选择；不能把“没有材料”解释成“企业能力已经证明”。</p><p>库检索、资料选择、事实抽取、需求匹配、章节引用是不同环节。当前包提供本地 FTS 等检索设施，但没有依据把这条主业务链路描述成已建成的独立向量库 RAG 服务。</p></article>
+    <article class="card"><h3>四类信息应保持分离</h3><p><b>外部依据：</b>采购人原文与澄清，决定响应要求。<br><b>企业材料：</b>证明自身事实与能力，不能由 AI 虚构。<br><b>编制决策：</b>用户认可的范围、取舍和测试口径，有适用与失效条件。<br><b>排版模板：</b>决定格式与字段，不证明资质、业绩或承诺。</p></article>
+  </div>
+  <p><b>这种数据架构的收益：</b>桌面与 Web 易共享格式，历史成果和精确引用容易保留。<b>代价：</b>关系查询、聚合统计和状态索引依赖业务代码遍历与解码；跨多文档一致性需要显式恢复协议。它不是完整事件溯源架构，也不能声称跨文件更新天然原子。</p>
+</section>
+
+<section id="documents">
+  <div class="sec-head"><span class="num">09</span><h2>文档管线：解析、编制、排版、交付</h2></div>
+  <div class="flow"><div><b>外部原件</b><small>上传 / 哈希 / 加密留存<br>项目依据只读</small></div><div><b>规范解析单元</b><small>Python Reader<br>位置 / 表格 / 警告标记</small></div><div><b>结构化编制</b><small>需求 → 目录 → 章节<br>证据 / 模板 / 字段</small></div><div><b>服务端排版</b><small>通用文档能力 + Python<br>LibreOffice 固定流程</small></div><div><b>成果与确认</b><small>DOCX + PDF / manifest<br>交付条件单独判断</small></div></div>
+  <div class="grid two">
+    <article class="card"><h3>读取不是 AI 在“看文件名”</h3><p>Reader 从 PDF / DOCX 等支持格式得到可定位的文本和表格单元，AI 批次围绕这些单元构建。引用要匹配指定段、行或单元格，而不是只要全文出现某几个字。</p><p>合并表格、稀疏文本和未转录图片会留下原始警告。警告只是核对线索，不应自动等于缺资料。已补充表格锚点，让二次复核判断行列归属。</p></article>
+    <article class="card"><h3>原件预览与标书排版是两条管线</h3><p>DOCX 原件通过固定转换程序派生 PDF 供共享阅读器展示，原文件哈希不变。预览缓存最多约 64 MiB、有效 10 分钟；每次读取仍先授权。</p><p>正式成果按当前目录、正文、模板、字段与页眉页脚配置构造并排版。Word / PDF 一起保留，并验证格式、尺寸、内容哈希。</p></article>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>概念</th><th>它能证明什么</th><th>它不能证明什么</th></tr></thead><tbody>
+    <tr><td>Reader 完成</td><td>文件已解析并保留可访问单元 / 警告</td><td>每个图表都正确识别，或所有关键条款已经完整提取。</td></tr>
+    <tr><td>AI 生成 / 核验完成</td><td>该批次形成有效结构化结果或明确人工处置</td><td>整份项目已完成、无实质冲突、具备投标资格。</td></tr>
+    <tr><td>排版完成</td><td>可以取得实际 DOCX / PDF 以及渲染清单</td><td>内容合规、签章齐全、报价真实、所有业务缺口已经闭合。</td></tr>
+    <tr><td>交付就绪</td><td>当前配置、依据、需求、正文、审核与渲染满足系统检查</td><td>代替用户最终法律 / 商业审查，或为后续变化继续背书。</td></tr>
+  </tbody></table></div>
+  <div class="callout warnbox"><strong>文档执行隔离要准确理解：</strong>当前有固定脚本、隔离临时目录、裁剪环境变量、格式 / 外链检查、并发容量和进程超时等约束；这些不等于完整 OS 沙箱。不要因此开放通用脚本执行，也不要把尚未验证的 OCR / 图表理解写为已具备。<a class="ref" href="#s14">[14]</a><a class="ref" href="#s15">[15]</a></div>
+</section>
+
+<section id="security">
+  <div class="sec-head"><span class="num">10</span><h2>权限与信任边界</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>边界</th><th>当前控制</th><th>架构意义</th></tr></thead><tbody>
+    <tr><td>浏览器 → 产品</td><td>产品自己的不透明会话 Cookie、同源 transport、工作区 / 组织校验</td><td>工作台入口拒绝用外部 bearer 替代产品会话；浏览器传入的 projectId 不建立权限。</td></tr>
+    <tr><td>工作区 → 项目 / 版本</td><td>成员与项目访问、root/version 关联、归档 / 进行中变更守卫</td><td>命名空间按组织与工作区派生，租户间存储隔离；同空间内仍需访问检查。</td></tr>
+    <tr><td>后台 → 平台 / Atlas</td><td>固定原任务 principal，重新验证会话、权益和范围，再换取短期 S2S Token</td><td>后来访问页面的人不能接管原任务身份。会话过期会让长期目标等待重新授权，这是可用性上的真实约束。</td></tr>
+    <tr><td>原文 → 模型</td><td>上下文携带来源；材料是数据；工具受契约限制；不提供通用文件系统执行</td><td>提示词隔离与结果验证共同约束输入注入风险，不能仅靠一句“忽略原文指令”。</td></tr>
+    <tr><td>模型 → 业务事实</td><td>精确引文 / 位置、结构验证、独立核验、当前来源绑定及版本校验</td><td>模型输出不是数据库写入权限。缺证据和实质冲突不能被自动“消除”。</td></tr>
+    <tr><td>持久化 → 文件访问</td><td>服务端密钥派生、加密数据库与文件、受保护原件预览与下载</td><td>服务端能解密；这不是“服务器无法读取”的端到端加密。密钥备份与轮换需要运维方案。</td></tr>
+    <tr><td>商业计量</td><td>模型调用通过平台 / Atlas，产品有用量上报与存储观测</td><td>页面显示的字符计数只作体验反馈，不能由客户端自报为收费事实。</td></tr>
+  </tbody></table></div>
+  <p>当前短期 UI 权益快照有合并与缓存（约 10 秒），但后台执行不靠这个 UI 缓存获得执行权。权限、执行上下文同意和业务决策也应分开：用户允许 AI 处理资料，不等于已经同意某个报价或评分取舍。<a class="ref" href="#s16">[16]</a></p>
+</section>
+
+<section id="deployment">
+  <div class="sec-head"><span class="num">11</span><h2>部署形态、恢复能力与扩展边界</h2></div>
+  <div class="grid">
+    <article class="card"><div class="number">01</div><h3>应用容器</h3><p>Next.js standalone + Node 运行时 + Python / LibreOffice。页面、API、调度、模型流连接与文档子进程共处应用部署单元。</p></article>
+    <article class="card"><div class="number">02</div><h3>Redis 容器</h3><p>产品 RP 会话和认证辅助状态，内部网络访问并持久化 AOF。它的存活关系到登录与后台任务重新授权。</p></article>
+    <article class="card"><div class="number">03</div><h3>PostgreSQL 容器</h3><p>商业、成员授权与用量等配套关系数据。业务运行时目录另通过持久卷挂载，不在容器临时层保存标书主数据。</p></article>
+  </div>
+  <p>同一 Node 进程通过全局宿主 Map 按命名空间复用 <code>BidRuntime</code>，最多保留 64 个宿主；空闲宿主有回收逻辑。首次创建宿主时执行恢复扫描，请求需等待该宿主 ready。<b>进程重启后，活跃实例与定时器不是凭空常驻：</b>当前宿主按访问创建并从持久化记录恢复，不能据此承诺“无请求时所有租户自动唤醒”的集群服务。<a class="ref" href="#s04">[4]</a></p>
+  <div class="callout warnbox"><strong>明确的扩展上限：</strong>当前包要求容器存储独占进程，调度锁、活动 Map、预览缓存与票据也在进程内。不能仅将 Next.js 副本数改为 2，就得到安全的横向扩容。多实例前必须解决存储所有权、任务租约、故障转移、幂等交付和共享读取模型。</div>
+  <div class="flow"><div><b>PR → main</b><small>受保护合并<br>不会自动发布</small></div><div><b>精确提交检查</b><small>quality / build / tests<br>audit / gitleaks</small></div><div><b>vX.Y.Z 标签</b><small>构建镜像<br>GHCR + ACR 备用</small></div><div><b>production 审批</b><small>审核后 SSH 部署<br>保留发布门禁</small></div><div><b>线上验证</b><small>health / ready / SHA<br>登录后业务与文件验收</small></div></div>
+  <div class="table-wrap"><table><thead><tr><th>能力</th><th>当前证据</th><th>仍须补齐</th></tr></thead><tbody>
+    <tr><td>可观测发布</td><td>v0.3.35 / 74af8723；主分支检查、受保护部署、公开版本与依赖就绪已确认</td><td>持续业务 SLO、阶段耗时分位数、失败率与费用趋势。</td></tr>
+    <tr><td>持久化恢复</td><td>请求回执、残余作业恢复、未知付费调用不盲目重放</td><td>覆盖所有目标的故障注入、长会话断开、服务重启及灾难恢复演练。</td></tr>
+    <tr><td>备份与回退</td><td>代码有历史兼容与回滚约束；工作台数据使用持久卷</td><td>不能把持久卷等同备份。需验证 SQLite 一致性快照 / WAL、密文文件、密钥及关系库的成套恢复。</td></tr>
+    <tr><td>测试体系</td><td>本轮 195 模型层、48 UI / 会话投影、4 持久化复核测试；云端浏览器含实际下载</td><td>固定小源文件的低成本真实模型回归；全量标书与人工资料缺口的独立验收。</td></tr>
+  </tbody></table></div>
+  <p class="small">Web 产品使用自己的服务发布流程。RUYIN 仓库的安装包、stable/beta 分发渠道与 packaged-smoke 属于桌面分发治理，不能机械套在 Jadera 的容器发布上。<a class="ref" href="#s17">[17]</a></p>
+</section>
+
+<section id="journeys">
+  <div class="sec-head"><span class="num">12</span><h2>关键链路：逐步查看谁在做什么</h2></div>
+  <p class="intro">以下交互只解释架构，不发起请求，也不消耗 AI。选择链路，再点击步骤查看执行责任和完成条件。</p>
+  <div class="tabs" role="group" aria-label="链路选择"><button data-scenario="analysis" aria-pressed="true">开始自动编制</button><button data-scenario="retry" aria-pressed="false">单项疑点恢复</button><button data-scenario="delivery" aria-pressed="false">生成与下载成果</button></div>
+  <div class="scenario"><div class="steps" id="scenarioSteps" aria-label="链路步骤"></div><div id="stepDetail" aria-live="polite"></div></div>
+  <details><summary>故障恢复时，系统应该回答的五个问题</summary><div class="inside"><ol><li>原请求是否已受理，是否有固定 requestId / revision？</li><li>AI 调用是否真正发出，最近有效数据是什么时候？</li><li>是否有完整且可核验的已保存结果，而非只有部分输出？</li><li>重试范围是什么，哪些已付费结果明确保留？</li><li>结束后回到哪个目标状态，是否需要用户提供真实事实或决策？</li></ol><p>当前诊断读与回放机制已经支持部分问题，但用户视图仍需统一表达，避免“后台成功、页面等待”或“局部成功、总目标误报完成”。</p></div></details>
+</section>
+
+<section id="risks">
+  <div class="sec-head"><span class="num">13</span><h2>主要架构问题：证据、推断与影响</h2></div>
+  <p class="intro">以下排序基于对用户目标的影响，不是虚构评分。确认的调用结构与设计限制，和仍需性能测量的归因，分别标出。</p>
+  <div class="table-wrap"><table class="risk-table"><thead><tr><th>问题</th><th>已掌握的证据</th><th>架构影响</th><th>建议</th></tr></thead><tbody>
+    <tr><td><span class="priority">优先 1</span><br>状态来源过多</td><td><span class="tag ok">已确认</span><br>总目标、阶段目标、job、task、operation、trace、页面会话分别存在</td><td>完成度、暂停、人工待办和真实活动可能投影不一致；用户难以判断是否应该点击继续。</td><td>建立只读 <code>ExecutionView</code>，包含总目标 / 子目标、真实活动、已保存进度、阻塞原因与唯一有效操作。</td></tr>
+    <tr><td><span class="priority">优先 1</span><br>细粒度读取放大</td><td><span class="tag ok">结构已确认</span> <span class="tag note">耗时待测</span><br>初始化串行，多文档来源复查，全流程状态重复检查，约 2.5 秒轮询</td><td>即使每个请求不超时，整页仍可能长时间 busy。30 秒单请求保护只防挂死，不消除请求瀑布。</td><td>先打点 TTFB / JSON 解码 / 授权 / 数据读取 / 状态装配，再合并有界查询；按 revision 缓存只读投影。</td></tr>
+    <tr><td><span class="priority">优先 1</span><br>跨条目决策复用不足</td><td><span class="tag ok">已有条目级决策</span> <span class="tag note">复用待完善</span><br>产品保存 choice / note 等记录。本会话已选择测试评分口径，但尚未验证它已写成产品内覆盖关联条款的正式决定。</td><td>缺少明确的产品内决策与绑定时，同一冲突可能重复提问。不能把 Codex 对话里的授权直接当成已落库的项目决定。</td><td>独立记录决策范围、适用版本、来源哈希、理由、效力与失效条件；一次决定供关联条目引用。</td></tr>
+    <tr><td><span class="priority">优先 2</span><br>目标协调器互相约束</td><td><span class="tag ok">已确认</span><br>Production 管理子流程；局部复核另有 returnState；大量 guard / receipt / recovery 代码</td><td>一次新恢复分支可能影响暂停、父子控制权和重启语义，维护成本上升。</td><td>制定显式状态迁移和命令权限矩阵，先统一状态投影，再渐进抽取公共协调协议。</td></tr>
+    <tr><td><span class="priority">优先 2</span><br>文档型主数据的查询成本</td><td><span class="tag ok">已确认</span><br>业务状态与矩阵主要是带 revision 的 JSON / Markdown 文档</td><td>来源复核、跨阶段有效性和统计依赖重复解码 / 遍历；跨文档写入需恢复协议。</td><td>保留权威文档与不可变证据，增设可重建的查询投影和执行索引；不先全量迁库。</td></tr>
+    <tr><td><span class="priority">优先 2</span><br>会话生命周期影响长任务</td><td><span class="tag ok">已确认</span><br>后台调用沿原 RP 会话重新授权，过期后暂停等待</td><td>“关页面继续”已具备，但“用户离线很久仍永久执行”不成立；失效体验需要清楚说明。</td><td>先统一授权恢复体验；若要长期离线执行，再设计用户授权期限、撤销、最小范围与服务身份，不能直接绕过会话校验。</td></tr>
+    <tr><td><span class="priority">优先 3</span><br>单进程容量与故障域</td><td><span class="tag ok">已确认</span><br>SQLite 独占；任务和排版在 Web 进程宿主；没有分布式租约</td><td>应用重启影响调度与流式调用；大量工作区 / 文档转换可能与页面资源竞争。</td><td>达到容量或可用性门槛后，先拆独立文档 Worker / 任务宿主；解决所有权后再扩副本。</td></tr>
+    <tr><td><span class="priority">持续治理</span><br>文档与旧实现有时滞</td><td><span class="tag ok">已确认</span><br>部分文档保留模板样例 / 旧同渲染器描述，包内保留 native renderer</td><td>容易误解产品、数据位置和当前发布边界，进而在错误仓库或错误层修改。</td><td>维护一份部署架构基线；旧 ADR 保留历史并标注替代关系，当前页面与任务方案同步引用。</td></tr>
+  </tbody></table></div>
+  <div class="callout"><strong>明确不建议现在做的事：</strong>为解决加载慢就更换 Next.js；先把每个环节拆成微服务；将所有加密文档立即迁入 PostgreSQL；通过关闭验证或忽略真实冲突减少待办。这些都没有直接解决当前最关键的状态、读取与决策问题。</div>
+</section>
+
+<section id="roadmap">
+  <div class="sec-head"><span class="num">14</span><h2>建议演进顺序与验收要求</h2></div>
+  <p class="intro">下面是架构建议，不是已批准实施计划。本次只做分析与 HTML 交付，不修改生产系统或架构代码。</p>
+  <div class="timeline">
+    <article class="card"><span class="priority">A · 先测量与投影</span><h3>看见真实执行</h3><p>统一执行视图、关联 trace，测量页面加载和业务读耗时；建立固定小源文件回归。</p><p class="small">验收：每个等待都能指明等待对象；无重复 AI 调用；离页重进状态一致；性能有分段基线。</p></article>
+    <article class="card"><span class="priority">B · 决策与异常治理</span><h3>减少无效人工参与</h3><p>区分系统失败、自动疑点、事实缺口与实质决策；用户决定一次，多条关联引用。</p><p class="small">验收：已批准的测试评分口径不再重复询问；来源冲突仍保留；缺失企业事实绝不编造。</p></article>
+    <article class="card"><span class="priority">C · 读取和宿主整理</span><h3>让协作区即时可用</h3><p>合并有界只读 API，按修订缓存投影，拆分全局 busy 与局部 loading；渐进减少宿主职责。</p><p class="small">验收：关键内容可渐进显示；正常读取不长期锁住所有导航；缓存失效与权限撤销测试通过。</p></article>
+    <article class="card"><span class="priority">D · 容量驱动解耦</span><h3>再扩执行设施</h3><p>按量测决定文档 Worker、任务租约与共享存储；先验证备份恢复，再推进高可用。</p><p class="small">验收：任务所有权唯一；故障恢复不重复付费；有实际 RPO / RTO 和跨实例隔离验证。</p></article>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>测试层</th><th>重点机制</th><th>完成证据</th></tr></thead><tbody>
+    <tr><td>确定性领域测试</td><td>引用、预算、分批、scope、状态迁移、revision、去重</td><td>故障必须可复现；原问题能使旧实现失败，修复后通过。</td></tr>
+    <tr><td>API / 持久化集成</td><td>同命令重复、响应丢失、服务重启、未知上游结果、授权变化</td><td>比较操作前后权威数据；未选项和已完成产物字节 / 内容不变。</td></tr>
+    <tr><td>实际浏览器</td><td>切页、忙态、编辑保护、AI 状态、原件预览、真实下载</td><td>使用真正应用与服务，验证可交互和实际文件，不以 DOM 文案截图代替结果。</td></tr>
+    <tr><td>小文件真实模型</td><td>只重试未完成项，核对生成 / 校验 / 独立核验全过程</td><td>小样本可追溯调用号与 token 预算；不反复从头跑大文件。</td></tr>
+    <tr><td>交付与恢复演练</td><td>生成实际 DOCX/PDF、目录 / 页码 / 字段、当前有效性、备份还原</td><td>能打开、能阅读、依据可回溯、内容不虚构；还原后可继续受控执行。</td></tr>
+  </tbody></table></div>
+  <p class="verdict">我的建议是：<strong>保持“证据驱动 + 共享运行时”的主线，优先把执行状态、用户决策和读取链路做成清晰稳定的公共能力。</strong>等整份小标书能够低成本、可恢复地跑到真实 DOCX/PDF，再用容量数据决定拆分与扩展。</p>
+</section>
+
+<section id="sources">
+  <div class="sec-head"><span class="num">15</span><h2>证据、版本与源码索引</h2></div>
+  <p class="intro">本报告基于已发布 v0.3.35（提交 <code>74af87237706f3fdafb3c156424f7de84f177342</code>）、本地同版本源码与精确依赖，以及本会话已完成的上线 / 单项真实 AI 验收。下面链接固定到已发布提交，不随 main 漂移。没有读取服务器凭据、私有模型推理或原始业务资料全文。</p>
+  <div class="source-list">
+    <article class="source" id="s01"><b>[1] 产品身份与双端边界</b><a data-source="docs/20-specs/10-product-definition.md">docs/20-specs/10-product-definition.md</a><p>Jadera 品牌、bidproposal 标识、Web / desktop 责任与同步范围。</p></article>
+    <article class="source" id="s02"><b>[2] Web 迁移与共享代码</b><a data-source="docs/40-implementation/10-app-workspace.md">docs/40-implementation/10-app-workspace.md</a><p>App Router、直接 React 渲染、历史方案替代说明。</p></article>
+    <article class="source" id="s03"><b>[3] 运行时组合</b><a data-source="portals/app/app/workbench-server/service.ts" data-line="112">service.ts:112</a><p>BidRuntime、SQLite / 文件 / 任务 / 作业 / 事件与业务协调器组合。</p></article>
+    <article class="source" id="s04"><b>[4] 单进程宿主</b><a data-source="portals/app/app/workbench-server/host.ts" data-line="24">host.ts:24</a><p>按命名空间创建 / 复用运行时、宿主上限、服务端解析与排版注入。</p></article>
+    <article class="source" id="s05"><b>[5] 前端常驻会话与轮询</b><a data-source="portals/app/app/workbench/workflow/provider.jsx" data-line="29">provider.jsx:29</a><p>路由、项目 / 版本归属预检、initialize、2.5 秒轮询与导航保护。</p></article>
+    <article class="source" id="s06"><b>[6] 精确依赖和包边界</b><a data-source="portals/app/package.json">portals/app/package.json</a><p>Next.js / React / DS 及 RUYIN 0.2.2 依赖；另核查已安装 node-runtime README 与适配器实现。</p></article>
+    <article class="source" id="s07"><b>[7] 页面读取与当前有效性</b><a data-source="portals/app/app/workbench/workflow/session.mjs" data-line="71">session.mjs:71</a> · <a data-source="portals/packages/workbench/src/workflow-status.mjs">workflow-status.mjs</a><p>串行初始化、refreshStatus、perform / tick 与广泛来源检查。</p></article>
+    <article class="source" id="s08"><b>[8] 服务端调度与资源上限</b><a data-source="portals/app/app/workbench-server/tender-execution.ts" data-line="476">tender-execution.ts:476</a> · <a data-source="portals/app/app/workbench-server/reader-limit.ts">reader-limit.ts</a><p>定时推进、项目变更串行、解析进程的并发 / 容量。</p></article>
+    <article class="source" id="s09"><b>[9] 自动复核 operation</b><a data-source="portals/app/app/workbench-server/tender-automatic-review.ts" data-line="42">tender-automatic-review.ts:42</a><p>生成先校验、独立核验、授权、保存输出和只读诊断。</p></article>
+    <article class="source" id="s10"><b>[10] 模型调用、流式与 verdict</b><a data-source="portals/app/app/capability/turn.ts" data-line="226">turn.ts:226</a> · <a data-source="portals/app/app/chat/atlas-stream.ts">atlas-stream.ts</a><p>模型路由、流事件与完成协议、结构化独立核验。</p></article>
+    <article class="source" id="s11"><b>[11] 证据化自动复核规则</b><a data-source="portals/packages/workbench/src/source-auto-review.mjs" data-line="46">source-auto-review.mjs:46</a><p>关联冲突上下文、预算、精确引文、实质决策保护与采纳。</p></article>
+    <article class="source" id="s12"><b>[12] 项目与编制版本</b><a data-source="docs/30-design/10-proposal-configuration.md">10-proposal-configuration.md</a><p>项目 / 版本 / 草稿所有权、配置快照与幂等创建。</p></article>
+    <article class="source" id="s13"><b>[13] 外部原件与采用</b><a data-source="docs/30-design/60-tender-source-library.md">60-tender-source-library.md</a><p>唯一主文件、持续锁、追加附件、采用与只读原件。</p></article>
+    <article class="source" id="s14"><b>[14] 排版与预览设施</b><a data-source="portals/app/app/workbench-server/layout-engine.ts">layout-engine.ts</a> · <a data-source="portals/app/app/workbench-server/source-preview.ts">source-preview.ts</a><p>固定子进程、临时目录、并发队列、超时与派生缓存。</p></article>
+    <article class="source" id="s15"><b>[15] 编写、审核与交付规则</b><a data-source="docs/30-design/50-writing-review-delivery.md">50-writing-review-delivery.md</a><p>候选 / 正文、事实匹配、审核闭环、交付就绪与历史保留。</p></article>
+    <article class="source" id="s16"><b>[16] 身份与执行授权</b><a data-source="portals/app/app/workbench-server/identity.ts">identity.ts</a> · <a data-source="portals/app/app/workbench-server/execution-gateway.ts">execution-gateway.ts</a><p>namespace、原 RP 会话、权益、执行 trace 与网关。</p></article>
+    <article class="source" id="s17"><b>[17] 实际部署单元与发布</b><a data-source="docker-compose.yml">docker-compose.yml</a> · <a data-source=".github/workflows/deploy.yml">deploy.yml</a><p>单应用、Redis、PostgreSQL、持久卷及标签审批发布。</p></article>
+    <article class="source" id="s18"><b>[18] 关系库与会话职责</b><a data-source="portals/app/prisma/schema.prisma">schema.prisma</a> · <a data-source="portals/app/app/auth/lib/session-store.ts">session-store.ts</a><p>配套关系数据与 Redis RP 会话，不把它们误画成标书唯一主库。</p></article>
+    <article class="source" id="s19"><b>[19] 读取保护</b><a data-source="portals/app/app/workbench/workflow/runtime.mjs" data-line="2">runtime.mjs:2</a><p>单个业务 GET 的 30 秒边界；命令与后台 AI 不受该限时。</p></article>
+    <article class="source" id="s20"><b>[20] 当前发布与真实验收</b><a href="https://github.com/vxture/vx-agent-bidproposal/pull/95" target="_blank" rel="noreferrer">PR #95</a> · <a href="https://github.com/vxture/vx-agent-bidproposal/actions/runs/46806142013" target="_blank" rel="noreferrer">deployment 46806142013</a> · <a href="https://github.com/vxture/vx-agent-bidproposal/pull/96" target="_blank" rel="noreferrer">验收记录 PR #96</a><p>代码门禁、受保护部署、版本检查与单项 AI 结果；不等于整份标书已交付。</p></article>
+  </div>
+  <details><summary>如何理解报告中的“已实现”“已验证”和“建议”</summary><div class="inside"><p><b>已实现：</b>已在固定版本源码或锁定依赖中确认机制。<b>已验证：</b>只针对本会话实际完成的测试 / 上线 / 真实复核范围。<b>架构推断：</b>由调用结构推导的潜在影响，仍要通过 trace 或基准测量归因。<b>建议：</b>尚未批准或实施的设计方向。</p><p>文档中存在历史记录时，以较新的明确替代说明、固定版本源码及实际运行结果交叉核对。没有把旧模板示例、未来同步、独立 Worker 或高可用能力混入当前已部署架构。</p></div></details>
+</section>
+<footer class="footer">Jadera 系统架构分析 · 静态自包含 HTML · 2026-12-02 · 基线 v0.3.35 / 74af8723<br>本文件仅供架构阅读，不连接后台，不读取浏览器凭据，不发起模型调用。主题、模块与链路切换均在本页本地完成。</footer>
+</main>
+<script>
+(()=>{
+  const root=document.documentElement;
+  const themeButton=document.getElementById('themeButton');
+  function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==='dark'?'浅色模式':'深色模式';themeButton.setAttribute('aria-label',theme==='dark'?'切换浅色模式':'切换深色模式');}
+  try{const saved=localStorage.getItem('jadera-architecture-theme');if(saved==='light'||saved==='dark')applyTheme(saved);}catch{}
+  themeButton.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem('jadera-architecture-theme',next);}catch{}});
+  document.getElementById('printButton').addEventListener('click',()=>window.print());
+  const nodeDescriptions={
+    ui:['React + DS 工作台','六个业务环节由 Next.js App Router 页面直接渲染。版本布局保留工作台会话、独立导航、上下文与小瑜面板。Web 主业务内容不通过旧 iframe 或 DOM 镜像展示。'],
+    session:['页面会话与状态投影','WritingWorkspaceSession 持有各阶段读模型、编辑草稿和状态快照。可见页面约每轮 2.5 秒轮询；GET 读取有独立恢复保护。busy、dirty、后台运行必须分开解释。'],
+    preview:['统一原件 / 成果阅读器','原件通过受保护 API 访问。PDF 使用 PDF.js；DOCX 先派生只读 PDF。外部原件不能编辑，版本配置和材料采用在专门入口完成。'],
+    api:['受保护产品 API','请求先解析本产品 RP 会话、组织 / 工作区及权益，再定位命名空间运行时，经过项目 / 版本检查后分派。GET 业务视图不负责启动 AI；写入必须有相应业务命令。'],
+    goals:['总目标与业务阶段协调','Production 负责总流程，Tender / Planning / Manuscript 负责领域阶段。总目标管理子流程控制权，固定局部复核范围与返回状态；用户决策和任务授权分别保存。'],
+    runtime:['BidRuntime 与共享内核','BidRuntime 是宿主组合根，注入 RUYIN Core 与 Node Runtime 的端口，组织任务、作业、事件、读取、渲染和存储。当前在 Next.js 服务进程内运行，不是远程运行时服务。'],
+    gateway:['产品执行网关 → Atlas','每次能力调用重新确认原任务身份，组装业务上下文和约束，换取短期服务令牌，并通过 Atlas 流式接收输出。网关保存安全 trace；AI 字符计数只用于进展展示。'],
+    engines:['固定文档设施','Python Reader 形成规范单元与位置；通用文档能力与 Linux LibreOffice 完成排版 / PDF 转换。解析、排版与预览各有进程内排队、容量与时间边界，不能理解为通用脚本沙箱。'],
+    persistence:['加密业务存储','组织 + 工作区派生命名空间，业务版本容器使用加密 SQLite；大字节原件与成果进入分块加密、内容寻址文件区。revision 维护并发，文档记录和文件哈希维护证据关联。'],
+    redis:['Redis 的实际职责','保存 OIDC 登录握手、RP Session、资料缓存和注销重放保护，Compose 使用 AOF。它当前没有被用作标书任务的分布式调度队列。'],
+    postgres:['PostgreSQL 的实际职责','保存产品开通、成员与角色权限、用量等平台配套关系数据，同时保留模板示例结构。业务需求矩阵、正文与目标状态主要仍在加密运行时文档中。'],
+    platform:['身份、商业与模型供应边界','平台管理用户、组织、工作区、开通、权益与服务令牌；Atlas 管模型路由和调用。产品仍负责业务语义、证据与结果采纳。Runos 是可选能力 / 技能服务，非每条标书链路的强制节点。']
+  };
+  const detail=document.getElementById('nodeDetail');
+  document.querySelectorAll('[data-node]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-node]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const entry=nodeDescriptions[button.dataset.node];detail.replaceChildren();const h=document.createElement('h3'),p=document.createElement('p');h.textContent=entry[0];p.textContent=entry[1];detail.append(h,p);}));
+  const scenarios={
+    analysis:[
+      ['用户提出目标','浏览器 / 小瑜','用户启动“自动编制到成果”，提交 requestId 与当前 revision。此时只说明命令正在提交，不能立即宣称 AI 已工作。','命令被服务端接受并保存。'],
+      ['校验并固定依据','产品 API / 目标协调器','检查产品会话、项目 / 版本归属、权益、来源采用与配置；固定真实 principal、依据摘要与目标授权。','目标、授权和来源快照可恢复。'],
+      ['读取与分批','Reader / Tender','复用已完成阅读单元，按上下文预算组织提取与核验批次。已完成批次不因刷新页面而重新运行。','每个批次有稳定输入、状态和输出归属。'],
+      ['真实模型调用','Gateway / Atlas','调用前重新授权并换取短期令牌。持续接收有效模型输出，更新字符计数与最近活动；完整终止后才得到待验证结果。','合法完整输出，不只是 HTTP 200 或部分字节。'],
+      ['核验与整理','领域模型 / 独立核验','校验结构、精确引文、适用范围及关系；保存可信需求。能自动解决的结构问题自行处理，事实缺失与实质冲突保留。','需求可追溯；未决事项没有被隐藏。'],
+      ['推进或等待','Production / 页面投影','有条件就进入目录、资料和编写；遇到真实决策则持久化等待。浏览器可离开，后续读取应显示真实状态。','当前有效操作唯一，总 / 子状态一致。']
+    ],
+    retry:[
+      ['选择失败事项','用户 / 小瑜','从系统失败分组选一项或同文件最多六项。授权只覆盖这些事项，不含从头重跑整份标书。','固定 issueIds、请求号和返回状态。'],
+      ['准备完整证据','Tender / source-auto-review','保留原结果；读取争议原文、相邻单元及明确关联的远处冲突条款。超预算或缺失关联证据时明确拒绝，不截断。','输入计划可哈希校验，未选事项不进入决策。'],
+      ['生成复核判断','TenderAutomaticReview / Atlas','创建真实 ar_* operation，通过同一网关请求模型。准备、生成、独立核验分别可观察，不能伪造 TaskRunner 任务编号。','生成结果被保存且格式 / 引用校验通过。'],
+      ['独立核验','产品校验器 / Atlas verdict','先验证 JSON、原文引用和范围，再独立判断处置是否有证据。真实冲突转人工是有效完成，不应被当成技术失败。','独立 verdict 与当前来源检查都通过。'],
+      ['只采纳选中项','Tender / CAS 文档','采纳 selected 决策和新 operation。保留其他问题、旧付费结果、需求、关系与原件，记录完整处理理由。','对比未选数据保持不变。'],
+      ['停回检查点','总 / 子目标投影','明确显示已解决、需决定、未完成数量；恢复原暂停 / 等待状态，不继续启动关系分析或整份生产。','局部完成没有冒充总目标完成。']
+    ],
+    delivery:[
+      ['确认当前输入','Manuscript / Delivery','读取当前有效目录、需求、正文、模板、字段、页眉页脚及审核记录；固定输入 revision 与指纹。','没有把历史成果当作当前有效输入。'],
+      ['准备排版文档','共享文档能力','按目录和章节正文构造输出，应用指定模板与字段，保留引用和版本关联。模板示例文字不成为企业事实。','形成受控的排版输入和渲染记录。'],
+      ['服务端排版','固定 Python / LibreOffice','在临时目录中运行固定转换流程，使用有限队列与进程超时；输出真实 DOCX 和 PDF。','文件格式、内容哈希、长度与渲染状态有效。'],
+      ['保留并复用','DocumentRenders / 加密文件区','保留实际文件和 manifest；相同输入通过内容指纹复用。成果仍与源版本、模板和配置绑定。','可下载的真实字节已持久化。'],
+      ['判断交付就绪','业务检查 / 当前审核','分别判断已渲染、可下载、可交付。资料缺口、旧审核、待采纳候选或变更后的输入不能自动视为交付完成。','当前全部交付检查通过，必要确认有真实记录。'],
+      ['下载与用户验收','受保护下载 / 用户','通过会话与权限校验后的短期下载票据取得文件；检查内容、目录、页码、字段、字体与原文对应。','用户实际打开并认可当前文档；不是只有链接。']
+    ]
+  };
+  let scenario='analysis',selectedStep=0;
+  const steps=document.getElementById('scenarioSteps'),stepDetail=document.getElementById('stepDetail');
+  function showStep(index){selectedStep=index;steps.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));const item=scenarios[scenario][index];stepDetail.replaceChildren();const h=document.createElement('h3'),p=document.createElement('p'),r=document.createElement('p');h.textContent=item[1]+' · '+item[0];p.textContent=item[2];r.className='rule';r.textContent='完成条件：'+item[3];stepDetail.append(h,p,r);}
+  function showScenario(key){scenario=key;document.querySelectorAll('[data-scenario]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scenario===key)));steps.replaceChildren();scenarios[key].forEach((item,index)=>{const b=document.createElement('button'),n=document.createElement('b'),label=document.createElement('span');b.type='button';b.className='step';b.setAttribute('aria-pressed','false');n.textContent=String(index+1).padStart(2,'0');label.textContent=item[0];b.append(n,label);b.addEventListener('click',()=>showStep(index));steps.append(b);});showStep(0);}
+  document.querySelectorAll('[data-scenario]').forEach(b=>b.addEventListener('click',()=>showScenario(b.dataset.scenario)));showScenario('analysis');
+  const sourceBase='https://github.com/vxture/vx-agent-bidproposal/blob/74af87237706f3fdafb3c156424f7de84f177342/';
+  document.querySelectorAll('[data-source]').forEach(a=>{a.href=sourceBase+a.dataset.source+(a.dataset.line?'#L'+a.dataset.line:'');a.target='_blank';a.rel='noreferrer';});
+  const navLinks=[...document.querySelectorAll('.rail nav a')];
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)navLinks.forEach(link=>{const active=link.hash==='#'+entry.target.id;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});});},{rootMargin:'-10% 0px -70% 0px',threshold:0});document.querySelectorAll('main section').forEach(section=>observer.observe(section));}
+})();
+</script>
+</body>
+</html>

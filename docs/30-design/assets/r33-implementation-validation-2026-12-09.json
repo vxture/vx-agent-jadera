@@ -1,0 +1,15 @@
+{
+  "schema": "jadera-r33-implementation-doc-validation/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "htmlPages": 43,
+  "localHtmlReferences": 2298,
+  "frozenArchitecture": {
+    "jadera-system-architecture-2026-12-02.html": "70619f9d95d2757944338e1b1d28d2d7e2fb2decaf71793e400c042647d94c6b",
+    "jadera-cloud-rebuild-2026-12-02.html": "cef38f0287defac241ce112da66614cc6d4acec3f53180341b50c86b5b97741f"
+  },
+  "frozenDdl0004to0009AndPreviousModels": true,
+  "historicalPlanningEvidenceUnchanged": true,
+  "r33Complete": false,
+  "productionChanges": 0
+}

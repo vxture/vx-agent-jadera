@@ -1,0 +1,76 @@
+{
+  "schema": "jadera-r32-closeout-ci/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "localHead": "78ca22e301043a7c5af4d4113cd6505dd6f00270",
+  "remoteHead": "dee62f20592b7a4b77b702a79e8e61c00f42a245",
+  "tree": "5d4feaed86d3e1cb602d0a7dd6749832372cedcb",
+  "runId": 48052842480,
+  "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48052842480",
+  "checks": [
+    {
+      "name": "SonarCloud Code Analysis",
+      "conclusion": "success"
+    },
+    {
+      "name": "quality-gate",
+      "conclusion": "success"
+    },
+    {
+      "name": "audit",
+      "conclusion": "success"
+    },
+    {
+      "name": "browser-delivery",
+      "conclusion": "success"
+    },
+    {
+      "name": "static-checks",
+      "conclusion": "success"
+    },
+    {
+      "name": "build",
+      "conclusion": "success"
+    },
+    {
+      "name": "test-coverage",
+      "conclusion": "success"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success"
+    }
+  ],
+  "backendRelatedTests": 236,
+  "linuxStandalone": true,
+  "actualRedis": true,
+  "actualPG": true,
+  "officeBackgroundSave": true,
+  "noChangeClose": true,
+  "refreshPreservesEditor": true,
+  "authorizationRecoveryPreservesEditor": true,
+  "failedCandidateDownload": true,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "ownerDecision": "defer production configuration",
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  },
+  "runtimeAndTests": {
+    "validatedLocalHead": "78ca22e301043a7c5af4d4113cd6505dd6f00270",
+    "validatedRemoteHead": "dee62f20592b7a4b77b702a79e8e61c00f42a245",
+    "trackedPaths": 129,
+    "gitTreeEntriesSha256": "3475d83ca9ffe2ca805ed7895a94985692d3a4ce16084f17299fe408035ddbbc",
+    "paths": [
+      "agent-server",
+      "portals/cloud"
+    ]
+  }
+}

@@ -1,0 +1,2382 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; base-uri 'none'; form-action 'none'"><title>R1.1 本地源码快照 · Jadera</title><link rel="stylesheet" href="styles.css"></head><body><a class="skip" href="#main">跳转正文</a><aside class="rail"><div class="brand">JADERA<span> / D</span></div><small>DETAILED CLOUD DESIGN</small><nav aria-label="板块设计目录"><a href="index.html"><b>00</b>设计目录</a><a href="product.html"><b>01</b>产品边界与接入</a><a href="business.html"><b>02</b>业务领域与六环节</a><a href="tenancy.html"><b>03</b>身份与全量租户隔离</a><a href="data.html"><b>04</b>PostgreSQL 与对象存储</a><a href="execution.html"><b>05</b>持久任务与统一状态</a><a href="ai.html"><b>06</b>小瑜与 AI 能力编排</a><a href="files.html"><b>07</b>文件工作台与 ONLYOFFICE</a><a href="workspace.html"><b>08</b>Web 协作空间与交互</a><a href="delivery.html"><b>09</b>审核、成果与交付</a><a href="migration.html"><b>10</b>迁移、质量与发布</a><a href="code-decisions.html"><b>11</b>现有代码取舍</a><a href="implementation-plan.html"><b>12</b>实施批次与审批台账</a><a href="preflight-r10.html"><b>13</b>R1.0 核定结果</a><a href="skeleton-r11.html"><b>14</b>R1.1 独立骨架与验证</a><a href="ai-workflow.html"><b>15</b>AI 全流程与编制逻辑</a><a href="task-recovery.html"><b>16</b>后台任务与断点恢复</a><a href="skills-tools.html"><b>17</b>技能应用与工具调用</a><a href="ai-collaboration.html"><b>18</b>自主决策、反馈与验收</a><a href="data-model-r12.html"><b>19</b>R1.2 业务数据模型</a><a href="data-isolation-r12.html"><b>20</b>R1.2 隔离与事务</a><a href="data-plan-r12.html"><b>21</b>R1.2 任务与验收</a><a href="data-implementation-r12.html"><b>22</b>R1.2 实施与验证</a><a href="files-implementation-r13.html"><b>23</b>R1.3 文件基础与 R1 收口</a><a href="execution-r21.html"><b>24</b>R2.1 执行内核与契约</a><a href="recovery-r21.html"><b>25</b>R2.1 恢复、控制与状态</a><a href="execution-acceptance-r21.html"><b>26</b>R2.1 任务与验收</a><a href="analysis-r33.html"><b>36</b>R3.3 解读与依据</a><a href="requirements-r33.html"><b>37</b>R3.3 需求与决策</a><a href="planning-r33.html"><b>38</b>R3.3 编制规划</a><a href="acceptance-r33.html"><b>39</b>R3.3 任务与验收</a></nav><div class="tools"><button id="themeButton" type="button">浅色模式</button><button id="printButton" type="button">打印</button></div><p class="foot">2026-12-08 · R2.1 实施交付<br>A–F 本地验证通过<br>待用户验收 / 未发布</p></aside><main id="main" class="main"><header class="hero"><div class="crumb"><a href="ai-collaboration.html">返回AI协作设计</a><span>/ 本地源码快照</span></div><h1>保留设计依据的原始代码。</h1><p class="lead">这12条引用来自仅在本机保存的R1.1提交。GitHub没有该提交，不能用main或其他版本冒充。这里按Git对象原文导出，只供阅读，原提交和摘要保留。</p><nav class="local-toc"><a href="#source-aa75def903d0">agent-server/src/contracts.ts</a><a href="#source-4b1d9ab33d9d">agent-server/src/scope.ts</a><a href="#source-60c50c13501f">agent-server/src/ports.ts</a><a href="#source-261ab40d5555">agent-server/src/lifecycle.ts</a><a href="#source-873a9c5a4540">portals/app/app/workbench-server/production-execution.ts</a><a href="#source-b6cccbfcf991">portals/app/app/workbench-server/tender-execution.ts</a><a href="#source-739fa65c3618">portals/app/app/chat/atlas-stream.ts</a><a href="#source-93df20daf670">portals/app/app/chat/atlas-client.ts</a><a href="#source-82a6175a8dbe">portals/app/app/lib/s2s-token.ts</a><a href="#source-fabea9793c1a">portals/app/app/chat/skill-runner.ts</a><a href="#source-5e102b3b83c3">portals/app/app/runos/operation.ts</a><a href="#source-9c7ee884d924">portals/app/app/runos/skill-delivery.ts</a></nav></header><section id="source-aa75def903d0"><h2>agent-server/src/contracts.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521</p><pre><code>import { CloudError } from &quot;./errors.js&quot;;
+
+export const SCHEMA_VERSION = 1 as const;
+export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
+export interface ScopeBinding {
+  readonly tenantId: string;
+  readonly workspaceId: string;
+  readonly productId: string;
+}
+export interface CommandEnvelope {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly requestId: string;
+  readonly idempotencyKey: string;
+  readonly expectedRevision: number;
+  readonly payload: JsonValue;
+}
+export interface ResultEnvelope&lt;T&gt; {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly requestId: string;
+  readonly revision: number;
+  readonly data: T;
+}
+
+// Contracts only: these types neither create jobs nor implement execution/persistence.
+export type JobState = &quot;queued&quot; | &quot;running&quot; | &quot;verifying&quot; | &quot;needs_input&quot; | &quot;paused&quot; | &quot;cancelled&quot;
+  | &quot;failed&quot; | &quot;unknown_outcome&quot; | &quot;succeeded&quot; | &quot;stale&quot;;
+export interface JobSnapshot {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly scope: ScopeBinding;
+  readonly jobId: string;
+  readonly revision: number;
+  readonly inputFingerprint: string;
+  readonly state: JobState;
+}
+export interface AttemptSnapshot {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly scope: ScopeBinding;
+  readonly jobId: string;
+  readonly attemptId: string;
+  readonly requestId: string;
+  readonly inputFingerprint: string;
+  readonly fencingToken: number;
+  readonly outcome: &quot;pending&quot; | &quot;succeeded&quot; | &quot;failed&quot; | &quot;unknown&quot;;
+  readonly providerRequestId?: string;
+}
+export interface ExecutionEvent {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly scope: ScopeBinding;
+  readonly eventId: string;
+  readonly jobId: string;
+  readonly sequence: number;
+  readonly revision: number;
+  readonly body:
+    | { readonly kind: &quot;job_state&quot;; readonly state: JobState }
+    | { readonly kind: &quot;attempt_progress&quot;; readonly attemptId: string; readonly textChars: number;
+        readonly reasoningChars: number; readonly lastModelDataAtMs: number };
+}
+
+export function isIdentifier(value: unknown): value is string {
+  return typeof value === &quot;string&quot; &amp;&amp; /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(value);
+}
+export function isRevision(value: unknown): value is number {
+  return typeof value === &quot;number&quot; &amp;&amp; Number.isSafeInteger(value) &amp;&amp; value &gt;= 0;
+}
+export function assertExpectedRevision(expected: number, actual: number): void {
+  if (!isRevision(expected) || !isRevision(actual)) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+  if (expected !== actual) throw new CloudError(&quot;REVISION_CONFLICT&quot;);
+}
+
+function record(value: unknown): value is Record&lt;string, unknown&gt; {
+  return typeof value === &quot;object&quot; &amp;&amp; value !== null &amp;&amp; !Array.isArray(value)
+    &amp;&amp; [Object.prototype, null].includes(Object.getPrototypeOf(value));
+}
+
+/** A bounded detached JSON snapshot; accessors, exotic objects and cycles cannot run. */
+function copyJson(value: unknown, budget: { left: number }, depth = 0): JsonValue {
+  if (--budget.left &lt; 0 || depth &gt; 32) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+  if (value === null || typeof value === &quot;string&quot; || typeof value === &quot;boolean&quot;) return value;
+  if (typeof value === &quot;number&quot; &amp;&amp; Number.isFinite(value)) return value;
+  if (Array.isArray(value)) {
+    if (value.length &gt; budget.left) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+    return Object.freeze(Array.from({ length: value.length }, (_, index) =&gt; {
+      const item = Object.getOwnPropertyDescriptor(value, String(index));
+      if (!item || !(&quot;value&quot; in item)) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+      return copyJson(item.value, budget, depth + 1);
+    }));
+  }
+  if (!record(value)) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+  const result: Record&lt;string, JsonValue&gt; = Object.create(null) as Record&lt;string, JsonValue&gt;;
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== &quot;string&quot;) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+    const item = Object.getOwnPropertyDescriptor(value, key)!;
+    if (!(&quot;value&quot; in item)) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+    result[key] = copyJson(item.value, budget, depth + 1);
+  }
+  return Object.freeze(result);
+}
+
+export function parseCommandEnvelope(input: unknown): CommandEnvelope {
+  if (!record(input)) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+  const keys = [&quot;schemaVersion&quot;, &quot;requestId&quot;, &quot;idempotencyKey&quot;, &quot;expectedRevision&quot;, &quot;payload&quot;];
+  if (Reflect.ownKeys(input).length !== keys.length || keys.some(key =&gt; {
+    const item = Object.getOwnPropertyDescriptor(input, key);
+    return !item || !(&quot;value&quot; in item);
+  })) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+  if (input.schemaVersion !== SCHEMA_VERSION || !isIdentifier(input.requestId)
+    || !isIdentifier(input.idempotencyKey) || !isRevision(input.expectedRevision)) {
+    throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+  }
+  return Object.freeze({
+    schemaVersion: SCHEMA_VERSION, requestId: input.requestId, idempotencyKey: input.idempotencyKey,
+    expectedRevision: input.expectedRevision, payload: copyJson(input.payload, { left: 10_000 }),
+  });
+}
+</code></pre></section><section id="source-4b1d9ab33d9d"><h2>agent-server/src/scope.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0</p><pre><code>import { isIdentifier, isRevision, type ScopeBinding } from &quot;./contracts.js&quot;;
+import { CloudError } from &quot;./errors.js&quot;;
+
+export type Actor = Readonly&lt;{ kind: &quot;user&quot; | &quot;service&quot;; id: string }&gt;;
+export interface Credential { readonly value: string }
+/** Trusted adapter output. A future adapter must verify identity, binding and grants. */
+export interface IdentityGrant extends ScopeBinding {
+  readonly orgId?: string | null;
+  readonly actor: Actor;
+  readonly mode: &quot;obo&quot; | &quot;service&quot;;
+  readonly requestedBy?: Actor;
+  readonly allowedActions: readonly string[];
+  readonly authzRevision: number;
+  readonly expiresAtMs: number;
+}
+export interface IdentityPort {
+  readonly configured: boolean;
+  authenticate(credential: Credential): Promise&lt;IdentityGrant&gt;;
+}
+declare const scopeBrand: unique symbol;
+export interface Scope extends IdentityGrant { readonly [scopeBrand]: true }
+export interface ScopeRequest { readonly workspaceId: string; readonly productId: string; readonly action: string }
+
+// Scope trust is process-local provenance, never a field supplied by a caller/JSON body.
+const issued = new WeakSet&lt;object&gt;();
+const actionPattern = /^[a-z][a-z0-9]*(?:[.:_-][a-z0-9]+)+$/;
+function actorValid(value: Actor | undefined): value is Actor {
+  return !!value &amp;&amp; (value.kind === &quot;user&quot; || value.kind === &quot;service&quot;) &amp;&amp; isIdentifier(value.id);
+}
+function grantValid(grant: IdentityGrant): boolean {
+  return !!grant &amp;&amp; isIdentifier(grant.tenantId) &amp;&amp; isIdentifier(grant.workspaceId) &amp;&amp; isIdentifier(grant.productId)
+    &amp;&amp; (grant.orgId == null || isIdentifier(grant.orgId))
+    &amp;&amp; actorValid(grant.actor) &amp;&amp; (grant.requestedBy === undefined || actorValid(grant.requestedBy))
+    &amp;&amp; (grant.mode === &quot;obo&quot; &amp;&amp; grant.actor.kind === &quot;user&quot; || grant.mode === &quot;service&quot; &amp;&amp; grant.actor.kind === &quot;service&quot;)
+    &amp;&amp; Array.isArray(grant.allowedActions) &amp;&amp; grant.allowedActions.length &lt;= 100
+    &amp;&amp; grant.allowedActions.every(action =&gt; typeof action === &quot;string&quot; &amp;&amp; action.length &lt;= 100 &amp;&amp; actionPattern.test(action))
+    &amp;&amp; new Set(grant.allowedActions).size === grant.allowedActions.length
+    &amp;&amp; isRevision(grant.authzRevision) &amp;&amp; Number.isSafeInteger(grant.expiresAtMs) &amp;&amp; grant.expiresAtMs &gt; 0;
+}
+
+/** The adapter is wired by the trusted composition root, never selected by an HTTP request. */
+export async function authorizeScope(identity: IdentityPort, credential: Credential, request: ScopeRequest): Promise&lt;Scope&gt; {
+  if (!credential || typeof credential.value !== &quot;string&quot; || !credential.value || credential.value.length &gt; 65_536
+    || !request || !isIdentifier(request.workspaceId) || !isIdentifier(request.productId)
+    || typeof request.action !== &quot;string&quot; || request.action.length &gt; 100 || !actionPattern.test(request.action)) {
+    throw new CloudError(&quot;SCOPE_INVALID&quot;);
+  }
+  if (!identity.configured) throw new CloudError(&quot;DEPENDENCY_UNAVAILABLE&quot;, &quot;identity&quot;);
+  const requested = Object.freeze({ workspaceId: request.workspaceId, productId: request.productId, action: request.action });
+  const proof = Object.freeze({ value: credential.value });
+  const grant = await identity.authenticate(proof);
+  if (!grantValid(grant)) throw new CloudError(&quot;SCOPE_INVALID&quot;);
+  if (grant.expiresAtMs &lt;= Date.now()) throw new CloudError(&quot;AUTH_EXPIRED&quot;);
+  if (grant.workspaceId !== requested.workspaceId || grant.productId !== requested.productId) throw new CloudError(&quot;SCOPE_MISMATCH&quot;);
+  if (!grant.allowedActions.includes(requested.action)) throw new CloudError(&quot;FORBIDDEN&quot;);
+  const scope = Object.freeze({
+    tenantId: grant.tenantId, workspaceId: grant.workspaceId, productId: grant.productId,
+    ...(grant.orgId == null ? {} : { orgId: grant.orgId }),
+    actor: Object.freeze({ kind: grant.actor.kind, id: grant.actor.id }), mode: grant.mode,
+    ...(grant.requestedBy === undefined ? {} : { requestedBy: Object.freeze({ kind: grant.requestedBy.kind, id: grant.requestedBy.id }) }),
+    allowedActions: Object.freeze([...grant.allowedActions]), authzRevision: grant.authzRevision, expiresAtMs: grant.expiresAtMs,
+  }) as Scope;
+  issued.add(scope);
+  return scope;
+}
+
+export function assertScope(scope: Scope, action: string): void {
+  if (!scope || !issued.has(scope)) throw new CloudError(&quot;SCOPE_INVALID&quot;);
+  if (scope.expiresAtMs &lt;= Date.now()) throw new CloudError(&quot;AUTH_EXPIRED&quot;);
+  if (!scope.allowedActions.includes(action)) throw new CloudError(&quot;FORBIDDEN&quot;);
+}
+/** Resource bindings must come from a trusted Repository, not object keys or URL IDs. */
+export function assertResourceScope(scope: Scope, action: string, resource: ScopeBinding): void {
+  assertScope(scope, action);
+  if (!resource || scope.tenantId !== resource.tenantId || scope.workspaceId !== resource.workspaceId
+    || scope.productId !== resource.productId) throw new CloudError(&quot;SCOPE_MISMATCH&quot;);
+}
+</code></pre></section><section id="source-60c50c13501f"><h2>agent-server/src/ports.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d</p><pre><code>import type { CommandEnvelope, ScopeBinding } from &quot;./contracts.js&quot;;
+import { CloudError, type PortName } from &quot;./errors.js&quot;;
+import { assertResourceScope, assertScope, type IdentityPort, type Scope } from &quot;./scope.js&quot;;
+
+export interface ResourceRef extends ScopeBinding {
+  readonly resourceId: string;
+  readonly versionId: string;
+  readonly sha256: string;
+}
+export interface TransactionContext { readonly scope: Scope }
+export interface PersistencePort {
+  readonly configured: boolean;
+  transaction&lt;T&gt;(scope: Scope, action: string, work: (transaction: TransactionContext) =&gt; Promise&lt;T&gt;): Promise&lt;T&gt;;
+}
+export interface ObjectPort {
+  readonly configured: boolean;
+  read(scope: Scope, resource: ResourceRef): Promise&lt;AsyncIterable&lt;Uint8Array&gt;&gt;;
+  write(scope: Scope, resource: ResourceRef, content: AsyncIterable&lt;Uint8Array&gt;): Promise&lt;void&gt;;
+}
+export interface CapabilityPort {
+  readonly configured: boolean;
+  execute(scope: Scope, command: CommandEnvelope): Promise&lt;unknown&gt;;
+}
+export interface DocumentPort {
+  readonly configured: boolean;
+  execute(scope: Scope, operation: &quot;view&quot; | &quot;edit&quot; | &quot;convert&quot;, resource: ResourceRef): Promise&lt;unknown&gt;;
+}
+export interface ServicePorts {
+  readonly identity: IdentityPort;
+  readonly persistence: PersistencePort;
+  readonly objects: ObjectPort;
+  readonly capabilities: CapabilityPort;
+  readonly documents: DocumentPort;
+}
+const unavailable = (port: PortName): never =&gt; { throw new CloudError(&quot;DEPENDENCY_UNAVAILABLE&quot;, port); };
+
+/** No adapters are installed by R1.1. None of these methods performs a side effect. */
+export function createUnconfiguredPorts(): ServicePorts {
+  return Object.freeze({
+    identity: Object.freeze&lt;IdentityPort&gt;({
+      configured: false,
+      async authenticate() { return unavailable(&quot;identity&quot;); },
+    }),
+    persistence: Object.freeze&lt;PersistencePort&gt;({
+      configured: false,
+      async transaction(scope, action, _work) {
+        assertScope(scope, action);
+        return unavailable(&quot;persistence&quot;);
+      },
+    }),
+    objects: Object.freeze&lt;ObjectPort&gt;({
+      configured: false,
+      async read(scope, resource) {
+        assertResourceScope(scope, &quot;file.read&quot;, resource);
+        return unavailable(&quot;objects&quot;);
+      },
+      async write(scope, resource, _content) {
+        assertResourceScope(scope, &quot;file.write&quot;, resource);
+        return unavailable(&quot;objects&quot;);
+      },
+    }),
+    capabilities: Object.freeze&lt;CapabilityPort&gt;({
+      configured: false,
+      async execute(scope, _command) {
+        assertScope(scope, &quot;capability.invoke&quot;);
+        return unavailable(&quot;capabilities&quot;);
+      },
+    }),
+    documents: Object.freeze&lt;DocumentPort&gt;({
+      configured: false,
+      async execute(scope, operation, resource) {
+        if (![&quot;view&quot;, &quot;edit&quot;, &quot;convert&quot;].includes(operation)) throw new CloudError(&quot;CONTRACT_INVALID&quot;);
+        assertResourceScope(scope, `document.${operation}`, resource);
+        return unavailable(&quot;documents&quot;);
+      },
+    }),
+  });
+}
+</code></pre></section><section id="source-261ab40d5555"><h2>agent-server/src/lifecycle.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c</p><pre><code>import { SCHEMA_VERSION } from &quot;./contracts.js&quot;;
+import { CloudError, type PortName } from &quot;./errors.js&quot;;
+import { createUnconfiguredPorts } from &quot;./ports.js&quot;;
+
+export interface CandidateStatus {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly service: &quot;jadera-agent-server&quot;;
+  readonly profile: &quot;candidate&quot;;
+  readonly state: &quot;created&quot; | &quot;running&quot; | &quot;stopped&quot;;
+  readonly live: boolean;
+  readonly ready: boolean;
+  readonly unavailable: readonly PortName[];
+  readonly scheduler: &quot;disabled&quot;;
+}
+
+/** Process lifecycle only. The composition root deliberately has no real adapters. */
+export function createCandidate() {
+  const ports = createUnconfiguredPorts();
+  let state: CandidateStatus[&quot;state&quot;] = &quot;created&quot;;
+  const status = (): CandidateStatus =&gt; {
+    const unavailable = (Object.keys(ports) as PortName[]).filter(name =&gt; !ports[name].configured);
+    return Object.freeze({
+      schemaVersion: SCHEMA_VERSION, service: &quot;jadera-agent-server&quot;, profile: &quot;candidate&quot;, state,
+      live: state === &quot;running&quot;, ready: state === &quot;running&quot; &amp;&amp; unavailable.length === 0,
+      unavailable: Object.freeze(unavailable), scheduler: &quot;disabled&quot;,
+    });
+  };
+  return Object.freeze({
+    status,
+    start(): CandidateStatus {
+      if (state === &quot;stopped&quot;) throw new CloudError(&quot;LIFECYCLE_INVALID&quot;);
+      state = &quot;running&quot;;
+      return status();
+    },
+    stop(): CandidateStatus { state = &quot;stopped&quot;; return status(); },
+    assertReady(): void { if (!status().ready) throw new CloudError(&quot;NOT_READY&quot;); },
+  });
+}
+</code></pre></section><section id="source-873a9c5a4540"><h2>portals/app/app/workbench-server/production-execution.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 9c1841666bf7d51755c112ad361c86efa0b15d4c6f678b0631302b3bf9bf2225</p><pre><code>import { randomUUID, createHash } from &quot;node:crypto&quot;;
+import { pendingCheckpoint } from &quot;@vxture/ruyin-core&quot;;
+import { parseChapter, EvidenceSession } from &quot;@bidproposal/workbench/models&quot;;
+import type { BidRuntime } from &quot;./service&quot;;
+import { relationshipJobIds } from &quot;@bidproposal/workbench/tender&quot;;
+import { samePrincipal, WorkbenchError, type Principal } from &quot;./identity&quot;;
+import { tenderTaskProgress } from &quot;./tender-task-progress&quot;;
+import { taskTraceKey } from &quot;./execution-trace&quot;;
+import { AsyncLocalStorage } from &quot;node:async_hooks&quot;;
+import { tenderProgress } from &quot;../workbench/workflow/tender-progress.mjs&quot;;
+
+export const PRODUCTION_EXECUTION = &quot;bid_production_execution&quot;;
+function retryableAnalysisIssue(view: any) {
+  return view?.run?.issues?.find((issue: any) =&gt; issue.state === &quot;open&quot; &amp;&amp;
+    issue.type === &quot;timeout&quot; &amp;&amp; issue.choices?.includes(&quot;retry-job&quot;)) ||
+    view?.run?.issues?.find((issue: any) =&gt; issue.state === &quot;open&quot; &amp;&amp;
+      issue.type === &quot;failure&quot; &amp;&amp; issue.choices?.includes(&quot;retry-job&quot;));
+}
+const AUTH = &quot;runtime_auth_production_execution&quot;, PRODUCT = &quot;bidproposal&quot;;
+type Run = { schemaVersion: number; id: string; owner: string; state: string; phase: string; authorization: { by: string; at: string; policy: string }; commands: string[]; approvals: string[]; started: Record&lt;string, boolean&gt;; intent?: { phase: string; action: string; requestId: string; findingId?: string }; message?: string; renderId?: string; revisionRounds: number; updatedAt?: string; watch?: { token: string; since: string }; stopPending?: boolean };
+const words = { analysis: &quot;\u62db\u6807\u89e3\u8bfb&quot;, planning: &quot;\u7f16\u5199\u89c4\u5212&quot;, evidence: &quot;\u8d44\u6599\u5339\u914d&quot;, writing: &quot;\u6807\u4e66\u7f16\u5199&quot;, review: &quot;\u5ba1\u6838\u4fee\u8ba2&quot;, output: &quot;\u751f\u6210\u6210\u679c&quot; };
+export function productionIntent(message: string) {
+  const match = /^(?:\u8bf7|\u5e2e\u6211)?(\u5f00\u59cb|\u6682\u505c|\u7ee7\u7eed|\u53d6\u6d88)(?:\u672c\u7248)?\u81ea\u52a8\u7f16\u5236\u5230\u6210\u679c[\u3002!\uff01]*$/.exec(message.trim());
+  return match ? ({ &quot;\u5f00\u59cb&quot;: &quot;start&quot;, &quot;\u6682\u505c&quot;: &quot;pause&quot;, &quot;\u7ee7\u7eed&quot;: &quot;resume&quot;, &quot;\u53d6\u6d88&quot;: &quot;cancel&quot; } as Record&lt;string, string&gt;)[match[1]!] : undefined;
+}
+
+/** Only stable task state and genuine model arrivals extend inactivity. */
+export function productionActivityToken(progress: NonNullable&lt;ReturnType&lt;typeof tenderTaskProgress&gt;&gt;[]) {
+  return JSON.stringify(progress.map(entry =&gt; {
+    const current = entry.current;
+    return [entry.completed, current?.taskInstanceId, current?.taskState, current?.driver,
+      current?.updatedAt, current?.outputs, current?.trace?.stream?.chunks, current?.trace?.stream?.lastDataAt];
+  }));
+}
+
+/** Coordinates existing durable workflows. It never executes model jobs itself. */
+export class ProductionWorkflows {
+  private context = new AsyncLocalStorage&lt;string&gt;();
+  constructor(private service: BidRuntime) {}
+  private doc(pid: string) { return this.service.documents.get(pid, PRODUCT, PRODUCTION_EXECUTION); }
+  private run(pid: string): Run | undefined { const row = this.doc(pid); return row &amp;&amp; JSON.parse(row.markdown); }
+  private save(pid: string, run: Run) {
+    const row = this.doc(pid), before = row &amp;&amp; JSON.parse(row.markdown);
+    if (before &amp;&amp; JSON.stringify(before) === JSON.stringify(run)) return;
+    run.updatedAt = new Date().toISOString();
+    if (!this.service.documents.put(pid, PRODUCT, PRODUCTION_EXECUTION, JSON.stringify(run), row?.revision || 0))
+      throw new WorkbenchError(409, &quot;PRODUCTION_CHANGED&quot;, &quot;\u4efb\u52a1\u5df2\u53d8\u5316\uff0c\u8bf7\u5237\u65b0\u540e\u64cd\u4f5c&quot;);
+    this.service.events.publish({ kind: &quot;project&quot;, projectId: pid });
+  }
+  active(pid: string) { return this.run(pid)?.state === &quot;running&quot;; }
+  guardDocument(key: string) {
+    if ([PRODUCTION_EXECUTION, AUTH].includes(key)) throw new WorkbenchError(409, &quot;PRODUCTION_OWNED&quot;, &quot;Use production controls&quot;);
+  }
+  guardChild(pid: string, action?: string) {
+    if (![&quot;start&quot;, &quot;restart&quot;, &quot;start-writing&quot;, &quot;start-review&quot;, &quot;pause&quot;, &quot;resume&quot;, &quot;retry&quot;, &quot;cancel&quot;, &quot;render&quot;].includes(action || &quot;&quot;)) return;
+    const run = this.run(pid);
+    if (run &amp;&amp; ![&quot;cancelled&quot;, &quot;completed&quot;].includes(run.state) &amp;&amp; this.context.getStore() !== pid) throw new WorkbenchError(409, &quot;PRODUCTION_CONTROL&quot;, &quot;\u8bf7\u4ece\u5168\u6d41\u7a0b\u76ee\u6807\u64cd\u4f5c\uff0c\u907f\u514d\u9636\u6bb5\u6307\u4ee4\u51b2\u7a81&quot;);
+  }
+  private jobs(pid: string, run: Run) {
+    const keys = run.phase === &quot;analysis&quot; ? [&quot;bid_tender_execution&quot;] : run.phase === &quot;planning&quot; ? [&quot;bid_planning_execution&quot;] : run.phase === &quot;evidence&quot; ? [&quot;bid_evidence_extraction&quot;, &quot;bid_evidence_matching&quot;] : [&quot;bid_writing_request&quot;, &quot;bid_review&quot;];
+    const ids = new Set&lt;string&gt;();
+    for (const key of keys) {
+      const doc = this.service.documents.get(pid, PRODUCT, key);
+      if (!doc) continue;
+      const value = JSON.parse(doc.markdown);
+      if (value.spec?.id) ids.add(value.spec.id);
+      if (key === &quot;bid_tender_execution&quot;) {
+        for (const file of value.files || []) for (const id of [file.analysisId, file.reviewId]) if (id) ids.add(id);
+        for (const id of relationshipJobIds(value.relationship)) ids.add(id);
+      }
+    }
+    return (run.phase === &quot;analysis&quot; ? this.service.tender.jobRecovery.list(pid) : this.service.jobs.list(pid, PRODUCT)).filter((job) =&gt; ids.has(job.id));
+  }
+  private async tasksWithProgress(pid: string) {
+    return (await this.service.runtime.listTaskInstances(pid)).map(task =&gt; {
+      const saved = this.service.documents.get(pid, PRODUCT, taskTraceKey(task.id));
+      try { return saved ? { ...task, executionTrace: JSON.parse(saved.markdown) as unknown } : task; }
+      catch { return task; } // Corrupt optional diagnostics cannot change execution.
+    });
+  }
+  async view(pid: string) {
+    await this.service.checkProject(pid);
+    const run = this.run(pid);
+    const child = run?.phase === &quot;analysis&quot; ? await this.service.tender.view(pid) : undefined;
+    const recovery = run &amp;&amp; ![&quot;completed&quot;, &quot;cancelled&quot;].includes(run.state) &amp;&amp;
+      (child?.run?.state === &quot;cancelled&quot; || run.intent?.action === &quot;restart&quot;)
+      ? { action: &quot;restart-analysis&quot;, requestId: run.intent?.action === &quot;restart&quot; ? run.intent.requestId : undefined,
+          label: run.intent?.action === &quot;restart&quot; ? &quot;\u7ee7\u7eed\u786e\u8ba4\u6062\u590d&quot; : &quot;\u91cd\u542f\u89e3\u8bfb\u5e76\u7ee7\u7eed&quot;,
+          reason: run.intent?.action === &quot;restart&quot; ? &quot;\u6062\u590d\u64cd\u4f5c\u5c1a\u672a\u786e\u8ba4\u5b8c\u6210\uff0c\u7ee7\u7eed\u539f\u64cd\u4f5c\u4e0d\u4f1a\u91cd\u590d\u521b\u5efa\u4efb\u52a1&quot; : &quot;\u62db\u6807\u89e3\u8bfb\u5df2\u53d6\u6d88\uff0c\u5f53\u524d\u6ca1\u6709\u5728\u6267\u884c\u3002\u660e\u786e\u91cd\u542f\u540e\u590d\u7528\u5df2\u6838\u9a8c\u7ed3\u679c&quot; } : null;
+    const phase = child ? tenderProgress(child) : undefined;
+    const tasks = run ? await this.tasksWithProgress(pid) : [];
+    return { revision: this.doc(pid)?.revision || 0, run: run ? { ...run, ...(recovery ? { state: &quot;waiting&quot;, message: recovery.reason } : {}) } : null,
+      recovery: recovery || (run &amp;&amp; ![&quot;completed&quot;, &quot;cancelled&quot;, &quot;running&quot;].includes(run.state) &amp;&amp; retryableAnalysisIssue(child)
+        ? { action: &quot;retry&quot;, requestId: undefined, label: &quot;\u91cd\u8bd5\u672a\u5b8c\u6210\u6279\u6b21&quot;, reason: &quot;\u4ec5\u91cd\u8bd5\u672a\u5b8c\u6210\u6279\u6b21\uff0c\u53ef\u80fd\u4ea7\u751f\u6a21\u578b\u7528\u91cf\uff1b\u5df2\u4fdd\u5b58\u7ed3\u679c\u4fdd\u7559&quot; } : null),
+      phaseProgress: phase ? { ...phase.meter, current: phase.current } : null, title: words[run?.phase as keyof typeof words],
+      progress: run ? this.jobs(pid, run).map((job) =&gt; tenderTaskProgress(job, tasks, this.service.tasks)) : [],
+      files: run?.state === &quot;completed&quot; &amp;&amp; run.renderId ? [&quot;docx&quot;, &quot;pdf&quot;].map((format) =&gt; ({ format, requestPath: `/renders/${run.renderId}/downloads/${format}` })) : [] };
+  }
+  async command(pid: string, input: { requestId: string; revision: number; action: string }, principal: Principal) {
+    await this.service.checkProject(pid, true);
+    const auth = this.service.documents.get(pid, PRODUCT, AUTH);
+    if (auth &amp;&amp; !samePrincipal(JSON.parse(auth.markdown), principal)) throw new WorkbenchError(403, &quot;PRODUCTION_OWNER&quot;, &quot;\u8bf7\u7531\u539f\u6388\u6743\u6210\u5458\u7ee7\u7eed\u6b64\u76ee\u6807&quot;);
+    let run = this.run(pid);
+    if (run?.commands.includes(input.requestId)) return this.view(pid);
+    const replayRestart = input.action === &quot;restart-analysis&quot; &amp;&amp; run?.intent?.action === &quot;restart&quot; &amp;&amp; run.intent.requestId === input.requestId;
+    if (!/^[a-f0-9-]{36}$/i.test(input.requestId) || !replayRestart &amp;&amp; input.revision !== (this.doc(pid)?.revision || 0)) throw new WorkbenchError(409, &quot;PRODUCTION_CHANGED&quot;, &quot;\u4efb\u52a1\u5df2\u53d8\u5316\uff0c\u8bf7\u5237\u65b0\u540e\u64cd\u4f5c&quot;);
+    if (input.action === &quot;start&quot;) {
+      if (run) throw new WorkbenchError(409, &quot;PRODUCTION_EXISTS&quot;, &quot;\u672c\u7248\u5df2\u6709\u7f16\u5236\u76ee\u6807\uff0c\u8bf7\u7ee7\u7eed\u5df2\u6709\u4efb\u52a1&quot;);
+      const tender = await this.service.tender.view(pid), plan = await this.service.planning.view(pid), manuscript = await this.service.manuscript.view(pid);
+      if ([tender.run, plan.run, manuscript.run].some((item) =&gt; item &amp;&amp; ![&quot;completed&quot;, &quot;cancelled&quot;].includes(item.state)))
+        throw new WorkbenchError(409, &quot;EXISTING_GOAL&quot;, &quot;\u8bf7\u5148\u5904\u7406\u6216\u5b8c\u6210\u5df2\u6709\u76ee\u6807\uff0c\u4e0d\u4f1a\u81ea\u52a8\u6062\u590d\u5df2\u6682\u505c\u4efb\u52a1&quot;);
+      run = { schemaVersion: 1, id: randomUUID(), owner: principal.sub, state: &quot;running&quot;, phase: &quot;analysis&quot;, commands: [], approvals: [], started: {}, revisionRounds: 0,
+        authorization: { by: principal.sub, at: new Date().toISOString(), policy: &quot;production-v1&quot; } };
+      if (tender.run?.state === &quot;cancelled&quot;) run.state = &quot;waiting&quot;;
+    } else {
+      if (!run) throw new WorkbenchError(409, &quot;PRODUCTION_REQUIRED&quot;, &quot;\u8bf7\u5148\u5f00\u59cb\u81ea\u52a8\u7f16\u5236&quot;);
+      if (input.action === &quot;restart-analysis&quot; &amp;&amp; run.phase === &quot;analysis&quot; &amp;&amp; ![&quot;completed&quot;, &quot;cancelled&quot;].includes(run.state)) {
+        const view = await this.service.tender.view(pid);
+        if (view.run?.state !== &quot;cancelled&quot; &amp;&amp; !replayRestart)
+          throw new WorkbenchError(409, &quot;TENDER_RECOVERY_REQUIRED&quot;, &quot;\u5f53\u524d\u89e3\u8bfb\u4e0d\u9700\u8981\u91cd\u542f\uff0c\u8bf7\u6838\u5bf9\u6700\u65b0\u72b6\u6001&quot;);
+        if (run.intent &amp;&amp; !replayRestart) throw new WorkbenchError(409, &quot;PRODUCTION_CHANGED&quot;, &quot;\u4e0a\u4e00\u6b21\u6062\u590d\u64cd\u4f5c\u5c1a\u672a\u786e\u8ba4\uff0c\u8bf7\u7ee7\u7eed\u539f\u64cd\u4f5c&quot;);
+        run.intent = { phase: &quot;analysis&quot;, action: &quot;restart&quot;, requestId: input.requestId };
+        run.state = &quot;waiting&quot;; this.save(pid, run);
+        await this.context.run(pid, () =&gt; this.service.tender.command(pid,
+          { action: &quot;restart&quot;, revision: view.revision, requestId: input.requestId }, principal));
+        run.started.analysis = true; run.state = &quot;running&quot;;
+        delete run.intent; delete run.message; delete run.watch;
+      } else if ([&quot;pause&quot;, &quot;cancel&quot;].includes(input.action)) {
+        run.state = input.action === &quot;pause&quot; ? &quot;paused&quot; : &quot;cancelled&quot;; run.stopPending = true;
+        this.save(pid, run); // Persist intent before child control.
+        await this.context.run(pid, () =&gt; this.controlChild(pid, run!, input.action, principal));
+        await this.stopJobs(pid, run);
+        delete run.stopPending;
+      } else if ([&quot;resume&quot;, &quot;retry&quot;].includes(input.action) &amp;&amp; ![&quot;completed&quot;, &quot;cancelled&quot;].includes(run.state)) {
+        const child = run.phase === &quot;analysis&quot; ? await this.service.tender.view(pid) : undefined;
+        if(child?.run?.reviewRetry?.state===&#x27;running&#x27;) throw new WorkbenchError(409,&#x27;TASK_STILL_SETTLING&#x27;,
+          &#x27;\u6240\u9009\u7591\u70b9\u4ecd\u5728\u590d\u6838\uff0c\u8bf7\u5f85\u5176\u5b8c\u6210\u540e\u7ee7\u7eed\u603b\u6d41\u7a0b&#x27;);
+        if (child?.run?.state === &quot;cancelled&quot; || run.intent?.action === &quot;restart&quot;) run.state = &quot;waiting&quot;;
+        else {
+          await this.context.run(pid, () =&gt; this.controlChild(pid, run!, input.action, principal));
+          run.state = &quot;running&quot;; delete run.message; delete run.watch;
+        }
+      } else throw new WorkbenchError(400, &quot;PRODUCTION_ACTION&quot;, &quot;\u6b64\u64cd\u4f5c\u5728\u5f53\u524d\u72b6\u6001\u4e0b\u4e0d\u53ef\u7528&quot;);
+    }
+    run.commands = [...run.commands, input.requestId].slice(-200);
+    this.service.documents.put(pid, PRODUCT, AUTH, JSON.stringify(principal), auth?.revision || 0);
+    this.save(pid, run); this.service.tender.wake(pid);
+    return this.view(pid);
+  }
+  private async controlChild(pid: string, run: Run, action: string, principal: Principal) {
+    if (run.phase === &quot;evidence&quot;) {
+      const evidence = await this.evidence(pid, principal);
+      for (const request of [evidence.extract, evidence.match]) if (request.job &amp;&amp; ![&quot;completed&quot;, &quot;cancelled&quot;].includes(request.job.state)) await request.control(action === &quot;resume&quot; &amp;&amp; request.job.state === &quot;error&quot; ? &quot;retry&quot; : action);
+      return;
+    }
+    const host = run.phase === &quot;analysis&quot; ? this.service.tender : run.phase === &quot;planning&quot; ? this.service.planning : this.service.manuscript;
+    const view = await host.view(pid);
+    if (run.phase === &quot;analysis&quot;) {
+      const recovery = retryableAnalysisIssue(view);
+      if (recovery &amp;&amp; action === &quot;resume&quot;)
+        throw new WorkbenchError(409, &quot;TENDER_RECOVERY_REQUIRED&quot;, &quot;\u5f53\u524d\u89e3\u8bfb\u6279\u6b21\u5df2\u505c\u6b62\uff0c\u8bf7\u6838\u5bf9\u540e\u660e\u786e\u91cd\u8bd5\u672a\u5b8c\u6210\u6279\u6b21&quot;);
+      if (recovery &amp;&amp; action === &quot;retry&quot;) {
+        await this.service.tender.command(pid, { requestId: randomUUID(), revision: view.revision, issueId: recovery.id,
+          choice: &quot;retry-job&quot;, note: &quot;Explicit production retry of unfinished analysis; preserve completed work&quot; }, principal, &quot;decision&quot;);
+        return;
+      }
+    }
+    if (run.phase === &quot;output&quot;) {
+      if (action === &quot;retry&quot;) { delete run.started.output; delete run.renderId; }
+      return;
+    }
+    const needsAnalysisResume = run.phase === &#x27;analysis&#x27; &amp;&amp; (view.run?.state === &#x27;waiting&#x27; || view.run?.files?.some((file:{role:string;excluded?:boolean})=&gt;file.role===&#x27;tender&#x27;&amp;&amp;file.excluded));
+    const childAction = action === &quot;resume&quot; &amp;&amp; view.run?.state !== &quot;paused&quot; &amp;&amp; !needsAnalysisResume ? undefined : action;
+    if (view.run &amp;&amp; ![&quot;completed&quot;, &quot;cancelled&quot;].includes(view.run.state) &amp;&amp; childAction) {
+      const chapterId = &quot;writing&quot; in view ? view.writing.find((item: { state: string }) =&gt; item.state === &quot;error&quot;)?.id : undefined;
+      const effective = childAction === &quot;retry&quot; &amp;&amp; &quot;writing&quot; in view &amp;&amp; view.run.phase === &quot;writing&quot; &amp;&amp; !chapterId ? &quot;resume&quot; : childAction;
+      await host.command(pid, { requestId: randomUUID(), revision: view.revision, action: effective, ...{ chapterId } }, principal);
+    }
+  }
+  private async evidence(pid: string, principal: Principal) {
+    const request = this.service.tender.transport(pid, principal, [&quot;extract_enterprise_facts&quot;, &quot;match_enterprise_evidence&quot;]);
+    return new EvidenceSession({ evidenceAuthorization: { by: &quot;xiaoyu:production-v1&quot;, authorizedBy: principal.sub }, request: async (method: string, path: string, body?: Record&lt;string, unknown&gt;) =&gt; path === &quot;/library-selection&quot; &amp;&amp; method === &quot;GET&quot; ? { ok: true, status: 200, body: this.service.library.selections(pid, PRODUCT) } : request(method, path, body) }).load();
+  }
+  private async launch(pid: string, run: Run, action: string, principal: Principal) {
+    const phase = run.phase;
+    if (!run.intent) { run.intent = { phase, action, requestId: randomUUID() }; this.save(pid, run); }
+    if (run.intent.phase !== phase || run.intent.action !== action) throw Error(&quot;Unsettled production transition&quot;);
+    const host = phase === &quot;analysis&quot; ? this.service.tender : phase === &quot;planning&quot; ? this.service.planning : this.service.manuscript;
+    const view = await host.view(pid);
+    await host.command(pid, { action, revision: view.revision, requestId: run.intent.requestId, ...(run.intent.findingId ? { findingId: run.intent.findingId } : {}) }, principal);
+    if (phase === &quot;output&quot;) run.renderId = run.intent.requestId;
+    run.started[phase] = true; delete run.intent; this.save(pid, run);
+  }
+  private wait(pid: string, run: Run, message: string, error = false) { run.state = error ? &quot;error&quot; : &quot;waiting&quot;; run.message = message; this.save(pid, run); }
+  private next(pid: string, run: Run, phase: string) { run.phase = phase; run.state = &quot;running&quot;; delete run.message; delete run.watch; this.save(pid, run); }
+  async approveTask(pid: string, taskId: string, expected: &quot;plan_outline&quot; | &quot;write_chapter&quot;, principal: Principal) {
+    const run = this.run(pid), auth = this.service.documents.get(pid, PRODUCT, AUTH);
+    if (!run || !auth || run.state !== &quot;running&quot; || !samePrincipal(JSON.parse(auth.markdown), principal)) throw Error(&quot;Automatic production is not authorized&quot;);
+    const task = (await this.service.runtime.listTaskInstances(pid)).find((task) =&gt; task.id === taskId), checkpoint = task &amp;&amp; pendingCheckpoint(task);
+    const allowedRule = expected === &quot;plan_outline&quot; ? &quot;outline_review&quot; : &quot;chapter_draft_review&quot;;
+    if (task &amp;&amp; run.approvals.includes(taskId) &amp;&amp; !checkpoint &amp;&amp; [&quot;completed&quot;, &quot;finalizing&quot;].includes(task.state) &amp;&amp; task.verification.every((rule) =&gt; rule.status === &quot;passed&quot;)) return;
+    if (!task || task.taskId !== expected || checkpoint?.kind !== &quot;verification_review&quot; || !task.verification.length ||
+        task.verification.some((rule) =&gt; rule.status !== &quot;passed&quot; &amp;&amp; !(rule.id === allowedRule &amp;&amp; rule.kind === &quot;human&quot; &amp;&amp; rule.status === &quot;pending_human&quot;)) ||
+        (expected === &quot;write_chapter&quot; &amp;&amp; !task.verification.some((rule) =&gt; rule.id === &quot;chapter_source_consistency&quot; &amp;&amp; rule.status === &quot;passed&quot;))) throw Error(&quot;Automatic acceptance requires passed checks&quot;);
+    const job = this.service.jobs.list(pid, PRODUCT).find((job) =&gt; job.steps.some((step) =&gt; step.taskInstanceId === taskId));
+    const belongs = expected === &quot;plan_outline&quot; ? (await this.service.planning.view(pid)).run?.spec?.id === job?.id : (await this.service.manuscript.view(pid)).writing.some((item: { checkpoints: { taskId: string }[] }) =&gt; item.checkpoints.some((entry) =&gt; entry.taskId === taskId));
+    if (!job || !belongs) throw Error(&quot;Checkpoint belongs to another goal&quot;);
+    this.service.reauthorizeTask(pid, taskId, principal);
+    if (!run.approvals.includes(taskId)) { run.approvals = [...run.approvals, taskId].slice(-2000); this.save(pid, run); }
+    const harness = await this.service.runtime.createHarness(pid);
+    const decided = await harness.decideCheckpoint(taskId, { choice: &quot;approve&quot;, checkpointId: checkpoint.id, by: &quot;xiaoyu:production-v1&quot; });
+    this.service.tasks.start(pid, decided.id);
+  }
+  private async acceptSection(pid: string, run: Run, principal: Principal) {
+    const view = await this.service.manuscript.view(pid);
+    const checkpoint = view.writing.flatMap((item: any) =&gt; item.checkpoints)[0];
+    if (!checkpoint) return false;
+    const job = this.jobs(pid, run).find((job) =&gt; job.steps.some((step) =&gt; step.taskInstanceId === checkpoint.taskId));
+    const step = job?.steps.find((step) =&gt; step.taskInstanceId === checkpoint.taskId);
+    const task = (await this.service.runtime.listTaskInstances(pid)).find((task) =&gt; task.id === checkpoint.taskId);
+    if (!step?.context || !task) throw Error(&quot;Pinned section unavailable&quot;);
+    const input = JSON.parse(step.context.markdown);
+    const candidate = parseChapter(task.capabilityOutputs.proposal_generation, { ...input, title: input.chapter.title, requirementIds: input.chapter.requirementIds, enterpriseEvidence: input.enterpriseEvidence });
+    if (candidate.materialGaps.length) { this.wait(pid, run, &quot;\u8bf7\u8865\u9f50\u672c\u7ae0\u4f01\u4e1a\u8d44\u6599&quot;); return true; }
+    if (candidate.markdown.length &lt; Math.max(40, (input.targetCharacters || 0) * 0.65)) { this.wait(pid, run, &quot;\u672c\u8282\u6b63\u6587\u672a\u8fbe\u5230\u5df2\u89c4\u5212\u7684\u7bc7\u5e45\uff0c\u8bf7\u6838\u5bf9\u540e\u4fee\u8ba2&quot;); return true; }
+    this.save(pid, run); await this.approveTask(pid, checkpoint.taskId, &quot;write_chapter&quot;, principal);
+    return true;
+  }
+  private async checkActivity(pid: string, run: Run) {
+    if ([&quot;analysis&quot;, &quot;output&quot;].includes(run.phase)) return false;
+    const tasks = await this.tasksWithProgress(pid);
+    const progress = this.jobs(pid, run).filter((job) =&gt; ![&quot;completed&quot;, &quot;cancelled&quot;].includes(job.state)).map((job) =&gt; tenderTaskProgress(job, tasks, this.service.tasks)!);
+    const current = progress.find((entry) =&gt; entry.current)?.current;
+    if (!current) { delete run.watch; return false; }
+    if (current.taskState === &quot;waiting_human&quot;) {
+      delete run.watch;
+      const task = tasks.find((task) =&gt; task.id === current.taskInstanceId);
+      if (task &amp;&amp; task.verification.some((rule) =&gt; rule.status !== &quot;passed&quot; &amp;&amp; !(rule.kind === &quot;human&quot; &amp;&amp; [&quot;outline_review&quot;, &quot;chapter_draft_review&quot;].includes(rule.id) &amp;&amp; rule.status === &quot;pending_human&quot;))) {
+        this.wait(pid, run, &quot;\u4efb\u52a1\u6821\u9a8c\u5c1a\u672a\u901a\u8fc7\uff0c\u8bf7\u67e5\u770b\u4efb\u52a1\u6838\u9a8c\u7ed3\u679c&quot;); return true;
+      }
+      return false;
+    }
+    const token = productionActivityToken(progress);
+    if (run.watch?.token !== token) { run.watch = { token, since: new Date().toISOString() }; this.save(pid, run); }
+    const timeout = Date.now() - Date.parse(run.watch!.since) &gt; (current.driver === &quot;queued&quot; ? 900000 : 600000);
+    if (current.taskState !== &quot;suspended&quot; &amp;&amp; !timeout) return false;
+    run.state = &quot;error&quot;; run.stopPending = true; run.message = timeout ? &quot;\u4efb\u52a1\u957f\u65f6\u95f4\u65e0\u8fdb\u5c55\uff0c\u5df2\u505c\u6b62\u5e76\u4fdd\u7559\u6210\u679c\uff1b\u8bf7\u6838\u5bf9\u540e\u91cd\u8bd5&quot; : &quot;\u4e0a\u6e38\u8c03\u7528\u5df2\u6302\u8d77\uff0c\u8bf7\u6838\u5bf9\u4efb\u52a1\u9519\u8bef\u540e\u91cd\u8bd5&quot;;
+    this.save(pid, run); await this.stopJobs(pid, run); delete run.stopPending; this.save(pid, run); return true;
+  }
+  private async stopJobs(pid: string, run: Run) {
+    const tasks = await this.service.runtime.listTaskInstances(pid);
+    for (const job of this.jobs(pid, run)) {
+      if ([&quot;completed&quot;, &quot;cancelled&quot;].includes(job.state)) continue;
+      const effectiveId = run.phase === &quot;analysis&quot; ? this.service.tender.jobRecovery.effectiveId(pid, job.id) : job.id;
+      if (job.state !== &quot;cancelling&quot;) await this.service.jobs.control(pid, PRODUCT, effectiveId, &quot;pause&quot;);
+      for (const step of job.steps) {
+        const task = tasks.find((item) =&gt; item.id === step.taskInstanceId);
+        if (task &amp;&amp; [&quot;created&quot;, &quot;selecting&quot;, &quot;executing&quot;, &quot;verifying&quot;, &quot;finalizing&quot;, &quot;suspended&quot;].includes(task.state))
+          await this.service.stopTask(pid, task.id, run.state === &quot;error&quot; ? &quot;production_failure&quot; : run.state === &quot;paused&quot; ? &quot;production_pause&quot; : &quot;production_cancel&quot;);
+      }
+      await this.service.jobs.tick(pid, PRODUCT, effectiveId);
+    }
+  }
+  async recoverStops() {
+    for (const project of await this.service.runtime.listProjects()) {
+      const run = this.run(project.id);
+      if (run &amp;&amp; ([&quot;paused&quot;, &quot;cancelled&quot;, &quot;error&quot;].includes(run.state) || run.stopPending)) await this.stopJobs(project.id, run);
+    }
+  }
+  async recover() { for (const project of await this.service.runtime.listProjects()) if (this.active(project.id)) this.service.tender.wake(project.id); }
+  async advance(pid: string) {
+    if (!this.active(pid)) return;
+    await this.service.projectMutation(pid, async () =&gt; {
+      const run = this.run(pid), auth = this.service.documents.get(pid, PRODUCT, AUTH);
+      if (!run || !auth || !this.active(pid)) return;
+      const principal = JSON.parse(auth.markdown) as Principal;
+      await this.context.run(pid, () =&gt; this.service.executionScope(principal, async () =&gt; {
+      try {
+        await this.service.checkProject(pid, true);
+        if (await this.checkActivity(pid, run)) return;
+        run.state = &quot;running&quot;;
+        if (run.phase === &quot;analysis&quot;) {
+          const view = await this.service.tender.view(pid);
+          if (view.run?.state === &quot;cancelled&quot;) return this.wait(pid, run, &quot;\u62db\u6807\u89e3\u8bfb\u5df2\u53d6\u6d88\uff0c\u8bf7\u660e\u786e\u91cd\u542f\u540e\u7ee7\u7eed&quot;);
+          if (view.run?.state === &quot;completed&quot;) return this.next(pid, run, &quot;planning&quot;);
+          if (!view.run || run.intent) await this.launch(pid, run, &quot;start&quot;, principal);
+          else if ([&quot;waiting&quot;, &quot;paused&quot;, &quot;failed&quot;, &quot;error&quot;].includes(view.run.state)) this.wait(pid, run, &quot;\u8bf7\u5904\u7406\u62db\u6807\u89e3\u8bfb\u5f85\u529e\u540e\u7ee7\u7eed&quot;, view.run.state === &quot;error&quot; ||
+            view.run.issues.some((issue: { state: string; type: string }) =&gt; issue.state === &quot;open&quot; &amp;&amp; [&quot;failure&quot;, &quot;timeout&quot;].includes(issue.type)));
+        } else if (run.phase === &quot;planning&quot;) {
+          const view = await this.service.planning.view(pid);
+          if (view.run?.state === &quot;completed&quot; &amp;&amp; view.plan.approved) return this.next(pid, run, &quot;evidence&quot;);
+          if (!view.run || run.intent) {
+            if (view.plan.outline.length) return this.wait(pid, run, &quot;\u5df2\u6709\u76ee\u5f55\u9700\u8981\u4f60\u786e\u8ba4\uff0c\u4e0d\u4f1a\u81ea\u52a8\u8986\u76d6&quot;);
+            await this.launch(pid, run, &quot;start&quot;, principal);
+          } else if (view.run.state === &quot;waiting&quot; &amp;&amp; view.candidate?.report.valid &amp;&amp; ![...view.candidate.removed, ...view.candidate.changes].some((item: { hasBody: boolean }) =&gt; item.hasBody)) {
+            this.save(pid, run);
+            await this.service.planning.acceptAutomatically(pid, principal);
+          } else if ([&quot;error&quot;, &quot;stale&quot;, &quot;paused&quot;, &quot;cancelled&quot;, &quot;failed&quot;].includes(view.run.state)) this.wait(pid, run, &quot;\u76ee\u5f55\u89c4\u5212\u9700\u8981\u5904\u7406&quot;, true);
+          else if (view.run.state === &quot;waiting&quot;) this.wait(pid, run, &quot;\u76ee\u5f55\u8986\u76d6\u6216\u6821\u9a8c\u5c1a\u672a\u901a\u8fc7&quot;);
+        } else if (run.phase === &quot;evidence&quot;) {
+          const evidence = await this.evidence(pid, principal);
+          if (evidence.errors.length || evidence.extractStale) return this.wait(pid, run, &quot;\u4f01\u4e1a\u8d44\u6599\u6821\u9a8c\u9700\u8981\u5904\u7406&quot;);
+          if (!evidence.complete) await evidence.startExtraction();
+          else {
+            if ([evidence.extract.job, evidence.match.job].some((job) =&gt; job &amp;&amp; [&quot;error&quot;, &quot;cancelled&quot;].includes(job.state))) return this.wait(pid, run, &quot;\u8d44\u6599\u5339\u914d\u4efb\u52a1\u9700\u8981\u5904\u7406&quot;, true);
+            const pending = evidence.facts.filter((fact) =&gt; !fact.decision);
+            if (pending.some((fact) =&gt; fact.flags.length)) return this.wait(pid, run, &quot;\u4f01\u4e1a\u4e8b\u5b9e\u5b58\u5728\u6709\u6548\u671f\u6216\u51b2\u7a81\u7591\u70b9\uff0c\u8bf7\u5148\u6838\u5bf9&quot;);
+            if (pending.length) await evidence.decide(pending.map((fact) =&gt; fact.id), { ...{ action: &quot;adopt&quot; }, note: &quot;Source-matched unflagged fact; authorized automatic policy production-v1&quot; });
+            if (!evidence.match.job || evidence.matchStale) await evidence.startMatching();
+            else if (evidence.match.job.state === &quot;completed&quot;) {
+              if (evidence.recommendations.some((item: { status: string }) =&gt; ![&quot;available&quot;, &quot;not_required&quot;].includes(item.status))) return this.wait(pid, run, &quot;\u8bf7\u8865\u9f50\u4f01\u4e1a\u8bc1\u660e\u6750\u6599\u6216\u6838\u5bf9\u5339\u914d\u5f85\u529e&quot;);
+              return this.next(pid, run, &quot;writing&quot;);
+            }
+          }
+        } else if (run.phase === &quot;writing&quot;) {
+          const view = await this.service.manuscript.view(pid);
+          if (view.run?.state === &quot;completed&quot; &amp;&amp; view.run.phase === &quot;writing&quot;) return this.next(pid, run, &quot;review&quot;);
+          if (!run.started.writing || run.intent) await this.launch(pid, run, &quot;start-writing&quot;, principal);
+          else {
+            if (await this.acceptSection(pid, run, principal)) return;
+            if (view.writing.some((item: any) =&gt; item.materialGaps.length)) this.wait(pid, run, &quot;\u8bf7\u8865\u9f50\u4f01\u4e1a\u8d44\u6599\u540e\u66f4\u65b0\u7ae0\u8282&quot;);
+            else if ([&quot;error&quot;, &quot;stale&quot;, &quot;paused&quot;, &quot;cancelled&quot;, &quot;failed&quot;].includes(view.run?.state)) this.wait(pid, run, &quot;\u6b63\u6587\u7f16\u5199\u9700\u8981\u5904\u7406&quot;, true);
+          }
+        } else if (run.phase === &quot;review&quot;) {
+          const view = await this.service.manuscript.view(pid);
+          if (!run.started.review || run.intent) await this.launch(pid, run, run.intent?.action || &quot;start-review&quot;, principal);
+          else if (view.review.passed &amp;&amp; view.run?.state === &quot;completed&quot;) return this.next(pid, run, &quot;output&quot;);
+          else if (view.run?.phase === &quot;writing&quot;) {
+            if (await this.acceptSection(pid, run, principal)) return;
+            if ([&quot;error&quot;, &quot;paused&quot;, &quot;stale&quot;].includes(view.run.state)) this.wait(pid, run, &quot;\u4fee\u8ba2\u9700\u8981\u5904\u7406&quot;, true);
+          } else if (view.review.ready &amp;&amp; !view.review.passed &amp;&amp; view.run?.state === &quot;completed&quot;) {
+            const findings = view.review.findings;
+            if (run.revisionRounds &lt; 2 &amp;&amp; findings.length &amp;&amp; !view.review.uncovered.length &amp;&amp; findings.every((finding: any) =&gt; [&quot;quality&quot;, &quot;omission&quot;].includes(finding.category))) {
+              run.intent = { phase: &quot;review&quot;, action: &quot;revise-finding&quot;, requestId: randomUUID(), findingId: findings[0].id };
+              run.revisionRounds++; this.save(pid, run);
+              await this.launch(pid, run, &quot;revise-finding&quot;, principal);
+            } else this.wait(pid, run, &quot;\u5ba1\u6838\u53d1\u73b0\u5f85\u5904\u7406\u95ee\u9898\uff0c\u5df2\u4fdd\u7559\u6b63\u6587\u548c\u62a5\u544a&quot;);
+          }
+          else if ([&quot;error&quot;, &quot;stale&quot;, &quot;paused&quot;, &quot;cancelled&quot;, &quot;failed&quot;].includes(view.run?.state)) this.wait(pid, run, &quot;\u5ba1\u6838\u9700\u8981\u5904\u7406&quot;, true);
+        } else if (run.phase === &quot;output&quot;) {
+          if (!run.started.output || run.intent) await this.launch(pid, run, &quot;render&quot;, principal);
+          else {
+            const job = run.renderId &amp;&amp; this.service.renders.get(pid, PRODUCT, run.renderId);
+            const readiness = job &amp;&amp; job.state === &quot;completed&quot; ? await this.service.manuscript.delivery(pid, run.renderId) : undefined;
+            if (readiness?.ready &amp;&amp; job &amp;&amp; job.state === &quot;completed&quot;) {
+              for (const format of [&quot;docx&quot;, &quot;pdf&quot;]) {
+                const file = this.service.renders.file(pid, PRODUCT, run.renderId!, format), bytes = Buffer.from(file.base64, &quot;base64&quot;);
+                if (bytes.length !== file.size || createHash(&quot;sha256&quot;).update(bytes).digest(&quot;hex&quot;) !== file.sha256 || !bytes.subarray(0, format === &quot;pdf&quot; ? 5 : 2).equals(Buffer.from(format === &quot;pdf&quot; ? &quot;%PDF-&quot; : &quot;PK&quot;))) throw Error(&quot;Invalid retained output&quot;);
+              }
+              run.state = &quot;completed&quot;; run.message = &quot;\u6807\u4e66\u5df2\u751f\u6210\uff0c\u53ef\u4e0b\u8f7d Word \u548c PDF \u9a8c\u6536&quot;; this.save(pid, run);
+            } else if (job &amp;&amp; job.state === &quot;failed&quot;) this.wait(pid, run, &quot;\u6392\u7248\u5931\u8d25\uff0c\u6b63\u6587\u5df2\u4fdd\u7559&quot;, true);
+            else if (job &amp;&amp; job.state === &quot;completed&quot;) {
+              console.warn(&quot;[bid-delivery-not-ready]&quot;, JSON.stringify({ renderId: run.renderId, checks: readiness?.checks.filter(check =&gt; !check.ok).map(check =&gt; check.id) }));
+              this.wait(pid, run, &quot;\u6210\u679c\u68c0\u67e5\u672a\u901a\u8fc7\uff0c\u8bf7\u5904\u7406\u4ea4\u4ed8\u6761\u4ef6&quot;);
+            }
+          }
+        }
+      } catch { this.wait(pid, run, &quot;\u7f16\u5236\u9047\u5230\u95ee\u9898\uff0c\u8bf7\u67e5\u770b\u672c\u9636\u6bb5\u4efb\u52a1\u8bb0\u5f55\u540e\u91cd\u8bd5&quot;, true); }
+      finally {
+        if (run.state === &quot;error&quot; &amp;&amp; run.phase !== &quot;output&quot;) {
+          run.stopPending = true; this.save(pid, run);
+          try { await this.stopJobs(pid, run); delete run.stopPending; this.save(pid, run); } catch { /* Recovery honors the durable stop before task recovery. */ }
+        }
+      }
+      }));
+    });
+  }
+}
+</code></pre></section><section id="source-b6cccbfcf991"><h2>portals/app/app/workbench-server/tender-execution.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 9a786f11b76c108a24e0113040632be2e2babdaaf78aa775a96f565190ed8d45</p><pre><code>import { createHash } from &quot;node:crypto&quot;;
+import {
+  TenderExecution,
+  TENDER_EXECUTION,
+  relationshipJobIds,
+} from &quot;@bidproposal/workbench/tender&quot;;
+import { protectStructuredMatrix } from &quot;@bidproposal/workbench/tender-structure&quot;;
+import { pendingCheckpoint } from &quot;@vxture/ruyin-core&quot;;
+import type { BidRuntime } from &quot;./service&quot;;
+import { taskFailureKey } from &quot;./execution-failure&quot;;
+import { taskTraceKey, taskStopKey, safeExecutionTrace, type TaskStopReason } from &quot;./execution-trace&quot;;
+import { versionConfiguration } from &quot;./proposal-configuration&quot;;
+import { WorkbenchError, samePrincipal, type Principal } from &quot;./identity&quot;;
+import { tenderTaskProgress } from &quot;./tender-task-progress&quot;;
+import { VerificationRecovery, verificationRecoveryKey } from &quot;./verification-recovery&quot;;
+import { TenderAutomaticReview } from &quot;./tender-automatic-review&quot;;
+import { TenderJobRecovery } from &quot;./tender-job-recovery&quot;;
+const PRODUCT = &quot;bidproposal&quot;,
+  AUTH = &quot;runtime_auth_tender_execution&quot;;
+type Command = {
+  requestId: string;
+  revision: number;
+  action?: string;
+  issueId?: string;
+  issueIds?: string[];
+  choice?: string;
+  note?: string;
+  matrixRevision?: number;
+  id?: string;
+  patch?: unknown;
+};
+/** Existing BidRuntime composition. No independent inference service or browser scheduler. */
+export class TenderWorkflows {
+  private timers = new Map&lt;string, ReturnType&lt;typeof setTimeout&gt;&gt;();
+  private closed = false;
+  readonly policy: string;
+  private readonly versionOnlyPolicy: string;
+  readonly verificationRecovery: VerificationRecovery;
+  readonly automaticReview: TenderAutomaticReview;
+  readonly jobRecovery: TenderJobRecovery;
+  constructor(
+    private service: BidRuntime,
+    contract: unknown,
+  ) {
+    this.verificationRecovery = new VerificationRecovery(service);
+    this.automaticReview = new TenderAutomaticReview(service);
+    this.jobRecovery = new TenderJobRecovery(service);
+    this.policy = createHash(&quot;sha256&quot;)
+      .update(JSON.stringify({ contract, parser: &quot;reader-v1&quot;, schema: 1 }))
+      .digest(&quot;hex&quot;);
+    // Exactly the previous contract with only its product version changed. Semantic
+    // changes cannot match this fingerprint and still invalidate the old goal.
+    const previous = structuredClone(contract) as { product: { version: string } };
+    previous.product.version = &quot;1.17.2&quot;;
+    this.versionOnlyPolicy = createHash(&quot;sha256&quot;)
+      .update(JSON.stringify({ contract: previous, parser: &quot;reader-v1&quot;, schema: 1 }))
+      .digest(&quot;hex&quot;);
+  }
+  private document(pid: string, key: string) {
+    return this.service.documents.get(pid, PRODUCT, key);
+  }
+  private put(pid: string, key: string, markdown: string, revision: number) {
+    if (Buffer.byteLength(markdown) &gt; 1024 * 1024)
+      throw new WorkbenchError(
+        413,
+        &quot;TENDER_STATE_LIMIT&quot;,
+        &quot;Tender record exceeds the saved document budget&quot;,
+      );
+    const next = this.service.documents.put(
+      pid,
+      PRODUCT,
+      key,
+      markdown,
+      revision,
+    );
+    if (!next)
+      throw new WorkbenchError(
+        409,
+        &quot;DOCUMENT_CONFLICT&quot;,
+        &quot;Tender state changed; refresh before continuing&quot;,
+      );
+    this.service.events.publish({ kind: &quot;project&quot;, projectId: pid });
+    return next;
+  }
+  private controller(pid: string, principal?: Principal) {
+    const service = this.service;
+    const saved = this.document(pid, TENDER_EXECUTION);
+    const policy = saved &amp;&amp; JSON.parse(saved.markdown).policy === this.versionOnlyPolicy
+      ? this.versionOnlyPolicy : this.policy;
+    return new TenderExecution({
+      policy,
+      load: async () =&gt; this.document(pid, TENDER_EXECUTION),
+      save: async (markdown: string, revision: number) =&gt;
+        this.put(pid, TENDER_EXECUTION, markdown, revision),
+      snapshot: async () =&gt; {
+        const configuration = await versionConfiguration(service, pid);
+        const files = service.sources.basis(pid);
+        const selected = new Set(
+          service.library
+            .selections(pid, PRODUCT)
+            .items.map((pin) =&gt; pin.fileId),
+        );
+        const scope =
+          (configuration.value.scopeMode || &quot;all&quot;) === &quot;all&quot;
+            ? &quot;All tender lots and common requirements&quot;
+            : configuration.value.lot;
+        return {
+          versionId: pid,
+          revision: configuration.revision,
+          scope,
+          files: files.map((file) =&gt; ({
+            ...file,
+            role:
+              file.role ||
+              configuration.files.find((item) =&gt; item.id === file.id)?.role,
+            reference: selected.has(file.id!),
+          })),
+        };
+      },
+      request: this.transport(pid, principal),
+      transient: (error: { status?: number }) =&gt;
+        [429, 502, 503, 504].includes(error.status || 0),
+      activity: async (job: Parameters&lt;typeof tenderTaskProgress&gt;[0]) =&gt; tenderTaskProgress(
+        job, await service.runtime.listTaskInstances(pid), service.tasks,
+      )?.current,
+      stopJob: (jobId: string) =&gt; this.stopForRetry(pid, jobId, &quot;inactivity_timeout&quot;),
+      assertRestart: async (ids: string[]) =&gt; {
+        const run = saved &amp;&amp; JSON.parse(saved.markdown);
+        if (this.automaticReview.busy(pid) || (run?.automaticReviews || []).some((review: {operationId?:string}) =&gt;
+          review.operationId &amp;&amp; this.automaticReview.read(pid, review.operationId)?.state === &quot;processing&quot;))
+          throw new WorkbenchError(409, &quot;TASK_STILL_SETTLING&quot;, &quot;\u4e0a\u4e00\u6b21\u81ea\u52a8\u590d\u6838\u5c1a\u672a\u786e\u8ba4\u7ed3\u675f\uff0c\u8bf7\u5148\u6838\u5bf9\u6267\u884c\u8bb0\u5f55&quot;);
+        await this.jobRecovery.assertSettled(pid, ids);
+      },
+      recoverVerification: principal ? (job: Parameters&lt;VerificationRecovery[&quot;recover&quot;]&gt;[1]) =&gt; this.verificationRecovery.recover(pid, job, principal) : undefined,
+      automaticReview: principal ? (plan: Parameters&lt;TenderAutomaticReview[&quot;review&quot;]&gt;[1], objective: string, constraints: string[], id?: string) =&gt;
+        this.automaticReview.review(pid,plan,objective,constraints,principal,id) : undefined,
+      assertReviewRetry: async () =&gt; {
+        const tasks=await service.runtime.listTaskInstances(pid);
+        const jobs=this.jobRecovery.list(pid);
+        await this.jobRecovery.assertSettled(pid,jobs.map(job=&gt;job.id));
+        const busy=jobs.some(job=&gt;[&#x27;running&#x27;,&#x27;queued&#x27;].includes(tenderTaskProgress(job,tasks,service.tasks)?.current?.driver || &#x27;&#x27;) ||
+          !job.paused &amp;&amp; ![&#x27;completed&#x27;,&#x27;error&#x27;,&#x27;cancelled&#x27;,&#x27;failed&#x27;].includes(job.state) &amp;&amp; job.steps.some(step=&gt;step.state!==&#x27;done&#x27;));
+        if(service.production.active(pid) || this.automaticReview.busy(pid) || busy)throw new WorkbenchError(409,&#x27;TASK_STILL_SETTLING&#x27;,
+          &#x27;\u5f53\u524d\u4ecd\u6709 AI \u4efb\u52a1\u5728\u6267\u884c\uff0c\u8bf7\u5f85\u5176\u7ed3\u675f\u540e\u91cd\u8bd5\u6240\u9009\u4e8b\u9879&#x27;);
+      },
+      checkpoint: async (
+        issue: { taskId: string; jobId: string },
+        approve: boolean,
+        actor: Principal,
+      ) =&gt; {
+        const task = (await service.runtime.listTaskInstances(pid)).find(
+          (task) =&gt; task.id === issue.taskId,
+        );
+        if (!task || !pendingCheckpoint(task))
+          throw new WorkbenchError(
+            409,
+            &quot;CHECKPOINT_CHANGED&quot;,
+            &quot;This checkpoint is no longer pending&quot;,
+          );
+        service.reauthorizeTask(pid, task.id, actor);
+        const harness = await service.runtime.createHarness(pid),
+          decided = await harness.decideCheckpoint(task.id, approve);
+        service.tasks.start(pid, decided.id);
+      },
+    });
+  }
+  transport(
+    pid: string,
+    principal?: Principal,
+    taskIds = [
+      &quot;analyze_tender_batch&quot;,
+      &quot;verify_tender_sources&quot;,
+      &quot;reconcile_tender_requirements&quot;,
+    ],
+  ) {
+    const service = this.service;
+    return async (
+      method: string,
+      path: string,
+      body?: Record&lt;string, unknown&gt;,
+    ) =&gt; {
+      try {
+        await service.checkProject(pid, method !== &quot;GET&quot;);
+        const parts = path.split(&quot;/&quot;).slice(1);
+        let value: unknown;
+        if (path === &quot;/files&quot;)
+          value = { items: service.storage.openHostStore(pid)!.listFiles() };
+        else if (
+          parts[0] === &quot;documents&quot; &amp;&amp;
+          /^[A-Za-z0-9_-]{1,80}$/.test(parts[1] || &quot;&quot;) &amp;&amp;
+          !parts[1]!.startsWith(&quot;runtime_auth_&quot;)
+        ) {
+          if (method === &quot;GET&quot;) value = this.document(pid, parts[1]!);
+          else if (method === &quot;PUT&quot; &amp;&amp; body) {
+            const prior = this.document(pid, parts[1]!);
+            if (
+              body.revision === 0 &amp;&amp;
+              prior &amp;&amp;
+              prior.markdown === body.markdown
+            )
+              value = prior;
+            else
+              value = this.put(
+                pid,
+                parts[1]!,
+                String(body.markdown),
+                Number(body.revision),
+              );
+          }
+        } else if (parts[0] === &quot;readings&quot;) {
+          if (method === &quot;POST&quot; &amp;&amp; parts.length === 1)
+            value = await service.readings.create(pid, PRODUCT, body as never);
+          else if (method === &quot;GET&quot;)
+            value =
+              parts.length === 1
+                ? { items: service.readings.list(pid, PRODUCT) }
+                : parts[2] === &quot;units&quot;
+                  ? service.readings.unit(
+                      pid,
+                      PRODUCT,
+                      parts[1]!,
+                      Number(parts[3]),
+                    )
+                  : service.readings.get(pid, PRODUCT, parts[1]!);
+        } else if (parts[0] === &quot;jobs&quot;) {
+          if (method === &quot;GET&quot;)
+            value =
+              parts.length === 1
+                ? { items: this.jobRecovery.list(pid) }
+                : this.jobRecovery.get(pid, parts[1]!);
+          else if (method === &quot;POST&quot; &amp;&amp; parts.length === 1 &amp;&amp; principal) {
+            const steps = body?.steps as { taskId: string }[];
+            if (
+              !Array.isArray(steps) ||
+              !steps.length ||
+              steps.some((step) =&gt; !taskIds.includes(step.taskId))
+            )
+              throw new WorkbenchError(
+                400,
+                &quot;TENDER_TASK_REQUIRED&quot;,
+                &quot;This goal cannot execute an unrelated task&quot;,
+              );
+            const job = await service.startJob(
+              pid,
+              body as { id: string },
+              principal,
+            );
+            // The explicit goal grants use of this version&#x27;s pinned evidence for these bounded tasks.
+            // Reuse the existing exact-input consent; never decide human business verification here.
+            value =
+              ![&quot;completed&quot;, &quot;error&quot;, &quot;cancelled&quot;].includes(job.state) &amp;&amp;
+              !job.contextApproval
+                ? await service.jobs.approveContext(
+                    pid,
+                    PRODUCT,
+                    job.id,
+                    job.requestHash,
+                  )
+                : job;
+          } else if (method === &quot;POST&quot; &amp;&amp; parts[2] === &quot;control&quot; &amp;&amp; principal) {
+            if (body?.action === &quot;retry&quot;) {
+              value = await this.retryJob(pid, parts[1]!, principal, taskIds);
+              return { ok: true, status: 200, body: value };
+            }
+            if ([&quot;retry&quot;, &quot;resume&quot;].includes(String(body?.action)))
+              service.reauthorizeJob(pid, this.jobRecovery.effectiveId(pid, parts[1]!), principal);
+            await service.jobs.control(
+              pid,
+              PRODUCT,
+              this.jobRecovery.effectiveId(pid, parts[1]!),
+              body?.action as never,
+            );
+            value = this.jobRecovery.get(pid, parts[1]!);
+          }
+        }
+        return value === undefined
+          ? {
+              ok: false,
+              status: 404,
+              error: { message: &quot;Tender source unavailable&quot; },
+            }
+          : { ok: true, status: 200, body: value };
+      } catch (error) {
+        const e = error as WorkbenchError;
+        return {
+          ok: false,
+          status: e.status || 500,
+          error: { message: e.message, code: e.code },
+        };
+      }
+    };
+  }
+  /** Pause dispatch, then stop only the owning task; keep the job retryable. */
+  async stopOwnedJobs(pid: string, ids: string[], allowed: string[]) {
+    const tasks = await this.service.runtime.listTaskInstances(pid);
+    for (const id of new Set(ids)) {
+      const job = this.jobRecovery.get(pid, id);
+      if (!job || [&quot;completed&quot;, &quot;cancelled&quot;].includes(job.state) || !job.steps.every((step) =&gt; allowed.includes(step.taskId))) continue;
+      const current = job.steps.find((step) =&gt; step.state !== &quot;done&quot;), task = tasks.find((task) =&gt; task.id === current?.taskInstanceId);
+      if (task &amp;&amp; [&quot;created&quot;, &quot;selecting&quot;, &quot;executing&quot;, &quot;verifying&quot;, &quot;finalizing&quot;, &quot;suspended&quot;].includes(task.state)) await this.stopForRetry(pid, id, &quot;startup_paused&quot;);
+      else if (!job.paused &amp;&amp; job.state !== &quot;error&quot;) await this.service.jobs.control(pid, PRODUCT, this.jobRecovery.effectiveId(pid, id), &quot;pause&quot;);
+    }
+  }
+  private async stopForRetry(pid: string, id: string, reason: TaskStopReason) {
+    const effectiveId = this.jobRecovery.effectiveId(pid, id);
+    let job = this.jobRecovery.get(pid, id);
+    if (!job) throw new WorkbenchError(404, &quot;JOB_NOT_FOUND&quot;, &quot;Job unavailable&quot;);
+    if ([&quot;completed&quot;, &quot;cancelled&quot;].includes(job.state)) return job;
+    if (job.state !== &quot;error&quot; &amp;&amp; !job.paused) await this.service.jobs.control(pid, PRODUCT, effectiveId, &quot;pause&quot;);
+    job = this.jobRecovery.get(pid, id)!;
+    const step = job.steps.find((step) =&gt; step.state !== &quot;done&quot;);
+    if (step?.taskInstanceId) {
+      const task = (await this.service.runtime.listTaskInstances(pid)).find((task) =&gt; task.id === step.taskInstanceId);
+      if (task &amp;&amp; ![&quot;completed&quot;, &quot;failed&quot;, &quot;cancelled&quot;].includes(task.state))
+        await this.service.stopTask(pid, task.id, reason);
+    }
+    // Public tick observes a cancelled task as job error; retry never accepts cancelled jobs.
+    await this.service.jobs.tick(pid, PRODUCT, effectiveId);
+    return this.jobRecovery.get(pid, id)!;
+  }
+  private async retryJob(pid: string, id: string, principal: Principal, allowed: string[]): Promise&lt;NonNullable&lt;ReturnType&lt;TenderJobRecovery[&quot;get&quot;]&gt;&gt;&gt; {
+    const job = this.jobRecovery.get(pid, id);
+    if (!job || job.steps.some((step) =&gt; !allowed.includes(step.taskId)))
+      throw new WorkbenchError(403, &quot;TENDER_TASK_REQUIRED&quot;, &quot;This goal cannot retry an unrelated job&quot;);
+    if (job.state === &quot;cancelled&quot; || job.recoveryPending) {
+      const recovered = await this.jobRecovery.recover(pid, id, principal);
+      // An accepted residual may have been paused before the original response arrived.
+      // Finish that same intent, then apply this explicit retry through ordinary controls.
+      if ([&quot;error&quot;, &quot;paused&quot;].includes(recovered.state)) return this.retryJob(pid, id, principal, allowed);
+      return recovered;
+    }
+    const effectiveId = this.jobRecovery.effectiveId(pid, id);
+    this.service.reauthorizeJob(pid, effectiveId, principal);
+    const step = job.steps.find((step) =&gt; step.state !== &quot;done&quot;);
+    const task = step?.taskInstanceId &amp;&amp; (await this.service.runtime.listTaskInstances(pid)).find((task) =&gt; task.id === step.taskInstanceId);
+    if (task &amp;&amp; !this.service.tasks.isRunning(task.id) &amp;&amp; !this.service.tasks.isQueued(task.id) &amp;&amp;
+        !job.cancelRequested &amp;&amp; job.paused &amp;&amp; task.state === &quot;waiting_human&quot; &amp;&amp;
+        pendingCheckpoint(task)?.kind === &quot;context_confirm&quot; &amp;&amp; !Object.keys(task.capabilityOutputs).length &amp;&amp;
+        job.contextApproval?.requestHash === job.requestHash &amp;&amp; job.contextApproval.contractHash === job.contractHash) {
+      // No model work has started. The runtime rechecks the exact approved context before continuing.
+      await this.service.jobs.control(pid, PRODUCT, effectiveId, &quot;resume&quot;);
+      return this.jobRecovery.get(pid, id)!;
+    }
+    if (task &amp;&amp; (this.service.tasks.isRunning(task.id) || this.service.tasks.isQueued(task.id) ||
+        task.state !== &quot;suspended&quot; &amp;&amp; ![&quot;completed&quot;, &quot;failed&quot;, &quot;cancelled&quot;].includes(task.state)))
+      throw new WorkbenchError(409, &quot;TASK_STILL_SETTLING&quot;, &quot;\u4e0a\u4e00\u6279\u4ecd\u5728\u505c\u6b62\u6216\u7b49\u5f85\u786e\u8ba4\uff0c\u8bf7\u5148\u67e5\u770b\u4efb\u52a1\u8bb0\u5f55&quot;);
+    const settled = await this.stopForRetry(pid, id, &quot;explicit_retry&quot;);
+    if (settled.state === &quot;completed&quot;) return settled;
+    if (settled.state === &quot;error&quot;) {
+      await this.service.jobs.control(pid, PRODUCT, effectiveId, &quot;retry&quot;);
+      return this.jobRecovery.get(pid, id)!;
+    }
+    if (settled.state === &quot;paused&quot; &amp;&amp; !settled.cancelRequested) {
+      const pending = settled.steps.find((step) =&gt; step.state !== &quot;done&quot;);
+      if (!pending?.taskInstanceId) {
+        await this.service.jobs.control(pid, PRODUCT, effectiveId, &quot;resume&quot;);
+        return this.jobRecovery.get(pid, id)!;
+      }
+    }
+    throw new WorkbenchError(409, &quot;TASK_STILL_SETTLING&quot;, &quot;\u8be5\u4f5c\u4e1a\u6682\u65f6\u65e0\u6cd5\u91cd\u8bd5\uff0c\u8bf7\u6838\u5bf9\u5b9e\u9645\u505c\u6b62\u72b6\u6001&quot;);
+  }
+  async view(pid: string) {
+    await this.service.checkProject(pid);
+    return this.withProgress(pid, await this.controller(pid).view());
+  }
+  private async withProgress(pid: string, value: Awaited&lt;ReturnType&lt;TenderExecution[&quot;view&quot;]&gt;&gt;) {
+    const jobs = this.jobRecovery.list(pid);
+    const readings = this.service.readings.list(pid, PRODUCT);
+    const tasks = (await this.service.runtime.listTaskInstances(pid)).map((task) =&gt; {
+      const saved = this.document(pid, taskFailureKey(task.id));
+      const trace = this.document(pid, taskTraceKey(task.id));
+      const stop = this.document(pid, taskStopKey(task.id));
+      const recovery = this.document(pid, verificationRecoveryKey(task.id));
+      return { ...task, ...(saved ? { executionFailure: JSON.parse(saved.markdown) } : {}),
+        ...(trace ? { executionTrace: JSON.parse(trace.markdown) } : {}), ...(stop ? { executionStop: JSON.parse(stop.markdown) } : {}),
+        ...(recovery ? { verificationRecovery: (() =&gt; { const r = JSON.parse(recovery.markdown); return {state:r.state===&#x27;running&#x27; &amp;&amp; !this.verificationRecovery.isActive(pid,task.id) ? &#x27;interrupted&#x27; : r.state,attempts:r.attempts,code:r.code,updatedAt:r.updatedAt}; })() } : {}) };
+    });
+    const summarize = (job: (typeof jobs)[number] | undefined) =&gt; tenderTaskProgress(job, tasks, this.service.tasks);
+    const relationship = value.run?.relationship;
+    const reviewPages = relationship?.pages as {id:string;start:number;count:number}[] | undefined;
+    const pageIndex = relationship?.page || 0;
+    const current = summarize(jobs.find(job =&gt; job.id === (reviewPages?.[pageIndex]?.id || relationship?.id)));
+    const relationships = !reviewPages ? current : {
+      ...current,
+      state: current?.state === &#x27;completed&#x27; &amp;&amp; pageIndex &lt; reviewPages.length - 1 ? &#x27;running&#x27; : current?.state || &#x27;pending&#x27;,
+      completed: reviewPages.reduce((sum,page) =&gt; sum + (jobs.find(job =&gt; job.id === page.id)?.steps.filter(step =&gt; step.state === &#x27;done&#x27;).length || 0),0),
+      total: relationship.total,
+      current: current?.current ? {...current.current,batch:reviewPages[pageIndex]!.start+current.current.batch} : null,
+    };
+    return {
+      ...value,
+      progress: {
+        autoReviewEnabled: true,
+        automatic: (value.run?.automaticReviews || []).filter((entry: {basisDigest:string})=&gt;entry.basisDigest===value.run.basisDigest)
+          .map((entry: {id:string;operationId?:string;state:string;issueIds:string[]})=&gt;{
+            const op = entry.operationId &amp;&amp; this.automaticReview.read(pid,entry.operationId);
+            const trace = entry.operationId &amp;&amp; this.document(pid,taskTraceKey(entry.operationId));
+            return {id:entry.id,operationId:entry.operationId,state:entry.state===&#x27;processing&#x27; &amp;&amp; op ? op.state : entry.state,issues:entry.issueIds.length,
+              phase:op &amp;&amp; op.phase,active:!!entry.operationId &amp;&amp; this.automaticReview.isActive(entry.operationId),
+              trace:trace ? safeExecutionTrace(JSON.parse(trace.markdown)) : undefined};
+          }),
+        files: (value.run?.files || []).map((file: { id: string; readingId: string; analysisId: string; reviewId: string }) =&gt; {
+          const reading = readings.find((item) =&gt; item.id === file.readingId);
+          const analysis = jobs.filter((job) =&gt; job.steps.some((step) =&gt; step.taskId === &quot;analyze_tender_batch&quot;) &amp;&amp;
+            job.sources.some((source) =&gt; source.id === &quot;bid_analysis_manifest_&quot; + file.analysisId))
+            .sort((a, b) =&gt; a.createdAt.localeCompare(b.createdAt)).at(-1);
+          return {
+            fileId: file.id,
+            reading: reading ? { state: reading.state, units: reading.units } : null,
+            analysis: summarize(analysis),
+            verification: summarize(jobs.find((job) =&gt; job.id === file.reviewId)),
+          };
+        }),
+        relationships,
+      },
+    };
+  }
+  async command(
+    pid: string,
+    input: Command,
+    principal: Principal,
+    mode = &quot;command&quot;,
+  ) {
+    await this.service.checkProject(pid, true);
+    if (mode === &quot;command&quot;) this.service.production.guardChild(pid, input.action);
+    const old = this.document(pid, AUTH);
+    if (old &amp;&amp; !samePrincipal(JSON.parse(old.markdown) as Principal, principal))
+      throw new WorkbenchError(
+        403,
+        &quot;TENDER_OWNER_CHANGED&quot;,
+        &quot;Only the original member can continue this goal&quot;,
+      );
+    try {
+      await this.service.sources.ensureLocal(pid);
+      const controller = this.controller(pid, principal);
+      const result =
+        mode === &quot;decision&quot;
+          ? await controller.decide(input, principal)
+          : mode === &quot;requirement&quot;
+            ? await controller.editRequirement(input, principal)
+            : await controller.command(input, principal);
+      this.put(pid, AUTH, JSON.stringify(principal), old?.revision || 0);
+      this.schedule(pid, 100);
+      return this.withProgress(pid, result);
+    } catch (error) {
+      const e = error as WorkbenchError;
+      throw new WorkbenchError(
+        e.status || 400,
+        e.code || &quot;TENDER_COMMAND&quot;,
+        e.status === 409 &amp;&amp; ![&quot;TENDER_RECOVERY_REQUIRED&quot;, &quot;TASK_STILL_SETTLING&quot;, &quot;MAIN_SOURCE_REQUIRED&quot;].includes(e.code)
+          ? &quot;\u5de5\u4f5c\u8fdb\u5ea6\u5df2\u66f4\u65b0\uff0c\u8bf7\u6838\u5bf9\u6700\u65b0\u72b6\u6001\u540e\u91cd\u65b0\u63d0\u4ea4&quot;
+          : /[\u3400-\u9fff]/.test(e.message || &quot;&quot;) ? e.message
+          : &quot;\u672c\u6b21\u64cd\u4f5c\u672a\u5b8c\u6210\uff0c\u8bf7\u5237\u65b0\u5de5\u4f5c\u72b6\u6001\u540e\u91cd\u8bd5\uff1b\u5df2\u4fdd\u5b58\u5185\u5bb9\u4e0d\u53d8&quot;,
+      );
+    }
+  }
+  async guardMatrix(pid: string, incoming: string) {
+    const before = this.document(pid, &quot;bid_requirements&quot;);
+    try {
+      protectStructuredMatrix(before?.markdown, incoming);
+    } catch (error) {
+      throw new WorkbenchError(
+        409,
+        &quot;STRUCTURE_REQUIRED&quot;,
+        (error as Error).message,
+      );
+    }
+    const execution = this.document(pid, TENDER_EXECUTION);
+    if (execution &amp;&amp; JSON.parse(execution.markdown).state === &quot;running&quot;)
+      throw new WorkbenchError(
+        409,
+        &quot;TENDER_RUNNING&quot;,
+        &quot;Pause Xiaoyu before editing the requirement matrix&quot;,
+      );
+  }
+  private schedule(pid: string, delay = 1800) {
+    if (this.closed || this.timers.has(pid)) return;
+    const timer = setTimeout(() =&gt; {
+      this.timers.delete(pid);
+      void this.advance(pid);
+    }, delay);
+    timer.unref?.();
+    this.timers.set(pid, timer);
+  }
+  wake(pid: string) { this.schedule(pid, 100); }
+  async advance(pid: string) {
+    if (this.closed) return;
+    try {
+      await this.service.projectMutation(pid, async () =&gt; {
+        if (this.closed) return;
+        await this.service.checkProject(pid, true);
+        const raw = this.document(pid, AUTH),
+          run = this.document(pid, TENDER_EXECUTION);
+        if (
+          !raw ||
+          !run ||
+          !this.shouldAdvance(JSON.parse(run.markdown))
+        )
+          return;
+        const principal = JSON.parse(raw.markdown) as Principal;
+        await this.service.executionScope(principal, () =&gt;
+          this.controller(pid, principal).tick(),
+        );
+      });
+    } catch (error) {
+      if ((error as WorkbenchError).code === &quot;PROJECT_ARCHIVED&quot;) return;
+      /* Durable state remains available for authorized continuation. */
+    }
+    if (!this.closed) await this.service.production.advance(pid);
+    const saved = !this.closed &amp;&amp; this.document(pid, TENDER_EXECUTION);
+    if (
+      (saved &amp;&amp; this.shouldAdvance(JSON.parse(saved.markdown))) || (!this.closed &amp;&amp; this.service.production.active(pid))
+    )
+      this.schedule(
+        pid,
+        saved &amp;&amp; JSON.parse(saved.markdown).state === &quot;completed&quot; &amp;&amp; !this.service.production.active(pid) ? 15000 : 1800,
+      );
+  }
+  private shouldAdvance(run: { state: string; issues?: { type: string; state: string; stopRequested?: boolean }[] }) {
+    const blocked = run.state === &quot;waiting&quot; &amp;&amp; run.issues?.some(issue =&gt;
+      issue.type === &quot;failure&quot; &amp;&amp; issue.state === &quot;open&quot; &amp;&amp; !(issue as {jobId?: string}).jobId);
+    return !blocked &amp;&amp; ![&quot;cancelled&quot;, &quot;failed&quot;].includes(run.state) &amp;&amp; (run.state !== &quot;paused&quot; ||
+      !!run.issues?.some((issue) =&gt; issue.type === &quot;timeout&quot; &amp;&amp; issue.state === &quot;open&quot; &amp;&amp; !issue.stopRequested));
+  }
+  /** Honour durable timeout stops before the generic startup sweep can recover paid work. */
+  async recoverStops() {
+    for (const project of await this.service.runtime.listProjects()) {
+      const raw = this.document(project.id, TENDER_EXECUTION);
+      if (!raw) continue;
+      const run = JSON.parse(raw.markdown) as { state: string; files?: { analysisId?: string; reviewId?: string }[]; relationship?: { id: string; pages?:{id:string}[] }; issues?: { type: string; state: string; jobId: string }[] };
+      if (run.state === &quot;paused&quot;) {
+        const ids = new Set([...(run.files || []).flatMap((file) =&gt; [file.analysisId, file.reviewId]), ...relationshipJobIds(run.relationship)].filter((id): id is string =&gt; !!id));
+        const tasks = await this.service.runtime.listTaskInstances(project.id);
+        for (const id of ids) {
+          const job = this.jobRecovery.get(project.id, id), step = job?.steps.find((step) =&gt; step.state !== &quot;done&quot;);
+          const task = tasks.find((task) =&gt; task.id === step?.taskInstanceId);
+          if (task &amp;&amp; [&quot;created&quot;, &quot;selecting&quot;, &quot;executing&quot;, &quot;verifying&quot;, &quot;finalizing&quot;, &quot;suspended&quot;].includes(task.state))
+            await this.stopForRetry(project.id, id, run.issues?.some((issue) =&gt; issue.type === &quot;timeout&quot; &amp;&amp; issue.state === &quot;open&quot; &amp;&amp; issue.jobId === id) ? &quot;inactivity_timeout&quot; : &quot;startup_paused&quot;);
+        }
+      }
+      for (const issue of run.issues || []) {
+        if (issue.type !== &quot;timeout&quot; || issue.state !== &quot;open&quot;) continue;
+        const job = this.jobRecovery.get(project.id, issue.jobId);
+        if (!job || [&quot;completed&quot;, &quot;cancelled&quot;].includes(job.state)) continue;
+        await this.stopForRetry(project.id, job.id, &quot;inactivity_timeout&quot;);
+      }
+    }
+  }
+  async recover() {
+    for (const project of await this.service.runtime.listProjects())
+      if (this.document(project.id, TENDER_EXECUTION))
+        this.schedule(project.id);
+  }
+  close() {
+    this.closed = true;
+    this.verificationRecovery.close();
+    this.automaticReview.close();
+    for (const timer of this.timers.values()) clearTimeout(timer);
+    this.timers.clear();
+  }
+}
+</code></pre></section><section id="source-739fa65c3618"><h2>portals/app/app/chat/atlas-stream.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 96b8caac7d59c4cf3fe36e4e74d2349e22f83235be0e12745ce8b6cf3e4aa046</p><pre><code>import { isRecord, type AtlasReasoning, type AtlasToolCall } from &quot;./atlas-types&quot;;
+
+// Atlas854e3fd9 runtime.types.ts: data JSON frames, then data:[DONE].
+export const ATLAS_STREAM_IDLE_MS = 120_000;
+const MAX_FRAME = 8 * 1024 * 1024, MAX_TEXT = 8 * 1024 * 1024;
+export type StreamProgress = {
+  chunks: number; textChars: number; reasoningChars: number;
+  lastDataAt: string; kind: &quot;text&quot; | &quot;reasoning&quot; | &quot;tool_call&quot;;
+};
+export class AtlasStreamError extends Error {
+  constructor(readonly code: string, readonly retryable = false) { super(&quot;Atlas stream did not deliver a valid complete result&quot;); }
+}
+export function streamInactivity() {
+  const controller = new AbortController();
+  let timer: ReturnType&lt;typeof setTimeout&gt;;
+  const touch = () =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; controller.abort(new DOMException(&quot;No model data arrived within the inactivity window&quot;, &quot;TimeoutError&quot;)), ATLAS_STREAM_IDLE_MS);
+    timer.unref?.();
+  };
+  touch();
+  return { signal: controller.signal, touch, dispose: () =&gt; clearTimeout(timer) };
+}
+export interface StreamResult {
+  modelCode: string;
+  message: { role: &quot;assistant&quot;; content: string; toolCalls?: AtlasToolCall[]; reasoning?: AtlasReasoning };
+  usage: { promptTokens: number; completionTokens: number; totalTokens: number };
+  finishReason?: string;
+}
+
+/** Partial model text is private and never adopted before both terminal frames. */
+export async function readAtlasStream(res: Response, activity: (progress: StreamProgress) =&gt; void, signal?: AbortSignal): Promise&lt;StreamResult&gt; {
+  if (!res.body || !res.headers.get(&quot;content-type&quot;)?.toLowerCase().startsWith(&quot;text/event-stream&quot;))
+    throw new AtlasStreamError(&quot;INVALID_STREAM&quot;);
+  const reader = res.body.getReader(), decoder = new TextDecoder(&quot;utf-8&quot;, { fatal: true });
+  // Transport cancellation can have an unbounded cleanup promise. The caller
+  // must settle locally without claiming that the provider stopped remotely.
+  const cancel = () =&gt; { void reader.cancel(signal?.reason).catch(() =&gt; {}); };
+  signal?.addEventListener(&quot;abort&quot;, cancel, { once: true });
+  let buffer = &quot;&quot;, content = &quot;&quot;, textBytes = 0, toolBytes = 0, chunks = 0, textChars = 0, reasoningChars = 0;
+  let complete: Record&lt;string, unknown&gt; | undefined, ended = false;
+  const tools: AtlasToolCall[] = [];
+  const progress = (kind: StreamProgress[&quot;kind&quot;], delta = &quot;&quot;) =&gt; {
+    if (kind === &quot;text&quot;) textChars += Array.from(delta).length;
+    if (kind === &quot;reasoning&quot;) reasoningChars += Array.from(delta).length;
+    activity({ chunks: ++chunks, textChars, reasoningChars, kind, lastDataAt: new Date().toISOString() });
+  };
+  const frame = (raw: string) =&gt; {
+    const data = raw.split(/\r?\n/).filter(line =&gt; line.startsWith(&quot;data:&quot;)).map(line =&gt; line.slice(5).replace(/^ /, &quot;&quot;)).join(&quot;\n&quot;);
+    if (!data) return; // SSE comments/heartbeats cannot keep a model alive.
+    if (data === &quot;[DONE]&quot;) {
+      if (!complete) throw new AtlasStreamError(&quot;INCOMPLETE_COMPLETION&quot;);
+      ended = true; return;
+    }
+    let event: unknown;
+    try { event = JSON.parse(data); } catch { throw new AtlasStreamError(&quot;INVALID_STREAM&quot;); }
+    if (!isRecord(event) || typeof event.type !== &quot;string&quot; || complete) throw new AtlasStreamError(&quot;INVALID_STREAM&quot;);
+    if (event.type === &quot;text&quot; || event.type === &quot;reasoning&quot;) {
+      if (typeof event.delta !== &quot;string&quot;) throw new AtlasStreamError(&quot;INVALID_STREAM&quot;);
+      if (!event.delta) return;
+      if (event.type === &quot;text&quot;) {
+        textBytes += Buffer.byteLength(event.delta, &quot;utf8&quot;);
+        if (textBytes + toolBytes &gt; MAX_TEXT) throw new AtlasStreamError(&quot;STREAM_RESULT_TOO_LARGE&quot;);
+        content += event.delta;
+      }
+      progress(event.type, event.delta);
+    } else if (event.type === &quot;tool_call&quot;) {
+      const call = event.toolCall;
+      if (!isRecord(call) || typeof call.id !== &quot;string&quot; || !call.id || typeof call.name !== &quot;string&quot; || !call.name || !isRecord(call.arguments) || tools.length &gt;= 100)
+        throw new AtlasStreamError(&quot;INVALID_COMPLETION&quot;);
+      toolBytes += Buffer.byteLength(JSON.stringify(call), &quot;utf8&quot;);
+      if (textBytes + toolBytes &gt; MAX_TEXT) throw new AtlasStreamError(&quot;STREAM_RESULT_TOO_LARGE&quot;);
+      tools.push(call as unknown as AtlasToolCall); progress(&quot;tool_call&quot;);
+    } else if (event.type === &quot;done&quot;) {
+      if (typeof event.modelCode !== &quot;string&quot; || !event.modelCode ||
+        (event.reasoning !== undefined &amp;&amp; !isRecord(event.reasoning)) ||
+        (event.finishReason !== undefined &amp;&amp; typeof event.finishReason !== &quot;string&quot;)) throw new AtlasStreamError(&quot;INVALID_COMPLETION&quot;);
+      if (event.reasoning &amp;&amp; textBytes + toolBytes + Buffer.byteLength(JSON.stringify(event.reasoning), &quot;utf8&quot;) &gt; MAX_TEXT) throw new AtlasStreamError(&quot;STREAM_RESULT_TOO_LARGE&quot;);
+      complete = event;
+    } else if (event.type === &quot;error&quot;) {
+      const code = typeof event.code === &quot;string&quot; &amp;&amp; /^[A-Z][A-Z0-9_]{0,79}$/.test(event.code) ? event.code : &quot;INVALID_STREAM&quot;;
+      throw new AtlasStreamError(code, event.retryable === true);
+    } else throw new AtlasStreamError(&quot;INVALID_STREAM&quot;);
+  };
+  try {
+    while (!ended) {
+      signal?.throwIfAborted();
+      const next = await reader.read();
+      signal?.throwIfAborted();
+      buffer += decoder.decode(next.value, { stream: !next.done });
+      let boundary: RegExpExecArray | null;
+      while ((boundary = /\r?\n\r?\n/.exec(buffer))) {
+        const raw = buffer.slice(0, boundary.index);
+        if (Buffer.byteLength(raw, &quot;utf8&quot;) &gt; MAX_FRAME) throw new AtlasStreamError(&quot;STREAM_RESULT_TOO_LARGE&quot;);
+        buffer = buffer.slice(boundary.index + boundary[0].length);
+        frame(raw); if (ended) break;
+      }
+      if (Buffer.byteLength(buffer, &quot;utf8&quot;) &gt; MAX_FRAME) throw new AtlasStreamError(&quot;STREAM_RESULT_TOO_LARGE&quot;);
+      if (next.done &amp;&amp; !ended) throw new AtlasStreamError(&quot;INCOMPLETE_COMPLETION&quot;);
+    }
+    signal?.throwIfAborted();
+    const done = complete!;
+    const usage = isRecord(done.usage) &amp;&amp; [&quot;promptTokens&quot;, &quot;completionTokens&quot;, &quot;totalTokens&quot;].every(k =&gt; Number.isSafeInteger(done.usage &amp;&amp; (done.usage as Record&lt;string, unknown&gt;)[k]) &amp;&amp; Number((done.usage as Record&lt;string, unknown&gt;)[k]) &gt;= 0)
+      ? done.usage as unknown as StreamResult[&quot;usage&quot;] : { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+    return { modelCode: done.modelCode as string, message: { role: &quot;assistant&quot;, content,
+      ...(tools.length ? { toolCalls: tools } : {}), ...(done.reasoning ? { reasoning: done.reasoning as AtlasReasoning } : {}) },
+      usage, ...(done.finishReason ? { finishReason: done.finishReason as string } : {}) };
+  } catch (error) {
+    // TextDecoder rejects malformed UTF-8 with a TypeError. Keep it distinct
+    // from an actual reader/socket failure and never leak the decoder payload.
+    if (error instanceof TypeError &amp;&amp; (error as NodeJS.ErrnoException).code === &quot;ERR_ENCODING_INVALID_ENCODED_DATA&quot;)
+      throw new AtlasStreamError(&quot;INVALID_STREAM&quot;);
+    throw error;
+  } finally {
+    signal?.removeEventListener(&quot;abort&quot;, cancel);
+    cancel();
+    reader.releaseLock();
+  }
+}
+</code></pre></section><section id="source-93df20daf670"><h2>portals/app/app/chat/atlas-client.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 5ff7de2108da9201a10c02c7405fa01c9bb169ba581a76aade8f484e8573ca81</p><pre><code>import { randomUUID } from &quot;node:crypto&quot;;
+import { assertInternalTarget } from &quot;../lib/internal-target&quot;;
+import { invalidateS2SToken, mintS2S, type MintOptions, type S2SToken } from &quot;../lib/s2s-token&quot;;
+import { isRetryable, type PlatformErrorBody } from &quot;../lib/platform-error&quot;;
+import type { ChatMessage } from &quot;./types&quot;;
+import { isRecord, type AtlasMessage, type AtlasReasoning, type AtlasTool, type AtlasToolCall, type AtlasToolChoice } from &quot;./atlas-types&quot;;
+import { readAtlasStream, streamInactivity, AtlasStreamError, type StreamProgress } from &quot;./atlas-stream&quot;;
+
+// Atlas client - the model supply plane (L1). Contract verified against the
+// Atlas interface reference, section 04 &quot;data plane&quot; (POST /v1/chat) and
+// section 03 &quot;routing&quot; (modelCode &gt; endpointCode &gt; taskProfile precedence).
+//
+// Auth: S2sAuthGuard - RS256 bearer, aud=atlas, scope=tool:atlas. The token is
+// minted per call (lib/s2s-token.ts), not configured: platform S2S tokens live
+// 300 seconds and cannot be refreshed, so there is no such thing as a
+// long-lived ATLAS_S2S_TOKEN to put in an env file.
+//
+// The request body&#x27;s `tenantId` is the platform TENANT UUID, taken from the
+// minted token&#x27;s `tenant_id` claim. That is worth stating because the obvious
+// alternative - sending the product code - appears to work: Atlas validates only
+// that the field is a non-empty string, and the product-grant path returns
+// before the tenant path is reached. The moment a grant is missing or an
+// endpoint is repointed, control falls through to a UUID assertion and the call
+// fails with 400 INVALID_TENANT_ID, which reads like a payload bug and hides the
+// real cause. A non-UUID also silently writes NULL into Atlas&#x27;s request log, so
+// bidproposal&#x27;s traffic disappears from every tenant rollup with no error at all.
+
+export const ATLAS_AUDIENCE = &quot;atlas&quot;;
+
+export interface AtlasClientConfig {
+  baseUrl: string;
+  endpointCode?: string;
+}
+
+export function getAtlasClientConfig(): AtlasClientConfig | null {
+  const baseUrl = process.env.ATLAS_API_URL;
+  if (!baseUrl) return null; // -&gt; Mock resolver (refused on a deployed stage)
+  return { baseUrl, ...(process.env.ATLAS_ENDPOINT_CODE ? { endpointCode: process.env.ATLAS_ENDPOINT_CODE } : {}) };
+}
+
+/**
+ * An Atlas `/v1` error as this client holds it.
+ *
+ * On the wire `retryable` is mandatory (product_251 X-1, and Atlas types it
+ * non-optional). It is optional HERE because this type also describes the
+ * envelope we synthesize when a response is not parseable at all - a proxy page,
+ * a truncated body - where inventing a retry answer would be worse than
+ * admitting we do not have one. `AtlasError.retryable` resolves that case from
+ * the code table below.
+ */
+export interface AtlasErrorEnvelope extends Omit&lt;PlatformErrorBody, &quot;retryable&quot;&gt; {
+  retryable?: boolean;
+  requestId?: string;
+  modelCode?: string;
+  provider?: string;
+  resetAt?: string;
+}
+
+/**
+ * Codes whose retry answer we hold locally, for the window before every Atlas
+ * error carries `retryable` of its own.
+ *
+ * A status range cannot express this. `MODEL_NOT_IMPLEMENTED` is a 501 and must
+ * NEVER be retried - the upstream simply does not have the capability, so
+ * retrying re-pays the timeout forever. `QUOTA_EXCEEDED` can arrive as a 429 and
+ * must not be retried either: a commercial ceiling only an operator can raise
+ * looks exactly like a capacity gate that clears on its own, and only the code
+ * tells them apart.
+ */
+const ATLAS_RETRYABLE: Record&lt;string, boolean&gt; = {
+  RATE_LIMITED: true,
+  PROVIDER_UNAVAILABLE: true,
+  MODEL_RUNTIME_STREAM_FAILED: true,
+  UPSTREAM_FRAME_UNPARSEABLE: true,
+  MODEL_NOT_IMPLEMENTED: false,
+  MODEL_NOT_ROUTABLE: false,
+  ENDPOINT_NOT_ROUTABLE: false,
+  TASK_PROFILE_NOT_ROUTABLE: false,
+  NOT_ENTITLED: false,
+  QUOTA_EXCEEDED: false,
+  INVALID_TENANT_ID: false,
+  INVALID_APPLICATION_ID: false,
+  CANDIDATE_POOL_TOO_LARGE: false,
+};
+
+export class AtlasError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly envelope: AtlasErrorEnvelope,
+  ) {
+    super(`atlas ${envelope.code}: ${envelope.message}`);
+  }
+
+  /**
+   * Whether backing off could help. Precedence: the callee&#x27;s own answer, then
+   * our table, then the status. A 401 is absent from all three on purpose -
+   * re-minting and calling again is standard token handling, and a different
+   * thing from the back-off this describes.
+   */
+  get retryable(): boolean {
+    if (typeof this.envelope.retryable === &quot;boolean&quot;) return this.envelope.retryable;
+    const known = ATLAS_RETRYABLE[this.envelope.code];
+    if (typeof known === &quot;boolean&quot;) return known;
+    return isRetryable(undefined, this.status);
+  }
+
+  /** How long the callee asked us to wait, when it said. */
+  get retryAfterMs(): number | undefined {
+    return this.envelope.retryAfterMs;
+  }
+}
+
+/**
+ * One envelope on `/v1` now: `code` on every error, guard and runtime alike.
+ * Atlas used to answer request-validation failures with a bare Nest body
+ * (`{statusCode, message, error}` and no `code` at all), which was the shape a
+ * new integration met first and the one that made a client report `undefined`.
+ * That is gone; the `?? &quot;UNKNOWN&quot;` below is a defensive floor for a non-JSON
+ * body, not a second shape we expect.
+ */
+async function throwAtlasError(res: Response): Promise&lt;never&gt; {
+  let envelope: AtlasErrorEnvelope;
+  try {
+    const body = (await res.json()) as Partial&lt;AtlasErrorEnvelope&gt; &amp; { message?: unknown };
+    const message = Array.isArray(body.message) ? body.message.join(&quot;; &quot;) : String(body.message ?? &quot;&quot;);
+    envelope = { ...body, code: body.code ?? &quot;UNKNOWN&quot;, message: message || `HTTP ${res.status}` };
+  } catch {
+    envelope = { code: &quot;UNKNOWN&quot;, message: `HTTP ${res.status}` };
+  }
+  throw new AtlasError(res.status, envelope);
+}
+
+// &quot;chat/default&quot; is the reference&#x27;s own example of a global stable endpointCode.
+// bidproposal holds no per-model grant and no per-tenant taskProfile, so it routes by
+// endpointCode - the same choice /v1/embed and /v1/rerank would make.
+export const DEFAULT_ENDPOINT_CODE = &quot;chat/default&quot;;
+
+// Generic one-shot debug chat only. Business calls stream without a total limit.
+export const ATLAS_CALL_TIMEOUT_MS = 240_000;
+const PROBE_TIMEOUT_MS = 10_000;
+
+export type AtlasCallPhase = &quot;exchanging&quot; | &quot;requesting&quot; | &quot;receiving&quot; | &quot;streaming&quot;;
+export type AtlasCallObservation = { phase: AtlasCallPhase; requestId: string; attempt: number; status?: number; endpointCode?: string; requestBytes?: number; stream?: StreamProgress };
+export type AtlasCallObserver = (event: AtlasCallObservation) =&gt; void;
+/** Typed correlation only; no provider prose, URL or request body. */
+export class AtlasTransportError extends Error {
+  readonly plane: &quot;identity&quot; | &quot;atlas&quot;;
+  readonly code: string;
+  // After dispatch, a client abort says nothing about the upstream outcome.
+  // Only a failed identity exchange is safe for automatic retry here.
+  get retryable(): boolean { return this.plane === &quot;identity&quot;; }
+  constructor(readonly requestId: string, readonly phase: AtlasCallPhase, reason: &quot;timeout&quot; | &quot;aborted&quot; | &quot;disconnected&quot; = &quot;timeout&quot;) {
+    super(reason === &quot;disconnected&quot; ? &quot;AI response connection was interrupted&quot; : &quot;The AI transport did not complete within its bounded request&quot;);
+    this.plane = phase === &quot;exchanging&quot; ? &quot;identity&quot; : &quot;atlas&quot;;
+    this.code = reason === &quot;disconnected&quot; ? &quot;CALL_CONNECTION_LOST&quot; : phase === &quot;exchanging&quot;
+      ? reason === &quot;aborted&quot; ? &quot;TOKEN_EXCHANGE_ABORTED&quot; : &quot;TOKEN_EXCHANGE_TIMEOUT&quot;
+      : reason === &quot;aborted&quot; ? &quot;CALL_ABORTED&quot; : &quot;CALL_TIMEOUT&quot;;
+  }
+}
+
+/** Native fetch rejects body/socket loss with TypeError, not AbortError. */
+function connectionFailure(error: unknown): &quot;timeout&quot; | &quot;disconnected&quot; | undefined {
+  if (!(error instanceof TypeError)) return;
+  const cause = error.cause;
+  const code = isRecord(cause) &amp;&amp; typeof cause.code === &quot;string&quot; ? cause.code : &quot;&quot;;
+  if ([&quot;UND_ERR_HEADERS_TIMEOUT&quot;, &quot;UND_ERR_BODY_TIMEOUT&quot;, &quot;UND_ERR_CONNECT_TIMEOUT&quot;, &quot;ETIMEDOUT&quot;].includes(code)) return &quot;timeout&quot;;
+  if ([&quot;UND_ERR_SOCKET&quot;, &quot;ECONNRESET&quot;, &quot;ECONNREFUSED&quot;, &quot;EPIPE&quot;, &quot;ENOTFOUND&quot;, &quot;EAI_AGAIN&quot;].includes(code) || error.message === &quot;terminated&quot;) return &quot;disconnected&quot;;
+}
+
+interface ChatCompletionResponse {
+  id: string;
+  modelCode: string;
+  message: { role: &quot;assistant&quot;; content: string; toolCalls?: AtlasToolCall[]; reasoning?: AtlasReasoning };
+  usage: { promptTokens: number; completionTokens: number; totalTokens: number };
+  latencyMs: number;
+  finishReason?: string;
+}
+
+/** What Atlas actually did, as opposed to what was asked for. */
+export interface AtlasCompletion {
+  message: ChatMessage &amp; { toolCalls?: AtlasToolCall[]; reasoning?: AtlasReasoning };
+  /** The model that served the turn - endpoint fallback makes this differ from the request. */
+  modelCode: string;
+  /**
+   * Null when the upstream reported no usage. Atlas returns zeros in that case
+   * while recording NULL internally, and summing those zeros as real token
+   * counts would understate consumption without anything looking wrong.
+   */
+  usage: { promptTokens: number; completionTokens: number; totalTokens: number } | null;
+  latencyMs: number;
+  finishReason?: string;
+  requestId: string;
+}
+
+async function atlasFetch(
+  cfg: AtlasClientConfig,
+  identity: MintOptions,
+  path: string,
+  build: (minted: S2SToken) =&gt; RequestInit,
+  timeoutMs: number | undefined,
+  observe?: (phase: AtlasCallPhase, attempt: number, status?: number) =&gt; void,
+  transport?: { signal: AbortSignal; accept: string },
+): Promise&lt;Response&gt; {
+  const url = assertInternalTarget(`${cfg.baseUrl.replace(/\/$/, &quot;&quot;)}${path}`);
+  const send = async (attempt: number): Promise&lt;Response&gt; =&gt; {
+    observe?.(&quot;exchanging&quot;, attempt);
+    const minted = await mintS2S(ATLAS_AUDIENCE, identity);
+    const init = build(minted);
+    observe?.(&quot;requesting&quot;, attempt);
+    const response = await fetch(url, {
+      ...init,
+      headers: { ...(init.headers ?? {}), authorization: `Bearer ${minted.token}`, accept: transport?.accept ?? &quot;application/json&quot; },
+      cache: &quot;no-store&quot;,
+      redirect: &quot;error&quot;,
+      signal: transport?.signal ?? AbortSignal.timeout(timeoutMs!),
+    });
+    observe?.(&quot;receiving&quot;, attempt, response.status);
+    return response;
+  };
+
+  const res = await send(1);
+  // A 401 on a token we believed was valid means the cached one is stale (or was
+  // revoked). Drop it and try once with a fresh mint before surfacing the error.
+  if (res.status !== 401) return res;
+  invalidateS2SToken(ATLAS_AUDIENCE, identity);
+  return send(2);
+}
+
+export interface ChatCallOptions {
+  /**
+   * The agent task this call belongs to. REQUIRED by Atlas since v0.15.0
+   * (`400 TASK_ID_REQUIRED` without it), and deliberately the SAME value bidproposal
+   * sends to Runos for the same turn: Atlas is the only inference-metering
+   * entry point, so a task that spans a capability call and a model call can
+   * only be totalled back up if both carry one id. `requestId` does not
+   * substitute - that identifies one call, not the work it belongs to.
+   */
+  taskId: string;
+  endpointCode?: string;
+  tools?: AtlasTool[];
+  toolChoice?: AtlasToolChoice;
+  observe?: AtlasCallObserver;
+  stream?: boolean;
+  signal?: AbortSignal;
+}
+
+export async function fetchChatCompletion(
+  cfg: AtlasClientConfig,
+  identity: MintOptions,
+  messages: AtlasMessage[],
+  opts: ChatCallOptions,
+): Promise&lt;AtlasCompletion&gt; {
+  const endpointCode = opts.endpointCode ?? cfg.endpointCode ?? DEFAULT_ENDPOINT_CODE;
+  // Also Atlas&#x27;s C3 idempotency key, and the only way to correlate this call in
+  // its request log - so it is generated here rather than left to the server.
+  const requestId = randomUUID();
+  let phase: AtlasCallPhase = &quot;exchanging&quot;;
+  let requestBytes: number | undefined;
+  let attempt = 1, status: number | undefined;
+  const idle = opts.stream ? streamInactivity() : undefined;
+  const signal = idle ? opts.signal ? AbortSignal.any([idle.signal, opts.signal]) : idle.signal : undefined;
+  const observe = (next: AtlasCallPhase, attempt: number, status?: number) =&gt; {
+    phase = next;
+    try { opts.observe?.({ phase, requestId, attempt, endpointCode, ...(requestBytes !== undefined ? { requestBytes } : {}), ...(status ? { status } : {}) }); } catch { /* Observation never changes a call. */ }
+  };
+  try {
+  const started = Date.now();
+  const res = await atlasFetch(
+    cfg,
+    identity,
+    &quot;/v1/chat&quot;,
+    (minted) =&gt; {
+      // The tenant comes from the token, never from anything bidproposal declares -
+      // Atlas UUID-asserts it up front now, so a product code here is a plain
+      // `400 INVALID_TENANT_ID` rather than the delayed, misleading failure it
+      // used to be. Omitted when the token carries neither, which Atlas answers
+      // with `TENANT_ID_REQUIRED`: a missing tenant is a real condition and its
+      // own error is clearer than an empty string we invented.
+      const tenantId = minted.claims.tenant_id ?? minted.claims.org_id ?? null;
+      if (!minted.claims.workspace_id) {
+        // Not fatal, and Atlas will not complain - which is the problem. Without
+        // this claim the quota check is skipped entirely and the usage row lands
+        // on a NULL workspace, so the call falls out of the tenant x workspace
+        // rollup that billing is computed from.
+        console.warn(
+          &quot;[atlas] minted token carries no workspace_id: quota will be skipped and usage recorded against no workspace&quot;,
+        );
+      }
+      const body = JSON.stringify({
+          endpointCode,
+          messages,
+          ...(opts.stream ? { stream: true } : {}),
+          ...(opts.tools?.length ? { tools: opts.tools } : {}),
+          ...(opts.toolChoice ? { toolChoice: opts.toolChoice } : {}),
+          ...(tenantId ? { tenantId } : {}),
+          taskId: opts.taskId,
+          requestId,
+        });
+      requestBytes = Buffer.byteLength(body, &quot;utf8&quot;);
+      return {
+        method: &quot;POST&quot;,
+        headers: { &quot;content-type&quot;: &quot;application/json&quot; },
+        body,
+      };
+    },
+    opts.stream ? undefined : ATLAS_CALL_TIMEOUT_MS,
+    (next, transportAttempt, httpStatus) =&gt; { attempt = transportAttempt; status = httpStatus; observe(next, attempt, status); },
+    signal ? { signal, accept: &quot;text/event-stream&quot; } : undefined,
+  );
+  if (!res.ok) await throwAtlasError(res);
+  const raw: ChatCompletionResponse = opts.stream ? {
+    ...await readAtlasStream(res, stream =&gt; {
+      idle!.touch(); phase = &quot;streaming&quot;;
+      try { opts.observe?.({ phase, requestId, attempt, status, endpointCode, requestBytes, stream }); } catch { /* Observation never changes generation. */ }
+    }, signal), id: requestId, latencyMs: Date.now() - started,
+  } : await res.json() as ChatCompletionResponse;
+  if (!isRecord(raw) || !isRecord(raw.message) || raw.message.role !== &quot;assistant&quot; ||
+      typeof raw.message.content !== &quot;string&quot; ||
+      (raw.message.reasoning !== undefined &amp;&amp; !isRecord(raw.message.reasoning)) ||
+      (raw.message.toolCalls !== undefined &amp;&amp; (!Array.isArray(raw.message.toolCalls) ||
+        raw.message.toolCalls.some(call =&gt; !isRecord(call) || typeof call.id !== &quot;string&quot; || !call.id ||
+          typeof call.name !== &quot;string&quot; || !call.name || !isRecord(call.arguments))))) {
+    throw new AtlasError(502, { code: &quot;INVALID_COMPLETION&quot;, message: &quot;Atlas returned an unreadable assistant message&quot;, retryable: false });
+  }
+  if (raw.finishReason &amp;&amp; raw.finishReason !== &quot;stop&quot; &amp;&amp; raw.finishReason !== &quot;tool_calls&quot;) {
+    throw new AtlasError(502, { code: &quot;INCOMPLETE_COMPLETION&quot;, message: `Atlas completion ended with ${raw.finishReason}`, retryable: false });
+  }
+  if (raw.finishReason === &quot;tool_calls&quot; &amp;&amp; !raw.message.toolCalls?.length) {
+    throw new AtlasError(502, { code: &quot;INVALID_COMPLETION&quot;, message: &quot;Atlas tool completion contains no calls&quot;, retryable: false });
+  }
+  if (!raw.message.toolCalls?.length &amp;&amp; !raw.message.content.trim()) {
+    throw new AtlasError(502, { code: &quot;EMPTY_COMPLETION&quot;, message: &quot;Atlas returned no generated content or tool calls&quot;, retryable: false });
+  }
+  if (new Set(raw.message.toolCalls?.map(call =&gt; call.id)).size !== (raw.message.toolCalls?.length ?? 0)) {
+    throw new AtlasError(502, { code: &quot;INVALID_COMPLETION&quot;, message: &quot;Atlas returned duplicate tool-call IDs&quot;, retryable: false });
+  }
+  const reported = raw.usage &amp;&amp; raw.usage.totalTokens &gt; 0 ? raw.usage : null;
+  return {
+    message: { role: &quot;assistant&quot;, content: raw.message.content,
+      ...(raw.message.toolCalls?.length ? { toolCalls: raw.message.toolCalls } : {}),
+      ...(raw.message.reasoning ? { reasoning: raw.message.reasoning } : {}) },
+    modelCode: raw.modelCode,
+    usage: reported,
+    latencyMs: raw.latencyMs,
+    finishReason: raw.finishReason,
+    requestId: raw.id ?? requestId,
+  };
+  } catch (error) {
+    if (error instanceof AtlasError &amp;&amp; !error.envelope.requestId)
+      error.envelope.requestId = requestId;
+    if (error instanceof AtlasStreamError) throw new AtlasError(status ?? 200, { code: error.code, message: error.message, retryable: error.retryable, requestId });
+    if (error instanceof DOMException &amp;&amp; [&quot;TimeoutError&quot;, &quot;AbortError&quot;].includes(error.name))
+      throw new AtlasTransportError(requestId, phase, error.name === &quot;AbortError&quot; ? &quot;aborted&quot; : &quot;timeout&quot;);
+    const lost = phase !== &quot;exchanging&quot; &amp;&amp; connectionFailure(error);
+    if (lost) throw new AtlasTransportError(requestId, phase, lost);
+    throw error;
+  } finally { idle?.dispose(); }
+}
+
+export interface AtlasModel {
+  modelCode: string;
+  modelName: string;
+  provider: string;
+  protocol: string;
+  capabilities: string[];
+  /**
+   * `inactive` wins over `deprecated`; `active` means live and not scheduled for
+   * removal. This pair is the ONLY advance warning a consumer gets that a model
+   * is going away - without reading it, the notification is a 404 at call time.
+   */
+  state: &quot;active&quot; | &quot;deprecated&quot; | &quot;inactive&quot;;
+  deprecatedAt: string | null;
+}
+
+/**
+ * The global model catalog. NOT grant-filtered - it lists every model Atlas
+ * knows about, not the ones bidproposal may route to - so it is an auth and
+ * connectivity probe, not a model picker. For &quot;what may I actually call&quot;, use
+ * `listGrantedEndpoints` below.
+ */
+export async function listAtlasModels(cfg: AtlasClientConfig, identity: MintOptions): Promise&lt;AtlasModel[]&gt; {
+  const res = await atlasFetch(cfg, identity, &quot;/v1/models&quot;, () =&gt; ({ method: &quot;GET&quot; }), PROBE_TIMEOUT_MS);
+  if (!res.ok) await throwAtlasError(res);
+  const raw = (await res.json()) as AtlasModel[];
+  return Array.isArray(raw) ? raw : [];
+}
+
+/** Connectivity + auth probe. Spends no model tokens. */
+export async function verifyAtlasConnectivity(
+  cfg: AtlasClientConfig,
+  identity: MintOptions,
+): Promise&lt;{ modelCount: number }&gt; {
+  return { modelCount: (await listAtlasModels(cfg, identity)).length };
+}
+
+/**
+ * What this caller may actually route to.
+ *
+ * The calling product comes from the token&#x27;s `act.sub`; there is deliberately no
+ * `productCode` parameter, since letting a caller name a product would let it
+ * enumerate a sibling&#x27;s grants. Atlas answers this with the same resolution the
+ * call path uses, so the catalog cannot drift from what a call would be
+ * authorized under - a catalog that drifts is worse than none, because it gets
+ * believed.
+ */
+export interface GrantedEndpoint {
+  endpointCode: string;
+  /** Null only when `state` is &quot;missing&quot; - there is no row to read it from. */
+  category: string | null;
+  /**
+   * - `active`   granted, and the entry point routes
+   * - `inactive` granted, but an operator deactivated or withdrew the endpoint
+   * - `missing`  granted, but no such endpoint exists - a dangling grant,
+   *              usually an operator typo
+   *
+   * The last two are listed rather than filtered out. A call gets the same 404
+   * for either, but only one of them is ours to fix; omitting them would read as
+   * &quot;you were never granted this&quot;.
+   */
+  state: &quot;active&quot; | &quot;inactive&quot; | &quot;missing&quot;;
+}
+
+export async function listGrantedEndpoints(
+  cfg: AtlasClientConfig,
+  identity: MintOptions,
+): Promise&lt;GrantedEndpoint[]&gt; {
+  const res = await atlasFetch(cfg, identity, &quot;/v1/endpoints&quot;, () =&gt; ({ method: &quot;GET&quot; }), PROBE_TIMEOUT_MS);
+  if (!res.ok) await throwAtlasError(res);
+  const raw = (await res.json()) as { endpoints?: GrantedEndpoint[] };
+  return raw.endpoints ?? [];
+}
+</code></pre></section><section id="source-82a6175a8dbe"><h2>portals/app/app/lib/s2s-token.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 15d3e214355eb01bf6027dae10bde7f8e1e5bde809aee593a4229034a6f80dad</p><pre><code>import { createHash } from &quot;node:crypto&quot;;
+import { assertInternalTarget } from &quot;./internal-target&quot;;
+
+// S2S token minting - RFC 8693 token exchange against the platform IdP.
+//
+// This replaces the ATLAS_S2S_TOKEN / RUNOS_S2S_TOKEN environment variables the
+// repo used to carry, and it is not a refactor for tidiness: platform S2S tokens
+// live 300 seconds and are explicitly NOT refreshable (product_210 D1), so a
+// token pasted into .env is expired five minutes after it is issued. A static
+// token can pass one manual smoke test and nothing else.
+//
+// The caller&#x27;s credential is its own confidential OIDC client - the same
+// client_id/client_secret pair bidproposal already holds for the C1 login flow. There
+// is no separate S2S credential to procure.
+//
+// Two modes, and the choice is not cosmetic:
+//
+//   OBO     `subject_token` = a user access_token this IdP issued. Workspace and
+//           subject are read FROM that token, so the caller cannot claim a
+//           workspace it has no session in. The minted token carries `sub`.
+//   service no subject_token; the caller declares `workspace_id`. Minting is
+//           gated on bidproposal actually covering that workspace (an active/trialing
+//           subscription, or a provisioned state) - the D2 gate, which answers
+//           400 invalid_target when the coverage is absent. Service-mode tokens
+//           carry NO `sub` by design.
+//
+// Every callee accepts both modes. Which one to mint is therefore a question
+// about the CALL, not about the callee: work a person initiated should be OBO,
+// so the workspace is derived from their verified token and the callee has a
+// real end user to attribute to; work nobody initiated has no subject to speak
+// for and uses service mode.
+
+export const PLATFORM_AUDIENCE = &quot;vxture&quot;;
+
+const TOKEN_PATH = &quot;/oidc/token&quot;;
+const GRANT_TYPE = &quot;urn:ietf:params:oauth:grant-type:token-exchange&quot;;
+/** Re-mint this early, so a token never expires mid-flight on a slow call. */
+const EXPIRY_MARGIN_MS = 30_000;
+const MINT_TIMEOUT_MS = 10_000;
+
+export interface S2SConfig {
+  issuer: string;
+  clientId: string;
+  clientSecret: string;
+}
+
+export function getS2SConfig(): S2SConfig | null {
+  const issuer = process.env.OIDC_ISSUER;
+  const clientId = process.env.OIDC_CLIENT_ID;
+  const clientSecret = process.env.OIDC_CLIENT_SECRET;
+  if (!issuer || !clientId || !clientSecret) return null;
+  return { issuer, clientId, clientSecret };
+}
+
+export class S2STokenError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+  ) {
+    super(`s2s token exchange ${status} ${code}: ${message}`);
+  }
+
+  /** Only a missing signing key, rate limiting, and upstream faults are worth retrying. */
+  get retryable(): boolean {
+    if (this.code === &quot;temporarily_unavailable&quot;) return true;
+    return this.status === 429 || (this.status &gt;= 500 &amp;&amp; this.status &lt; 600);
+  }
+}
+
+/**
+ * Pull the OAuth error code out of the token endpoint&#x27;s response.
+ *
+ * The endpoint answers with a NestJS HttpException body, not the RFC 6749 shape:
+ * `{&quot;message&quot;:&quot;invalid_target&quot;,&quot;error&quot;:&quot;Bad Request&quot;,&quot;statusCode&quot;:400}`. The
+ * OAuth code is in `message`; `error` holds the HTTP reason phrase, so a client
+ * that reads `error` learns only &quot;Bad Request&quot;.
+ */
+function errorCodeFrom(body: string): string {
+  try {
+    const parsed = JSON.parse(body) as { message?: unknown };
+    if (typeof parsed.message === &quot;string&quot; &amp;&amp; parsed.message) return parsed.message;
+  } catch {
+    /* not JSON - fall through */
+  }
+  return &quot;exchange_failed&quot;;
+}
+
+export interface MintOptions {
+  /** OBO mode: the end user&#x27;s access token. Required for any call to Runos. */
+  subjectToken?: string;
+  /** service mode: the workspace bidproposal is speaking for. Ignored when subjectToken is set. */
+  workspaceId?: string;
+  orgId?: string;
+}
+
+/**
+ * The claims the platform stamps on a minted token. Callees authorize on these,
+ * and `tenant_id` in particular is the only trustworthy source of the tenant
+ * identity a request should be attributed to - it is resolved server-side from
+ * the workspace, so it cannot be spoofed by the caller and does not have to be
+ * carried in bidproposal&#x27;s own configuration.
+ */
+export interface S2SClaims {
+  aud: string;
+  /** The calling product code - &quot;bidproposal&quot;. */
+  act?: { sub?: string };
+  mode?: &quot;obo&quot; | &quot;service&quot;;
+  scope?: string;
+  /** Present in OBO mode only; service-mode tokens omit it entirely. */
+  sub?: string;
+  workspace_id?: string | null;
+  org_id?: string | null;
+  /** Null when the workspace row is missing or soft-deleted. */
+  tenant_id?: string | null;
+  exp?: number;
+}
+
+export interface S2SToken {
+  token: string;
+  claims: S2SClaims;
+}
+
+interface CachedToken {
+  token: string;
+  claims: S2SClaims;
+  expiresAtMs: number;
+}
+
+/**
+ * Read a JWT&#x27;s payload WITHOUT verifying it.
+ *
+ * That is safe here and only here: this token was just minted by the issuer over
+ * an authenticated TLS channel, and we are reading it to decide what to put in
+ * our own outbound request - not to make an authorization decision. The callee
+ * verifies the signature, which is where that check belongs.
+ */
+function decodeClaims(jwt: string): S2SClaims {
+  const payload = jwt.split(&quot;.&quot;)[1];
+  if (!payload) return {} as S2SClaims;
+  try {
+    return JSON.parse(Buffer.from(payload, &quot;base64url&quot;).toString(&quot;utf8&quot;)) as S2SClaims;
+  } catch {
+    return {} as S2SClaims;
+  }
+}
+
+// Cache key must include the mode and its context: an OBO token for user A must
+// never be handed to a request from user B, and a service token for workspace X
+// is not valid for workspace Y. OBO entries are keyed by a hash of the subject
+// token so the token itself is not used as a map key.
+const cache = new Map&lt;string, CachedToken&gt;();
+
+function cacheKey(audience: string, opts: MintOptions): string {
+  if (opts.subjectToken) return `obo:${audience}:${fingerprint(opts.subjectToken)}`;
+  return `svc:${audience}:${opts.orgId ?? &quot;-&quot;}:${opts.workspaceId ?? &quot;-&quot;}`;
+}
+
+/**
+ * Key material for an OBO cache entry, so the user&#x27;s access token is not itself
+ * used as a map key.
+ *
+ * SHA-256 rather than a cheap non-cryptographic hash: a collision here would
+ * serve one user&#x27;s minted token to another user&#x27;s request, and a 32-bit hash
+ * makes that merely unlikely rather than impossible. This is not a hot path -
+ * it runs once per token mint, at most every 270 seconds per user.
+ */
+function fingerprint(value: string): string {
+  return createHash(&quot;sha256&quot;).update(value).digest(&quot;base64url&quot;);
+}
+
+/**
+ * Mint (or reuse) an S2S bearer token for `audience` - a target product code
+ * such as &quot;atlas&quot; or &quot;runos&quot;, or PLATFORM_AUDIENCE for the platform&#x27;s own
+ * /platform/* and /usage/* endpoints.
+ */
+export async function mintS2SToken(audience: string, opts: MintOptions = {}): Promise&lt;string&gt; {
+  return (await mintS2S(audience, opts)).token;
+}
+
+/** As `mintS2SToken`, but also returns the minted claims (for `tenant_id`). */
+export async function mintS2S(audience: string, opts: MintOptions = {}): Promise&lt;S2SToken&gt; {
+  const cfg = getS2SConfig();
+  if (!cfg) {
+    throw new S2STokenError(
+      0,
+      &quot;not_configured&quot;,
+      &quot;OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET must all be set to mint an S2S token&quot;,
+    );
+  }
+  if (!opts.subjectToken &amp;&amp; !opts.workspaceId) {
+    throw new S2STokenError(
+      0,
+      &quot;invalid_request&quot;,
+      `minting for audience &#x27;${audience}&#x27; needs either a subjectToken (OBO) or a workspaceId (service mode)`,
+    );
+  }
+
+  const key = cacheKey(audience, opts);
+  const hit = cache.get(key);
+  if (hit &amp;&amp; Date.now() &lt; hit.expiresAtMs - EXPIRY_MARGIN_MS) return { token: hit.token, claims: hit.claims };
+
+  const form = new URLSearchParams({
+    grant_type: GRANT_TYPE,
+    client_id: cfg.clientId,
+    client_secret: cfg.clientSecret,
+    audience,
+  });
+  if (opts.subjectToken) {
+    form.set(&quot;subject_token&quot;, opts.subjectToken);
+  } else {
+    form.set(&quot;workspace_id&quot;, opts.workspaceId as string);
+    if (opts.orgId) form.set(&quot;org_id&quot;, opts.orgId);
+  }
+
+  const url = assertInternalTarget(`${cfg.issuer.replace(/\/$/, &quot;&quot;)}${TOKEN_PATH}`);
+  const res = await fetch(url, {
+    method: &quot;POST&quot;,
+    headers: { &quot;content-type&quot;: &quot;application/x-www-form-urlencoded&quot;, accept: &quot;application/json&quot; },
+    body: form.toString(),
+    cache: &quot;no-store&quot;,
+    signal: AbortSignal.timeout(MINT_TIMEOUT_MS),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() =&gt; &quot;&quot;);
+    // `invalid_target` is overloaded: the audience check runs first, the D2
+    // coverage check second. With a known-good audience string it therefore
+    // means coverage - the platform has not opened bidproposal in that workspace yet,
+    // which is the failure a newly registered product hits first.
+    throw new S2STokenError(res.status, errorCodeFrom(body), body.slice(0, 300) || res.statusText);
+  }
+
+  const json = (await res.json()) as { access_token?: string; expires_in?: number };
+  if (!json.access_token) {
+    throw new S2STokenError(res.status, &quot;malformed_response&quot;, &quot;token endpoint returned no access_token&quot;);
+  }
+  const ttlMs = (json.expires_in ?? 300) * 1000;
+  const claims = decodeClaims(json.access_token);
+  evictExpired();
+  cache.set(key, { token: json.access_token, claims, expiresAtMs: Date.now() + ttlMs });
+  return { token: json.access_token, claims };
+}
+
+/**
+ * Drop entries that can no longer be served.
+ *
+ * Without this the Map only ever grows: an OBO key embeds a digest of the
+ * subject token, and that token rotates on every silent refresh, so a single
+ * long-lived session mints a fresh key every few minutes and never reuses the
+ * old one. In a container that stays up for weeks, that is an unbounded leak of
+ * dead credentials. Sweeping on mint keeps it proportional to live sessions
+ * without needing a timer.
+ */
+function evictExpired(): void {
+  const now = Date.now();
+  for (const [key, entry] of cache) {
+    if (now &gt;= entry.expiresAtMs) cache.delete(key);
+  }
+}
+
+/** Drop a cached token after a 401, so the next attempt re-mints rather than replaying. */
+export function invalidateS2SToken(audience: string, opts: MintOptions = {}): void {
+  cache.delete(cacheKey(audience, opts));
+}
+
+/** For tests. */
+export function resetS2STokenCache(): void {
+  cache.clear();
+}
+
+/** For tests: assert on key SHAPE without exposing any cached token value. */
+export function cacheKeysForTest(): string[] {
+  return [...cache.keys()];
+}
+</code></pre></section><section id="source-fabea9793c1a"><h2>portals/app/app/chat/skill-runner.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 741a5c90c0cc8875370b8365b02bf9664085d1781137681a7b1b4508ba1a16d8</p><pre><code>import {
+  getRunosClientConfig,
+  runosDiscover,
+  runosReportOutcome,
+  runosResolve,
+  RunosError,
+  type CallToolOptions,
+  type RunosCapability,
+  type RunosFailure,
+} from &quot;../runos/client&quot;;
+import { isEntitlementRejection } from &quot;../lib/platform-error&quot;;
+import { findSkill } from &quot;./catalog&quot;;
+import { invokeResolvedRunosOperation } from &quot;../runos/operation&quot;;
+import { readSkillDelivery } from &quot;../runos/skill-delivery&quot;;
+import type { ChatMessage, SkillOutcome } from &quot;./types&quot;;
+
+// Skill execution: turn a selected skill into a real Runos capability call.
+//
+// The loop is discover -&gt; resolve -&gt; invoke -&gt; report_outcome, and each step is
+// there for a reason:
+//
+//   discover  bidproposal does not hard-code capability ids. The catalog is per-caller
+//             (a capability outside your entitled set is invisible, not
+//             forbidden) and it changes without bidproposal redeploying, so the only
+//             correct way to find one is to ask.
+//   resolve   the operation name and its input schema come from the capability&#x27;s
+//             own contract, not from an assumption here.
+//   invoke    the actual call. This never retries, and that is a decision, not
+//             an omission: every attempt is separately billed and audited, the
+//             gateway never retries on your behalf, and the operations most
+//             worth retrying are exactly the ones that are not idempotent
+//             (`runos.code-sandbox/run_code` runs code - twice is not once).
+//             A retryable failure is reported to the user, who can ask again.
+//   report    closes the task so Runos can attribute the outcome.
+//
+// A skill that cannot run is NOT an error for the chat turn. The catalog is
+// per-caller and sparse - for a long time it was empty, and `unavailable` was
+// the only honest answer production could give. It is no longer empty (Runos
+// registered MarkItDown, `providerId` markitdown, 2026-08-17), but a skill with
+// no matching capability is still the normal case rather than a fault, and
+// saying so beats pretending the skill ran.
+
+/**
+ * Search terms per skill. These are queries, not ids - the entitled catalog is
+ * per-caller and changes without bidproposal redeploying, so it has to be asked.
+ *
+ * Ranking is keyword overlap, not embeddings (Runos&#x27;s vector provider is still a
+ * stub), so these must SHARE WORDS with how a capability describes itself.
+ * Semantically-close-but-lexically-different phrasing scores zero.
+ */
+const SKILL_QUERIES: Record&lt;string, { query: string; category?: string }&gt; = {
+  summarize: { query: &quot;summarize document text&quot; },
+  &quot;web-search&quot;: { query: &quot;web search retrieve pages&quot; },
+  &quot;code-exec&quot;: { query: &quot;run python code sandbox&quot;, category: &quot;development&quot; },
+  &quot;data-analysis&quot;: { query: &quot;analyze spreadsheet tabular data&quot; },
+};
+
+/** Fields a capability&#x27;s operation is most likely to accept the user&#x27;s text under. */
+const TEXT_ARG_CANDIDATES = [&quot;query&quot;, &quot;text&quot;, &quot;input&quot;, &quot;content&quot;, &quot;prompt&quot;, &quot;code&quot;];
+
+export interface RunSkillOptions {
+  taskId: string;
+  identity: CallToolOptions[&quot;identity&quot;];
+  sessionId?: string;
+}
+
+export async function runSkill(
+  skillCode: string,
+  history: ChatMessage[],
+  opts: RunSkillOptions,
+): Promise&lt;SkillOutcome&gt; {
+  const skill = findSkill(skillCode);
+  const base: SkillOutcome = { code: skillCode, capabilityId: null, status: &quot;not-invoked&quot;, detail: &quot;&quot; };
+  if (!skill) return { ...base, detail: `unknown skill &#x27;${skillCode}&#x27;` };
+
+  const cfg = getRunosClientConfig();
+  if (!cfg) return { ...base, status: &quot;unavailable&quot;, detail: &quot;RUNOS_API_URL is not configured&quot; };
+
+  const spec = SKILL_QUERIES[skillCode] ?? { query: skill.label };
+  const userText = history[history.length - 1]?.content ?? &quot;&quot;;
+  const call: CallToolOptions = {
+    taskId: opts.taskId,
+    identity: opts.identity,
+    // The capability acts as the signed-in user, not as bidproposal. The client
+    // forwards the minted token, not the session token - see CallToolOptions.
+    delegate: true,
+    sessionId: opts.sessionId,
+  };
+
+  try {
+    const found = await runosDiscover(cfg, spec.query, { ...call, limit: 10, category: spec.category });
+    if (!found.ok) {
+      return { ...base, status: &quot;unavailable&quot;, detail: describeFailure(found.failure) };
+    }
+    const capability = pickCapability(found.data.capabilities);
+    if (!capability) {
+      return {
+        ...base,
+        status: &quot;unavailable&quot;,
+        detail: `no capability in the entitled catalog matches &#x27;${spec.query}&#x27;`,
+      };
+    }
+
+    const resolved = await runosResolve(cfg, capability.capability_id, call);
+    if (!resolved.ok) {
+      return {
+        ...base,
+        capabilityId: capability.capability_id,
+        status: &quot;unavailable&quot;,
+        detail: describeFailure(resolved.failure),
+      };
+    }
+    const operation = resolved.data.contract?.operations?.[0];
+    if (!operation) {
+      return {
+        ...base,
+        capabilityId: capability.capability_id,
+        status: &quot;unavailable&quot;,
+        detail: `${capability.capability_id} exposes no operation`,
+      };
+    }
+
+    const args = buildArguments(operation.inputSchema, userText);
+    const invoked = await invokeResolvedRunosOperation(cfg, {
+      capabilityId: capability.capability_id, contract: resolved.data, operation: operation.operation, arguments: args,
+    }, call);
+    let distributedText: string | undefined;
+    if (invoked.ok &amp;&amp; invoked.meta?.result_kind === &quot;distributed&quot;) {
+      const delivery = readSkillDelivery(capability.capability_id, resolved.data.version, invoked.content ?? [], invoked.meta);
+      if (delivery.integrity !== &quot;verified&quot;) throw new RunosError(502, &quot;Skill was distributed without verified delivery integrity; instructions were not followed&quot;);
+      distributedText = delivery.content;
+    }
+
+    const outcome: SkillOutcome = invoked.ok
+      ? {
+          code: skillCode,
+          capabilityId: capability.capability_id,
+          status: invoked.meta?.result_kind === &quot;distributed&quot; ? &quot;distributed&quot; : &quot;ran&quot;,
+          // A Skill primitive answers with its CONTENT, not a result: Runos
+          // distributes skills and never executes them (ADR-006), so what comes
+          // back is instructions for the caller&#x27;s own runtime. Feeding that to
+          // the model as prose is the correct handling - JSON-stringifying it
+          // like a connector payload would bury the instructions in escaping.
+          detail:
+            invoked.meta?.result_kind === &quot;distributed&quot;
+              ? (distributedText ?? &quot;&quot;).slice(0, 4000)
+              : summarize(invoked.data),
+          callId: invoked.callId,
+        }
+      : {
+          code: skillCode,
+          capabilityId: capability.capability_id,
+          status: &quot;failed&quot;,
+          detail: describeFailure(invoked.failure),
+          callId: invoked.failure.call_id,
+        };
+
+    // Fire-and-forget: a failed outcome report must not fail the user&#x27;s turn.
+    void runosReportOutcome(cfg, invoked.ok ? &quot;success&quot; : &quot;failure&quot;, {
+      ...call,
+      capabilitiesUsed: [capability.capability_id],
+    }).catch(() =&gt; undefined);
+
+    return outcome;
+  } catch (err) {
+    // A transport/auth failure (401, 406, timeout) - the capability plane is
+    // unreachable, which degrades the turn rather than ending it.
+    const detail = err instanceof RunosError ? err.message : err instanceof Error ? err.message : &quot;runos call failed&quot;;
+    return { ...base, status: &quot;unavailable&quot;, detail };
+  }
+}
+
+/** Prefer something that can actually execute over a document-style skill entry. */
+function pickCapability(capabilities: RunosCapability[]): RunosCapability | undefined {
+  if (!capabilities?.length) return undefined;
+  return (
+    capabilities.find((c) =&gt; c.primitive_type === &quot;executor&quot; &amp;&amp; c.operations?.length) ??
+    capabilities.find((c) =&gt; c.operations?.length) ??
+    capabilities[0]
+  );
+}
+
+/**
+ * Fit the user&#x27;s text to the operation&#x27;s declared input.
+ *
+ * The contract&#x27;s inputSchema is authoritative, so this reads the required string
+ * properties rather than guessing a field name - guessing produces
+ * caller_error/invalid_arguments, which looks like a Runos fault but is ours.
+ */
+function buildArguments(inputSchema: unknown, text: string): Record&lt;string, unknown&gt; {
+  const schema = inputSchema as
+    | { properties?: Record&lt;string, { type?: string }&gt;; required?: string[] }
+    | undefined;
+  const properties = schema?.properties;
+  if (!properties) return { input: text };
+
+  const required = (schema?.required ?? []).filter((k) =&gt; properties[k]?.type === &quot;string&quot;);
+  const target =
+    required[0] ??
+    TEXT_ARG_CANDIDATES.find((k) =&gt; properties[k]?.type === &quot;string&quot;) ??
+    Object.keys(properties).find((k) =&gt; properties[k]?.type === &quot;string&quot;);
+
+  return target ? { [target]: text } : { input: text };
+}
+
+/**
+ * Reduce a capability payload to something a model can read inside a prompt.
+ *
+ * The gateway&#x27;s own bookkeeping - `call_id`, `version_resolved` - is routing
+ * exhaust, not an answer, so it is stripped before the payload reaches the
+ * model. It lives at `_meta.vxture`, and ONLY that key is ours to remove:
+ * `_meta` is MCP&#x27;s namespaced metadata slot, so anything else a capability put
+ * there belongs to the capability and we are not the ones to decide it is
+ * worthless. If `vxture` was the only key, the now-empty `_meta` goes too,
+ * rather than showing the model an empty object.
+ */
+function summarize(payload: Record&lt;string, unknown&gt; | undefined): string {
+  const text = JSON.stringify(withoutGatewayMeta(payload));
+  // `undefined` in, `undefined` out - JSON.stringify does not return a string.
+  if (!text) return &quot;&quot;;
+  return text.length &gt; 4000 ? `${text.slice(0, 4000)}...(truncated)` : text;
+}
+
+function withoutGatewayMeta(payload: Record&lt;string, unknown&gt; | undefined): Record&lt;string, unknown&gt; | undefined {
+  if (!payload) return undefined;
+  const meta = payload._meta;
+  if (!meta || typeof meta !== &quot;object&quot; || Array.isArray(meta)) return payload;
+
+  const { vxture: _ours, ...theirs } = meta as Record&lt;string, unknown&gt;;
+  const { _meta: _dropped, ...rest } = payload;
+  return Object.keys(theirs).length &gt; 0 ? { ...rest, _meta: theirs } : rest;
+}
+
+/**
+ * Turn a rejection into something worth showing a person.
+ *
+ * The entitlement rejections are the only ones a user can act on, so they get
+ * the callee&#x27;s own message; everything else is a fault on our side or the
+ * capability&#x27;s, and the code is what an operator needs. `CALLER_UNKNOWN_CAPABILITY`
+ * covers both &quot;no such id&quot; and &quot;outside your entitled set&quot; on purpose - the two
+ * are deliberately indistinguishable, so it reads as &quot;does not exist&quot; and is
+ * never probed further.
+ */
+function describeFailure(failure: RunosFailure): string {
+  if (isEntitlementRejection(failure.code)) return failure.message || failure.code;
+  return `${failure.code}${failure.retryable ? &quot; (retryable)&quot; : &quot;&quot;}`;
+}
+</code></pre></section><section id="source-5e102b3b83c3"><h2>portals/app/app/runos/operation.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 59785241ee4f1700ae0816624efed19d5ebe33af0c9f897c473a927c40511b83</p><pre><code>import { runosInvoke, RunosError, type CallToolOptions, type RunosClientConfig, type RunosContract, type RunosResult } from &quot;./client&quot;;
+
+/** Product cloud execution only. Desktop local tools use RUYIN&#x27;s Tool Gate.
+ * A resolved alias is pinned before invocation; ambiguous calls are never
+ * retried here, even when an operation is advertised as idempotent.
+ */
+export async function invokeResolvedRunosOperation(
+  cfg: RunosClientConfig,
+  request: { capabilityId: string; contract: RunosContract; operation: string; arguments: Record&lt;string, unknown&gt; },
+  opts: CallToolOptions,
+): Promise&lt;RunosResult&lt;Record&lt;string, unknown&gt;&gt;&gt; {
+  const resolved = request.contract;
+  if (resolved.capability_id !== request.capabilityId || !resolved.version || [&quot;stable&quot;, &quot;latest&quot;].includes(resolved.version)) {
+    throw new RunosError(400, &quot;operation requires the matching, concrete resolved capability version&quot;);
+  }
+  const operation = resolved.contract?.operations?.find(op =&gt; op.operation === request.operation);
+  if (!operation) throw new RunosError(400, &quot;operation is absent from the resolved capability contract&quot;);
+  if (operation.interactionMode &amp;&amp; operation.interactionMode !== &quot;sync&quot;) {
+    throw new RunosError(400, &quot;this consumer supports synchronous operations only&quot;);
+  }
+  const result = await runosInvoke(cfg, request.capabilityId, request.operation, request.arguments, { ...opts, version: resolved.version });
+  if (result.ok &amp;&amp; result.meta?.version_resolved &amp;&amp; result.meta.version_resolved !== resolved.version) {
+    throw new RunosError(502, &quot;invocation returned another capability version; result refused, do not blindly retry&quot;);
+  }
+  return result;
+}
+</code></pre></section><section id="source-9c7ee884d924"><h2>portals/app/app/runos/skill-delivery.ts</h2><p>提交 d867b72e417723b86df6e712fe0de6949a2c164d · SHA256 a07182e65ef534287edbefc56030056ba72d8d726c3da8fc75e3a59842a9f603</p><pre><code>import { createHash } from &quot;node:crypto&quot;;
+import { RunosError, type RunosContentBlock, type RunosCallMeta } from &quot;./client&quot;;
+
+export interface SkillDelivery {
+  content: string;
+  resources: Array&lt;{ uri: string; mimeType?: string; text?: string; blob?: string }&gt;;
+  integrity: &quot;verified&quot; | &quot;unverified&quot;;
+  digest?: string;
+}
+
+/** Verify the published skill-package-v1 bytes before following instructions.
+ * A legacy response may be inspected, but is explicitly unverified.
+ */
+export function readSkillDelivery(capabilityId: string, version: string, blocks: RunosContentBlock[], meta?: RunosCallMeta): SkillDelivery {
+  if (blocks[0]?.type !== &quot;text&quot; || typeof blocks[0].text !== &quot;string&quot; ||
+      (meta?.result_kind !== undefined &amp;&amp; meta.result_kind !== &quot;distributed&quot;)) {
+    throw new RunosError(502, &quot;Runos returned no skill instruction package&quot;);
+  }
+  const content = blocks[0].text;
+  // MCP embedded resources carry their bytes inside `resource`, not beside type.
+  const resources = blocks.flatMap(block =&gt; {
+    const resource = block.type === &quot;resource&quot; ? block.resource : undefined;
+    return resource &amp;&amp; typeof resource.uri === &quot;string&quot; ? [{ uri: resource.uri,
+      ...(typeof resource.mimeType === &quot;string&quot; ? { mimeType: resource.mimeType } : {}),
+      ...(typeof resource.text === &quot;string&quot; ? { text: resource.text } : {}),
+      ...(typeof resource.blob === &quot;string&quot; ? { blob: resource.blob } : {}) }] : [];
+  });
+  const claimed = meta?.delivery_digest;
+  const format = meta?.delivery_digest_format;
+  const prefix = `skill://${capabilityId}/${version}/`;
+  const paths = resources.map(resource =&gt; resource.uri.slice(prefix.length));
+  // These package keys are serialized in canonical lexical order, as Runos does.
+  const digest = createHash(&quot;sha256&quot;).update(JSON.stringify({ content, resources: resources.map(resource =&gt; ({
+    mimeType: resource.mimeType, path: resource.uri.slice(prefix.length), text: resource.text,
+  })) })).digest(&quot;hex&quot;);
+  if (blocks.length !== resources.length + 1 || resources.some(resource =&gt; !resource.uri.startsWith(prefix) ||
+        typeof resource.text !== &quot;string&quot; || resource.blob !== undefined) ||
+      paths.some(path =&gt; !path || path.includes(&quot;\\&quot;) || path.split(&quot;/&quot;).some(part =&gt; !part || part === &quot;.&quot; || part === &quot;..&quot;)) ||
+      new Set(paths).size !== paths.length) {
+    throw new RunosError(502, &quot;Runos skill delivery integrity verification failed; package refused&quot;);
+  }
+  if (claimed === undefined &amp;&amp; format === undefined) return { content, resources, integrity: &quot;unverified&quot; };
+  if (format !== &quot;skill-package-v1&quot; || !claimed || !/^[0-9a-f]{64}$/.test(claimed) || claimed !== digest) {
+    throw new RunosError(502, &quot;Runos skill delivery integrity verification failed; package refused&quot;);
+  }
+  return { content, resources, integrity: &quot;verified&quot;, digest };
+}
+</code></pre></section><footer class="footer">2026-12-08 · 仓库改名时修复历史源码浏览入口。源码不执行，不代表当前实现。</footer></main><script src="site.js"></script></body></html>

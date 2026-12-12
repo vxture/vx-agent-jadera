@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {chapterContent,deterministicReview,semanticReview,repairContent,windows} from '../dist/writing/content.js';
+const req=[{id:'r1',text:'提交具体实施方案',category:'technical'}],proof=[{id:'q1',kind:'source',text:'服务期30天',hash:'a'.repeat(64),reference:'source',unitId:'unit',fileVersionId:null,factId:null}];
+const block={id:'b1',kind:'paragraph',claim:'proposal',requirements:['r1'],evidence:[],text:'逐项核对材料和调试需求，形成实施方案和验收记录。'},content={schemaVersion:1,blocks:[block]};
+test('W34-10 structured tables retain rows and reject executable or malformed content',()=>{
+ const {text,...fields}=block;const table={...fields,kind:'table',columns:['环节','交付物'],rows:[['需求核对','需求矩阵'],['调试','核验记录']]};assert.equal(chapterContent({schemaVersion:1,blocks:[{...table,text:'范围说明'}]},req,proof).blocks[0].text,'范围说明');assert.deepEqual(chapterContent({schemaVersion:1,blocks:[table]},req,proof).blocks[0].rows,table.rows);
+ for(const raw of [{schemaVersion:1,blocks:[]},{...content,blocks:[block,block]},{...content,blocks:[{...block,text:'<script>alert(1)</script>'}]},{...content,blocks:[{...table,rows:[['缺列']]}]},{...content,blocks:[{...block,requirements:['foreign']}]}])assert.throws(()=>chapterContent(raw,req,proof));
+});
+test('W34-06/18 facts, numeric contradictions, commitments and placeholders block adoption',()=>{
+ for(const patch of [{claim:'enterprise',text:'本公司具有资格证明'},{claim:'commitment',text:'我方承诺服务20天'},{claim:'source',text:'服务期60天',evidence:['q1']},{text:'我司已完成多个项目'},{text:'待补充实施方案'}])assert(deterministicReview({schemaVersion:1,blocks:[{...block,...patch}]},req,proof).some(f=>f.severity==='blocking'));
+ assert.equal(deterministicReview(content,req,proof).length,0);assert.equal(deterministicReview({...content,blocks:[{...block,text:'请求体模板采用占位符变量填充，记录实施配置及验证结果。'}]},req,proof).length,0);
+});
+test('W34-19 hanging requirement IDs and generic self-scores cannot pass independent review',()=>{
+ assert.throws(()=>semanticReview({score:100},content,req));assert.throws(()=>semanticReview({coverage:[],findings:[]},content,req));
+ const f=semanticReview({coverage:[{requirementId:'r1',result:'satisfied',blocks:[],reason:'没有定位'}],findings:[]},content,req);assert.equal(f[0].severity,'blocking');
+});
+test('W34-21 repair cannot rewrite unrelated blocks or inject unsupported IDs',()=>{
+ const prior={schemaVersion:1,blocks:[block,{...block,id:'b2',text:'保留采购人确认的材料核对步骤。'}]};assert.throws(()=>repairContent({schemaVersion:1,blocks:[{...block,text:'修复后的步骤'}, {...block,id:'b2',text:'删除原意'}]},prior,['b1'],req,proof));assert.equal(repairContent({...prior,blocks:[{...block,text:'修复后的具体实施步骤'},prior.blocks[1]]},prior,['b1'],req,proof).blocks[1].text,prior.blocks[1].text);
+});
+test('W34-13 each rolling writing window stays below 32 steps',()=>{const groups=windows(Array.from({length:41},(_,i)=>i));assert.equal(groups.flat().length,41);assert(groups.every(g=>g.length*5+2<=32));assert.throws(()=>windows([1],5));});

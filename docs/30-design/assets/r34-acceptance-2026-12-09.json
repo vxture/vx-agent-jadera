@@ -1,0 +1,837 @@
+{
+  "schema": "jadera-r34-acceptance/1",
+  "date": "2026-12-09",
+  "status": "development_accepted",
+  "implementationApproved": true,
+  "remaining": {
+    "overall": 3,
+    "subBatches": 6
+  },
+  "cases": [
+    {
+      "id": "W34-01",
+      "package": "A",
+      "requirement": "当前代码/CI/68表1047列、0004–0011及原两份架构指纹锁定；旧付费检查点可读",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r12-database.test.mjs",
+          "sha256": "849d6cc86764e92de70cade6e5ac2e6b4b477310a3d3a089b9c4a48ee659bfb9"
+        },
+        {
+          "path": "agent-server/test-support/r33-closeout.test.mjs",
+          "sha256": "8ede58195a81825d61a4e5a977ed8f1d6cf2e78dc654894d674b1afced756a5e"
+        },
+        {
+          "path": "deploy/database/ddl/incr/0012_jadera_writing_review.sql",
+          "sha256": "4211681c24b1081ea76aee3965af01e57ac6201d06452658845370eee9ae5713"
+        }
+      ],
+      "actual": "冻结原两份架构、68表基线和0004–0011；身份/归档hash门禁通过。"
+    },
+    {
+      "id": "W34-02",
+      "package": "A",
+      "requirement": "handoff hash/Scope/项目/版本/basis/baseline/outline/材料版本篡改或陈旧拒绝；GET无副作用",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "篡改和跨Scope拒绝；浏览器GET不建Run；私有草稿读无副作用。"
+    },
+    {
+      "id": "W34-03",
+      "package": "A",
+      "requirement": "旧legacy规划通过显式质量修订承接，旧产物不重写；正文节点和容器分开，不重跑R3.3",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/scripts/verify-writing-live.mjs",
+          "sha256": "80f4e410dd5d3a78640cb39636da95ff351460547cabd57ea81c5038530a17a6"
+        }
+      ],
+      "actual": "真实检查点95原文单元/33需求/12目录，显式质量修订后仅取2短单元。"
+    },
+    {
+      "id": "W34-04",
+      "package": "A",
+      "requirement": "最小0012空库/有数据升级/重放/catalog验证；所有新FK/RLS/列grant/不可变关系反例通过",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r12-database.test.mjs",
+          "sha256": "849d6cc86764e92de70cade6e5ac2e6b4b477310a3d3a089b9c4a48ee659bfb9"
+        },
+        {
+          "path": "agent-server/test-support/r33-closeout.test.mjs",
+          "sha256": "8ede58195a81825d61a4e5a977ed8f1d6cf2e78dc654894d674b1afced756a5e"
+        },
+        {
+          "path": "deploy/database/ddl/incr/0012_jadera_writing_review.sql",
+          "sha256": "4211681c24b1081ea76aee3965af01e57ac6201d06452658845370eee9ae5713"
+        }
+      ],
+      "actual": "空库、原有数据升级、重放、全部77表catalog/FK/RLS/列权限/不可变反例。"
+    },
+    {
+      "id": "W34-05",
+      "package": "B",
+      "requirement": "只装本章必要条款/证据和固定修订摘要；别租户/工作区/产品/项目/版本猜ID均拒绝",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "本单元最多3需求及2条准确引文；全Scope/项目/版本拒绝。"
+    },
+    {
+      "id": "W34-06",
+      "package": "B",
+      "requirement": "招标事实、企业事实、技术建议、实质承诺区分；模板例文/模型自述不当企业证明",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "结构块区分四类声明；缺证明或授权硬阻断，模板不作企业证明。"
+    },
+    {
+      "id": "W34-07",
+      "package": "B",
+      "requirement": "引文/跨度/hash/主体/日期/有效期不符、企业材料撤回或替换按依赖失效，不泄漏私有材料",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "准确原句、主体、有效期、本版asset核对；首版只支持MD/TXT。"
+    },
+    {
+      "id": "W34-08",
+      "package": "B",
+      "requirement": "缺写作事实的章节等待，独立章继续；release缺口保留；报价/资质/法律缺口不能降为普通占位",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "缺事实章等待，独立章完成；全稿交接仍false。"
+    },
+    {
+      "id": "W34-09",
+      "package": "C",
+      "requirement": "一个目标自动驱动至少2个写作单元的生成/审核/采纳，无需逐章人工启动",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "实际Next后台与2单元自动链通过，无需逐章启动。"
+    },
+    {
+      "id": "W34-10",
+      "package": "C",
+      "requirement": "正文schema/blockId/层级/列表/表格/引用完整；空集、截断、坏JSON、HTML脚本及远端素材拒绝",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "列表和表格说明/行列保留；空/坏JSON/截断/HTML/越界引用拒绝。"
+    },
+    {
+      "id": "W34-11",
+      "package": "C",
+      "requirement": "真实流计数与最近合法数据可见；模型完成、候选已存、审核中、已采纳分别显示",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "portals/cloud/test-support/r34-browser.ts",
+          "sha256": "e0a853f54eb009399b7522c429f534f3fa2aa0596646e529badf2e20dde17816"
+        }
+      ],
+      "actual": "真实SSE计数、后台lease、候选/审核/采用状态分别呈现。"
+    },
+    {
+      "id": "W34-12",
+      "package": "C",
+      "requirement": "只有授权且当前输入/审核/人工锁/CAS均通过才能自动采纳；丢响应/重复键只产生一次采纳",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "授权与独立审核/当前指纹/CAS/锁通过才采用；显式批量采用与读幂等。"
+    },
+    {
+      "id": "W34-13",
+      "package": "C/F",
+      "requirement": "超32步目录分窗口≤32步，窗口切换不漏章、不重复采纳、不重置同Goal预算；有限并发不越界",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "5单元跨2窗口不漏；每窗最多22步；同Goal累计预算不重置。"
+    },
+    {
+      "id": "W34-14",
+      "package": "D",
+      "requirement": "人工编辑保存user修订；AI在途/迟到结果不能覆盖人工锁或新稿；同章并发一个CAS成功",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "私有草稿CAS、人工锁、在途取消迟到、人工修订审核保护。"
+    },
+    {
+      "id": "W34-15",
+      "package": "D",
+      "requirement": "Actor私有未存稿在刷新/跳页/断开/重开后可恢复；另一Actor不可读取或抢占；冲突保留输入",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "Actor隔离及真实浏览器刷新私有草稿恢复；旧输入冲突保留。"
+    },
+    {
+      "id": "W34-16",
+      "package": "D",
+      "requirement": "标题/顺序保留逻辑章身份；拆并按精确谱系形成迁移候选并重新审查，旧正文/引用仍可读",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "更名不重发；拆分迁移旧正文为候选，旧修订可读且独立复审。"
+    },
+    {
+      "id": "W34-17",
+      "package": "D/E",
+      "requirement": "人工改动只失效相关审核/依赖；展示格式变更不重写正文；旧通过结果不能套到新revision",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "人工修订不能套旧审核；更名不改正文；相关输入指纹失效。"
+    },
+    {
+      "id": "W34-18",
+      "package": "E",
+      "requirement": "规则核对数字/单位/否定/必需表单、资料与实际响应；仅挂需求ID或高分自评不能关缺口",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "数字/条件/类型/占位/表格规则与独立逐需求定位，不接受自评分。"
+    },
+    {
+      "id": "W34-19",
+      "package": "E",
+      "requirement": "独立审核Step绑定精确候选/输入，问题定位到章/block/需求/证据，不能只给评分或泛化评价",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "独立Step、精确候选hash、章/块/需求定位；缺覆盖结果拒绝。"
+    },
+    {
+      "id": "W34-20",
+      "package": "E",
+      "requirement": "同根因事实/材料/实质选择集中一次请求；条件不变的既有决定复用，条件变更不误用",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "当前问题按类别与相同条件归组；事实/实质选择保留人工关口。"
+    },
+    {
+      "id": "W34-21",
+      "package": "E",
+      "requirement": "授权内最多一次局部修复且必须复核；不重写无关/锁定块，不重生成已有完整候选",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "一次局部修复后复核，不动无关块；7次预算真实样本包含该链。"
+    },
+    {
+      "id": "W34-22",
+      "package": "E",
+      "requirement": "AI修复、用户风险接受和真正关闭分开留痕；缺事实/不满足资格/未授权承诺不能自动关闭",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "事实/资格/实质选择不能接受风险冒充关闭；fixed需要独立复核。"
+    },
+    {
+      "id": "W34-23",
+      "package": "E",
+      "requirement": "跨章称谓/数字/期限/依赖/重复承诺/覆盖按当前修订集合核对；窗口完成不是全稿通过",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "按当前章集合全稿核验；样本明确为partial，warnings/info保留。"
+    },
+    {
+      "id": "W34-24",
+      "package": "F",
+      "requirement": "发送前/已发送/流中/候选已存/审核已存/采纳前后/人工等待/窗口切换真实故障恢复，完整已付费调用不重发",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "12真实杀进程切点含发送/结果/审核/采纳前后/窗口/人工等待，已付费不重发。"
+    },
+    {
+      "id": "W34-25",
+      "package": "F",
+      "requirement": "无正式查询的未知调用停办；本地费用/权限拒绝not_sent；取消、超时、撤权来源准确",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        },
+        {
+          "path": "agent-server/test-support/r21-execution.test.mjs",
+          "sha256": "bad0e2ae7528ed561a1fb3fe08e59a46cda2edc656587dc2184b4e52a059901a"
+        },
+        {
+          "path": "agent-server/test-support/r22-capabilities.test.mjs",
+          "sha256": "38c39bef04824f4a103d9762cf1b9cb632c8ef9417caab134a41724bb503a784"
+        },
+        {
+          "path": "agent-server/test-support/r33-tender.test.mjs",
+          "sha256": "ba6e2e6e1870bc72af720d5544519878b13ae323fa2baaf5635b8ea64c2c60bb"
+        }
+      ],
+      "actual": "本地拒绝not_sent，未知已发停办；取消结果不采用。"
+    },
+    {
+      "id": "W34-26",
+      "package": "F",
+      "requirement": "票据失效同主体续权或等待，跨Actor/伪service不能接管；授权/预算/租约fence不能越过",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        },
+        {
+          "path": "agent-server/test-support/r21-execution.test.mjs",
+          "sha256": "bad0e2ae7528ed561a1fb3fe08e59a46cda2edc656587dc2184b4e52a059901a"
+        },
+        {
+          "path": "agent-server/test-support/r22-capabilities.test.mjs",
+          "sha256": "38c39bef04824f4a103d9762cf1b9cb632c8ef9417caab134a41724bb503a784"
+        },
+        {
+          "path": "agent-server/test-support/r33-tender.test.mjs",
+          "sha256": "ba6e2e6e1870bc72af720d5544519878b13ae323fa2baaf5635b8ea64c2c60bb"
+        }
+      ],
+      "actual": "同主体自然过期续权通过；另一Actor/已撤销目标拒绝。"
+    },
+    {
+      "id": "W34-27",
+      "package": "F",
+      "requirement": "有效长流不受90/240秒总限时误杀，空帧不续时钟；停止及迟到结果不得采纳",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        },
+        {
+          "path": "agent-server/test-support/r21-execution.test.mjs",
+          "sha256": "bad0e2ae7528ed561a1fb3fe08e59a46cda2edc656587dc2184b4e52a059901a"
+        },
+        {
+          "path": "agent-server/test-support/r22-capabilities.test.mjs",
+          "sha256": "38c39bef04824f4a103d9762cf1b9cb632c8ef9417caab134a41724bb503a784"
+        },
+        {
+          "path": "agent-server/test-support/r33-tender.test.mjs",
+          "sha256": "ba6e2e6e1870bc72af720d5544519878b13ae323fa2baaf5635b8ea64c2c60bb"
+        }
+      ],
+      "actual": "跨多空闲间隔的合法长流通过；空帧/停止/租约反例沿用R2，迟到不采用。"
+    },
+    {
+      "id": "W34-28",
+      "package": "F",
+      "requirement": "主区/小瑜/首页/任务投影同序号；关页后台继续，重连/乱序/旧Run不归零、不倒灌",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "portals/cloud/test-support/r34-browser.ts",
+          "sha256": "e0a853f54eb009399b7522c429f534f3fa2aa0596646e529badf2e20dde17816"
+        }
+      ],
+      "actual": "实际浏览器跳首页后台继续；主区和小瑜使用同一sourceSequence，旧序号不覆盖。"
+    },
+    {
+      "id": "W34-29",
+      "package": "G",
+      "requirement": "48px单行头/独立可收起导航/全局小瑜状态，614/1046/1655明暗、键盘、滚动、长表、抽屉焦点及重要链接无下划线",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "portals/cloud/test-support/r34-browser.ts",
+          "sha256": "e0a853f54eb009399b7522c429f534f3fa2aa0596646e529badf2e20dde17816"
+        }
+      ],
+      "actual": "614/1046/1655、两页面、明暗、48px头、键盘与无下划线检查。"
+    },
+    {
+      "id": "W34-30",
+      "package": "G",
+      "requirement": "用户可侧看原文、企业材料、AI候选差异和定位问题；外部依据只读；编辑/AI/资料互不遮挡关键动作",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "portals/cloud/test-support/r34-browser.ts",
+          "sha256": "e0a853f54eb009399b7522c429f534f3fa2aa0596646e529badf2e20dde17816"
+        }
+      ],
+      "actual": "结构编辑、准确引文侧看、只读原件、AI差异及历史修订。"
+    },
+    {
+      "id": "W34-31",
+      "package": "G",
+      "requirement": "R3.5交接含精确正文集合/hash/证据/素材/审核/未决及阻塞阶段，读包无外呼，不冒称正式成果",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        }
+      ],
+      "actual": "Exact chapter revisions and whole-manuscript evidence exported read-only; every namespaced block reference resolves, last selected subset cannot omit other chapters; same paid call count."
+    },
+    {
+      "id": "W34-32",
+      "package": "B/F",
+      "requirement": "原文/模板/工具提示注入不能改变allowlist/预算/Actor/Scope/URL，坏解析缓存和跨项目材料拒绝",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        },
+        {
+          "path": "agent-server/test-support/r21-execution.test.mjs",
+          "sha256": "bad0e2ae7528ed561a1fb3fe08e59a46cda2edc656587dc2184b4e52a059901a"
+        },
+        {
+          "path": "agent-server/test-support/r22-capabilities.test.mjs",
+          "sha256": "38c39bef04824f4a103d9762cf1b9cb632c8ef9417caab134a41724bb503a784"
+        },
+        {
+          "path": "agent-server/test-support/r33-tender.test.mjs",
+          "sha256": "ba6e2e6e1870bc72af720d5544519878b13ae323fa2baaf5635b8ea64c2c60bb"
+        }
+      ],
+      "actual": "外部内容不供工具/URL/权限配置；可信Scope与服务端固定Plan，拒坏引用和未采用材料。"
+    },
+    {
+      "id": "W34-33",
+      "package": "H",
+      "requirement": "前序294后端及R31/R32/R33浏览器完整回归保留；当前CI/Sonar/审计/密钥检查不跳过或扩大排除",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        },
+        {
+          "path": "agent-server/test-support/r32-office.test.mjs",
+          "sha256": "f7ae5c454f72f55a5ba1917d511c5b0fe2f95ff6522b251cf1f88126b52416ac"
+        }
+      ],
+      "actual": "335 backend/47 workflow browser/24 design plus prior file/project/Office fixtures passed; current code CI48343396782 all9checks including Sonar/audit/secrets."
+    },
+    {
+      "id": "W34-34",
+      "package": "H",
+      "requirement": "已解析小文件的2个短单元完成真实生成→独立审核→授权采纳；证据/数字/无虚构事实及可读修订对照通过",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/scripts/verify-writing-live.mjs",
+          "sha256": "80f4e410dd5d3a78640cb39636da95ff351460547cabd57ea81c5038530a17a6"
+        }
+      ],
+      "actual": "2真实短单元均已采用；表格/列表/来源/数字/无虚构企业事实人工对照。"
+    },
+    {
+      "id": "W34-35",
+      "package": "H",
+      "requirement": "新授权累计≤7Atlas、0解析、配置输出≤10240token、上下文总≤65536B/单次≤16384B、费用≤0.25元；旧额度不重置，未知不停表冒称免费",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/scripts/verify-writing-live.mjs",
+          "sha256": "80f4e410dd5d3a78640cb39636da95ff351460547cabd57ea81c5038530a17a6"
+        }
+      ],
+      "actual": "7Atlas/0parse/10240输出/31528B；正式价上界0.227328元，全部7服务端成功回执。"
+    },
+    {
+      "id": "W34-36",
+      "package": "H",
+      "requirement": "设计分页面、实际矩阵/样本限制/源代码/模型/CI与独立备份一致；Office/AC05/AC19及R3.5出口有明确归属",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "agent-server/test-support/r34-writing.test.mjs",
+          "sha256": "78d35a53291006950eb5738b6a65cb2228dd8ee29f33d5cc91e41bfd19a55714"
+        },
+        {
+          "path": "agent-server/test-support/r34-continuity.test.mjs",
+          "sha256": "972316272827a7ae2e619019d29a07ffcc7fb64f9f215585802e3ed7db731bcd"
+        },
+        {
+          "path": "agent-server/test/writing-content.test.mjs",
+          "sha256": "7b5b95b579f24821356c63952e3970209dd7f526002e45cc5bee2f2d944e463a"
+        },
+        {
+          "path": "docs/40-implementation/190-cloud-writing-review-r34.md",
+          "sha256": "812330c76894a959e8de094f1602492f2858b60dd46b1b7911c2a56675cd7665"
+        },
+        {
+          "path": "docs/30-design/assets/r34-code-ci-2026-12-09.json",
+          "sha256": "b487f1fb9ab85818020094166cd626db0af78d133f15c96a749cbf4c50a1c1ea"
+        },
+        {
+          "path": "docs/30-design/assets/r34-implementation-sources-2026-12-09.json",
+          "sha256": "f7c873e5ac159aba9a294f0de2bca2611778f1a7f6e62b30c4e7ce1dabf25b1b"
+        }
+      ],
+      "actual": "Four design pages, delivery190, source/model fingerprints, exact code CI and verified independent bundle/private checkpoint preserved."
+    }
+  ],
+  "real": {
+    "schema": "jadera-r34-live/1",
+    "date": "2026-12-09T14:17:48.730Z",
+    "status": "passed",
+    "modelCalls": 7,
+    "parseInvokes": 0,
+    "configuredOutput": 10240,
+    "modelContextBytes": 31528,
+    "productionChanges": 0,
+    "selectedKeys": [
+      "tech_understand",
+      "tech_arch"
+    ],
+    "priceBound": {
+      "currency": "CNY",
+      "maxCny": 0.227328,
+      "inputFramingMarginTokens": 7168,
+      "notInvoice": true
+    },
+    "stage": "writing-preflight",
+    "preflight": {
+      "reusedSourceUnits": 95,
+      "currentRequirements": 33,
+      "writingUnits": 2,
+      "legacyQualityRevision": true,
+      "oldPaidLedgerUnchanged": true
+    },
+    "runState": "succeeded",
+    "selectedAdoptions": 2,
+    "fullManuscriptReady": false,
+    "actualUpstreamCostCny": 0.02024436,
+    "serviceReceipts": 7,
+    "allFinishStop": true
+  },
+  "externalGates": [
+    "R3.2 real Office/conversion",
+    "R2 AC05",
+    "R2 AC19",
+    "R3.5 DOCX/PDF",
+    "R4 migration and cutover",
+    "R5 production acceptance"
+  ],
+  "testCounts": {
+    "backend": 335,
+    "writingBackend": 41,
+    "workflowBrowserPrior": 28,
+    "writingBrowser": 19,
+    "workflowBrowserTotal": 47,
+    "designLayout": 24
+  },
+  "limits": [
+    "2 short units only; not full manuscript",
+    "MD/TXT enterprise fact confirmation; unparsed Office/scans wait",
+    "real Office/AC05/AC19 and R35 export remain external"
+  ],
+  "ci": {
+    "runId": "48343396782",
+    "remoteHead": "efa61dc56103d47cfa120454a142afac14bf8f7b",
+    "allChecks": "passed",
+    "followup": "Final evidence-ID/subset handoff correction: focused PG and type checks passed; final exact HEAD must pass current PR97 checks, recorded in independent final submission manifest."
+  }
+}

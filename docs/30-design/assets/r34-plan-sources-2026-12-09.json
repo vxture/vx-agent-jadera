@@ -1,0 +1,69 @@
+{
+  "schema": "jadera-r34-plan-sources/1",
+  "date": "2026-12-09",
+  "baselineLocal": "f037874c92ab586b5aa865fb0151330ab66911e7",
+  "baselineRemote": "99aad2b372a57b1fe7e3386c9996e228acc96166",
+  "baselineCi": 48304541645,
+  "sources": [
+    {
+      "path": "agent-server/src/tender/handoff.ts",
+      "sha256": "b7c80b2d77e90294ea5d0e3eaed6380b75f5684343e89287bc3db050b9752c22"
+    },
+    {
+      "path": "agent-server/src/tender/plan-quality.ts",
+      "sha256": "8c22d1f4ac947138e6534b2556f8c2eb53068dd2ab9b923e05acd45bef2a5a62"
+    },
+    {
+      "path": "agent-server/src/execution/contracts.ts",
+      "sha256": "5262558c25abf393a51a93ec490bb28c7a5c27bb1136f1571ea8f4242bd2d3f4"
+    },
+    {
+      "path": "agent-server/src/execution/repository.ts",
+      "sha256": "6cd9c485e7b7863982f87117b8d7d8ae6cd66db82ec050ab83a2e6d3244dfe56"
+    },
+    {
+      "path": "agent-server/src/execution/worker.ts",
+      "sha256": "595757e6171a40c7aa165254ea520de7af4230dd3836f616b63a5d73f8b6a3be"
+    },
+    {
+      "path": "agent-server/src/execution/calls.ts",
+      "sha256": "8d7bc972220108e5a30cd0105386c34fe0a74b66129bb378a3fe1e0fdba2e51f"
+    },
+    {
+      "path": "agent-server/src/capabilities/provider.ts",
+      "sha256": "6c1fff191425f42b8a780b26992786ed739e562ce48f34dd107360c9bce759ee"
+    },
+    {
+      "path": "agent-server/src/capabilities/atlas.ts",
+      "sha256": "4807ee24d85dcbebfc78980a08ab4398c19672ed77f97e09e63103511a672568"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "sha256": "9ce179df1ea91323709b07c4090f8d3650c9b9b70fc6a1409684db67860a3dd2"
+    },
+    {
+      "path": "agent-server/src/documents/service.ts",
+      "sha256": "0d4dcfa566d780ac7f13abc28d5b30a2d8649766ca6f403760834aa1de115344"
+    },
+    {
+      "path": "portals/cloud/ui/workspace.tsx",
+      "sha256": "ead87e67c5148a4e7c1db5ea5fa16521f973d073fe89181340d55103ba5ccf9b"
+    },
+    {
+      "path": "portals/cloud/package.json",
+      "sha256": "d1a2277f86fb1fd3abc06d1df3dafb07398f310ea6981982547d1334d5a9c3ab"
+    },
+    {
+      "path": "docs/30-design/assets/r33-closeout-physical-model-2026-12-09.json",
+      "sha256": "1c134fa85b9fd2a18acdde12a8a5a7cc7397343fa34a332b4dbee57cc6e8ab3a"
+    }
+  ],
+  "verifiedFacts": {
+    "physicalTables": 68,
+    "physicalColumns": 1047,
+    "planStepLimit": 32,
+    "defaultScopeConcurrency": 2,
+    "writingDomainImplemented": false,
+    "schema3OrNewToolInterfacesAssumed": false
+  }
+}

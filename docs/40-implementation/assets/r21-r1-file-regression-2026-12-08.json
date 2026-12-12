@@ -1,0 +1,112 @@
+{
+  "schema": "jadera-r13-files-acceptance/1",
+  "date": "2026-12-07T23:24:06.366Z",
+  "kind": "actual PG16 + local HTTP official OSS SDK V4; not real cloud",
+  "catalog": {
+    "tables": 50,
+    "columns": 739,
+    "foreignKeys": 148
+  },
+  "cases": [
+    {
+      "id": "F01",
+      "title": "prepare is idempotent and changed metadata conflicts"
+    },
+    {
+      "id": "F02",
+      "title": "unconfirmed bytes are not readable"
+    },
+    {
+      "id": "F03",
+      "title": "wrong hash or length never sends a PUT"
+    },
+    {
+      "id": "F04",
+      "title": "real SDK V4 PUT uses private ACL and no overwrite"
+    },
+    {
+      "id": "F05",
+      "title": "upload is not version confirmation"
+    },
+    {
+      "id": "F06",
+      "title": "concurrent confirmation creates exactly one version"
+    },
+    {
+      "id": "F07",
+      "title": "download is original exact bytes with safe Chinese filename"
+    },
+    {
+      "id": "F08",
+      "title": "cross tenant/workspace/product fails before storage request"
+    },
+    {
+      "id": "F09",
+      "title": "other actor cannot hijack a pending intent"
+    },
+    {
+      "id": "F10",
+      "title": "same hash in another tenant uses distinct object and version"
+    },
+    {
+      "id": "F11",
+      "title": "lost PUT response is reconciled by actual bytes"
+    },
+    {
+      "id": "F12",
+      "title": "existing object is never overwritten by retry"
+    },
+    {
+      "id": "F13",
+      "title": "storage corruption cannot be confirmed or returned"
+    },
+    {
+      "id": "F14",
+      "title": "expired intent is sealed before cleanup and cannot confirm"
+    },
+    {
+      "id": "F15",
+      "title": "failed delete remains sealed and cleanup is reentrant"
+    },
+    {
+      "id": "F16",
+      "title": "confirmed bytes are immune to orphan cleanup"
+    },
+    {
+      "id": "F17",
+      "title": "read-only grants cannot upload or delete"
+    },
+    {
+      "id": "F18",
+      "title": "bad names and missing/unsafe inputs reject before effects"
+    },
+    {
+      "id": "F19",
+      "title": "metadata, receipt and terminal upload states are protected by database"
+    },
+    {
+      "id": "F20",
+      "title": "missing object has no invented content and no secret in errors"
+    },
+    {
+      "id": "F21",
+      "title": "confirmation failure rolls back object metadata and can resume"
+    },
+    {
+      "id": "F22",
+      "title": "cleanup during network verification cannot yield a confirmed file"
+    },
+    {
+      "id": "F23",
+      "title": "late PUT after cleanup is removed by a later cleanup pass"
+    },
+    {
+      "id": "F24",
+      "title": "catalog and receipts"
+    }
+  ],
+  "requests": 45,
+  "allPutV4": true,
+  "productionOperations": 0,
+  "paidModelCalls": 0
+}

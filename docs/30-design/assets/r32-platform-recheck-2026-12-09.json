@@ -1,0 +1,73 @@
+{
+  "schema": "jadera-r32-platform-recheck/1",
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "repository": "vxture-platform/vxture-platform",
+  "head": "bceef8f0b91f124183750e17de7a168db00c7eb8",
+  "previousHead": "67a882812b3878017d63424ff24d9dcce1027635",
+  "sourceFacts": [
+    {
+      "path": "bff/platform-api/src/routers/office-session.router.ts",
+      "blob": "a4e6b90fd5e30c9551055d10094a31c644385ff1",
+      "normalizedLfSha256": "024e84f883f71d200e8765460a43efccff7a74598f6eaaaa303542887e335dac",
+      "url": "https://github.com/vxture-platform/vxture-platform/blob/bceef8f0b91f124183750e17de7a168db00c7eb8/bff/platform-api/src/routers/office-session.router.ts",
+      "sameAsPreviousAuthority": true
+    },
+    {
+      "path": "services/infrastructure/office/src/office-session.service.ts",
+      "blob": "2e27b7c4e824e8443d070a9ed06864dd9da2a416",
+      "normalizedLfSha256": "c1047334df88f4d0e78b08cbfddad132080e77ee85eeb77adead8e7a85d84d08",
+      "url": "https://github.com/vxture-platform/vxture-platform/blob/bceef8f0b91f124183750e17de7a168db00c7eb8/services/infrastructure/office/src/office-session.service.ts",
+      "sameAsPreviousAuthority": true
+    },
+    {
+      "path": "services/infrastructure/office/src/office-session.repository.ts",
+      "blob": "dd6ff7f86a5f3e2541374f37f21914e05cfc0d09",
+      "normalizedLfSha256": "1a5d2b9e22d07732ec2480eb9d5b39459b76d3ad9ee14c0a88470a4d0715dc43",
+      "url": "https://github.com/vxture-platform/vxture-platform/blob/bceef8f0b91f124183750e17de7a168db00c7eb8/services/infrastructure/office/src/office-session.repository.ts",
+      "sameAsPreviousAuthority": true
+    },
+    {
+      "path": "deploy/nginx/sites-enabled/office.vxture.com.conf",
+      "blob": "c00ed752b3aff1ecc68e3af4f744b396061b44b6",
+      "normalizedLfSha256": "772cf158d5b71f6f3c8b308458fefee9c84eb965fa37e06947c558db73e376ed",
+      "url": "https://github.com/vxture-platform/vxture-platform/blob/bceef8f0b91f124183750e17de7a168db00c7eb8/deploy/nginx/sites-enabled/office.vxture.com.conf"
+    },
+    {
+      "path": "deploy/database/migrations/2027-01-12-office-profile-revision-explicit.sql",
+      "blob": "3ba08dcc8ea1bc14e7441f020344cc6fd8770fa8",
+      "normalizedLfSha256": "37c32fe1aa251982a4ff5e455e74cff5d887b1e050b3b1ef59c07b5fea540430",
+      "url": "https://github.com/vxture-platform/vxture-platform/blob/bceef8f0b91f124183750e17de7a168db00c7eb8/deploy/database/migrations/2027-01-12-office-profile-revision-explicit.sql"
+    }
+  ],
+  "observations": [
+    "PR783 provides managed shared HTTPS/WebSocket/native callback transport; create/read/renew remain on platform S2S origin",
+    "PR784 follow-up migration removes legacy profile_revision default; session service already passes revision explicitly",
+    "router and service protocols unchanged from previous authority",
+    "session router still has no conversion or force-save API",
+    "source presence does not attest production deployment or enablement"
+  ],
+  "publicProbes": [
+    {
+      "url": "https://office.vxture.com/healthcheck",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "url": "https://office.vxture.com/web-apps/apps/api/documents/api.js",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8"
+    }
+  ],
+  "productionConfigChanged": false,
+  "platformRepoChanged": false,
+  "messagesSent": false,
+  "paidCalls": 0,
+  "ownerDecision": "production configuration remains deferred",
+  "realOfficeEngine": false,
+  "conversion": false,
+  "remaining": [
+    3,
+    8
+  ]
+}

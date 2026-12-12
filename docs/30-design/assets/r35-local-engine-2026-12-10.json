@@ -1,0 +1,89 @@
+{
+  "schema": "jadera-r35-local-engine/1",
+  "date": "2026-12-10",
+  "status": "partial-pass-license-gate",
+  "source": {
+    "source": "ONLYOFFICE/DocumentBuilder official release",
+    "version": "v10.0.0",
+    "url": "https://github.com/ONLYOFFICE/DocumentBuilder/releases/download/v10.0.0/onlyoffice-documentbuilder-windows-x64.zip",
+    "sha256": "a3313b65ea5503d1460295914e4406f8cae766745d8696de49912730692f783f",
+    "bytes": 84743511,
+    "localTestOnly": true,
+    "executables": [
+      "out\\r35-engine\\documentbuilder-10.0.0\\docbuilder.exe",
+      "out\\r35-engine\\documentbuilder-10.0.0\\x2t.exe"
+    ]
+  },
+  "authenticode": {
+    "status": "Valid",
+    "signer": "Ascensio System SIA"
+  },
+  "localConversions": 6,
+  "limit": 6,
+  "newAtlas": 0,
+  "newParse": 0,
+  "externalPaidConversions": 0,
+  "productionChanges": 0,
+  "cases": [
+    {
+      "sample": "retained-two-chapter-sample",
+      "engine": "ONLYOFFICE/10.0.0.170",
+      "pages": 5,
+      "outsidePaperChars": 0,
+      "missingSourceText": 0,
+      "stableBookmarks": 13,
+      "normalizedDocxSha256": "7bc2b54e72b9fbba12efb8d671ff0ea205b3dd36bb5f56a8ac6533152e617960",
+      "pdfSha256": "2c1bfb55388b653e8f8d9a233cebeca39bc22da795829114a728d46c3ba2ef5f",
+      "technicalStatus": "partial-pass-watermark",
+      "licensed": false,
+      "physicalVerifiedForFormal": false,
+      "renderedPages": 5
+    },
+    {
+      "sample": "synthetic-long-table-template",
+      "engine": "ONLYOFFICE/10.0.0.170",
+      "pages": 9,
+      "outsidePaperChars": 0,
+      "missingSourceText": 0,
+      "stableBookmarks": 4,
+      "normalizedDocxSha256": "087541b48069e4a844ed932c0b706037ffc9f724777be8cd80a793dee7414c25",
+      "pdfSha256": "2f2ed83f0aefdb10fbf44a93c6b983c0b33ea40c915e7482e7763dc8e070b678",
+      "technicalStatus": "partial-pass-watermark",
+      "licensed": false,
+      "physicalVerifiedForFormal": false,
+      "renderedPages": 9
+    }
+  ],
+  "limitations": [
+    "Unregistered Version watermark is present on all rendered pages. Do not deliver as formal output.",
+    "Portable SDK is test-only, not a production conversion endpoint or Office browser service.",
+    "Retained real output covers two chapters only; full-manuscript AI completion is not claimed."
+  ],
+  "fontFiles": [
+    {
+      "file": "msyh.ttc",
+      "sha256": "d79c55e68b1131eea0cc1c47be4f572d964f28c682e143db2ad09c1e4cb07a3f"
+    },
+    {
+      "file": "msyhbd.ttc",
+      "sha256": "4508821b3dffe01f0ef5e5326a3e60df705a44633858811f67b6982dce3f6ee6"
+    },
+    {
+      "file": "arial.ttf",
+      "sha256": "edfbd22a3d088fc2f5d7c79b8c9c732df6dc878a60f0a80be0f92a3c7a634404"
+    },
+    {
+      "file": "arialbd.ttf",
+      "sha256": "4d59199834e7439c67ea4949407639961060b21b173833f566eb60ac6fd8f5af"
+    }
+  ],
+  "fontSetHash": "1a81f29aeaa71f2e46e15a920549edb7f83823a5f9382e6c6e922cdef036f08a",
+  "independentFontEvidence": "Final PDFs embed Microsoft YaHei/Arial regular and bold; glyph text and page bounds checked. This does not establish a production server font license.",
+  "productionResultValidator": "Final retained real normalized DOCX/PDF accepted with physicalVerified=false and licensed=false; wrong source/hash and malformed response gates are separate protocol tests.",
+  "manualPageInspection": {
+    "retainedTwoChapterPages": 5,
+    "longTableTemplatePages": 9,
+    "total": 14,
+    "result": "Text, hierarchy, table continuation and page/TOC visible. Watermark on every page prevents formal delivery."
+  }
+}

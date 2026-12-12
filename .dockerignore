@@ -10,3 +10,10 @@ data
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/private-*
+**/test-results
+**/.cache
