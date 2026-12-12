@@ -62,3 +62,10 @@ test('W34-12 same chapter multipart adoption stays complete under two workers',{
  for(let i=0;i<20;i++){const worked=await Promise.all([f.workflow.tick('worker_a'),f.workflow.tick('worker_b')]);if(worked.every(x=>!x))break;}
  v=await f.read();assert.equal(v.execution.state,'succeeded',JSON.stringify(v.execution));assert.equal(v.adoptions.length,2);assert.equal(v.chapters[0].status,'adopted');assert.equal((await f.workflow.service.history(f.scope,f.projectId,f.versionId,v.chapters[0].id)).length,1);assert.equal(f.services.calls.length,5);
 });
+
+test('B66 private checkpoint response is atomic, replayable and never publishes content',{timeout:90000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await writingFixture(env,{chapters:1});await f.prepare();const before=await f.read(),chapter=before.chapters[0];
+ const content={schemaVersion:1,blocks:[{id:'b1',kind:'paragraph',claim:'proposal',requirements:before.units[0].requirements.map(r=>r.id),evidence:[],text:'私有草稿只保留人工输入，不发布正文或增加模型调用。'}]},command=cmd({chapterId:chapter.id,baseRevisionId:chapter.current_revision_id,content},chapter.draft?.rev??'0');
+ const receipt=await f.workflow.service.draft(f.scope,f.projectId,f.versionId,command),saved=(await f.read()).chapters[0];assert.equal(receipt.saved,true);assert.equal(receipt.chapterRevision,saved.rev);assert.equal(receipt.draftRevision,saved.draft.rev);assert.equal(receipt.baseRevisionId,chapter.current_revision_id);assert.equal(saved.current_revision_id,chapter.current_revision_id);assert.deepEqual(saved.draft.content,content);
+ assert.deepEqual(await f.workflow.service.draft(f.scope,f.projectId,f.versionId,command),receipt);const replayed=(await f.read()).chapters[0];assert.equal(replayed.rev,saved.rev);assert.equal(replayed.draft.rev,saved.draft.rev);assert.equal(f.services.calls.length,0);
+});

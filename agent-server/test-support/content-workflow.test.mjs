@@ -41,7 +41,7 @@ test('Plan620 source to MD uses durable parent and original stage workflows',{ti
  const widenedBudget=createContentWorkflow({...f.options,budget:{...f.options.budget,calls:41,providers:{atlas:40,runos:1}}});
  await assert.rejects(widenedBudget.start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint})),{code:'REVISION_CONFLICT'});
  assert.equal((await f.workflow().read(f.projectId,f.versionId)).budget.calls,40);assert.equal(f.calls.length,0);
- const result=await tickUntil(f,v=>v.execution?.state==='succeeded');assert.equal(result.deliveries.length,1);assert.equal(result.deliveries[0].status,'draft');assert.equal(result.execution.completed,3);
+ const result=await tickUntil(f,v=>v.execution?.state==='succeeded');assert.equal(result.deliveries.length,1);assert.equal(result.deliveries[0].status,'draft');assert.equal(result.execution.completed,3);assert.deepEqual(Object.keys(result.stageFacts),['analysis','requirements','planning','writing','layout','export']);for(const stage of ['analysis','requirements','planning','writing','export'])assert.equal(result.stageFacts[stage].state,'available');assert.equal(result.stageFacts.layout.state,'pending','MD completion does not claim physical layout is verified');
  const children=(await env.admin.query('SELECT id FROM execution.runs WHERE content_parent_run_id=$1',[start.runId])).rows;assert.equal(children.length,3);
  assert.equal((await env.admin.query('SELECT count(*)::int n FROM execution.provider_calls WHERE run_id=$1',[start.runId])).rows[0].n,0);
  assert(f.calls.length>0);assert.equal(new Set(f.calls.map(c=>c.requestId)).size,f.calls.length);
@@ -67,7 +67,7 @@ test('Plan640 confirmed material resumes the same parent; upload alone does not 
  const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:f.value.version,files:[...f.value.files,asset]});await f.service.commit(f.scope,cmd({preview}));
  for(let i=0;i<3;i++)await f.workflow().tick('uploaded-only');assert.equal(f.calls.length,calls);assert.equal((await f.workflow().read(f.projectId,f.versionId)).evidenceRequests.length,1);
  const state=await writing.read(f.projectId,f.versionId),command=cmd({fileVersionId:asset.fileVersionId,kind:'enterprise',subject:f.value.version.bidder,quote,requirements:state.allEvidenceRequests[0].requirements,validUntil:null},state.workflow.rev);
- await writing.service.fact(f.scope,f.projectId,f.versionId,command);await writing.service.fact(f.scope,f.projectId,f.versionId,command);
+ await writing.service.fact(f.scope,f.projectId,f.versionId,command);await writing.service.fact(f.scope,f.projectId,f.versionId,command);assert.equal(await f.workflow().pending(),true,'Confirmed evidence must be discoverable without an active child or a retained wake token');
  const competition=await Promise.allSettled(Array.from({length:8},(_,i)=>f.workflow().tick('evidence-'+i)));assert.deepEqual(competition.filter(r=>r.status==='rejected'),[]);console.log('CONTINUATION_COMPETITION',JSON.stringify({workers:8,knownRollbackConflicts:states.filter(code=>code==='40P01').length}));
  const end=await tickUntil(f,s=>s.execution?.state==='succeeded');assert.equal(end.execution.runId,parent.runId);assert.equal(end.evidenceRequests.length,0);
  const final=await writing.read(f.projectId,f.versionId);assert(retained.every(id=>final.adoptions.some(a=>a.id===id)));assert.equal(final.facts.length,1);assert.equal(f.calls.length-calls,3,'Only newly unlocked generation/review plus final review');

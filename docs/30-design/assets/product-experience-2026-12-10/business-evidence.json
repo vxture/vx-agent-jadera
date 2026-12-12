@@ -1,0 +1,191 @@
+{
+  "schema": "jadera-business-ux-660/1",
+  "date": "2026-12-13",
+  "timezone": "Asia/Shanghai",
+  "plan": 660,
+  "design": 260,
+  "implementation": 310,
+  "state": "local-development-verified-ci-pending",
+  "source": "same independent Jadera cloud candidate",
+  "checks": {
+    "backendUnit": 149,
+    "cloudUnit": 20,
+    "projectJoint": 25,
+    "writingJoint": 37,
+    "checkpointJoint": 1,
+    "contentJoint": 21,
+    "stageFactsJoint": 3,
+    "deliveryJoint": 35,
+    "continuationPositiveAndGuardTests": 5,
+    "browser": {
+      "project": 4,
+      "workflow": 28,
+      "writing": 25,
+      "delivery": 20,
+      "content": 15,
+      "markdown": 5,
+      "business": 2,
+      "stageScreens": 30
+    }
+  },
+  "screens": [
+    {
+      "name": "business-private-checkpoint.png",
+      "source": "out/r34-evidence/browser/private-checkpoint-confirmed.png",
+      "sha256": "3f985226a0b06b13b9dc5490c3b138a42b971cd4ba89486ea0e65844ad5037e1"
+    },
+    {
+      "name": "business-writing-wide.png",
+      "source": "out/business-ux-660/browser/business-writing-1046.png",
+      "sha256": "ef243ccb3628d308a6b6d9c641dace03e3e4c7a2048e686469cbb7e507c0c7c4"
+    },
+    {
+      "name": "business-export-narrow.png",
+      "source": "out/business-ux-660/browser/business-export-363.png",
+      "sha256": "020fc0bd2a415058f3f8656d8ca9b88e27ba72bc70aa9a1ddcc4c4cc76043ebb"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "B66-01",
+      "status": "local-pass",
+      "evidence": "项目/流程现状矩阵与project/workflow回归"
+    },
+    {
+      "id": "B66-02",
+      "status": "local-pass",
+      "evidence": "实施310问题台账与修前失败日志"
+    },
+    {
+      "id": "B66-03",
+      "status": "local-pass",
+      "evidence": "25项目联合、4项目浏览器和原件hash"
+    },
+    {
+      "id": "B66-04",
+      "status": "local-pass",
+      "evidence": "项目联合、配置锁序与既有CAS预览"
+    },
+    {
+      "id": "B66-05",
+      "status": "local-pass",
+      "evidence": "stageFacts PG及六环节真实页面"
+    },
+    {
+      "id": "B66-06",
+      "status": "local-pass",
+      "evidence": "content默认父目标与控制浏览器"
+    },
+    {
+      "id": "B66-07",
+      "status": "local-pass",
+      "evidence": "实际多资料/实质选择与tender既有策略"
+    },
+    {
+      "id": "B66-08",
+      "status": "local-pass",
+      "evidence": "同根因归组及三类资料/两事项浏览器"
+    },
+    {
+      "id": "B66-09",
+      "status": "local-pass",
+      "evidence": "partial-evidence与multiple-input原父目标"
+    },
+    {
+      "id": "B66-10",
+      "status": "local-pass",
+      "evidence": "同父目标自动续接，新增pending确定失败与修正回归"
+    },
+    {
+      "id": "B66-11",
+      "status": "local-pass",
+      "evidence": "断网保留与共享投影单元/浏览器"
+    },
+    {
+      "id": "B66-12",
+      "status": "local-pass",
+      "evidence": "contentSummary状态反例和实际流式计数"
+    },
+    {
+      "id": "B66-13",
+      "status": "local-pass",
+      "evidence": "跨页关页、pause/cancel/unknown回归"
+    },
+    {
+      "id": "B66-14",
+      "status": "local-pass",
+      "evidence": "保存幂等、未知调用与实际进程恢复"
+    },
+    {
+      "id": "B66-15",
+      "status": "local-pass",
+      "evidence": "服务端私有检查点PG/正常OIDC重开"
+    },
+    {
+      "id": "B66-16",
+      "status": "local-pass",
+      "evidence": "检查点并发输入、晚回/未知回执单元与浏览器"
+    },
+    {
+      "id": "B66-17",
+      "status": "local-pass",
+      "evidence": "两用户私有性/显式保护交接浏览器"
+    },
+    {
+      "id": "B66-18",
+      "status": "local-pass",
+      "evidence": "完整MD业务/文件返回/下载hash"
+    },
+    {
+      "id": "B66-19",
+      "status": "local-pass",
+      "evidence": "MD文案/旧成果联合/CAS正式门禁"
+    },
+    {
+      "id": "B66-20",
+      "status": "local-pass",
+      "evidence": "48px与既有DS/正文及小瑜面板实屏"
+    },
+    {
+      "id": "B66-21",
+      "status": "local-pass",
+      "evidence": "五宽度30实屏及既有Drawer/Esc/焦点"
+    },
+    {
+      "id": "B66-22",
+      "status": "local-pass",
+      "evidence": "六阶段读取与必要状态及无下划线布局断言"
+    },
+    {
+      "id": "B66-23",
+      "status": "local-pass-final-handoff-pending",
+      "evidence": "本地完整测试与实际业务证据通过；准确远端CI待回执"
+    },
+    {
+      "id": "B66-24",
+      "status": "local-pass-final-handoff-pending",
+      "evidence": "当前详细设计/HTML/证据；准确CI/最终备份待收口"
+    }
+  ],
+  "boundaries": {
+    "newRealModelCalls": 0,
+    "newRealParsingCalls": 0,
+    "newPaidConversions": 0,
+    "productionChanges": 0,
+    "ddlChanges": 0,
+    "tables": 77,
+    "columns": 1185,
+    "migrations": "0004-0015 unchanged",
+    "plan650": "deferred",
+    "remainingOverall": 3,
+    "remainingSub": 6,
+    "retained": [
+      "AC05 real revocation",
+      "AC19 external skill trust",
+      "independent candidate Office",
+      "formal output/conversion/license",
+      "canonical historical import",
+      "release and online acceptance"
+    ]
+  }
+}

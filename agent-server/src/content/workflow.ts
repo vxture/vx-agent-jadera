@@ -46,8 +46,10 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
  const inputRequests=(view:Awaited<ReturnType<ReturnType<typeof stages>['writing']['read']>>)=>{
   const result=view.allEvidenceRequests.map(r=>({...r,kind:r.kind}));
   for(const issue of view.tender.issues.filter(i=>!i.decision_id||i.resolution_kind==='deferred'))result.push({key:'issue-'+String(issue.rootHash??issue.root_key),kind:'decision',title:String(issue.title),reason:issue.resolution_kind==='deferred'?'此事项保留待补；技术部分可继续，交付前需核对。':String(issue.detail),requirements:[],units:[]});
-  for(const waiting of view.fullWaiting)for(const reason of waiting.reasons){if(result.some(r=>r.reason===reason))continue;result.push({key:digest({kind:'input',reason}),kind:'input',title:'待核对资料或决定',reason,requirements:[],units:[waiting.key]});}
-  return result;
+  for(const waiting of view.fullWaiting)for(const reason of waiting.reasons){const existing=result.find(r=>r.reason===reason);if(existing){if(!existing.units.includes(waiting.key))existing.units.push(waiting.key);continue;}result.push({key:digest({kind:'input',reason}),kind:'input',title:'待核对资料或决定',reason,requirements:[],units:[waiting.key]});}
+  const grouped=new Map<string,typeof result[number]>();
+  for(const request of result){const existing=grouped.get(request.key);if(!existing){grouped.set(request.key,{...request,requirements:[...request.requirements],units:[...request.units]});continue;}existing.requirements=[...new Set([...existing.requirements,...request.requirements])];existing.units=[...new Set([...existing.units,...request.units])];}
+  return [...grouped.values()];
  };
  async function continueAfterChoices(s:Scope,root:Run&{compilation_version_id:string}){
   if(root.desired_state!=='running'||root.observed_state!=='needs_input')return false;
@@ -69,20 +71,24 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
  }
  // A confirmed fact may unlock work under the existing authorization. This
  // answers only the technical wait, never a tender choice or unknown call.
- async function continueAfterEvidence(s:Scope,root:Run&{compilation_version_id:string}){
-  if(root.desired_state!=='running'||root.observed_state!=='needs_input')return false;
+ async function evidenceContinuation(s:Scope,root:Run&{compilation_version_id:string}){
+  if(root.desired_state!=='running'||root.observed_state!=='needs_input')return null;
   const e=await registry.read(s,root.id),steps=Array.isArray(e.steps)?e.steps.map(v=>data(v)):[],requests=Array.isArray(e.requests)?e.requests.map(v=>data(v)):[],q=requests.find(r=>steps.some(step=>step.stepId===r.stepId&&step.key==='content_writing'));
-  if(!q)return false;
+  if(!q)return null;
   const view=await stages(root.id).writing.read(root.project_id,root.compilation_version_id);
-  if(!view.workflow||view.workflow.status!=='ready'||view.workflow.handoff_hash===view.handoff.hash||view.tender.stale)return false;
+  if(!view.workflow||view.workflow.status!=='ready'||view.workflow.handoff_hash===view.handoff.hash||view.tender.stale)return null;
   const pending=view.allUnits.some(u=>view.fullHandoff.preflight.some(p=>p.key===u.logicalKey&&p.state==='writable')&&!view.adoptions.some(a=>a.unit_key===u.key&&a.input_fingerprint===u.fingerprint));
-  if(!pending)return false;
+  if(!pending)return null;
   const children=await persistence.transaction(s,'execution.read',t=>rows<Run&{target_name:string}>(t,'exContentChildren',[root.id]));
   for(const child of children){
    const snapshot=await registry.read(s,child.id);
    const expiredDraft=child.target_name.startsWith('delivery-')&&snapshot.state==='stale';
-   if(!expiredDraft&&!['succeeded','needs_input'].includes(String(snapshot.state))||!Array.isArray(snapshot.calls)||snapshot.calls.map(v=>data(v)).some(c=>c.status!=='succeeded')||!Array.isArray(snapshot.steps)||snapshot.steps.map(v=>data(v)).some(step=>['failed','unknown_outcome','reconciling','authorization_required'].includes(String(step.state))))return false;
+   if(!expiredDraft&&!['succeeded','needs_input'].includes(String(snapshot.state))||!Array.isArray(snapshot.calls)||snapshot.calls.map(v=>data(v)).some(c=>c.status!=='succeeded')||!Array.isArray(snapshot.steps)||snapshot.steps.map(v=>data(v)).some(step=>['failed','unknown_outcome','reconciling','authorization_required'].includes(String(step.state))))return null;
   }
+  return {e,q,view};
+ }
+ async function continueAfterEvidence(s:Scope,root:Run&{compilation_version_id:string}){
+  const ready=await evidenceContinuation(s,root);if(!ready)return false;const {e,q,view}=ready;
   await persistence.transaction(s,'execution.control',async t=>{
    const run=(await first<Run>(t,'exReadRun',[root.id]))!,plan=(await first(t,'exPlan',[run.current_plan_revision_id]))!;
    const specs=data(plan.configuration).steps;if(!Array.isArray(specs)||!specs.length)throw new CloudError('INPUT_STALE');
@@ -157,7 +163,11 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    const writing=await w.writing.read(pid,vid),delivery=await w.delivery.read(pid,vid),children=root?await persistence.transaction(s,'execution.read',tx=>rows(tx,'exContentChildren',[root.id])):[];
    const grantedBudget=root?await persistence.transaction(s,'execution.read',async tx=>{const goal=(await first<Goal>(tx,'exGoal',[root.goal_id]))!,a=(await first(tx,'exReadGrant',[goal.authorization_id]))!;return contentBudget(a.resources.contentBudget);}):budget;
    const active=children.filter(r=>r.active_slot).at(-1),child=active?await registry.read(s,String(active.id)):null;
-   return {schemaVersion:1,fingerprint:digest(t.binding),execution,childExecution:child,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
+   const md=delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')),freshMd=md.some(d=>(d as unknown as Data).status!=='stale');
+   const fact=(available:boolean,detail:string,stale=false)=>({state:stale?'stale':available?'available':'pending',detail});
+   const stageFacts={analysis:fact(t.requirements.length>0,t.stale?'依据已变化，原解读需核对':t.requirements.length+' 项已提取要求',t.stale),requirements:fact(!!t.baseline,t.baseline?'已有需求基线；实质事项单独确认':'需求确认尚未完成',t.stale),planning:fact(t.nodes.length>0,t.nodes.length+' 个已规划章节',t.stale),writing:fact(writing.chapters.some(c=>c.current_revision_id),writing.chapters.filter(c=>c.current_revision_id).length+' / '+writing.chapters.length+' 章已有正文；核验状态以正文为准',writing.handoff.payload.stale===true),layout:fact(false,'沿用本版成果格式；MD不依赖正式排版服务'),export:fact(freshMd,freshMd?'已有内容稿可浏览下载，正式提交需另行确认':md.length?'旧成果保留为历史，需按当前内容重新核对':'尚无可下载内容稿',md.length>0&&!freshMd)};
+
+   return {schemaVersion:1,stageFacts,fingerprint:digest(t.binding),execution,childExecution:child,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
   },
   async control(pid:string,vid:string,raw:unknown){
    const s=await getScope(),cmd=parseExecutionCommand(raw),root=await latest(s,pid,vid);if(!root||cmd.payload.runId!==root.id||!['pause','cancel','resume','decide','retrySelected'].includes(cmd.operation))throw new CloudError('FORBIDDEN');
@@ -178,6 +188,7 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    if(!root.active_slot||root.desired_state!=='running')continue;if(active.includes(root.observed_state))return true;
    const children=await persistence.transaction(s,'execution.read',t=>rows<Run>(t,'exContentChildren',[root.id]));
    if(children.some(child=>child.active_slot&&child.desired_state==='running'&&active.includes(child.observed_state)))return true;
+   if(root.observed_state==='needs_input'&&await evidenceContinuation(s,root))return true;
   }return false;},
  };return Object.freeze(api);
 }

@@ -67,3 +67,11 @@ UX01修正按cloud-main实际可用宽度使用容器查询，在窄协作区把
 写作读取返回私有稿是否落后公开正文、当前人工保护是否归属他人。保护归属复用现有不可变change_events及章节修订，无DDL和私有正文泄漏。显式释放后协作者可接手；旧私有稿可保留/浏览，恢复前比较最新公开正文，明确重新衔接后保存。响应字段和兼容边界见[实施280](../40-implementation/280-product-multiple-input-collaboration.md)，[第三轮实屏](assets/product-experience-2026-12-10/collaboration.html)保留交互证据。
 
 开发验收使用正常OIDC的两个独立浏览器上下文和隔离PG，能力仅本地合成协议。真实AI质量、任意多事项实时共编、未保存稿关页恢复和强制交接不在本轮完成声明内。剩余3总批次/6子批次不变，新增真实调用0，不上线。
+
+## 8. 业务与体验优先续项（2026-12-13）
+
+用户明确将身份／候选接入修正延后。现按[设计260](260-business-completeness-interaction.md)和[计划660](../70-workplan/660-business-completeness-interaction.md)先核对业务完整性与合理性，再收口小瑜／必要人工、执行与编辑连续性、MD成果和全页面交互。当前源码已有六业务环节、三段父目标、同目标续接和人工稿保护，不能当成新功能重做；未保存稿持久化与跨状态产品解释继续深化。实操验收及24项结果见[HTML任务页](assets/product-experience-2026-12-10/next-batch.html)。本轮只修正规划，无运行代码／生产／DDL／新增付费调用，剩余3总批次／6子批次。
+
+## 9. 计划660本地交付
+
+[实施310](../40-implementation/310-business-completeness-interaction.md)和[实屏报告](assets/product-experience-2026-12-10/business-closure.html)承接本设计：检查点、六阶段读取／事实、执行／MD状态及资料确认后的唤醒发现已修正并本地验收。99浏览器／30状态实屏仅验证业务与交互；准确CI与最终回执另记，不等于生产接入或真实AI质量通过。

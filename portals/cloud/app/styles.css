@@ -75,3 +75,5 @@
 .cloud-steps button:disabled{opacity:.55;cursor:wait}
 
 .writing-fact-targets{border:1px solid var(--jadera-cloud-line);border-radius:8px;padding:12px;margin:14px 0}.writing-fact-targets legend{padding:0 4px;color:var(--jadera-cloud-text);font-weight:600}.writing-fact-targets label{display:flex;align-items:flex-start;gap:8px;margin:10px 0;line-height:1.7}.writing-fact-targets small{display:inline;color:var(--jadera-cloud-muted)}
+
+.writing-checkpoint{display:grid;gap:3px;min-width:0;font-size:12px;color:var(--jadera-cloud-text)}.writing-checkpoint small{color:var(--jadera-cloud-muted);font-size:11px}.writing-save{flex-wrap:wrap}.workflow-nav a .workflow-result-dot{display:block;width:5px;height:5px;min-width:5px;margin-left:auto;border-radius:50%;background:var(--jadera-cloud-accent);opacity:.8}.workflow-nav a .workflow-result-dot+svg{margin-left:0}.delivery-output[data-state="stale"]{opacity:.85}.delivery-result-note{padding:10px 12px;border-left:2px solid var(--jadera-cloud-accent);background:var(--jadera-cloud-raised);font-size:13px;line-height:1.7}

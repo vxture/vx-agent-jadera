@@ -1,0 +1,114 @@
+{
+  "schema": "jadera-shared-office-real-preflight/1",
+  "date": "2026-12-13",
+  "status": "existing_online_office_passed_candidate_pending",
+  "candidate": {
+    "local": "424f8e5c7cf7215abe5d192706348d2799411e76",
+    "remote": "8f014b8ceafed87d4d4330631b293b893b8190b8",
+    "all11ChecksSuccess": true,
+    "deployed": false
+  },
+  "serviceRevision": "6642f34de1e77ba4cfc115adc2a9d55e8a15d77c",
+  "privateAdmissionStatus": 401,
+  "jwksStatus": 200,
+  "nativeScriptStatus": 200,
+  "platformClientAuthorization": {
+    "status": 400,
+    "error": "Bad Request",
+    "message": "invalid_client",
+    "credentialsUsed": false
+  },
+  "onlineProduct": "bidproposal",
+  "signedCallbackStatus": 404,
+  "observations": [
+    "Initial Python host HTTPS403 contradicted by actual service Node HTTPS200; not a shared-service outage conclusion",
+    "One service-to-product request timed out; ongoing reachability not established"
+  ],
+  "newOfficeSessions": 1,
+  "officeEngineOperations": 1,
+  "newModelCalls": 0,
+  "newParseCalls": 0,
+  "newConversionCalls": 0,
+  "ddlChanges": 0,
+  "blocks": [
+    "jadera normal OIDC authorization invalid_client",
+    "independent candidate not deployed/configured",
+    "product public signed callback not routed to candidate"
+  ],
+  "next": "Normal Opera read-only registration inspection for the original product UUID, then review same-UUID identity continuity and isolated trusted candidate source/callback ingress",
+  "remainingMajor": 3,
+  "remainingSub": [
+    "R3.2",
+    "R3.5",
+    "R4.1",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ],
+  "privateEvidenceSha256": {
+    "preflight.json": "8a6cb2673640ed6d5c1e0706eb003f833b3be2845acd461a27517fcd6feeb3cf",
+    "network-preflight.json": "a1790ac0bb2f753ff47bbebe791b201cd14cd0f3e8d42b10e789b66a1024da6f",
+    "client-authorization-preflight.json": "8eaf683f9ee754c9ffcab2e5b65ce9d3a2fe81a0e51e38bbb2debba771ca813c",
+    "product-endpoint-preflight.json": "8141277da3f603e68b049ab5d6a52ad307088562ada7a0a0e023fe30fe4e820e",
+    "existing-client-verification.json": "9669fbb4c3762d440189f68f879ac24900856b42f549abb1aab1c909f8e5dac4",
+    "real-service-save.json": "fbd5a372eb51c1af96284d792362ba3b97929ae8dcc01ed33d67405791fd9195",
+    "real-product-save.json": "02c0bf887ce8f6b6101dc4f354144e94fb01eb6b072dd92b30d4de35eeb7278e",
+    "saved-v7-verification.json": "7eddb893c8ac922f8a075680841ab5b0b22786033cc1f3da00beb5d416dd52f0"
+  },
+  "originalSubscriptionContinuity": {
+    "userConfirmedExistingSubscription": true,
+    "repairExistingRegistrationOnly": true,
+    "newProductOrSubscription": false,
+    "existingClientAccepted": true,
+    "existingClientId": "bidproposal",
+    "personalSubscriptionVerified": true,
+    "productDisplay": "瑜章 · 标书方案智能体 Jadera",
+    "plan": "Starter",
+    "status": "服务中",
+    "seats": "1/1",
+    "periodStart": "2026-11-24",
+    "periodEnd": "2026-12-24",
+    "autoRenew": false,
+    "workspaceDisplay": "default workspace",
+    "workspaceRole": "Owner",
+    "existingProjectReadable": true,
+    "originalPdfPages": 89
+  },
+  "existingOnlineOffice": {
+    "passed": true,
+    "actualNativeEngine": true,
+    "serviceRevision": "6642f34de1e77ba4cfc115adc2a9d55e8a15d77c",
+    "originalProductUuid": "0b08ade1-a81b-4a82-b70f-99ca90df077f",
+    "productCode": "bidproposal",
+    "clientId": "bidproposal",
+    "trustedOrigins": [
+      "https://bidproposal.ruyin.work",
+      "https://jadera.ruyin.work"
+    ],
+    "sampleOnly": true,
+    "oneEditSession": true,
+    "checkpointAndFinalReceipts": true,
+    "newRevision": 7,
+    "historicalRevision": 6,
+    "markerReopened": true,
+    "download": {
+      "bytes": 40637,
+      "sha256": "2b81ca0c680f8d8ef7a3527f7f09601e410e406628a4cbdbad03c4fe410a77bc",
+      "markerPresent": true
+    },
+    "productLedgerHashMatched": true,
+    "serviceProductEventIdMatched": true
+  },
+  "productionConfigurationChanges": 0,
+  "subscriptionChanges": 0,
+  "registrationChanges": 0,
+  "syntheticSampleRevisionWrites": 1,
+  "existingCustomerBusinessWrites": 0,
+  "independentCandidateActualNativeVerified": false,
+  "uxIssues": [
+    "existing online return-to-browse stays at v6 until explicit reload reveals v7",
+    "native editor language English and collaboration name prompt",
+    "product account menu unknown while account center normal",
+    "363px viewport project header excessively squeezed"
+  ]
+}

@@ -1,3 +1,9 @@
+Current2026-12-13 business/UX local delivery: [implementation310](../40-implementation/310-business-completeness-interaction.md), [design260](../30-design/260-business-completeness-interaction.md), [plan660](../70-workplan/660-business-completeness-interaction.md), [actual screens](../30-design/assets/product-experience-2026-12-10/business-closure.html). Private checkpoints, six-stage facts/loading, honest MD/status and confirmed-evidence wake discovery fixed. Local checks passed; exactheadCI/finalhandoff pending. No production/paid/DDL; plan650 deferred, remaining3overall/6sub. Earlier planning states historical.
+
+Current2026-12-13 BUSINESS/UX PRIORITY: owner explicitly defers plan650 access repair. [Plan660](660-business-completeness-interaction.md)/[design260](../30-design/260-business-completeness-interaction.md)/[HTML](../30-design/assets/product-experience-2026-12-10/next-batch.html) continue existing R3/plan640 product-quality closure first: completeness/reasonableness, useful AI, editing/MD and interaction. No new numbered sub-batch; remaining3overall/6sub. Plan650 resumes after this local acceptance and before actual candidate/release. Planning-only;0newruntime/production/config/DDL/paidcalls. Earlier next-step650 entries are superseded.
+
+Current2026-12-13 NEXT PLAN: [plan650](650-subscription-continuity-candidate-access.md)/[design250](../30-design/250-subscription-continuity-candidate-access.md) and [HTML](../30-design/assets/shared-office-live-2026-12-13/next-batch.html). Existing subscription and current online native save VERIFIED. Next A-H/24 cases preserve original product UUID/entitlements, prepare platform repair and isolated candidate, close Office UX and validate actual candidate when protected access is ready. Planning only; no new runtime/production/config/DDL/paid work. Remaining3overall/6sub. Earlier checkpoints retain their historical approvals.
+
 CURRENT2026-12-10 R4-R5 CONTINUATION AUTHORIZED: owner explicitly authorizes continuous R4-R5 progress while resting, with results for morning review. Read plan550/design200 before implementation. This supersedes prior no-R4/no-release statements only within the reviewed Jadera migration/release scope. Keep original data, RUYIN repo, desktops and historical DDL intact; same explicit checkout, no subagents/new worktree. R35 local6/6 and R33/R34 paid budgets remain exhausted, never reset. Production/release must obey exact candidate checks, truthful Office/convert gates, verified backup/restore, explicit tenant mapping and unique-writer/rollback; never bypass GitHub reviewer protection or modify the separate platform without a reviewed authorized need. Complete independent work through gates; do not ask repeated batch approval.
 
 Current2026-12-10 R3.5 PLANNING: owner requests continued local validation, no publication. Design190/plan540 A-H/D35-01..36 delivered for approval. R34 exact finalCI48351460192 passed at localdd36b4b/remote501de14.77tables1184columns;0004-0012 frozen. Planning adds0model/0parse/0conversion; R33/R34 paid budgets remain exhausted. Default proposed implementation0newAtlas/Runos/external paid conversions, max6bounded local engine conversions only with approved configuration. No production/platform/Office change or release. Remaining3overall/6sub:R3.2,R3.5,R4.1,R4.2,R5.1,R5.2.
@@ -138,14 +144,14 @@ Readable multipage plan:
 | R0 | Architecture, baseline preservation, durable docs and incremental plan | Local design/preservation complete; Git retention recorded below |
 | R1 | Independent cloud foundation and isolation | Owner accepted R1 in full; actual OSS and worker02 stable storage verified |
 | R2 | Durable execution and AI service integration | R2.1/R2.2 development/CI passed; owner acceptance at launch; two retained validations listed below |
-| R3 | Six-stage business and file delivery | R3.1 development-accepted; R3.2 locally verified, real Office pending platform correction; R3.3 plan520 development-accepted with finalCI48304541645; R3.4 plan530 development-accepted; 2 sub-batches unfinished |
-| R4 | Migration compatibility and recovery | Not started; approval required |
-| R5 | Publication and authenticated online acceptance | Not started; final publication approval required |
+| R3 | Six-stage business and file delivery | Existing business/MD/UX implemented; plan660 business completeness/reasonableness and interaction closure is current priority. Current online Office save verified; independent R3.2/formal R3.5 gates remain |
+| R4 | Migration compatibility and recovery | Directory isolation, preservation and restore verified; canonical import, same-product identity, candidate ingress and cutover/rollback remain open; plan650 deferred until business/UX closure |
+| R5 | Publication and authenticated online acceptance | Candidate development CI passed; final candidate and independent business launch/online acceptance remain open |
 | D | Future Jadera desktop adaptation | Independently archived; separately planned |
 
-### Current remaining scope (2026-12-09)
+### Current remaining scope (2026-12-13)
 
-The cloud MVP has **3 remaining overall batches and7 planned implementation
+The cloud MVP has **3 remaining overall batches and6 planned implementation
 sub-batches**, listed in order below. R0/R1 and the implemented R2.1/R2.2 are not
 counted again as new work. R2 owner acceptance is consolidated at launch and is
 not a per-batch blocking gate. Future desktop
@@ -153,7 +159,7 @@ adaptation D is outside this cloud MVP and has no agreed sub-batch count.
 
 | Overall batch | Remaining sub-batches | Acceptance outcome |
 | --- | --- | --- |
-| R3 Business workflow and files | R3.2 ONLYOFFICE/file workspace; R3.4 writing/review; R3.5 export/full-chain verification | The small real tender proceeds through AI assistance to usable DOCX/PDF |
+| R3 Business workflow and files | R3.2 independent candidate native Office; R3.5 formal output/conversion/license gates | Continuous AI-assisted business workflow, useful interactions and verifiable files; samples only trigger acceptance states |
 | R4 Migration and cutover preparation | R4.1 isolated migration/restore rehearsal; R4.2 concrete production change/rollback plan | Tenant data reconciles and the production proposal is executable/reviewable |
 | R5 Release and online acceptance | R5.1 verified release candidate; R5.2 approved cutover/online verification | Approved release works online with actual files, tenant isolation and recovery |
 
@@ -164,9 +170,7 @@ to the dependent release scope, and do not silently become new numbered batches.
 R3.1 A-H was approved and development-accepted; see delivery160. R3.2 A-H was
 approved and locally verified; see delivery170. Its real Office/conversion gate
 is retained while the platform is corrected. R3.3 implementation and its bounded real supplement are approved and verified
-within the recorded scope. Plan520 closeout is development-accepted; plan530
-proposes R3.4 writing/review A-H and bounded verification, awaiting approval. Later business and release details remain proposals
-until each batch receives its own approval. Do not infer fixed duration or completion
+within the recorded scope. Plan520/530 development closeout is verified. R3.5 local core and MD workflow are verified, with formal conversion/license gates open. Plan660 business/UX quality closure is the next priority, continuing plan640. Plan650 access repair is deferred to after local product acceptance and before real candidate/release; neither planning document claims implementation or production execution. Do not infer fixed duration or completion
 percentages from batch counts. Any new/split/cancelled batch must state the
 reason and update this remaining count explicitly.
 

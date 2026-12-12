@@ -1,4 +1,5 @@
 'use client';
+import {WorkflowLoading} from './workflow-nav';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Button,Card,Checkbox,NativeSelect,Textarea,Icon} from '@vxture/design-system';
 import {PlanningEditor,RequirementRelations,WritingPreflight} from './tender-tools';
@@ -60,7 +61,8 @@ export function TenderWorkspace({managed=false,coordinated=false,projectId,versi
   await api(root+'/control',{schemaVersion:2,requestId:crypto.randomUUID(),idempotencyKey:crypto.randomUUID(),expectedRevision:e.revision,operation,payload});}
  useEffect(()=>{if(new URLSearchParams(window.location.search).get('focus')==='decisions'){const field=document.querySelector<HTMLSelectElement>('.tender-decision:not(.resolved) select');field?.scrollIntoView({block:'center'});field?.focus();}},[view?.issues.length]);
  const unresolved=view?.issues.filter(i=>!i.decision_id)??[],citation=selected?view?.citations.find(c=>c.id===selected):null,unit=citation?view?.units.find(u=>u.id===citation.source_unit_id):null,source=unit?view?.sources.find(s=>s.source_version_id===unit.sourceVersionId):null;
- return <section className="tender-workspace"><header className="tender-context"><strong>{steps[index]}</strong><span className="cloud-tag">{view?.baseline?'需求已确认':'编制准备'}</span><a href={'/projects/'+projectId}>项目概览</a><Button size="icon-md" variant="ghost" aria-label="查看小瑜进展" onClick={onOpenAssistant}><Icon name="list"/></Button></header>
+ if(!view)return <WorkflowLoading title={steps[index]!} error={error} className="" onReload={()=>void read()}/>;
+ return <section className="tender-workspace" aria-busy="false"><header className="tender-context"><strong>{steps[index]}</strong><span className="cloud-tag">{view?.baseline?'需求已确认':'编制准备'}</span><a href={'/projects/'+projectId}>项目概览</a><Button size="icon-md" variant="ghost" aria-label="查看小瑜进展" onClick={onOpenAssistant}><Icon name="list"/></Button></header>
 
   <div className="tender-scroll">{pendingForms>0&&<p className="cloud-message" role="status">还有 {pendingForms} 项未保存的调整，切换前请保存或取消。</p>}
    {error&&<p role="alert" className="cloud-message error">{error}{stale&&view?' · 已保留上次进展，正在等待同步。':''}</p>}

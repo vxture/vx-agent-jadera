@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'">
+  <title>下一批任务 · 原订阅与独立候选 · Jadera</title>
+  <link rel="stylesheet" href="../jadera-cloud-rebuild-2026-12-02/design/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到任务内容</a>
+<aside class="rail">
+  <div class="brand">JADERA<span> / 650</span></div>
+  <small>SUBSCRIPTION · CLOUD CANDIDATE</small>
+  <nav aria-label="任务规划导航">
+    <a href="../product-experience-2026-12-10/next-batch.html">当前：业务与体验优先</a>
+    <a href="#goal">本批目标</a><a href="#tasks">A–H任务清单</a>
+    <a href="#sequence">依赖与执行顺序</a><a href="#acceptance">可验收结果</a>
+    <a href="#remaining">总进度与剩余批次</a><a href="index.html">已通过的真实验收</a>
+    <a href="../../../70-workplan/650-subscription-continuity-candidate-access.md">完整计划与24项验收</a>
+    <a href="../../250-subscription-continuity-candidate-access.md">详细设计250</a>
+  </nav>
+  <p class="foot">2026-12-13 · Asia/Shanghai<br>已延后，业务与体验优先<br>归入现有R3.2／R4依赖</p>
+</aside>
+<main class="main" id="main">
+  <header class="hero">
+    <div class="eyebrow">NEXT BATCH · SAME PRODUCT · CONTINUOUS SERVICE</div>
+    <h1>让原订阅安全接入独立云端候选</h1>
+    <p class="callout warn">本计划已延后。用户要求优先业务完整性、合理性与交互设计；当前见计划660。接入方案和验收保留，待业务与体验收口后恢复。</p>
+    <p class="lead">已验证原Jadera订阅、原项目及当前在线Office保存可用。下一批沿原产品修正身份和接入，保留订阅与历史；同时关闭保存结果、中文协作和窄屏交互的实际问题。</p>
+    <div class="meta"><span class="pill">A–H工作包</span><span class="pill">24项验收</span><span class="pill">新增AI调用0</span><span class="pill">剩余3总批次／6子批次</span></div>
+  </header>
+  <section id="goal">
+    <h2>先承接可用服务，再验证新候选</h2>
+    <div class="cards">
+      <article class="card"><h3>直接承接已有证据</h3><p>原Jadera Starter服务中；1/1席位、有效期与到期不续状态不变。原项目与89页PDF可读。当前在线合成Office文件v6→v7，保存回执、重开和下载hash一致。</p></article>
+      <article class="card"><h3>解决已确认的接入缺口</h3><p>目标client_id=jadera仍invalid_client，独立候选尚未部署。核对原产品与客户行，准备同一产品的身份衔接及HTTPS取件／保存入口，再验证候选的PG、OSS与原持久任务。</p></article>
+    </div>
+  </section>
+  <section id="tasks">
+    <h2>A–H任务清单</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">工作包</th><th scope="col">交付内容</th><th scope="col">通过标准</th></tr></thead>
+      <tbody>
+        <tr><td>A 原产品基线</td><td>权威产品／客户行、订阅／订单／席位、工作区及配置对照</td><td>准确原UUID与关联可核对，既有服务基线固定</td></tr>
+        <tr><td>B 身份衔接设计</td><td>登录、C1/C2/C3、Atlas/Runos/Office依赖及切换／回退顺序</td><td>保持原订阅，消解候选接入与生产改码的前置循环</td></tr>
+        <tr><td>C 平台修正演练</td><td>复用既有入口，必要时补prepare/verify/apply/rollback、草稿PR和隔离验证</td><td>UUID、凭据、权益不变；重放与失败可恢复</td></tr>
+        <tr><td>D 独立候选准备</td><td>准确镜像、隔离PG/Redis/OSS、正常登录和受信取件／回调方案</td><td>无RUYIN／SQLite依赖；Scope与入口真实匹配</td></tr>
+        <tr><td>E 体验修正</td><td>保存后提示新修订、中文及协作身份合同、账户状态、宽窄屏布局</td><td>无需手动刷新寻找结果；主体、语言和操作清楚</td></tr>
+        <tr><td>F 候选真实联调</td><td>原生只读／编辑／离页保存／重开／下载，关联PG/OSS及原R2任务</td><td>仅合成DOCX；内容、hash、回执与原任务终态一致</td></tr>
+        <tr><td>G 连续与故障验收</td><td>订阅连续、退出／过期／撤权、断网／重放／并发、跨租户和原数据核对</td><td>无重复收费或修订、无越权，历史及人工稿保留</td></tr>
+        <tr><td>H 交付与承接</td><td>准确CI、详细设计、证据、独立备份、待执行接入及回退包</td><td>已验与待验可追溯，交给历史导入和发布批次</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section id="sequence">
+    <h2>把前置依赖在早期确定</h2>
+    <div class="flow">
+      <div><b>A → B</b><small>核对原登记，再确定同产品过渡或协同切换。</small></div>
+      <div><b>C ／ D ／ E</b><small>准备修正工具、隔离候选和交互改动，各自验证。</small></div>
+      <div><b>受保护接入 → F ／ G</b><small>获得实际身份和受信入口回执后，执行候选真实联调。</small></div>
+      <div><b>H → 后续批次</b><small>统一交付，继续历史导入、正式成果和切换。</small></div>
+    </div>
+    <p class="callout warn">平台的同产品过渡机制尚未证实存在。若不能安全分阶段接入，先交付离线演练与可回退的协同切换包；F明确标为接入后待验。不能先改坏当前线上再调候选，也不能用旧端成功代替候选通过。</p>
+    <p>建议审批范围：计划650 A–H整体实施与开发验收。生产身份应用、信任来源／路由和业务切换在准确差异与回退包就绪后，按既有生产保护执行。</p>
+  </section>
+  <section id="acceptance">
+    <h2>以用户能看到的结果验收</h2>
+    <ol class="checks">
+      <li>已有账号继续使用同一订阅，工作区、项目、原件、订单及有效期保留。</li>
+      <li>独立云端候选通过正常登录使用平台能力，不借用桌面运行环境。</li>
+      <li>编辑结束后清楚显示保存与新版本，重开／下载内容一致，外部原件保持只读。</li>
+      <li>离页、断网或进程中断后原任务可收口；重复回执不产生重复版本，撤权和租户隔离有效。</li>
+      <li>中文协作、账户状态、48px上下文及363／760／1046／1655宽度主要操作可用。</li>
+    </ol>
+    <p>对应完整C65-01–24矩阵。新增模型、解析和付费转换默认为0；真实候选建议最多3次编辑＋2次原生只读，仅合成资料。普通预览与原生只读分别验收。</p>
+  </section>
+  <section id="remaining">
+    <h2>剩余3大批次、6子批次</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">总批次</th><th scope="col">当前状态</th><th scope="col">剩余</th></tr></thead>
+      <tbody>
+        <tr><td>R1 云端基础</td><td>用户已通过，PG／OSS隔离承接</td><td>0</td></tr>
+        <tr><td>R2 持久任务与AI</td><td>开发／CI通过；AC05真实撤权、AC19外部技能信任保留</td><td>原关口，统一上线验收</td></tr>
+        <tr><td>R3 业务与成果</td><td>业务和MD已开发验证，当前在线Office真实保存通过</td><td>R3.2 独立候选Office；R3.5 正式成果</td></tr>
+        <tr><td>R4 迁移与切换</td><td>目录隔离、备份／恢复已验；本批推进身份和接入前置</td><td>R4.1 规范历史导入；R4.2 完整切换回退</td></tr>
+        <tr><td>R5 发布与线上验收</td><td>候选开发CI通过，独立业务尚未上线</td><td>R5.1 最终候选；R5.2 批准上线及统一验收</td></tr>
+      </tbody>
+    </table></div>
+    <p>推进顺序：计划660业务与体验优先 → 本批接入前置 → 独立候选Office → 历史导入及正式成果 → 完整切换包 → 最终候选 → 批准上线。正式DOCX/PDF转换、许可和真实AI质量提升各按原计划承接。</p>
+  </section>
+  <footer class="footer">Jadera · 计划650 · 规划待审批 · 历史设计和真实验收继续保留</footer>
+</main>
+</body>
+</html>

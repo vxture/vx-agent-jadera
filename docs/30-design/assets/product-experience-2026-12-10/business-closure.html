@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'">
+  <title>业务完整性与协作体验验收 · Jadera</title>
+  <link rel="stylesheet" href="../jadera-cloud-rebuild-2026-12-02/design/styles.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+<aside class="rail"><div class="brand">JADERA<span> / BUSINESS</span></div><small>WORKFLOW · PRIVATE DRAFT · TRUSTED RESULTS</small><nav><a href="#changes">业务与体验改动</a><a href="#draft">私有稿检查点</a><a href="#workflow">全流程与布局</a><a href="#proof">验收证据与后继</a><a href="../../../40-implementation/310-business-completeness-interaction.md">详细实施记录</a><a href="../../../70-workplan/660-business-completeness-interaction.md">计划与24项验收</a><a href="collaboration.html">已有三轮协作成果</a></nav><p class="foot">2026-12-13 · Asia/Shanghai<br>独立云端Jadera<br>接入计划650后置</p></aside>
+<main class="main"><header class="hero"><div class="eyebrow">CONTINUOUS BUSINESS · REAL SAVES · CLEAR NEXT ACTION</div><h1>让过程连贯，结果可信</h1><p class="lead">承接项目、资料、六阶段与前三轮协作成果。本轮补私有稿持久检查点，修正资料已确认却无法被重新唤醒的停顿，统一执行状态和内容稿说明。样例只触发产品状态，新增真实模型、解析与转换调用为0。</p><div class="meta"><span class="pill">48px上下文</span><span class="pill">六环节／三段自动任务</span><span class="pill">原R2与PG／OSS复用</span><span class="pill">未上线</span></div></header>
+  <section id="changes"><h2>修正实际业务缺口</h2><div class="table-wrap"><table><thead><tr><th scope="col">问题</th><th scope="col">实施结果</th><th scope="col">验证方式</th></tr></thead><tbody><tr><td>资料已确认仍等待</td><td>同一只读资格判定供执行与待推进发现共用；原目标可以重新被唤醒</td><td>修前PG确定失败；修后原目标续接，暂停／取消／未知反例保留</td></tr><tr><td>只有手动存草稿</td><td>输入空闲和持续输入检查点写原私有稿，准确回执承接修订</td><td>重开、保存中继续输入、丢回执原命令恢复及两用户隔离</td></tr><tr><td>状态说明模糊</td><td>暂停／失败／未知分别解释；真实独立子任务可继续显示进度</td><td>原任务快照、流式事件、断网与反向状态场景</td></tr><tr><td>页面与自动任务缺少对应</td><td>六环节结果提示来自需求、基线、章节和MD事实；位置与完成分开</td><td>实际PG／页面与当前结果对照，不通过点页面推进状态</td></tr><tr><td>内容稿容易被误作正式完成</td><td>说明字节／结构校核范围，过期成果标为历史，保留稿内业务缺口</td><td>MD下载hash、当前快照与正式门禁分别验证</td></tr></tbody></table></div></section>
+  <section id="draft"><h2>输入持续保留，公开正文由用户决定</h2><p>输入停止约1.2秒保存私有检查点；连续输入每5秒形成待保存检查点。一个请求在途时可以继续输入，旧回执只确认原提交内容。丢回执时保留原命令核对，不产生重复修订。检查点仅原用户可见，保存新修订后才改变正文。</p><figure><img class="review-full-image" src="business-private-checkpoint.png" alt="实际编写页面中，私有稿检查点已确认，公开正文仍由保存新修订操作更新"><figcaption>正常签名OIDC、实际Next和隔离PG；截图仅含合成验收文字。最后未提交或未确认的键入明确标为尚未持久保存。</figcaption></figure></section>
+  <section id="workflow"><h2>沿完整业务路径检查使用过程</h2><p>从页面实际执行：创建项目／版本、关联依据与资料、交给小瑜、分次补齐必要事项、编写与核验、MD浏览下载。后台仍复用同一父目标、授权、累计预算和结果，不因跳页或资料补齐重置调用。</p><div class="review-pair"><figure><img src="business-writing-wide.png" alt="宽屏完成业务的正文页，导航、主区成果与小瑜分别承担定位、结果与解释"><figcaption>1046宽度正文页，检查主区实际可用空间与面板组合。</figcaption></figure><figure><img src="business-export-narrow.png" alt="363宽度的成果页，当前内容稿和浏览下载入口可达"><figcaption>363宽度成果页，先关闭窄屏小瑜抽屉，再检查主区操作。</figcaption></figure></div><p>六环节在363／760／1046／1366／1655宽度逐页操作与审图。框架导航、小瑜和正文辅助继续复用DS抽屉与焦点返回，沿用原主题和48px上下文。完整几何、场景和文件hash索引见机器验收记录。</p></section>
+  <section id="proof"><h2>证据范围与后继</h2><p>验收使用实际Next生产构建、签名OIDC协议、真实隔离PostgreSQL与私有对象协议；能力端为本地合成协议。运行进展、保存和下载以原PG／任务／回执及文件字节核对，不在中途改表强行置完成。合成能力不能证明真实AI内容质量或生产接入。</p><p><a href="business-evidence.json">机器验收与24项结果</a> · <a href="../../../40-implementation/310-business-completeness-interaction.md">准确实施、检查与候选记录</a></p><p>原77表1185列、0004–0015及已付费成果保留；无新DDL或生产／平台／Office配置变更。剩余3总批次／6子批次：R3.2、R3.5、R4.1、R4.2、R5.1、R5.2。R2真实撤权／外部技能信任，真实候选Office／正式成果、规范历史导入和发布门禁仍保留。接入650按用户要求后置，本轮不增加批次。</p></section>
+  <footer class="footer">Jadera · 业务与体验优先 · 实际开发证据长期保留</footer>
+</main>
+</body>
+</html>

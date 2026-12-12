@@ -63,3 +63,11 @@ U1原始问题与截图保留；U2/U3首轮已实施并开发验收，见[实施
 第三轮实施与开发验收见[实施280](../40-implementation/280-product-multiple-input-collaboration.md)和[第三轮实屏](../30-design/assets/product-experience-2026-12-10/collaboration.html)。多资料、多选择与两个用户的保护交接已有联合及实际浏览器场景；任意实时共编、持有人失联强制交接、未保存稿关页恢复仍未宣称完成。准确提交CI与独立备份以最终回执为准。
 
 并发保存专项承接：实际40P01和保存弹窗停留需要检查项目配置与后台交付的锁序。先以真实PG锁等待验证，再统一先锁相关run、后锁项目的顺序；保留预览向量/CAS与幂等回执，错误在当前弹窗可见，不以重试忽略依据变化。
+
+## 7. 当前优先续项（2026-12-13）
+
+用户要求接入修正延后，业务完整性、合理性和交互设计优先。[计划660](660-business-completeness-interaction.md)／[设计260](../30-design/260-business-completeness-interaction.md)承接本计划及三轮已实施成果，明确A–H和B66-01–24。先核对当前规则／状态与必要人工，修正执行／私有稿／MD闭环，再统一全页面交互与实屏回归。计划650移到本轮之后作为真实候选／发布前置；不重新实现已有功能，不增加总／子批次，剩余3／6保持。当前仅规划，尚未执行新任务。
+
+## 8. 计划660本地收口
+
+[实施310](../40-implementation/310-business-completeness-interaction.md)记录本批实际缺口／修正／本地验收与剩余关口；[HTML](../30-design/assets/product-experience-2026-12-10/business-closure.html)保留私有稿及完成态宽窄屏。既有三轮成果继续使用，新增服务端草稿检查点和pending发现修复等；准确候选CI／归档待最终回执。仍不恢复650或上线，新增真实费用0。

@@ -16,7 +16,7 @@
   "port": 4070,
   "office": {
     "owner": "platform",
-    "origin": "https://office.vxture.com",
+    "origin": "https://documents.vxture.com",
     "deploymentRoot": null,
     "consumerOnly": true
   },

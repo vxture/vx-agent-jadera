@@ -336,6 +336,7 @@ jobs:
           pnpm test:delivery
           pnpm test:markdown
           pnpm test:content
+          pnpm test:business
 
       - name: Retain PostgreSQL acceptance evidence
         if: always()
@@ -343,6 +344,7 @@ jobs:
         with:
           name: r12-database-acceptance
           path: |
+            out/business-ux-660
             out/r12-evidence
             out/r13-evidence
             out/r21-evidence

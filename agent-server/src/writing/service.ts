@@ -192,7 +192,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
                 else
                     await wrInsert(t, pid, vid, 'draft', { chapter_id: c.id, base_revision_id: p.baseRevisionId, content, actor_kind: scope.actor.kind, actor_ref: scope.actor.id });
                 await wrRows(t, 'wrChapterSet', [pid, vid, c.id, c.current_revision_id, true, c.status]);await protection(t,pid,vid,c,true);
-                return { saved: true };
+                return { saved: true, chapterRevision: String(BigInt(c.rev)+1n), draftRevision: String(BigInt(d?.rev??'0')+1n), baseRevisionId: c.current_revision_id };
             });
         },
         async save(scope: Scope, pid: string, vid: string, raw: unknown) {

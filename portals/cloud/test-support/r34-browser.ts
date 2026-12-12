@@ -65,6 +65,23 @@ try{
   const layout=await page.evaluate(()=>({width:innerWidth,body:document.documentElement.scrollWidth,headers:[...document.querySelectorAll('.cloud-header,.cloud-assistant>header,.tender-context')].map(e=>e.getBoundingClientRect().height),underlines:[...document.querySelectorAll('a')].filter(e=>getComputedStyle(e).textDecorationLine.includes('underline')).length}));assert(layout.body<=layout.width,JSON.stringify(layout));assert(layout.headers.every(h=>h===48));assert.equal(layout.underlines,0);
   await page.keyboard.press('Tab');if(theme==='dark')await page.screenshot({path:path.join(evidence,stage+'-'+width+'.png')});cases.push('W34-29-layout-'+width+'-'+stage+'-'+theme);
  }
+ // B66: checkpoints persist only the private draft, allow in-flight typing and recover exact commands.
+ await page.setViewportSize({width:1655,height:881});await page.goto(origin+url+'/writing');await page.getByRole('button',{name:'编辑',exact:true}).click();
+ const checkpointPublic=(await json(root)).chapters[0].current_revision_id,checkpointMarker='人工修订：自动私有稿检查点，重新打开后保留完整输入。';
+ await editor.fill(checkpointMarker);await expect(page.locator('.writing-checkpoint')).toContainText('检查点已确认',{timeout:12000});
+ let checkpointView=await json(root);assert.equal(checkpointView.chapters[0].current_revision_id,checkpointPublic);assert.equal(checkpointView.chapters[0].draft.content.blocks[0].text,checkpointMarker);
+ await page.reload();await expect(page.locator('.writing-paper')).toContainText(checkpointMarker);await page.getByRole('button',{name:'继续编辑',exact:true}).click();
+ let checkpointSent!:()=>void,releaseCheckpoint!:()=>void;const sentCheckpoint=new Promise<void>(r=>{checkpointSent=r;}),checkpointGate=new Promise<void>(r=>{releaseCheckpoint=r;});let holdCheckpoint=true;
+ await page.route('**/writing/draft',async route=>{if(holdCheckpoint){holdCheckpoint=false;checkpointSent();await checkpointGate;}await route.continue();});
+ await editor.fill('人工修订：检查点一正在保存');await sentCheckpoint;await expect(editor).toBeEnabled();await editor.fill('人工修订：检查点保存期间继续输入的第二稿，不允许旧回执覆盖。');releaseCheckpoint();
+ await expect.poll(async()=>(await json(root)).chapters[0].draft.content.blocks[0].text,{timeout:15000}).toContain('第二稿');await expect(page.locator('.writing-checkpoint')).toContainText('检查点已确认');await page.unroute('**/writing/draft');
+ const checkpointBefore=(await json(root)).chapters[0].draft.rev,checkpointCommands:unknown[]=[];let loseCheckpoint=true;
+ await page.route('**/writing/draft',async route=>{checkpointCommands.push(route.request().postDataJSON());if(loseCheckpoint){loseCheckpoint=false;await route.fetch();await route.fulfill({status:503,json:{error:{message:'合成私有稿回执丢失'}}});}else await route.continue();});
+ await editor.fill('人工修订：自动私有稿已提交但回执丢失，只核对原命令。');await expect(page.locator('.writing-checkpoint')).toContainText('尚未确认',{timeout:12000});await expect(editor).toBeDisabled();
+ await page.getByRole('button',{name:'核对并重试保存',exact:true}).click();await expect(page.locator('.writing-checkpoint')).toContainText('检查点已确认');
+ assert.equal(checkpointCommands.length,2);assert.deepEqual(checkpointCommands[0],checkpointCommands[1]);checkpointView=await json(root);assert.equal(BigInt(checkpointView.chapters[0].draft.rev),BigInt(checkpointBefore)+1n);assert.equal(checkpointView.chapters[0].current_revision_id,checkpointPublic);await page.unroute('**/writing/draft');
+ await page.screenshot({path:path.join(evidence,'private-checkpoint-confirmed.png'),fullPage:true});await page.getByRole('button',{name:'保存新修订',exact:true}).click();await expect(page.locator('.writing-paper')).toContainText('只核对原命令');
+ cases.push('B66-private-checkpoint-reopens-without-publishing-and-never-overwrites-newer-in-flight-input');cases.push('B66-private-checkpoint-lost-receipt-replays-one-command-and-one-draft-revision');
  // Two actual pages of the same user must keep the editor's original CAS base.
  await page.setViewportSize({width:1655,height:881});await page.goto(origin+url+'/writing');await page.getByRole('button',{name:'编辑',exact:true}).click();
  const longDraft='窗口一的长人工稿：'+('核对材料、实施步骤、风险和验收记录。'.repeat(160));await editor.fill(longDraft);

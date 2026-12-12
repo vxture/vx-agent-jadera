@@ -4,6 +4,7 @@ const retired=/bidproposal|vx-agent-bid(?:proposal)?|vxture-bidproposal|\/srv\/m
 const profile=JSON.parse(read('configs/jadera-product.json'));
 assert.equal(profile.productCode,'jadera');assert.equal(profile.clientId,'jadera');assert.equal(profile.stackRoot,'/srv/md0/jadera');assert.equal(profile.image,'ghcr.io/vxture/jadera-app');assert.equal(profile.runtimeRole,'jadera_svc');
 assert.equal(profile.office.owner,'platform');assert.equal(profile.office.consumerOnly,true);assert.equal(profile.office.deploymentRoot,null);assert(!Object.hasOwn(profile,'officeRoot'));
+assert.equal(profile.office.origin,'https://documents.vxture.com','Active metadata must match the independent shared document browser origin');
 assert(!read('docker-compose.yml').includes('onlyoffice/'),'Product stack must not own the shared Office engine');
 assert(!read('.github/workflows/onlyoffice-validation.yml').includes('options: [inspect, deploy]'),'Product workflow cannot deploy the shared engine');
 // This retained migration inventory names source roots only to report them.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeContentView} from '../ui/content-state';
+import {mergeContentView,contentSummary} from '../ui/content-state';
 import type {ContentView} from '../ui/content';
 const view=(sequence:string,childSequence:string)=>({execution:{runId:'parent',sourceSequence:sequence},childExecution:{runId:'child',sourceSequence:childSequence}} as ContentView);
 test('content projection retains parent and live output when stale or missing snapshots arrive',()=>{
@@ -9,3 +9,13 @@ test('content projection retains parent and live output when stale or missing sn
  assert.equal(mergeContentView(old,view('4','13')).childExecution?.sourceSequence,'13');
  assert.throws(()=>mergeContentView(old,{execution:null} as ContentView));
 });
+test('parent pause and terminal states cannot present an old child as currently working',()=>{
+ for(const state of ['paused','cancelled','failed','authorization_required','unknown_outcome','needs_input','stale','succeeded']){
+  const v={execution:{state,label:state},childExecution:{state:'running',label:'旧调用'},stage:'writing-review',deliveries:[]} as unknown as ContentView;
+  assert.equal(contentSummary(v).live,false);assert.notEqual(contentSummary(v).note,'小瑜按当前依据推进，你可以切换环节查看结果。');
+ }
+ const stale={execution:{state:'succeeded',label:'已完成'},deliveries:[{status:'stale'}]} as ContentView;
+ assert.match(contentSummary(stale).title,/重新核对/);assert.match(contentSummary(stale).note,/历史/);
+});
+
+test('independent child work remains visible while only dependent content waits for human input',()=>{const v={execution:{state:'needs_input',label:'需要资料'},childExecution:{steps:[{leaseLive:true}]},deliveries:[]} as unknown as ContentView;assert.equal(contentSummary(v).live,true);assert.match(contentSummary(v).note,/已具备条件/);});

@@ -1,5 +1,13 @@
 # 30-design - Architecture, ADRs, domain design, DB schema
 
+Current2026-12-13 business/UX local delivery: [implementation310](../40-implementation/310-business-completeness-interaction.md), [design260](../30-design/260-business-completeness-interaction.md), [plan660](../70-workplan/660-business-completeness-interaction.md), [actual screens](../30-design/assets/product-experience-2026-12-10/business-closure.html). Private checkpoints, six-stage facts/loading, honest MD/status and confirmed-evidence wake discovery fixed. Local checks passed; exactheadCI/finalhandoff pending. No production/paid/DDL; plan650 deferred, remaining3overall/6sub. Earlier planning states historical.
+
+Current2026-12-13 PRIORITY UPDATE: [design260](260-business-completeness-interaction.md), [plan660](../70-workplan/660-business-completeness-interaction.md), [HTML](assets/product-experience-2026-12-10/next-batch.html). Business completeness/reasonableness and interaction first, preserving prior UX work. Identity/access design250/plan650 deferred; real release gates retained. Planning only; remaining3overall/6sub. Earlier next-plan entries are historical.
+
+Current2026-12-13 next-batch design: [250 Subscription continuity and candidate access](250-subscription-continuity-candidate-access.md), [plan650](../70-workplan/650-subscription-continuity-candidate-access.md), [HTML](assets/shared-office-live-2026-12-13/next-batch.html). Same original product, bounded transition and trusted isolated candidate; current online save verified, candidate still pending. Planning only; remaining3overall/6sub. Earlier entries are historical.
+
+Current2026-12-13: [Actual real Office preflight](../40-implementation/300-shared-office-live-preflight.md), [HTML](assets/shared-office-live-2026-12-13/index.html). Real engine acceptance blocked before session creation by product identity/candidate ingress.
+
 Current2026-12-12: [240 Shared documents and Office](240-shared-documents-office-adaptation.md), product resource grants, signed push and durable saves. Local candidate only; real engine/release gates remain.
 
 Current2026-12-11: [Product collaboration iteration3](../40-implementation/280-product-multiple-input-collaboration.md), [design230](../30-design/230-product-workflow-experience-review.md), [actual screens](../30-design/assets/product-experience-2026-12-10/collaboration.html). Multiple inputs and protected private drafts; no production/paid/DDL changes. Remaining3overall/6sub.
