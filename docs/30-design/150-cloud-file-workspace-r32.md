@@ -1,5 +1,7 @@
 # R3.2 统一文件工作台、ONLYOFFICE 与版本保存设计
 
+2026-12-12当前补记：最新共享服务合同已在独立云端候选实施，采用私网create与签名产品推送保存，远端read/renew不再进入活跃组合根。详见[设计240](240-shared-documents-office-adaptation.md)和[实施290](../40-implementation/290-shared-documents-office-adaptation.md)。本地协议/PG/浏览器验收与真实引擎关口分别记录；未生产发布。下文按日期保留。
+
 2026-12-10后续状态：Office已实际迁入独立平台root /srv/md0/office，Jadera已实际迁入/srv/md0/jadera；两个服务容器/网络/挂载隔离，迁移证据见计划590第6节。共享Office最新create/callback及签名产品保存合同差异已核对，下一项按[计划600](../70-workplan/600-jadera-shared-office-adaptation.md)适配独立云端候选。下文旧read/renew是保留的历史设计，不代表现行兼容；本次未修改业务Office代码或宣称save/reopen已真实通过。
 
 2026-12-10最新来源校正：平台origin/main的7ad99f9d已包含PR787/788，Office逐产品profile运营入口已经移除，保留customer OBO来源保护和产品确认保存，现行只有POST create/callback。本文件下面旧GET/read/renew与租约字段是历史协议；Jadera适配尚未跟进，不能拿fixture通过当最新平台兼容。用户当前只要求Office独立宿主迁移，执行范围见[计划580第6节](../70-workplan/580-platform-office-l1-execution-plan.md)，不在本轮重写平台授权或Jadera接口。

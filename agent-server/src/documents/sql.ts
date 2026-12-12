@@ -21,6 +21,8 @@ export const documentSql:Readonly<Record<string,string>>=Object.freeze({
  docDraftTransfer:'UPDATE document.asset_bindings SET project_id=$2,compilation_version_id=$3,draft_id=NULL,context_hash=$4,revision=revision+1 WHERE draft_id=$1',
  docSessionRead:'SELECT *,revision::text AS rev FROM document.office_sessions WHERE id=$1 FOR UPDATE',
  docSessionIntent:'SELECT *,revision::text AS rev FROM document.office_sessions WHERE provider_session_ref=$1 FOR UPDATE',
+ docSharedRevoke:"UPDATE document.office_sessions SET status='closed',revision=revision+1 WHERE id=$1 AND status='open'",
+ docSharedBinding:'SELECT b.*,a.revision::text AS asset_revision,v.file_version_id AS current_file_id FROM document.asset_bindings b JOIN document.assets a ON a.id=b.asset_id LEFT JOIN document.asset_versions v ON v.id=a.current_version_id WHERE b.id=$1 FOR UPDATE OF a,b',
  docSessionReady:'UPDATE document.office_sessions SET remote_session_id=$2,lease_expires_at=$3,edit_deadline=$4,provider_expires_at=$5,revision=revision+1 WHERE id=$1 AND remote_session_id IS NULL RETURNING *',
  docSessionLease:'UPDATE document.office_sessions SET lease_expires_at=$2,revision=revision+1 WHERE id=$1 AND status=\'open\' AND closing_at IS NULL',
  docSessionCredential:'UPDATE document.office_sessions SET credential_ref=$2,revision=revision+1 WHERE id=$1 AND status=\'open\'',
@@ -41,5 +43,5 @@ export const documentSql:Readonly<Record<string,string>>=Object.freeze({
  docReceiptRead:'SELECT * FROM document.save_receipts WHERE office_session_id=$1 AND provider_receipt_ref=$2',
  docWorkerFence:'SELECT l.id FROM execution.leases l JOIN execution.steps s ON s.id=l.step_id JOIN execution.runs r ON r.id=l.run_id WHERE l.run_id=$1 AND l.step_id=$2 AND s.current_attempt_id=$3 AND l.fence=$4::bigint AND l.lease_until>clock_timestamp() AND r.desired_state=\'running\' FOR UPDATE OF l,r',
 });
-const readKeys=new Set(['docDeliveryBinding','docBindingRead','docVersionsRead','docProjectBinding','docSessionRead','docSessionIntent','docSessionOperations','docReceiptRead','docInsert_session','docSessionReady','docSessionLease','docSessionClose','docSessionFinish','docPendingSessions','docSessionCredential','docSessionRuns','docPendingOfficeRuns']);
+const readKeys=new Set(['docSharedRevoke','docDeliveryBinding','docBindingRead','docVersionsRead','docProjectBinding','docSessionRead','docSessionIntent','docSessionOperations','docReceiptRead','docInsert_session','docSessionReady','docSessionLease','docSessionClose','docSessionFinish','docPendingSessions','docSessionCredential','docSessionRuns','docPendingOfficeRuns']);
 export function documentAction(key:string){return Object.hasOwn(documentSql,key)?key==='docDraftTransfer'?'project.write':readKeys.has(key)?'document.view':'document.edit':undefined;}

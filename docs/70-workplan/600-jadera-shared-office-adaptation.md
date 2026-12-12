@@ -37,3 +37,27 @@
 默认新增Atlas/Runos/解析/转换0；先进行无外部费用的合同、合成文件与隔离PG验证，旧预算不重置。原格式浏览/编辑不能用转PDF替代；正式PDF/许可证问题仍是原R3.5门禁。真实客户招标原件不编辑、不重算；需要登录仅使用正常登录流程。Office平台配置、他产品权限、DNS或额外实例不在产品适配中擅自修改。
 
 本次目录迁移审批仅绑定迁移脚本和部署路径配置，不是这项产品业务代码的生产发布审批。实现、开发验收、准确候选CI及真实联调通过后，再走现有production发布规则。剩余仍3个大批次/6个子批次：R3.2、R3.5、R4.1、R4.2、R5.1、R5.2。
+
+## 4. 2026-12-11 用户要求应用新调度模式
+
+用户明确要求把平台侧对Jadera的修改合并应用，当前启动本计划A–F的独立云端代码适配与本地开发验收。前述MD优先顺序不再阻止本次Office适配。生产发布、平台配置、真实业务数据和付费调用保持原边界。
+
+已从worker02只读核验找到documents-adapter/front及独立数据库；实际镜像来源为[vxture-foundation/vxture-services#1](https://github.com/vxture-foundation/vxture-services/pull/1)，main/运行版本6642f34de1e77ba4cfc115adc2a9d55e8a15d77c。平台[PR792](https://github.com/vxture-platform/vxture-platform/pull/792)对应deed2b610a059e5978f13a0086cb31411819cdc2。平台旧主检出的未提交修改全部保留；git fetch连接重置后，使用GitHub准确ref源码和运行镜像标签核对，没有称本地主检出已更新。
+
+| 现行共享服务合同 | 本次产品适配 |
+| --- | --- |
+| 私网POST /capabilities/v1/documents/sessions，产品OBO凭证携带product_id/trusted_origins | 使用既有平台私网HttpPort；保持产品订阅/文件权限由Jadera决定 |
+| documents.vxture.com承载原生编辑资源；原文/原生回调在引擎私网 | 外部原件只读，内部材料原格式编辑；原生配置按服务返回绑定，产品不持有引擎密钥 |
+| 仅create/source/callback，无服务read/renew | 产品本地会话、编辑保护和状态读取；退出后由推送回调完成保存，移除活跃云端的服务会话轮询 |
+| 服务Ed25519事件JWT，独立公开JWKS，scope=event:documents.save | 校验固定issuer/audience/purpose/kid/时间/body hash与本地会话资源绑定；事件只证明传输 |
+| 产品同步确认eventId/saved/resourceId/version，25秒内持久事实成立 | 复用现有R2与FileService/操作账本，重复事件读取同一保存事实，冲突副本保留 |
+
+详细实施约束见[设计240](../30-design/240-shared-documents-office-adaptation.md)。为使已授权保存独立于浏览器登录，产品签发最长9小时、绑定原文件/会话/主体/租户/版本/动作的密封资源授权；使用已有服务端会话加密密钥派生用途密钥，既有PG会话与私有文件持久保存绑定和配置。服务事件签名与产品资源授权分别校验。77表1185列保持，无新增DDL；旧协议代码/安全恢复回归作为历史迁移证据保留，独立云端组合根接入新合同。
+
+开发验证新增真实模型/解析/转换0；使用实际共享服务源码合同、本地签名协议与隔离PG，覆盖正常OIDC界面、推送保存、重放/冲突、进程中断和租户隔离。原生共享服务实时浏览/编辑联调待独立云端候选可达并按原发布门禁验证，不能以本地协议fixture代替。剩余仍3总批次/6子批次。
+
+## 5. 2026-12-12本地实施收口
+
+A–E已按最新服务合同接入独立候选；F本地合同、PG和正常OIDC浏览器验证见[实施290](../40-implementation/290-shared-documents-office-adaptation.md)，包含五处实际进程强制终止后的同事件恢复。运行时、CSP和readiness统一新origin配置，固定原actor资源授权承接退出后的保存，不新增管理员Scope。43项新旧文件/Office联合回归通过；准确提交CI和独立归档按最终回执记录。
+
+真实引擎view/edit/save/reopen与正式转换仍是原发布门禁，不能由本地合成DocsAPI替代。本轮无生产配置或业务写入、无新付费调用、无DDL变化；当前77表1185列。剩余3总批次/6子批次保持。

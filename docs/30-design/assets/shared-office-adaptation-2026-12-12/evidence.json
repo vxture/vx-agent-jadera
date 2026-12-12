@@ -1,0 +1,80 @@
+{
+  "schema": "jadera-shared-office-development/1",
+  "date": "2026-12-12",
+  "status": "passed",
+  "serviceRevision": "6642f34de1e77ba4cfc115adc2a9d55e8a15d77c",
+  "platformRevision": "deed2b610a059e5978f13a0086cb31411819cdc2",
+  "unit": {
+    "tests": 148,
+    "pass": 148,
+    "fail": 0,
+    "log": "unit.log",
+    "sha256": "3235b1d35c1f65b95bc2250250a049828771c32028d139671788bcd4a12004b1"
+  },
+  "cloudUnit": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "log": "cloud-unit.log",
+    "sha256": "034787235ce38d88119d4da56c2a81b70a3340b9a8b61cde72917d9793aabdca"
+  },
+  "documentJoint": {
+    "tests": 43,
+    "pass": 43,
+    "fail": 0,
+    "log": "documents-regression.log",
+    "sha256": "b303ca8b74b07f5bc6a81f9f4f15b3d30efdd0f08c2fe2c440c2973b8b169be7"
+  },
+  "browser": {
+    "status": "passed",
+    "realEngine": false,
+    "syntheticDocsApi": true,
+    "actualNextInstrumentation": true,
+    "actualOidc": true,
+    "actualPG": true,
+    "actualRedis": false,
+    "backgroundSave": true,
+    "pushEvents": true,
+    "legacyRemoteCalls": 0,
+    "noChangeClose": true,
+    "refreshPreservesEditor": true,
+    "authorizationRecoveryPreservesEditor": true,
+    "cancelledRevisionKeepsEditor": true,
+    "cancelledBackKeepsEditor": true,
+    "conflictCopyVisible": true,
+    "conflictCopyDownload": true,
+    "newOriginCsp": true,
+    "paidCalls": 0,
+    "errors": []
+  },
+  "newProtocolActualProcessKills": 5,
+  "legacyProtocolActualProcessKills": 5,
+  "newRealModelCalls": 0,
+  "newParseCalls": 0,
+  "newConversionCalls": 0,
+  "productionChanges": 0,
+  "ddlChanges": 0,
+  "tables": 77,
+  "columns": 1185,
+  "remainingMajor": 3,
+  "remainingSub": [
+    "R3.2",
+    "R3.5",
+    "R4.1",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ],
+  "notVerified": [
+    "real shared native editor on independent candidate",
+    "formal conversion",
+    "production cutover",
+    "old read503 observation remains unresolved"
+  ],
+  "screens": {
+    "edit.png": "714c84f2c727ec88fc96987efa1940c50c55e6f2b4257c8f07952f18d65e9e56",
+    "conflict.png": "691956342b72d45a5380d54c88e9d5cf37e46cf2d3616176a6bc65ad4455767a"
+  },
+  "readonlyMemberView": true,
+  "explicitPrivateMeshAdmission": true
+}

@@ -1,5 +1,7 @@
 # 00-meta - Documentation map
 
+Current2026-12-12: [Shared Office adaptation](../40-implementation/290-shared-documents-office-adaptation.md), [design240](../30-design/240-shared-documents-office-adaptation.md), [actual local screens](../30-design/assets/shared-office-adaptation-2026-12-12/index.html). Private admission and signed product push replace remote read/renew; real engine and release gates remain. No production/paid/DDL changes. Remaining3overall/6sub.
+
 Current2026-12-11: [Multiple inputs and collaboration](../40-implementation/280-product-multiple-input-collaboration.md), [actual screens](../30-design/assets/product-experience-2026-12-10/collaboration.html). Explicit material targets, independent decision saves and protected cross-user private drafts; exact acceptance/CI/archive in final receipts. No production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.
 
 Current2026-12-10: [UX continuity iteration2](../40-implementation/270-product-evidence-continuity.md), [actual screens](../30-design/assets/product-experience-2026-12-10/continuity.html). Confirmed material continuation and concurrent/uncertain manual saves locally verified; no production/paid/DDL changes. Remaining3overall/6sub. Earlier checkpoints are historical.

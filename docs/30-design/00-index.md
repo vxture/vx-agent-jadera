@@ -1,5 +1,7 @@
 # 30-design - Architecture, ADRs, domain design, DB schema
 
+Current2026-12-12: [240 Shared documents and Office](240-shared-documents-office-adaptation.md), product resource grants, signed push and durable saves. Local candidate only; real engine/release gates remain.
+
 Current2026-12-11: [Product collaboration iteration3](../40-implementation/280-product-multiple-input-collaboration.md), [design230](../30-design/230-product-workflow-experience-review.md), [actual screens](../30-design/assets/product-experience-2026-12-10/collaboration.html). Multiple inputs and protected private drafts; no production/paid/DDL changes. Remaining3overall/6sub.
 
 Current2026-12-10: [R3.5 design190](../30-design/190-cloud-layout-delivery-r35.md) and [plan540](../70-workplan/540-cloud-layout-delivery-r35-plan.md), local validation only; implementation pending approval. [Multipage review](../30-design/assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r35.html). Remaining3overall/6sub. Earlier checkpoints are historical.

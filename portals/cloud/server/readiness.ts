@@ -2,14 +2,18 @@ import {createHash} from 'node:crypto';
 import {probePostgresReadiness} from '../../../agent-server/dist/persistence/postgres.js';
 import Redis from 'ioredis';
 import OSS from 'ali-oss';
+import {documentServiceOrigin} from './document-configuration';
+import {platformConfiguration} from './platform-configuration';
 
 type Environment=Record<string,string|undefined>;
 type Probe=()=>Promise<void>;
 function validConfiguration(env:Environment){
  try{
+  documentServiceOrigin(env);
+  platformConfiguration(env);
   if(env.JADERA_CLOUD_CLIENT_ID!==undefined&&env.JADERA_CLOUD_CLIENT_ID!=='jadera')return false;
   const origin=new URL(env.JADERA_CLOUD_ORIGIN!),local=origin.hostname==='127.0.0.1';
-  for(const name of ['ORIGIN','ISSUER','PLATFORM_ORIGIN']){const u=new URL(env['JADERA_CLOUD_'+name]!);if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||u.protocol!=='https:'&&!(local&&u.hostname==='127.0.0.1'&&u.protocol==='http:'))return false;}
+  for(const name of ['ORIGIN','ISSUER']){const u=new URL(env['JADERA_CLOUD_'+name]!);if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||u.protocol!=='https:'&&!(local&&u.hostname==='127.0.0.1'&&u.protocol==='http:'))return false;}
   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(env.JADERA_CLOUD_PRODUCT_ID!)||!/^[a-f0-9]{64}$/i.test(env.JADERA_CLOUD_SESSION_KEY!))return false;
   const c=JSON.parse(env.JADERA_CLOUD_OBJECT_CONFIG!);if(!/^[a-z0-9][a-z0-9/_-]{0,160}\/$/.test(c.prefix)||c.prefix.includes('//')||!c.credentials?.accessKeyId||!c.credentials?.accessKeySecret)return false;
   return true;
@@ -21,7 +25,8 @@ export async function inspectReadiness(env:Environment,probes:Record<'postgres'|
  const present=required.every(k=>typeof env[k]==='string'&&!!env[k]),configured=present&&validConfiguration(env);
  const states:Record<string,string>={configuration:configured?'ready':present?'invalid':'missing'};
  if(configured){const results=await Promise.allSettled(Object.entries(probes).map(async([name,probe])=>{await probe();return name;}));for(const [i,result] of results.entries())states[Object.keys(probes)[i]!]=result.status==='fulfilled'?'ready':'unavailable';}
- return {status:Object.values(states).every(s=>s==='ready')?'ready':'unavailable',product:'jadera',runtime:'independent-cloud',revision:env.GIT_SHA??'unknown',dependencies:states,capabilities:{office:env.JADERA_CLOUD_OFFICE_DOCUMENT_ORIGIN&&env.JADERA_CLOUD_OFFICE_CALLBACK_ORIGIN?'configured_not_attested':'not_configured',conversion:'not_configured'}};
+ let office='not_configured';try{if(documentServiceOrigin(env))office='configured_not_attested';}catch{office='invalid';}
+ return {status:Object.values(states).every(s=>s==='ready')?'ready':'unavailable',product:'jadera',runtime:'independent-cloud',revision:env.GIT_SHA??'unknown',dependencies:states,capabilities:{office,conversion:'not_configured'}};
 }
 export async function readiness(env:Environment=process.env){
  return inspectReadiness(env,{

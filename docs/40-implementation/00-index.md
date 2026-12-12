@@ -1,5 +1,7 @@
 # 40-implementation - Package guides, coding rules, dev setup
 
+Current2026-12-12: [290 Shared Office adaptation](290-shared-documents-office-adaptation.md), exact service contract, new cloud composition and development acceptance. Production unchanged.
+
 Current2026-12-11: [Product collaboration iteration3](../40-implementation/280-product-multiple-input-collaboration.md), [design230](../30-design/230-product-workflow-experience-review.md), [actual screens](../30-design/assets/product-experience-2026-12-10/collaboration.html). Multiple inputs and protected private drafts; no production/paid/DDL changes. Remaining3overall/6sub.
 
 Layer/package guides, coding conventions, and local dev setup for this repo.

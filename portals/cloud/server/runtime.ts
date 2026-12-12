@@ -12,8 +12,12 @@ import {createPostgresPersistence} from '../../../agent-server/dist/persistence/
 import {createOssStore,createStoreWithClient,type OssOptions} from '../../../agent-server/dist/objects/oss.js';
 import {createFileService} from '../../../agent-server/dist/files/service.js';
 import {createDocumentService} from '../../../agent-server/dist/documents/service.js';
-import {createOfficeWorkspace} from '../../../agent-server/dist/documents/office.js';
-import {createOfficeClient} from '../../../agent-server/dist/capabilities/office.js';
+import {createSharedOfficeWorkspace} from '../../../agent-server/dist/documents/shared-office.js';
+import {createDocumentResourceGrants} from '../../../agent-server/dist/documents/resource-grant.js';
+import {createDocumentEventVerifier} from '../../../agent-server/dist/capabilities/document-events.js';
+import {createSharedOfficeClient} from '../../../agent-server/dist/capabilities/documents.js';
+import {documentServiceOrigin} from './document-configuration';
+import {platformConfiguration} from './platform-configuration';
 import {createTokenExchange} from '../../../agent-server/dist/platform/identity.js';
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
 import {createDeliveryWorkflow} from '../../../agent-server/dist/delivery/workflow.js';
@@ -42,8 +46,8 @@ function createRuntime(){
  if(clientId!==productCode)throw new CloudError('CONTRACT_INVALID');
  // Only both loopback sides can opt into local protocol fixtures. No debug identity exists.
  const transport={loopbackTest:loopback(backchannel)&&loopback(appOrigin())};
- const identityHttp=createHttpPort(backchannel,transport),platformOrigin=configured('JADERA_CLOUD_PLATFORM_ORIGIN');
- const platformHttp=createHttpPort(platformOrigin,{loopbackTest:loopback(platformOrigin)&&loopback(appOrigin())});
+ const identityHttp=createHttpPort(backchannel,transport),platform=platformConfiguration(process.env);
+ const platformHttp=createHttpPort(platform.origin,platform);
  const verify=createJwtVerifier(identityHttp,issuer,'/oidc/jwks');
  const redis=new Redis(configured('JADERA_CLOUD_REDIS_URL'),{lazyConnect:true,maxRetriesPerRequest:1,connectTimeout:5000});redis.on('error',()=>{});
  const vault=createVault(redis,Buffer.from(configured('JADERA_CLOUD_SESSION_KEY'),'hex'),'jadera:cloud:');
@@ -119,12 +123,11 @@ function createRuntime(){
    },documents:createDocumentService(persistence,files),service:createProposalService(persistence,files,directory),profile:{id:scope.actor.id,name:currentSession.name,workspaceId:scope.workspaceId},request};
   },
  };
- const officeOrigin=process.env.JADERA_CLOUD_OFFICE_DOCUMENT_ORIGIN,callbackOrigin=process.env.JADERA_CLOUD_OFFICE_CALLBACK_ORIGIN;
+ const officeOrigin=documentServiceOrigin(process.env);
  const fetchBase=process.env.JADERA_CLOUD_OFFICE_FETCH_BASE??appOrigin(),fetchUrl=new URL(fetchBase);
  if(fetchUrl.username||fetchUrl.password||fetchUrl.search||fetchUrl.hash||!['/','/r32-acceptance'].includes(fetchUrl.pathname)||fetchUrl.protocol!=='https:'&&!loopback(fetchBase))throw new CloudError('CONTRACT_INVALID');
- const office=officeOrigin&&callbackOrigin?createOfficeWorkspace({persistence,files,vault,origin:fetchBase.replace(/\/$/,''),office:createOfficeClient(platformHttp,createHttpPort(officeOrigin,{loopbackTest:loopback(officeOrigin)&&loopback(appOrigin())}),{documentOrigin:officeOrigin,callbackOrigin}),authority:async ref=>{const resolved=await api.resolveReference(ref);return {scope:resolved.scope,token:resolved.officeToken};}}):null;
- const wakeKey='jadera:cloud:office-wake';
- const wake=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('office-wake',key,{reference},9*3600);await redis.sadd(wakeKey,key);};
+ const sharedClient=officeOrigin?createSharedOfficeClient(platformHttp,createHttpPort(officeOrigin,{loopbackTest:loopback(officeOrigin)&&loopback(appOrigin())}),{documentOrigin:officeOrigin,...(loopback(officeOrigin)&&loopback(appOrigin())?{engineOrigin:officeOrigin}:{})}):null;
+ const office=sharedClient&&officeOrigin?createSharedOfficeWorkspace({persistence,files,origin:fetchBase.replace(/\/$/,''),channel:'stable',office:sharedClient,grants:createDocumentResourceGrants(configured('JADERA_CLOUD_SESSION_KEY')),events:createDocumentEventVerifier({issuer:officeOrigin,product:productCode,publicKeys:sharedClient.publicKeys}),authority:async ref=>{const resolved=await api.resolveReference(ref);return {scope:resolved.scope,token:resolved.officeToken};}}):null;
  const tenderWakeKey='jadera:cloud:tender-wake';
  const workflowOptions=async(reference:string,writing=false)=>{
   const atlasOrigin=configured('JADERA_CLOUD_ATLAS_ORIGIN'),runosOrigin=configured('JADERA_CLOUD_RUNOS_ORIGIN');
@@ -172,26 +175,10 @@ function createRuntime(){
    try{const saved=snapshot.value;if(!saved){await vault.discard('tender-wake',key,snapshot.raw,tenderWakeKey,key);continue;}const workers=[await tender(saved.reference),await writing(saved.reference)];let worked=false,pending=false;for(const worker of workers){worked=await worker.tick(owner,signal)||worked;pending=await worker.pending()||pending;}processed++;if(!worked&&!pending){await vault.discard('tender-wake',key,snapshot.raw,tenderWakeKey,key);}}
    catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){await vault.discard('tender-wake',key,snapshot.raw,tenderWakeKey,key);}else throw error;}
   }return {cursor:next,processed};
- },office:office?{...office,async create(...args:Parameters<typeof office.create>){
-  const reference=args[1];
-  // Only a protected reference is indexed. Tokens remain in the existing vault;
-  // the PG dispatch/lease remains the authority for every save operation.
-  if(args[4]==='edit')await wake(reference);
-  return office.create(...args);
- },async resume(...args:Parameters<typeof office.resume>){const result=await office.resume(...args);if(result.mode==='edit')await wake(args[2]);return result;}}:null,
- async officeWork(owner:string,cursor='0'){
-  if(!office)return {cursor:'0',processed:0};const [next,keys]=await redis.sscan(wakeKey,cursor,'COUNT',32);let processed=0;
-  for(const key of keys){const snapshot=await vault.inspect<{reference:string}>('office-wake',key);
-   try{const saved=snapshot.value;if(!saved){await vault.discard('office-wake',key,snapshot.raw,wakeKey,key);continue;}const pending=await office.sweep(saved.reference),worked=await office.tick(saved.reference,owner);processed++;
-    if(!pending&&!worked){await vault.discard('office-wake',key,snapshot.raw,wakeKey,key);}
-   }
-   catch(error){if(error instanceof CloudError&&['AUTH_EXPIRED','FORBIDDEN','SCOPE_INVALID','SCOPE_MISMATCH'].includes(error.code)){
-    // PG retains the task and original subject for explicit user restoration.
-    // A stale wake index must not rotate credentials after work has ended.
-    await vault.discard('office-wake',key,snapshot.raw,wakeKey,key);
-   }else throw error;}
-  }return {cursor:next,processed};
- }};
+ },office,
+ // Shared documents pushes signed saves directly; no browser-family poll queue.
+ async officeWork(_owner:string,_cursor='0'){return {cursor:'0',processed:0};}
+ };
 }
 type Runtime=ReturnType<typeof createRuntime>;
 // Next instrumentation can load a separate server bundle. Sharing closures on

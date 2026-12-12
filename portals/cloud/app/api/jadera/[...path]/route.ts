@@ -10,8 +10,14 @@ async function handle(request:Request,context:Context){
  const requestId=crypto.randomUUID();
  try{
   if(!['GET','HEAD','POST','PUT','PATCH'].includes(request.method))throw new CloudError('CONTRACT_INVALID');
-  if(!['GET','HEAD'].includes(request.method))sameOrigin(request);
   const {path}=await context.params,u=new URL(request.url),resource=path.join('/'),host=runtime();
+  if(path[0]==='document-events'&&path.length===2){
+   if(request.method!=='POST'||!host.office)throw new CloudError('FORBIDDEN');const reader=request.body?.getReader();if(!reader)throw new CloudError('CONTRACT_INVALID');const chunks:Uint8Array[]=[];let size=0;
+   try{for(;;){const next=await reader.read();if(next.done)break;size+=next.value.length;if(size>65536){await reader.cancel();throw new CloudError('CONTRACT_INVALID');}chunks.push(next.value);}}finally{reader.releaseLock();}
+   const raw=new Uint8Array(size);let offset=0;for(const chunk of chunks){raw.set(chunk,offset);offset+=chunk.length;}
+   return NextResponse.json(await host.office.receive(path[1]!,raw,{signature:request.headers.get('x-vxture-signature'),event:request.headers.get('x-vxture-event'),delivery:request.headers.get('x-vxture-delivery')},request.signal),{headers:{'cache-control':'private, no-store'}});
+  }
+  if(!['GET','HEAD'].includes(request.method))sameOrigin(request);
   if(['GET','HEAD'].includes(request.method)&&path[0]==='editor-content'&&path.length===2){
    if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');const file=await host.office.content(path[1]!);const r=byteResponse(file.bytes,file.headers,{range:request.headers.get('range'),ifRange:request.headers.get('if-range'),head:request.method==='HEAD'});return new Response(r.body as BodyInit|null,{status:r.status,headers:r.headers});
   }
@@ -101,7 +107,7 @@ async function handle(request:Request,context:Context){
    if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');
    if(path[2]==='renew')return json(await host.office.renew(scope,path[1]!));
    if(path[2]==='close')return json(await host.office.close(scope,path[1]!));
-   if(path[2]==='collect')return json(await host.office.collect(scope,path[1]!));
+   if(path[2]==='revoke')return json(await host.office.revoke(scope,path[1]!));
    if(path[2]==='resume')return json(await host.office.resume(scope,path[1]!,session.credentialRef));
   }
   if(path[0]==='files'&&path[2]==='delivery-copy'&&path.length===3)return json(await documents.copyDelivery(scope,path[1]!,fileContext,String(raw.idempotencyKey)));
