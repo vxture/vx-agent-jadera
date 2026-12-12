@@ -7,7 +7,10 @@ export interface SharedOfficeSession {sessionId:string;resourceId:string;version
 
 /** Shared service 6642f34d: admission and original bytes, no remote lease/event API. */
 export function createSharedOfficeClient(admission:HttpPort,documents:HttpPort,config:{documentOrigin:string;engineOrigin?:string}){
- const server=new URL(config.documentOrigin).origin,engine=new URL(config.engineOrigin??'http://documents-adapter:8080').origin;
+ const server=new URL(config.documentOrigin).origin,engine=config.engineOrigin?new URL(config.engineOrigin).origin:null;
+ // Expected engine-only fields in the native config. The product never requests
+ // this private address; admission and candidate downloads use the HttpPorts.
+ const nativeAddress=(u:URL)=>engine?u.origin===engine:u.protocol==='http:'&&u.hostname==='documents-adapter'&&u.port==='8080';
  const url=(raw:unknown)=>{try{if(typeof raw!=='string'||raw.length>4096)throw Error();const u=new URL(raw);if(u.username||u.password||u.hash||!['http:','https:'].includes(u.protocol)||/%2f|%5c|\\/i.test(u.pathname))throw Error();return u;}catch{throw new CloudError('CAPABILITY_PROTOCOL');}};
  return Object.freeze({
   async create(token:string,input:SharedOfficeInput):Promise<SharedOfficeSession>{
@@ -17,7 +20,7 @@ export function createSharedOfficeClient(admission:HttpPort,documents:HttpPort,c
    if(!isDatabaseUuid(v.sessionId)||v.resourceId!==input.resourceId||v.version!==input.version||v.documentServerOrigin!==server||v.saveState!=='product_save_required'||document.fileType!==input.fileType||document.title!==input.title||typeof document.key!=='string'||!/^[a-f0-9]{64}$/.test(document.key)||settings.mode!==input.mode||permissions.edit!==(input.mode==='edit')||typeof editor.token!=='string'||editor.token.length>16384||editor.token.split('.').length!==3)throw new CloudError('CAPABILITY_PROTOCOL');
    for(const [key,value] of Object.entries(input.permissions??{}))if(permissions[key]!==value)throw new CloudError('CAPABILITY_PROTOCOL');
    const source=url(document.url),callback=url(settings.callbackUrl),base='/internal/documents/sessions/'+v.sessionId;
-   if(source.origin!==engine||source.pathname!==base+'/source'||source.searchParams.size!==1||!/^[a-f0-9]{64}$/.test(source.searchParams.get('proof')??'')||callback.origin!==engine||callback.pathname!==base+'/callback'||callback.search)throw new CloudError('CAPABILITY_PROTOCOL');
+   if(!nativeAddress(source)||source.pathname!==base+'/source'||source.searchParams.size!==1||!/^[a-f0-9]{64}$/.test(source.searchParams.get('proof')??'')||!nativeAddress(callback)||callback.pathname!==base+'/callback'||callback.search)throw new CloudError('CAPABILITY_PROTOCOL');
    return v as unknown as SharedOfficeSession;
   },
   async publicKeys(){const r=await documents.send('/.well-known/jwks.json',{headers:{accept:'application/json'}});if(r.status!==200)throw new CloudError('DEPENDENCY_UNAVAILABLE');try{return object(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readBytes(r,32768))));}catch{throw new CloudError('CAPABILITY_PROTOCOL');}},

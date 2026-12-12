@@ -5,11 +5,11 @@
   "serviceRevision": "6642f34de1e77ba4cfc115adc2a9d55e8a15d77c",
   "platformRevision": "deed2b610a059e5978f13a0086cb31411819cdc2",
   "unit": {
-    "tests": 148,
-    "pass": 148,
+    "tests": 149,
+    "pass": 149,
     "fail": 0,
     "log": "unit.log",
-    "sha256": "3235b1d35c1f65b95bc2250250a049828771c32028d139671788bcd4a12004b1"
+    "sha256": "741b45ac7f6fbeaf523710ed62ed72a0b805dac76dfa6e2ba14bb5c00ee8a7c8"
   },
   "cloudUnit": {
     "tests": 11,
@@ -76,5 +76,10 @@
     "conflict.png": "691956342b72d45a5380d54c88e9d5cf37e46cf2d3616176a6bc65ad4455767a"
   },
   "readonlyMemberView": true,
-  "explicitPrivateMeshAdmission": true
+  "explicitPrivateMeshAdmission": true,
+  "legacyLocalCheck": {
+    "status": "blocked_by_host_policy",
+    "code": "ERR_DLOPEN_FAILED",
+    "next": "Exact-head Linux CI must pass preserved legacy F3 test"
+  }
 }

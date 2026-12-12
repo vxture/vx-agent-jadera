@@ -34,3 +34,10 @@ test('Shared document public keys rotate with coalesced bounded refresh and reje
  await assert.rejects(v.verify(rotated.raw,rotated.headers),{code:'DEPENDENCY_UNAVAILABLE'});assert.equal(requests,1);now+=31000;
  await Promise.all(Array.from({length:6},()=>v.verify(rotated.raw,rotated.headers)));assert.equal(requests,2);now+=31000;await assert.rejects(v.verify(old.raw,old.headers),{code:'FORBIDDEN'});assert.equal(requests,3);
 });
+
+test('Native engine addresses are validated as configuration without product requests to that engine',async()=>{
+ const sid=randomUUID(),input={resourceId:'fixture',version:randomUUID(),title:'Synthetic.docx',fileType:'docx',mode:'view',downloadUrl:'https://product.invalid/source',saveCallbackUrl:'https://product.invalid/callback'},origin='https://documents.vxture.com',base='/internal/documents/sessions/'+sid;
+ const source=new URL(base+'/source?proof='+'a'.repeat(64),'https://documents-adapter:8080');source.protocol='http:';const callback=new URL(base+'/callback',source);let calls=0,mutation={};
+ const admission={send:async path=>{calls++;assert.equal(path,'/capabilities/v1/documents/sessions');const value={sessionId:sid,resourceId:input.resourceId,version:input.version,documentServerOrigin:origin,saveState:'product_save_required',editorConfig:{document:{key:'b'.repeat(64),fileType:input.fileType,title:input.title,url:source.href,permissions:{edit:false}},editorConfig:{mode:'view',callbackUrl:callback.href},token:'a.b.c'}};Object.assign(value.editorConfig.document,mutation);return {status:200,headers:{},body:(async function*(){yield Buffer.from(JSON.stringify(value));})()};}},client=createSharedOfficeClient(admission,{send:async()=>assert.fail('No product request to native engine')},{documentOrigin:origin});
+ assert.equal((await client.create('synthetic',input)).sessionId,sid);for(const change of [u=>{u.protocol='https:';},u=>{u.hostname='another.internal';},u=>{u.port='8081';}]){const u=new URL(source);change(u);mutation={url:u.href};await assert.rejects(client.create('synthetic',input),{code:'CAPABILITY_PROTOCOL'});}assert.equal(calls,4);
+});
