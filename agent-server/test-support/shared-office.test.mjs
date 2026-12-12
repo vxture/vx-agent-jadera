@@ -85,6 +85,7 @@ test('Shared Office recovers the same signed save after five actual process kill
   const downloads=f.wire.counts.download;if(['candidate_confirmed','adoption_committing','adoption_committed'].includes(barrier))f.wire.outputs.delete(new URL(e.saveUrl).pathname);
   let ack;const end=Date.now()+15000;while(Date.now()<end){try{ack=await f.deliver(e,f.compose());break;}catch(error){if(!['CAPABILITY_OUTCOME_UNKNOWN','CAPABILITY_RETRY_LATER'].includes(error.code))throw error;await new Promise(r=>setTimeout(r,100));}}
   assert.equal(ack?.saved,true);assert.equal((await f.workspace.read(f.scope,f.edit.sessionId)).operations.length,1);assert.equal((await f.admin.query('SELECT count(*)::int n FROM document.asset_versions WHERE file_version_id=$1',[ack.version])).rows[0].n,1);assert.equal((await f.admin.query('SELECT count(*)::int n FROM document.save_receipts WHERE office_session_id=$1',[f.edit.sessionId])).rows[0].n,1);
+  assert.equal((await f.admin.query('SELECT r.observed_state FROM execution.runs r JOIN document.document_operations o ON o.run_id=r.id WHERE o.office_session_id=$1',[f.edit.sessionId])).rows[0].observed_state,'succeeded','durable save must also settle the original R2 run');
   assert.equal(createHash('sha256').update((await f.docs.content(f.scope,ack.version,f.ctx)).bytes).digest('hex'),createHash('sha256').update(officeBytes(barrier)).digest('hex'));if(['candidate_confirmed','adoption_committing','adoption_committed'].includes(barrier))assert.equal(f.wire.counts.download,downloads);
  });
 });

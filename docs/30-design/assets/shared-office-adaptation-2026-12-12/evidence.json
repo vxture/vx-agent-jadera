@@ -9,7 +9,7 @@
     "pass": 149,
     "fail": 0,
     "log": "unit.log",
-    "sha256": "741b45ac7f6fbeaf523710ed62ed72a0b805dac76dfa6e2ba14bb5c00ee8a7c8"
+    "sha256": "041c302f8009572cac1ab1354324d3ca51880f2df8ca1869a76a5732c88750ae"
   },
   "cloudUnit": {
     "tests": 11,
@@ -23,7 +23,7 @@
     "pass": 43,
     "fail": 0,
     "log": "documents-regression.log",
-    "sha256": "b303ca8b74b07f5bc6a81f9f4f15b3d30efdd0f08c2fe2c440c2973b8b169be7"
+    "sha256": "70bd7a64febb7086ba8cb6c1cb2ea6d00ce4793207ff726542dfcac9a146a361"
   },
   "browser": {
     "status": "passed",
@@ -81,5 +81,13 @@
     "status": "blocked_by_host_policy",
     "code": "ERR_DLOPEN_FAILED",
     "next": "Exact-head Linux CI must pass preserved legacy F3 test"
-  }
+  },
+  "taskSettlement": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "log": "task-settlement-kills.log",
+    "sha256": "5e393b987e1ffbd77d16c108f521299ff31141d1d8ff2ad81feb6251cb205870"
+  },
+  "originalR2RunsSettledAfterKill": true
 }
