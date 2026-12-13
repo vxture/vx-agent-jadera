@@ -4,7 +4,7 @@ import path from 'node:path';
 import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {randomBytes,createHash} from 'node:crypto';
+import {randomBytes,createHash,randomUUID} from 'node:crypto';
 import {chromium,expect,type BrowserContext,type Page} from '@playwright/test';
 import Redis from 'ioredis';
 import {localResp} from './resp';
@@ -79,7 +79,7 @@ try{
   assert.equal((await context.request.post(origin+'/auth/backchannel-logout',{data:{logout_token:signed}})).status(),400);assert.equal((await context.request.post(origin+'/auth/not-logout',{headers:{origin}})).status(),400);assert.equal((await json('bootstrap')).status,200);cases.push('C42-logout-rejects-forgery-wrong-aud-event-nonce-time-and-route');
   const sibling=await browser.newContext(),other=await browser.newContext(),originalSid=auth.flags.loginSid;let release=()=>{};
   try{
-   await login(sibling,await sibling.newPage());auth.flags.loginSid=originalSid+'-other-device';await login(other,await other.newPage());auth.flags.loginSid=originalSid;
+   await login(sibling,await sibling.newPage());auth.flags.loginSid=randomUUID();await login(other,await other.newPage());auth.flags.loginSid=originalSid;
    await rotate();let reached!:()=>void;const started=new Promise<void>(r=>reached=r),hold=new Promise<void>(r=>release=r);auth.flags.refreshHold={started:reached,release:hold};const pending=json('bootstrap');await started;const waiting=json('bootstrap');
    try{assert.equal((await post(signed)).status(),200);assert.equal((await post(signed)).status(),200);}finally{release();}
    assert.equal((await pending).status,401);assert.equal((await waiting).status,401);assert.equal((await json('bootstrap')).status,401);assert.equal((await json('bootstrap','GET',undefined,sibling)).status,401);assert.equal((await json('bootstrap','GET',undefined,other)).status,200);cases.push('C42-platform-logout-real-http-held-refresh-sibling-replay-other-device');

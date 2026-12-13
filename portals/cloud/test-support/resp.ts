@@ -73,7 +73,7 @@ export async function localResp() {
         if (name === "MULTI") { queue = []; socket.write("+OK\r\n"); }
         else if (name === "EXEC") { const commands = queue!; queue = undefined; socket.write(encode(commands.map(command))); }
         else if (queue) { queue.push(parts); socket.write("+QUEUED\r\n"); }
-        else { try { socket.write(encode(command(parts))); } catch (error) { socket.write("-ERR " + (error as Error).message + "\r\n"); } }
+        else { try { socket.write(encode(command(parts)));if(name==='QUIT')socket.end(); } catch (error) { socket.write("-ERR " + (error as Error).message + "\r\n"); } }
       }
     });
   });
