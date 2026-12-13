@@ -107,7 +107,7 @@ for (const f of findings) {
   console.error(`      ${f.why}`);
 }
 console.error(
-  `\nbid has no placeholders (ADR-001). Use the literal value - the product code is \`bidproposal\` -` +
+  `\nJadera has no placeholders (ADR-001). Use the literal value - the product code is \`jadera\` -` +
     `\nand let \`scripts/init/rename-product.mjs\` rewrite it for a copied repo.`,
 );
 process.exit(STRICT ? 1 : 0);

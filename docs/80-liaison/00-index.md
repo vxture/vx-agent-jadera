@@ -1,3 +1,5 @@
+当前2026-12-13：见[平台794／Jadera101接入与最终旧身份退出交接](10-jadera-commercial-and-protocol-cutover.md)。当前商业码迁移支持已合并，最终OIDC client退出尚未由平台工具提供；本轮仅记录可审方案，未发送新跨仓消息或执行生产。下文旧联络保留历史。
+
 # 80-liaison —— 跨仓联络（归档）
 
 跨仓沟通走 GitHub Issue（`liaison` 标签，开在需要行动的仓上）。本仓从范本复制时

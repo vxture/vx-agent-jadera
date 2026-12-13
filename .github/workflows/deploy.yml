@@ -59,9 +59,9 @@ jobs:
           [[ "${GITHUB_REF_TYPE}" == tag && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git merge-base --is-ancestor HEAD origin/main
           gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs?per_page=100" \
-            --jq '.check_runs[] | [.name,.conclusion] | @tsv' > "$RUNNER_TEMP/bid-release-checks.tsv"
+            --jq '.check_runs[] | [.name,.conclusion] | @tsv' > "$RUNNER_TEMP/jadera-release-checks.tsv"
           for check in quality-gate build test-coverage audit gitleaks; do
-            grep -Fxq "$(printf '%s\tsuccess' "$check")" "$RUNNER_TEMP/bid-release-checks.tsv"
+            grep -Fxq "$(printf '%s\tsuccess' "$check")" "$RUNNER_TEMP/jadera-release-checks.tsv"
           done
           gh api "repos/$GITHUB_REPOSITORY/environments/production" \
             --jq '.protection_rules[] | .type' | grep -Fxq required_reviewers

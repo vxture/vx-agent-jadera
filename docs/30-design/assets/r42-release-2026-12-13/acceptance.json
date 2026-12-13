@@ -1,0 +1,41 @@
+{
+  "schema": "jadera-r42-development/1",
+  "date": "2026-12-13",
+  "platform": {
+    "repository": "vxture-platform/vxture-platform",
+    "source": "4ff1896d8b1fca43e845a7eae9f371d9ae6b2cfb",
+    "pr": 794,
+    "ci": 49078421020,
+    "commercialMigrationAvailable": true,
+    "finalProtocolClientMigrationAvailable": false
+  },
+  "productUuid": "0b08ade1-a81b-4a82-b70f-99ca90df077f",
+  "identity": {
+    "targetProductCode": "jadera",
+    "targetClientId": "jadera",
+    "explicitProtocolBindingImplemented": true,
+    "automaticLegacyFallback": false,
+    "productionFullyRetired": false
+  },
+  "local": {
+    "backendUnit": 152,
+    "cloudUnit": 21,
+    "postgresHttpAndKilledProcessCases": 3,
+    "protocolBrowserCases": 7,
+    "businessViewports": 5,
+    "businessStages": 6,
+    "businessScreens": 30,
+    "realModelCalls": 0
+  },
+  "productionWrites": 0,
+  "ddlChanges": 0,
+  "remainingOpenSubBatches": [
+    "R3.2",
+    "R3.5",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ],
+  "exactCi": "pending",
+  "productionReady": false
+}

@@ -20,11 +20,12 @@ import {createFileService} from '../../../agent-server/dist/files/service.js';
 import {canonicalPlan,materializeCanonical} from '../../../agent-server/scripts/migration/canonical.mjs';
 import {planMigration} from '../../../agent-server/scripts/migration/manifest.mjs';
 import {preserveMigration} from '../../../agent-server/scripts/migration/preserve.mjs';
-const evidence=path.resolve('../../out/r41-closure/browser');fs.mkdirSync(evidence,{recursive:true});
+const protocolClient=process.env.JADERA_TEST_PROTOCOL_CLIENT??'jadera';
+const evidence=path.resolve(process.env.JADERA_TEST_EVIDENCE??'../../out/r41-closure/browser');fs.mkdirSync(evidence,{recursive:true});
 const env=await environment(),f=await env.fixture({binding:mapping.scope}),oss=await startOssFixture(),fixture={...f,oss};
 const files=createFileService(f.persistence,oss.store),operator=await scope(mapping.scope,{actor:{kind:'service',id:'migration_operator'},mode:'service',allowedActions:['migration.write','project.read','file.write','file.read'],expiresAtMs:Date.now()+600000}),value=canonicalFixture(),sourcePlan=planMigration(value,[mapping]),plan=canonicalPlan(value,sourcePlan,{actors:['usr_fixture']});
 const preserved=await preserveMigration({boundary:undefined,value,plan:sourcePlan,expectedPlanHash:sourcePlan.planHash,scope:operator,files});await materializeCanonical({boundary:undefined,value,sourcePlan,plan,expectedPlanHash:plan.planHash,scope:operator,persistence:f.persistence,files,archiveFileId:preserved.preserved[0].id});
-const auth=await oidcFixture(fixture.binding),resp=process.env.R31_REDIS_URL?null:await localResp();
+const auth=await oidcFixture(fixture.binding,{clientId:protocolClient}),resp=process.env.R31_REDIS_URL?null:await localResp();
 const redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl),sessionKey=randomBytes(32);
 const port=await new Promise<number>(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=(s.address() as net.AddressInfo).port;s.close(()=>r(p));});});
 const origin='http://127.0.0.1:'+port,cases:string[]=[],errors:string[]=[];
@@ -38,13 +39,14 @@ if(process.platform!=='win32'){
 const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{
  cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',
  JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,
- JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,
+ JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_CLIENT_ID:protocolClient,JADERA_CLOUD_IDENTITY_BINDING:JSON.stringify({schema:'jadera-identity-binding/1',productCode:'jadera',clientId:protocolClient,productId:fixture.binding.productId,platformRevision:'a'.repeat(40),receiptSha256:'b'.repeat(64)}),JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,
  JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:sessionKey.toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,
  JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
 child.stdout.pipe(logs);child.stderr.pipe(logs);
 const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'}:{})});
 const context=await browser.newContext({viewport:{width:1655,height:881}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-const vault=createVault(redis,sessionKey,'jadera:cloud:');
+const family=createHash('sha256').update(JSON.stringify([auth.origin,fixture.binding.productId,protocolClient])).digest('hex').slice(0,32);
+const vault=createVault(redis,sessionKey,protocolClient==='jadera'?'jadera:cloud:':'jadera:cloud-'+family+':');
 const json=async(resource:string,method='GET',body?:unknown,ctx=context,extra:Record<string,string>={})=>{
  const response=await ctx.request.fetch(origin+'/api/jadera/'+resource,{method,headers:{origin,...extra},...(body===undefined?{}:{data:body})});return {status:response.status(),body:await response.json()};
 };
@@ -61,6 +63,7 @@ try{
  await page.getByRole('link',{name:'浏览原件',exact:true}).click();await expect(page.getByRole('region',{name:'文件工作台'})).toBeVisible();await expect(page.getByLabel('阅读内容')).toContainText('合成历史原件');await expect(page.getByRole('button',{name:'保存新修订'})).toHaveCount(0);await screenshot('history-original-1655');cases.push('M41-original-existing-reader-download-hash-readonly');
  await page.goto(origin+'/projects/'+plan.projects[0].id);await expect(page.getByRole('heading',{name:'合成历史标书',exact:true})).toBeVisible();await expect(page.locator('.cloud-version')).toHaveCount(1);await page.getByRole('link',{name:'历史项目与资料',exact:true}).click();await expect(page.locator('.migration-row')).toHaveCount(8);cases.push('M41-canonical-overview-version-basis-and-contextual-history');
  const all=(await json('history?limit=100')).body;assert.equal(all.length,8);for(const row of all){assert(!JSON.stringify(row).includes('DO_NOT_EXPOSE'));}assert.equal((await json('history','POST',{})).status,404);assert.equal((await json('history?limit=101')).status,400);auth.flags.valid=false;assert.equal((await json('history')).status,403);auth.flags.valid=true;cases.push('M41-no-http-import-invalid-pagination-and-auth-boundary');
+ if(protocolClient!=='jadera'){await rotate();assert.equal((await json('bootstrap')).status,200);assert(auth.counts.refresh>0);auth.flags.productCode='unrelated-product';assert.equal((await json('bootstrap')).status,403);auth.flags.productCode='jadera';assert.equal((await json('bootstrap')).status,200);cases.push('C42-explicit-protocol-client-login-refresh-and-independent-commercial-ticket-binding');}
  assert.equal(errors.length,0,errors.join('\n'));fs.writeFileSync(path.join(evidence,'results.json'),JSON.stringify({passed:true,cases,screens:5,realAiCalls:0,errors},null,2));console.log(JSON.stringify({passed:true,cases:cases.length,screens:5}));
 }catch(e){await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{});console.error(JSON.stringify({url:page.url(),alerts:await page.getByRole('alert').allTextContents()}));throw e;}
 finally{await context.close();await browser.close();if(child.exitCode===null){const exited=once(child,'exit');child.kill();await exited;}logs.end();await redis.quit();await resp?.close();await auth.close();await oss.close();await env.close();}

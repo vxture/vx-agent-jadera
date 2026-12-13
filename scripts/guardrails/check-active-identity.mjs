@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';import fs from 'node:fs';import path fro
 const root=fileURLToPath(new URL('../../',import.meta.url)),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const retired=/bidproposal|vx-agent-bid(?:proposal)?|vxture-bidproposal|\/srv\/md0\/ruyin/i;
 const profile=JSON.parse(read('configs/jadera-product.json'));
-assert.equal(profile.productCode,'jadera');assert.equal(profile.clientId,'jadera');assert.equal(profile.stackRoot,'/srv/md0/jadera');assert.equal(profile.image,'ghcr.io/vxture/jadera-app');assert.equal(profile.runtimeRole,'jadera_svc');
+assert.equal(profile.registeredProductUuid,'0b08ade1-a81b-4a82-b70f-99ca90df077f');assert.equal(profile.productCode,'jadera');assert.equal(profile.clientId,'jadera');assert.equal(profile.stackRoot,'/srv/md0/jadera');assert.equal(profile.image,'ghcr.io/vxture/jadera-app');assert.equal(profile.runtimeRole,'jadera_svc');
 assert.equal(profile.office.owner,'platform');assert.equal(profile.office.consumerOnly,true);assert.equal(profile.office.deploymentRoot,null);assert(!Object.hasOwn(profile,'officeRoot'));
 assert.equal(profile.office.origin,'https://documents.vxture.com','Active metadata must match the independent shared document browser origin');
 assert(!read('docker-compose.yml').includes('onlyoffice/'),'Product stack must not own the shared Office engine');
@@ -17,6 +17,7 @@ files.push('portals/cloud/instrumentation.ts','portals/cloud/middleware.ts','por
 files.push('configs/jadera-product.json','docker-compose.yml','.env.example','deploy/deploy.sh','deploy/database/apply.sh','.github/workflows/build.yml','.github/workflows/deploy.yml','.github/workflows/rollback.yml','.github/workflows/db-init.yml','.github/workflows/onlyoffice-validation.yml','deploy/cloud/compose.yml','deploy/cloud/cutover.mjs','scripts/guardrails/check-product-release.mjs');
 for(const p of files)assert(!retired.test(read(p)),'Retired active identity in '+p);
 assert(read('.github/workflows/build.yml').includes('IMAGE_DOCKERFILE: ./'+profile.dockerfile));
+assert(!read('docker-compose.yml').includes('JADERA_CLOUD_CLIENT_ID:'),'Compose cannot override reviewed protocol-client configuration');
 assert(!read('package.json').includes('@bidproposal'),'Default package entry reaches retained legacy workspace');
 assert.equal((read('docker-compose.yml').match(/container_name: jadera-/g)??[]).length,3);
 assert(read('portals/cloud/server/runtime.ts').includes("const productCode='jadera'"));

@@ -8,7 +8,11 @@
   "composeProject": "jadera",
   "image": "ghcr.io/vxture/jadera-app",
   "dockerfile": "portals/cloud/Dockerfile",
-  "containers": ["jadera-app", "jadera-db", "jadera-redis"],
+  "containers": [
+    "jadera-app",
+    "jadera-db",
+    "jadera-redis"
+  ],
   "network": "jadera-net",
   "database": "vxturebiz_jadera_prod",
   "runtimeRole": "jadera_svc",
@@ -20,6 +24,12 @@
     "deploymentRoot": null,
     "consumerOnly": true
   },
-  "registeredProductUuid": null,
-  "productionIdentityMigrated": false
+  "registeredProductUuid": "0b08ade1-a81b-4a82-b70f-99ca90df077f",
+  "productionIdentityMigrated": false,
+  "identityAuthority": {
+    "repository": "vxture-platform/vxture-platform",
+    "revision": "4ff1896d8b1fca43e845a7eae9f371d9ae6b2cfb",
+    "issue": "https://github.com/vxture/vx-agent-jadera/issues/101",
+    "protocolClientMigration": "platform-required-before-final-retired-identity-exit"
+  }
 }

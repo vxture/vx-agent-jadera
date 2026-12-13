@@ -4,6 +4,7 @@ import Redis from 'ioredis';
 import OSS from 'ali-oss';
 import {documentServiceOrigin} from './document-configuration';
 import {platformConfiguration} from './platform-configuration';
+import {identityConfiguration} from './identity-configuration';
 
 type Environment=Record<string,string|undefined>;
 type Probe=()=>Promise<void>;
@@ -11,7 +12,7 @@ function validConfiguration(env:Environment){
  try{
   documentServiceOrigin(env);
   platformConfiguration(env);
-  if(env.JADERA_CLOUD_CLIENT_ID!==undefined&&env.JADERA_CLOUD_CLIENT_ID!=='jadera')return false;
+  identityConfiguration(env);
   const origin=new URL(env.JADERA_CLOUD_ORIGIN!),local=origin.hostname==='127.0.0.1';
   for(const name of ['ORIGIN','ISSUER']){const u=new URL(env['JADERA_CLOUD_'+name]!);if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||u.protocol!=='https:'&&!(local&&u.hostname==='127.0.0.1'&&u.protocol==='http:'))return false;}
   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(env.JADERA_CLOUD_PRODUCT_ID!)||!/^[a-f0-9]{64}$/i.test(env.JADERA_CLOUD_SESSION_KEY!))return false;

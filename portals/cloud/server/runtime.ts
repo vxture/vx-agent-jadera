@@ -19,6 +19,7 @@ import {createDocumentEventVerifier} from '../../../agent-server/dist/capabiliti
 import {createSharedOfficeClient} from '../../../agent-server/dist/capabilities/documents.js';
 import {documentServiceOrigin} from './document-configuration';
 import {platformConfiguration} from './platform-configuration';
+import {identityConfiguration} from './identity-configuration';
 import {createTokenExchange} from '../../../agent-server/dist/platform/identity.js';
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
 import {createDeliveryWorkflow} from '../../../agent-server/dist/delivery/workflow.js';
@@ -43,15 +44,14 @@ export const safeReturn=(raw:string|null)=>raw&&raw.startsWith('/')&&!raw.starts
 function stateMatches(a:string,b:string){return a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));}
 function createRuntime(){
  const issuer=configured('JADERA_CLOUD_ISSUER'),backchannel=process.env.JADERA_CLOUD_IDENTITY_ORIGIN??issuer;
- const clientId=process.env.JADERA_CLOUD_CLIENT_ID??'jadera',clientSecret=configured('JADERA_CLOUD_CLIENT_SECRET'),productId=configured('JADERA_CLOUD_PRODUCT_ID');
- if(clientId!==productCode)throw new CloudError('CONTRACT_INVALID');
+ const identityConfig=identityConfiguration(process.env),clientId=identityConfig.clientId,clientSecret=configured('JADERA_CLOUD_CLIENT_SECRET'),productId=configured('JADERA_CLOUD_PRODUCT_ID');
  // Only both loopback sides can opt into local protocol fixtures. No debug identity exists.
  const transport={loopbackTest:loopback(backchannel)&&loopback(appOrigin())};
  const identityHttp=createHttpPort(backchannel,transport),platform=platformConfiguration(process.env);
  const platformHttp=createHttpPort(platform.origin,platform);
  const verify=createJwtVerifier(identityHttp,issuer,'/oidc/jwks');
  const redis=new Redis(configured('JADERA_CLOUD_REDIS_URL'),{lazyConnect:true,maxRetriesPerRequest:1,connectTimeout:5000});redis.on('error',()=>{});
- const vault=createVault(redis,Buffer.from(configured('JADERA_CLOUD_SESSION_KEY'),'hex'),'jadera:cloud:');
+ const vault=createVault(redis,Buffer.from(configured('JADERA_CLOUD_SESSION_KEY'),'hex'),identityConfig.vaultNamespace);
  const persistence=createPostgresPersistence({connectionString:configured('JADERA_CLOUD_DATABASE_URL')});
  const objectConfig=JSON.parse(configured('JADERA_CLOUD_OBJECT_CONFIG')) as OssOptions&{fixtureOrigin?:string};
  if(objectConfig.fixtureOrigin&&(!loopback(objectConfig.fixtureOrigin)||!loopback(appOrigin())))throw new CloudError('CONTRACT_INVALID');
@@ -129,7 +129,7 @@ function createRuntime(){
  if(fetchUrl.username||fetchUrl.password||fetchUrl.search||fetchUrl.hash||!['/','/r32-acceptance'].includes(fetchUrl.pathname)||fetchUrl.protocol!=='https:'&&!loopback(fetchBase))throw new CloudError('CONTRACT_INVALID');
  const sharedClient=officeOrigin?createSharedOfficeClient(platformHttp,createHttpPort(officeOrigin,{loopbackTest:loopback(officeOrigin)&&loopback(appOrigin())}),{documentOrigin:officeOrigin,...(loopback(officeOrigin)&&loopback(appOrigin())?{engineOrigin:officeOrigin}:{})}):null;
  const office=sharedClient&&officeOrigin?createSharedOfficeWorkspace({persistence,files,origin:fetchBase.replace(/\/$/,''),channel:'stable',office:sharedClient,grants:createDocumentResourceGrants(configured('JADERA_CLOUD_SESSION_KEY')),events:createDocumentEventVerifier({issuer:officeOrigin,product:productCode,publicKeys:sharedClient.publicKeys}),authority:async ref=>{const resolved=await api.resolveReference(ref);return {scope:resolved.scope,token:resolved.officeToken};}}):null;
- const tenderWakeKey='jadera:cloud:tender-wake';
+ const tenderWakeKey=identityConfig.vaultNamespace+'tender-wake';
  const workflowOptions=async(reference:string,writing=false)=>{
   const atlasOrigin=configured('JADERA_CLOUD_ATLAS_ORIGIN'),runosOrigin=configured('JADERA_CLOUD_RUNOS_ORIGIN');
   const atlas=createAtlas(createHttpPort(atlasOrigin,{loopbackTest:loopback(atlasOrigin)&&loopback(appOrigin())})),runos=createRunos(createHttpPort(runosOrigin,{loopbackTest:loopback(runosOrigin)&&loopback(appOrigin())}));
@@ -156,11 +156,11 @@ function createRuntime(){
    if(!Number.isFinite(upper)||upper>p.maxTotalCny)throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
   }});
  };
- const contentWakeKey='jadera:cloud:content-wake';
+ const contentWakeKey=identityConfig.vaultNamespace+'content-wake';
  const contentEnabled=()=>{try{const policy=JSON.parse(process.env.JADERA_CLOUD_AI_COST_POLICY??'{}') as {contentBudget?:unknown};contentBudget(policy.contentBudget);return !!process.env.JADERA_CLOUD_ATLAS_ORIGIN&&!!process.env.JADERA_CLOUD_RUNOS_ORIGIN;}catch{return false;}};
  const wakeContent=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('content-wake',key,{reference},9*3600);await redis.sadd(contentWakeKey,key);};
  const wakeTender=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('tender-wake',key,{reference},9*3600);await redis.sadd(tenderWakeKey,key);};
- const deliveryWakeKey='jadera:cloud:delivery-wake';
+ const deliveryWakeKey=identityConfig.vaultNamespace+'delivery-wake';
  const wakeDelivery=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('delivery-wake',key,{reference},9*3600);await redis.sadd(deliveryWakeKey,key);};
  return {...api,tender,writing,delivery,content,contentEnabled,wakeContent,wakeDelivery,wakeTender,
  async contentWork(owner:string,cursor='0',signal?:AbortSignal){const [next,keys]=await redis.sscan(contentWakeKey,cursor,'COUNT',16);let processed=0;

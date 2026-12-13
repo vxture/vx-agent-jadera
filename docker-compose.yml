@@ -19,7 +19,6 @@ services:
       PORT: "4070"
       HOSTNAME: 0.0.0.0
       JADERA_CLOUD_REDIS_URL: redis://jadera-redis:6379
-      JADERA_CLOUD_CLIENT_ID: jadera
     ports:
       - "${APP_PUBLISH_PORT:-4070}:4070"
     depends_on: [db, redis]
