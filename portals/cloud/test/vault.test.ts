@@ -21,6 +21,10 @@ test('encrypted sessions are scoped, one-use, and cannot resurrect after logout'
   assert.equal(await vault.replace('session','user','incorrect',{refresh:'replacement'},60),false);
   await vault.remove('session','user');assert.equal(await vault.replace('session','user',snapshot.raw,{refresh:'replacement'},60),false);assert.equal(await vault.read('session','user'),null);
   let entered!:()=>void,release!:()=>void;const started=new Promise<void>(r=>entered=r),hold=new Promise<void>(r=>release=r);const work=vault.locked('rotation',async()=>{entered();await hold;return 1;});await started;await assert.rejects(vault.locked('rotation',async()=>2));release();assert.equal(await work,1);
+  let opened!:()=>void,unlock!:()=>void;const owned=new Promise<void>(r=>opened=r),held=new Promise<void>(r=>unlock=r);let secondEntered=false;
+  const owner=vault.locked('waiting',async()=>{opened();await held;return 1;});await owned;const waiter=vault.locked('waiting',async()=>{secondEntered=true;return 2;},1000);
+  try{await assert.rejects(vault.locked('waiting',async()=>3,20),{code:'DEPENDENCY_UNAVAILABLE'});assert.equal(secondEntered,false);}finally{unlock();}
+  assert.deepEqual(await Promise.all([owner,waiter]),[1,2]);await assert.rejects(vault.locked('invalid-wait',async()=>1,30001));
   const oldPrefix='jadera:rotation_'+randomBytes(6).toString('hex')+':',stale=createVault(redis,randomBytes(32),oldPrefix),replacement=createVault(redis,randomBytes(32),oldPrefix);await stale.put('session','old',{reference:'old-key'},60);await assert.rejects(replacement.read('session','old'),{code:'AUTH_EXPIRED'});await replacement.put('session','fresh',{reference:'current-key'},60);assert.deepEqual(await replacement.read('session','fresh'),{reference:'current-key'});await replacement.remove('session','old');await replacement.remove('session','fresh');
  }finally{await redis.quit();await fixture?.close();}
 });

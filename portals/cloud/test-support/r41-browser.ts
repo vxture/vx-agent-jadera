@@ -64,6 +64,12 @@ try{
  const all=(await json('history?limit=100')).body;assert.equal(all.length,8);for(const row of all){assert(!JSON.stringify(row).includes('DO_NOT_EXPOSE'));}assert.equal((await json('history','POST',{})).status,404);assert.equal((await json('history?limit=101')).status,400);auth.flags.valid=false;assert.equal((await json('history')).status,403);auth.flags.valid=true;cases.push('M41-no-http-import-invalid-pagination-and-auth-boundary');
  if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){await rotate();assert.equal((await json('bootstrap')).status,200);assert(auth.counts.refresh>0);auth.flags.productCode='unrelated-product';assert.equal((await json('bootstrap')).status,403);auth.flags.productCode='jadera';assert.equal((await json('bootstrap')).status,200);cases.push('C42-final-jadera-client-login-refresh-and-commercial-ticket-binding');}
  if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){
+  await rotate();let reached!:()=>void,release!:()=>void;const started=new Promise<void>(r=>reached=r),hold=new Promise<void>(r=>release=r);auth.flags.refreshHold={started:reached,release:hold};const refreshBefore=auth.counts.refresh,first=json('bootstrap');await started;
+  const second=json('bootstrap');let early:{status:number;body:unknown}|null=null;
+  try{early=await Promise.race([second,new Promise<null>(r=>setTimeout(()=>r(null),500))]);}finally{release();}
+  const results=await Promise.all([first,second]);assert.equal(early,null,'A concurrent request must await the owned refresh, not return a lock error');assert(results.every(r=>r.status===200),JSON.stringify(results));assert.equal(auth.counts.refresh,refreshBefore+1);cases.push('C42-concurrent-real-http-requests-share-one-held-refresh');
+ }
+ if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){
   const event='http://schemas.openid.net/event/backchannel-logout'; // NOSONAR S5332: independent standard claim key; no network request is made to this namespace.
   const seconds=Math.floor(Date.now()/1000),base={jti:'logout-fixture',iat:seconds,exp:seconds+120,events:{[event]:{}}};
   const post=(token:string)=>context.request.post(origin+'/auth/backchannel-logout',{form:{logout_token:token}});
@@ -74,9 +80,9 @@ try{
   const sibling=await browser.newContext(),other=await browser.newContext();let release=()=>{};
   try{
    await login(sibling,await sibling.newPage());auth.flags.loginSid='another-device';await login(other,await other.newPage());auth.flags.loginSid='fixture-session';
-   await rotate();let reached!:()=>void;const started=new Promise<void>(r=>reached=r),hold=new Promise<void>(r=>release=r);auth.flags.refreshHold={started:reached,release:hold};const pending=json('bootstrap');await started;
+   await rotate();let reached!:()=>void;const started=new Promise<void>(r=>reached=r),hold=new Promise<void>(r=>release=r);auth.flags.refreshHold={started:reached,release:hold};const pending=json('bootstrap');await started;const waiting=json('bootstrap');
    try{assert.equal((await post(signed)).status(),200);assert.equal((await post(signed)).status(),200);}finally{release();}
-   assert.equal((await pending).status,401);assert.equal((await json('bootstrap')).status,401);assert.equal((await json('bootstrap','GET',undefined,sibling)).status,401);assert.equal((await json('bootstrap','GET',undefined,other)).status,200);cases.push('C42-platform-logout-real-http-held-refresh-sibling-replay-other-device');
+   assert.equal((await pending).status,401);assert.equal((await waiting).status,401);assert.equal((await json('bootstrap')).status,401);assert.equal((await json('bootstrap','GET',undefined,sibling)).status,401);assert.equal((await json('bootstrap','GET',undefined,other)).status,200);cases.push('C42-platform-logout-real-http-held-refresh-sibling-replay-other-device');
   }finally{release();auth.flags.loginSid='fixture-session';await sibling.close();await other.close();}
  }
  assert.equal(errors.length,0,errors.join('\n'));fs.writeFileSync(path.join(evidence,'results.json'),JSON.stringify({passed:true,cases,screens:5,realAiCalls:0,errors},null,2));console.log(JSON.stringify({passed:true,cases:cases.length,screens:5}));

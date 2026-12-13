@@ -13,6 +13,8 @@ Jadera issue101于07:43:29Z追加正式回执，已取代PR794保留旧client的
 
 按平台 identity/080 §2.7、core/oidc-rp 的验签合同及 auth-bff 的实际120秒签发接收固定表单端点 `/auth/backchannel-logout`，不以浏览器同源头代替服务端验签。RS256/JWKS、issuer、aud=jadera、exp/iat/jti、sid、退出event、禁止nonce全部核对。登录将平台sid与加密RP会话绑定，Redis原子维护sid反向索引和撤销标记；撤销删除该sid全部RP会话，并阻止并行callback／refresh复活。其它设备sid保持。所有前台／后台reference解析都检查撤销，旧无sid会话要求重登；重复通知幂等。无新增业务表、无令牌日志；本地签名HTTP／实际编译BFF验证，CI使用真实Redis补齐原子脚本验证。
 
+补充已复现刷新竞争：两个真实HTTP请求在同一次平台refresh挂起时，第二个请求立即503。Redis锁竞争应等待原owner完成后重读加密快照，不另发refresh；等待有界30秒，锁仍60秒，未取得owner不执行请求，退出删除／CAS继续约束。普通vault.locked默认仍立即拒绝，只有凭据旋转显式等待。先保存失败回执，再验证成功、只刷新1次及退出时两个请求均失效。
+
 ## 当前R4.2设计补充（2026-12-13）
 
 沿原C42-01–08承接R4.1。平台最终product_code、OIDC client_id／aud均jadera，原产品UUID、client行UUID和凭据不变；商业码与协议aud分别核验，配置只接受最终jadera，临时受控兼容绑定已撤掉。不从client推导角色／存储，不提供旧身份alias。

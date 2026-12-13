@@ -99,7 +99,7 @@ function createRuntime(){
      const claims=await verify(next.access_token,clientId);if(claims.sub!==current.subject||claims.sid!==current.platformSid)throw new CloudError('SCOPE_MISMATCH');
      // A removed RP session must never be recreated by a rotating request.
      const value={...current,accessToken:next.access_token,refreshToken:next.refresh_token,expires:Number(claims.exp)*1000,authorityChecked:Date.now()};if(!await vault.replaceSession(sid,current.platformSid,snapshot.raw,value))throw new CloudError('AUTH_EXPIRED');return value;
-    });
+    },30000);
    }
    const currentSession=session;
    const claims=await verify(currentSession.accessToken,clientId);

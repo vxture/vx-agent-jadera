@@ -35,10 +35,16 @@ export function createVault(redis:Redis,key:Buffer,prefix:string){
   },
   async take<T>(kind:string,id:string):Promise<T|null>{const name=location(kind,id),raw=await redis.getdel(name);return raw?open<T>(name,raw):null;},
   async remove(kind:string,id:string){await redis.del(location(kind,id));},
-  async locked<T>(id:string,work:()=>Promise<T>):Promise<T>{
+  async locked<T>(id:string,work:()=>Promise<T>,waitMs=0):Promise<T>{
+   if(!Number.isSafeInteger(waitMs)||waitMs<0||waitMs>30000)throw Error('Invalid credential wait');
    const name=location('lock',id),owner=randomBytes(24).toString('hex');
    // Covers the bounded token and JWKS network requests plus Redis I/O.
-   if(await redis.set(name,owner,'EX',60,'NX')!=='OK')throw Error('Credential rotation is in progress');
+   const deadline=Date.now()+waitMs;
+   while(await redis.set(name,owner,'EX',60,'NX')!=='OK'){
+    if(waitMs===0)throw Error('Credential rotation is in progress');
+    const remaining=deadline-Date.now();if(remaining<=0)throw new CloudError('DEPENDENCY_UNAVAILABLE','identity');
+    await new Promise(r=>setTimeout(r,Math.min(100,remaining)));
+   }
    try{return await work();}finally{await redis.eval("if redis.call('get',KEYS[1]) == ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end",1,name,owner);}
   },
  };
