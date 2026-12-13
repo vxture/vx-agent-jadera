@@ -30,14 +30,14 @@ export function canonicalPlan(value,plan,{actors=/** @type {string[]} */([])}={}
  const assessment=assessLegacySources(value),projects=[],memberships=new Map();
  for(const d of documents.filter(d=>d.key.startsWith('runtime_auth_compilation_'))){
   const g=d.value;if(!g||d.key!=='runtime_auth_compilation_'+g.rootId||!Array.isArray(g.items))fail('MIGRATION_GROUP_INVALID');
-  for(const entry of g.items){if(!/^prj_[a-f0-9]+$/.test(entry.id)||!Number.isInteger(entry.number)||entry.number<1||memberships.has(entry.id))fail('MIGRATION_GROUP_CONFLICT');memberships.set(entry.id,{rootId:g.rootId,versionNo:entry.number,versionLabel:safeName(entry.label),projectName:safeName(g.projectName)});}
+  for(const entry of g.items){if(!/^prj_[a-f0-9]+$/.test(entry.id)||!Number.isInteger(entry.number)||entry.number<1||memberships.has(entry.id))fail('MIGRATION_GROUP_CONFLICT');memberships.set(entry.id,{rootId:g.rootId,versionNo:entry.number,versionLabel:safeName(entry.label),versionNumberRecorded:true,projectName:safeName(g.projectName)});}
  }
  const assets=documents.filter(d=>d.key.startsWith('library_item_')&&d.container.startsWith('libraries/')).map(d=>{
   const a=d.value,versions=Array.isArray(a?.versions)?a.versions:[],valid=versions.length>0&&versions.every(v=>Number.isSafeInteger(v.version)&&v.version>0&&value.containers.some(c=>c.namespace===mapping.namespace&&c.rows.files.some(f=>f.id===v.fileId&&f.hash===v.hash&&f.bytes===v.bytes)))&&new Set(versions.map(v=>v.version)).size===versions.length;
   return {container:d.container,legacyId:d.key,id:migrationId(scope,'asset',d.container+'/'+d.key),name:safeName(a?.name??d.key),kind:String(a?.category??'').startsWith('template')?'template':['knowledge','case'].includes(a?.category)?'knowledge':'enterprise_material',versions:valid?versions.sort((a,b)=>a.version-b.version).map(v=>({id:migrationId(scope,'asset-version',d.key+'/'+v.version),legacyFileId:v.fileId,sourceHash:v.hash,version:v.version})):[],reason:valid?'canonical_asset':'asset_version_missing'};
  });
  for(const source of assessment.projects){
-  const legacy=source.legacyId,group=memberships.get(legacy)??{rootId:legacy,versionNo:1,versionLabel:null},projectDoc=documents.find(d=>d.key==='runtime_auth_proposal_'+legacy),registry=documents.find(d=>d.key==='runtime_auth_sources_'+legacy),setupDoc=documents.find(d=>d.container==='projects/'+legacy&&d.key==='runtime_auth_version_configuration');
+  const legacy=source.legacyId,group=memberships.get(legacy)??{rootId:legacy,versionNo:null,versionLabel:null,versionNumberRecorded:false},projectDoc=documents.find(d=>d.key==='runtime_auth_proposal_'+legacy),registry=documents.find(d=>d.key==='runtime_auth_sources_'+legacy),setupDoc=documents.find(d=>d.container==='projects/'+legacy&&d.key==='runtime_auth_version_configuration');
   let setup=null,reason='missing_configuration';
   if(source.status==='source_reconciled'&&projectDoc&&setupDoc){
    const base=emptySetup(),raw=setupDoc.value.value,project=projectDoc.value.value;
@@ -113,7 +113,7 @@ export async function materializeCanonical({value,sourcePlan,plan,expectedPlanHa
     const cfg=project.setup,pc=id('project-config',project.legacyId),vc=id('version-config',project.legacyId),main=project.registry.entries.find(e=>e.id===project.registry.mainSourceId),sid=id('source',project.legacyId),sv=id('source-version',project.legacyId),bid=id('basis',project.legacyId);
     await insert(t,'mgProjectInsert',{id:pid,name:cfg.project.name,business_number:cfg.project.number,status:'draft',current_configuration_revision_id:pc,current_main_source_version_id:null});
     await insert(t,'mgProjectConfig',{id:pc,project_id:pid,configuration:cfg.project,...actor});
-    await insert(t,'mgVersionInsert',{id:vid,project_id:pid,name:cfg.version.label,response_scope:{mode:cfg.version.scopeMode,lot:cfg.version.lot},display_version_no:String(project.group.versionNo),status:'draft',current_configuration_revision_id:vc});
+    await insert(t,'mgVersionInsert',{id:vid,project_id:pid,name:cfg.version.label,response_scope:{mode:cfg.version.scopeMode,lot:cfg.version.lot},display_version_no:String(project.group.versionNo??1),status:'draft',current_configuration_revision_id:vc});
     await insert(t,'mgVersionConfig',{id:vc,project_id:pid,compilation_version_id:vid,configuration:{version:cfg.version,files:cfg.files},project_configuration_revision_id:pc,project_snapshot:cfg.project,...actor});
     await insert(t,'mgSourceInsert',{id:sid,project_id:pid,purpose:'main',issuer:'',source_ref:main.id,status:'active',current_source_version_id:sv});
     // The domain permits exactly one main source per project. Replacements are

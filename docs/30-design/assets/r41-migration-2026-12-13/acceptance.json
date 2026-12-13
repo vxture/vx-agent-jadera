@@ -15,7 +15,7 @@
   "deduplicatedOriginals": 25,
   "visibleRecords": 160,
   "protectedRecords": 3568,
-  "normalizedLedgerHash": "8587f9f143c700bec3497618790291ad5b93b229839cb1da783095a48aebe1a5",
+  "normalizedLedgerHash": "900a8b7ce096da5254fb21dc045695247530c565e8ec206ed4a67796254000d7",
   "exactTargetLedgerEqual": true,
   "executionRuns": 0,
   "syntheticBrowser": {
@@ -51,5 +51,7 @@
   "newConversions": 0,
   "exactHeadCi": "pending",
   "r41Closed": false,
-  "identityValidation": "Local signed OIDC protocol fixture; production identity/candidate ingress650 remains deferred"
+  "identityValidation": "Local signed OIDC protocol fixture; production identity/candidate ingress650 remains deferred",
+  "canonicalPlanHash": "6495dff11d1e3385f80c7d8ed41322df65c5639f214506f58e50f1c21f1360cc",
+  "groupingClassification": "Known version relationships; containers lacking grouping registration are held separately. Missing legacy version numbers stay unknown."
 }

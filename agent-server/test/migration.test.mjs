@@ -16,7 +16,7 @@ test('M41 additive physical model preserves the complete pre-migration catalog',
 test('M41 canonical planning requires explicit original ownership and retains every container',()=>{
  const value=canonicalFixture(),source=planMigration(value,[mapping]);
  const trusted=canonicalPlan(value,source,{actors:['usr_fixture']}),untrusted=canonicalPlan(value,source);
- assert.equal(trusted.projects[0].reason,'canonical_configuration');assert.equal(untrusted.projects[0].reason,'owner_unverified');assert.equal(untrusted.projects[0].setup,null);
+ assert.equal(trusted.projects[0].reason,'canonical_configuration');assert.equal(trusted.projects[0].group.versionNo,null);assert.equal(trusted.projects[0].group.versionNumberRecorded,false);assert.equal(untrusted.projects[0].reason,'owner_unverified');assert.equal(untrusted.projects[0].setup,null);
  const changed=structuredClone(value);changed.containers[0].rows.kv[0].value='different';assert.throws(()=>canonicalPlan(changed,source,{actors:['usr_fixture']}),{code:'MIGRATION_EXPORT_CHANGED'});
 });
 test('M41 history Office grant is view-only and cannot combine project or private draft contexts',async()=>{
