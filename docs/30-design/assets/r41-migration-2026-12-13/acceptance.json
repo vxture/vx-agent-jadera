@@ -50,5 +50,6 @@
   "newOfficeSessions": 0,
   "newConversions": 0,
   "exactHeadCi": "pending",
-  "r41Closed": false
+  "r41Closed": false,
+  "identityValidation": "Local signed OIDC protocol fixture; production identity/candidate ingress650 remains deferred"
 }

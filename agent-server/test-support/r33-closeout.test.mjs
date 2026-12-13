@@ -18,12 +18,12 @@ test('R33 closeout realPG immutable relations lineage handoff and process cuts',
   const upgradeCluster=await startTestCluster(),name='jadera_r12_test_r33_upgrade_'+randomUUID().replaceAll('-','').slice(0,8),url=await createTestDatabase(upgradeCluster.adminUrl,name),client=new pg.Client({connectionString:url});await client.connect();
   try{
    const ddl=readDdlPlan();
-   for(const f of ddl.filter(f=>!/^incr\/00(?:11|12|13)_/.test(f.name)))await client.query(f.sql);
+   for(const f of ddl.filter(f=>!f.name.startsWith('incr/')||Number(f.name.slice(5,9))<=10))await client.query(f.sql);
    const old=readModel(path.join(repositoryRoot,'docs/30-design/assets/r33-physical-model-2026-12-09.json'));
    await seedAll(client,old);
    const before=(await client.query('SELECT count(*)::int AS n FROM proposal.requirement_revisions')).rows[0].n;
-   for(const f of ddl.filter(f=>/^incr\/00(?:11|12|13)_/.test(f.name)))await client.query(f.sql);
-   assert.equal((await inspectDatabase(client)).tables,77);
+   for(const f of ddl.filter(f=>f.name.startsWith('incr/')&&Number(f.name.slice(5,9))>10))await client.query(f.sql);
+   assert.equal((await inspectDatabase(client)).tables,79);
    assert.equal((await client.query('SELECT count(*)::int AS n FROM proposal.requirement_revisions')).rows[0].n,before);
   }finally{await client.end();await dropTestDatabase(upgradeCluster.adminUrl,name);await upgradeCluster.close();}
  });
