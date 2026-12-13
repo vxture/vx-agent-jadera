@@ -1,6 +1,7 @@
 import {CloudError} from '../../../agent-server/dist/errors.js';
 
-const event='http://schemas.openid.net/event/backchannel-logout';
+// OpenID Back-Channel Logout 1.0 section 2.4: an exact JSON claim key, never fetched.
+const event='http://schemas.openid.net/event/backchannel-logout'; // NOSONAR S5332: protocol identifier, not an HTTP transport; HTTPS would break verification.
 export async function receiveLogout(request:Request,verify:(token:string,audience:string)=>Promise<Record<string,unknown>>,revoke:(sid:string)=>Promise<unknown>,now=Date.now()){
  if(request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()!=='application/x-www-form-urlencoded')throw new CloudError('CONTRACT_INVALID');
  const reader=request.body?.getReader();if(!reader)throw new CloudError('CONTRACT_INVALID');

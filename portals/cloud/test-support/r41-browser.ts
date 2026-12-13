@@ -64,7 +64,8 @@ try{
  const all=(await json('history?limit=100')).body;assert.equal(all.length,8);for(const row of all){assert(!JSON.stringify(row).includes('DO_NOT_EXPOSE'));}assert.equal((await json('history','POST',{})).status,404);assert.equal((await json('history?limit=101')).status,400);auth.flags.valid=false;assert.equal((await json('history')).status,403);auth.flags.valid=true;cases.push('M41-no-http-import-invalid-pagination-and-auth-boundary');
  if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){await rotate();assert.equal((await json('bootstrap')).status,200);assert(auth.counts.refresh>0);auth.flags.productCode='unrelated-product';assert.equal((await json('bootstrap')).status,403);auth.flags.productCode='jadera';assert.equal((await json('bootstrap')).status,200);cases.push('C42-final-jadera-client-login-refresh-and-commercial-ticket-binding');}
  if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){
-  const event='http://schemas.openid.net/event/backchannel-logout',seconds=Math.floor(Date.now()/1000),base={jti:'logout-fixture',iat:seconds,exp:seconds+120,events:{[event]:{}}};
+  const event='http://schemas.openid.net/event/backchannel-logout'; // NOSONAR S5332: independent standard claim key; no network request is made to this namespace.
+  const seconds=Math.floor(Date.now()/1000),base={jti:'logout-fixture',iat:seconds,exp:seconds+120,events:{[event]:{}}};
   const post=(token:string)=>context.request.post(origin+'/auth/backchannel-logout',{form:{logout_token:token}});
   for(const claims of [{events:{}},{nonce:'forbidden'},{sid:''},{iat:seconds+120},{exp:seconds-1},{iss:'https://wrong.invalid'},{jti:''}])assert.equal((await post(auth.jwt({...base,...claims}))).status(),401);
   assert.equal((await post(auth.jwt(base,'unrelated-client'))).status(),401);assert.equal((await post(auth.jwt({}))).status(),401);
