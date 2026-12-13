@@ -1,3 +1,5 @@
+当前2026-12-13平台正式回执已更新：商业与OIDC均已jadera，原UUID／密钥保持；产品和Atlas未自动升级。见[最新交接](10-jadera-commercial-and-protocol-cutover.md)顶部。原保留client方案已失效。
+
 当前2026-12-13：见[平台794／Jadera101接入与最终旧身份退出交接](10-jadera-commercial-and-protocol-cutover.md)。当前商业码迁移支持已合并，最终OIDC client退出尚未由平台工具提供；本轮仅记录可审方案，未发送新跨仓消息或执行生产。下文旧联络保留历史。
 
 # 80-liaison —— 跨仓联络（归档）

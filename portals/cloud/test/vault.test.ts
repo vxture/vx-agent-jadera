@@ -4,6 +4,15 @@ import Redis from 'ioredis';
 import {randomBytes} from 'node:crypto';
 import {createVault} from '../server/vault';
 import {localResp} from '../test-support/resp';
+
+test('platform logout revokes every bound session and prevents callback or refresh resurrection',async()=>{
+ const fixture=process.env.R31_REDIS_URL?null:await localResp(),redis=new Redis(process.env.R31_REDIS_URL??fixture!.url),vault=createVault(redis,randomBytes(32),'jadera:logout_'+randomBytes(6).toString('hex')+':');
+ try{
+  assert(await vault.putSession('browser-a','device-a',{private:'a'}));assert(await vault.putSession('browser-b','device-a',{private:'b'}));assert(await vault.putSession('browser-c','device-b',{private:'c'}));
+  const previous=await vault.snapshot('session','browser-a');assert(previous);assert.equal(await vault.revokeSessions('device-a'),2);assert(await vault.sessionRevoked('device-a'));assert.equal(await vault.read('session','browser-a'),null);assert.equal(await vault.read('session','browser-b'),null);
+  assert.equal(await vault.replaceSession('browser-a','device-a',previous.raw,{private:'refreshed'}),false);assert.equal(await vault.putSession('late-callback','device-a',{private:'late'}),false);assert.equal(await vault.revokeSessions('device-a'),0);assert.deepEqual(await vault.read('session','browser-c'),{private:'c'});assert.equal(await vault.sessionRevoked('device-b'),false);
+ }finally{await redis.quit();await fixture?.close();}
+});
 test('encrypted sessions are scoped, one-use, and cannot resurrect after logout',async()=>{
  const fixture=process.env.R31_REDIS_URL?null:await localResp(),redis=new Redis(process.env.R31_REDIS_URL??fixture!.url),key=randomBytes(32),vault=createVault(redis,key,'jadera:test_'+randomBytes(6).toString('hex')+':');
  try{

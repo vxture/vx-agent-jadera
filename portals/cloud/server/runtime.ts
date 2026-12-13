@@ -29,11 +29,12 @@ import {createContentWorkflow,contentBudget} from '../../../agent-server/dist/co
 import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
 import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
 import {createVault} from './vault';
+import {receiveLogout} from './backchannel-logout';
 
 const productCode='jadera';
 const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control','capability.invoke'];
 export const sessionCookie='jadera_cloud_session',stateCookie='jadera_cloud_login';
-type Session={accessToken:string;refreshToken?:string;subject:string;name:string;expires:number;authorityChecked:number};
+type Session={accessToken:string;refreshToken?:string;platformSid:string;subject:string;name:string;expires:number;authorityChecked:number};
 type AuthState={verifier:string;nonce:string;returnTo:string};
 function configured(name:string){const value=process.env[name];if(!value)throw new CloudError('DEPENDENCY_UNAVAILABLE');return value;}
 function loopback(value:string){const u=new URL(value);return u.protocol==='http:'&&['127.0.0.1','[::1]'].includes(u.hostname);}
@@ -64,6 +65,7 @@ function createRuntime(){
  };
  const api={
   vault,files,
+  async backchannelLogout(request:Request){await receiveLogout(request,verify,sid=>vault.revokeSessions(sid));},
   async login(returnTo:string){
    const state=randomBytes(32).toString('base64url'),verifier=randomBytes(48).toString('base64url'),nonce=randomBytes(32).toString('base64url');
    await vault.put('login',state,{verifier,nonce,returnTo:safeReturn(returnTo)},300);
@@ -77,8 +79,8 @@ function createRuntime(){
    const tokens=await token(new URLSearchParams({grant_type:'authorization_code',code:u.searchParams.get('code')!,code_verifier:saved.verifier,redirect_uri:appOrigin()+'/auth/callback'}));
    if(typeof tokens.id_token!=='string'||typeof tokens.access_token!=='string')throw new CloudError('SCOPE_INVALID');
    const identity=await verify(tokens.id_token,clientId),access=await verify(tokens.access_token,clientId);
-   if(identity.nonce!==saved.nonce||identity.sub!==access.sub||typeof access.sub!=='string')throw new CloudError('SCOPE_INVALID');
-   const sid=randomBytes(32).toString('base64url');await vault.put('session',sid,{accessToken:tokens.access_token,...(typeof tokens.refresh_token==='string'?{refreshToken:tokens.refresh_token}:{}),subject:access.sub,name:typeof identity.name==='string'?identity.name:'当前用户',expires:Number(access.exp)*1000,authorityChecked:Date.now()},3600);
+   if(identity.nonce!==saved.nonce||identity.sub!==access.sub||typeof access.sub!=='string'||typeof access.sid!=='string'||!access.sid||access.sid.length>256||(identity.sid!==undefined&&identity.sid!==access.sid))throw new CloudError('SCOPE_INVALID');
+   const sid=randomBytes(32).toString('base64url');if(!await vault.putSession(sid,access.sid,{accessToken:tokens.access_token,...(typeof tokens.refresh_token==='string'?{refreshToken:tokens.refresh_token}:{}),platformSid:access.sid,subject:access.sub,name:typeof identity.name==='string'?identity.name:'当前用户',expires:Number(access.exp)*1000,authorityChecked:Date.now()}))throw new CloudError('AUTH_EXPIRED');
    return {sid,returnTo:saved.returnTo};
   },
   async resolve(request:Request){
@@ -86,7 +88,7 @@ function createRuntime(){
    return api.resolveReference(sid,request);
   },
   async resolveReference(sid:string,request:Request=new Request(appOrigin())){
-   let session=await vault.read<Session>('session',sid);if(!session)throw new CloudError('AUTH_EXPIRED');
+   let session=await vault.read<Session>('session',sid);if(!session||!session.platformSid||await vault.sessionRevoked(session.platformSid))throw new CloudError('AUTH_EXPIRED');
    if(session.expires<Date.now()+30000||session.authorityChecked<Date.now()-30000){
     session=await vault.locked(sid,async()=>{
      const snapshot=await vault.snapshot<Session>('session',sid);if(!snapshot)throw new CloudError('AUTH_EXPIRED');const current=snapshot.value;
@@ -94,9 +96,9 @@ function createRuntime(){
      if(!current.refreshToken)throw new CloudError('AUTH_EXPIRED');
      const next=await token(new URLSearchParams({grant_type:'refresh_token',refresh_token:current.refreshToken}));
      if(typeof next.access_token!=='string'||typeof next.refresh_token!=='string')throw new CloudError('SCOPE_INVALID');
-     const claims=await verify(next.access_token,clientId);if(claims.sub!==current.subject)throw new CloudError('SCOPE_MISMATCH');
+     const claims=await verify(next.access_token,clientId);if(claims.sub!==current.subject||claims.sid!==current.platformSid)throw new CloudError('SCOPE_MISMATCH');
      // A removed RP session must never be recreated by a rotating request.
-     const value={...current,accessToken:next.access_token,refreshToken:next.refresh_token,expires:Number(claims.exp)*1000,authorityChecked:Date.now()};if(!await vault.replace('session',sid,snapshot.raw,value,3600))throw new CloudError('AUTH_EXPIRED');return value;
+     const value={...current,accessToken:next.access_token,refreshToken:next.refresh_token,expires:Number(claims.exp)*1000,authorityChecked:Date.now()};if(!await vault.replaceSession(sid,current.platformSid,snapshot.raw,value))throw new CloudError('AUTH_EXPIRED');return value;
     });
    }
    const currentSession=session;
@@ -112,7 +114,7 @@ function createRuntime(){
     return {tenantId:String(bound.tenant_id),workspaceId:String(bound.workspace_id),productId,orgId:typeof bound.org_id==='string'?bound.org_id:null,memberActive:member,accountActive:verified.account_status==='active',authzRevision:1,actions:roles.some(r=>['workspace:owner','workspace:manager'].includes(String(r)))?[...allowed,'document.approve']:allowed,validUntil:Math.min(Date.now()+30000,Number(bound.exp)*1000)};
    });
    const identity=createPlatformIdentity(verify,clientId,policy);
-   const getScope=()=>authorizeScope(identity,{value:currentSession.accessToken},{workspaceId:String(claims.active_workspace),productId,action:'project.read'});
+   const getScope=async()=>{if(await vault.sessionRevoked(currentSession.platformSid))throw new CloudError('AUTH_EXPIRED');return authorizeScope(identity,{value:currentSession.accessToken},{workspaceId:String(claims.active_workspace),productId,action:'project.read'});};
    const scope=await getScope();
    const directory=async(s:Scope)=>{if(s.actor.id!==currentSession.subject)throw new CloudError('SCOPE_MISMATCH');return [{id:s.actor.id,name:currentSession.name,active:true}];};
    return {scope,getScope,files,credentialRef:sid,capabilityToken:async(audience:'atlas'|'runos')=>{

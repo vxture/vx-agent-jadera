@@ -1,8 +1,10 @@
+Current2026-12-13 PLATFORM IDENTITY APPLIED: issue10107:43:29Z confirms final commercial/client/aud/plans jadera, originalUUID/secret unchanged, oldclient removed/refresh revoked. Candidate now strict jadera only; temporary nondefault binding removed. Product live stillv0.3.37/old identity and C3 watermarks1/2;Atlas12old active bindings remain. Implementation330/liaison10 current;no product/Atlas production writes,no newpaidcalls,5open sub. Earlier keep-client notes superseded.
+
 ## 当前R4.1完成与R4.2交付（2026-12-13）
 
 历史迁移R4.1已开发关闭：真实固定源3728条／2目标恢复、2正常项目＋5历史容器、14资料17修订44文件引用及页面通过，准确运行CI49078717748全部11项通过，独立备份已核对。当前继续原R4.2，商业／协议身份分离、原开通水位承接、停写／切换／未知恢复和delta保护已实现本地验证；详细[实施330](../40-implementation/330-cloud-release-continuity-r42.md)。
 
-平台PR794只改商业码并保留原OIDC client；Owner要求最终在用零旧代码已单独列为同窗最终出口。当前没有生产停服／改码／DDL／流量或真实收费调用，不能报告全链身份已经完成。仍5个未关闭子批次：R3.2、R3.5、R4.2、R5.1、R5.2，原后文6项等记载是历史。每轮继续先报告已交付与具体剩余，不能仅重复批次数字。
+平台issue101最终回执已完成jadera商业与协议身份，原UUID／订阅／凭据保持，取代PR794保留client方案。产品补齐最终身份、签名退出、C3与Atlas精确迁移；最终在用零旧代码仍待产品及Atlas同窗执行。当前没有生产停服／改码／DDL／流量或真实收费调用，不能报告全链身份已经完成。仍5个未关闭子批次：R3.2、R3.5、R4.2、R5.1、R5.2，原后文6项等记载是历史。每轮继续先报告已交付与具体剩余，不能仅重复批次数字。
 
 ## 当前交付与真实剩余范围（2026-12-13）
 

@@ -30,6 +30,10 @@
     "repository": "vxture-platform/vxture-platform",
     "revision": "4ff1896d8b1fca43e845a7eae9f371d9ae6b2cfb",
     "issue": "https://github.com/vxture/vx-agent-jadera/issues/101",
-    "protocolClientMigration": "platform-required-before-final-retired-identity-exit"
+    "protocolClientMigration": "platform-applied-final-jadera",
+    "auditId": "90c42170-5b10-47b9-afb6-0c8aa5fb04dd",
+    "clientRowUuid": "0a2bfbfa-e40c-4037-826b-6b8553ad5908",
+    "handoffObservedAt": "2026-12-13T07:43:29Z",
+    "platformIdentityApplied": true
   }
 }

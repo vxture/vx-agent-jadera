@@ -9,6 +9,18 @@ export function createVault(redis:Redis,key:Buffer,prefix:string){
  const seal=(name:string,value:unknown)=>{const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);cipher.setAAD(Buffer.from(name));const body=Buffer.concat([cipher.update(JSON.stringify(value)),cipher.final()]);return Buffer.concat([iv,cipher.getAuthTag(),body]).toString('base64url');};
  const open=<T>(name:string,value:string):T=>{try{const bytes=Buffer.from(value,'base64url');const decipher=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));decipher.setAAD(Buffer.from(name));decipher.setAuthTag(bytes.subarray(12,28));return JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)),decipher.final()]).toString());}catch{throw new CloudError('AUTH_EXPIRED');}};
  return {
+  async putSession(id:string,platformSid:string,value:unknown){
+   const name=location('session',id);
+   return Number(await redis.eval("-- session-create\nif redis.call('get',KEYS[2]) then return 0 end; redis.call('set',KEYS[1],ARGV[1],'EX',3600); redis.call('sadd',KEYS[3],KEYS[1]); redis.call('expire',KEYS[3],3600); return 1",3,name,location('revoked-sid',platformSid),location('sid-index',platformSid),seal(name,value)))===1;
+  },
+  async sessionRevoked(platformSid:string){return await redis.get(location('revoked-sid',platformSid))!==null;},
+  async revokeSessions(platformSid:string){
+   return Number(await redis.eval("-- session-revoke\nredis.call('set',KEYS[1],'1','EX',86400); local sessions=redis.call('smembers',KEYS[2]); for _,name in ipairs(sessions) do redis.call('del',name) end; redis.call('del',KEYS[2]); return #sessions",2,location('revoked-sid',platformSid),location('sid-index',platformSid)));
+  },
+  async replaceSession(id:string,platformSid:string,expected:string,value:unknown){
+   const name=location('session',id);
+   return Number(await redis.eval("-- session-replace\nif redis.call('get',KEYS[2]) or redis.call('get',KEYS[1]) ~= ARGV[1] then return 0 end; redis.call('set',KEYS[1],ARGV[2],'EX',3600); redis.call('sadd',KEYS[3],KEYS[1]); redis.call('expire',KEYS[3],3600); return 1",3,name,location('revoked-sid',platformSid),location('sid-index',platformSid),expected,seal(name,value)))===1;
+  },
   async put(kind:string,id:string,value:unknown,seconds:number){const name=location(kind,id);await redis.set(name,seal(name,value),'EX',seconds);},
   async read<T>(kind:string,id:string):Promise<T|null>{const name=location(kind,id),raw=await redis.get(name);return raw?open<T>(name,raw):null;},
   async snapshot<T>(kind:string,id:string){const name=location(kind,id),raw=await redis.get(name);return raw?{raw,value:open<T>(name,raw)}:null;},

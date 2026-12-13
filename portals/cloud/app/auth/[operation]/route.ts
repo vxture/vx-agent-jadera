@@ -17,7 +17,11 @@ export async function GET(request:Request,context:{params:Promise<{operation:str
   throw new CloudError('CONTRACT_INVALID');
  }catch(error){const envelope=errorEnvelope(error,'auth');return NextResponse.json(envelope,{status:error instanceof CloudError?error.status:503,headers:{'cache-control':'private, no-store'}});}
 }
-export async function POST(request:Request){
- try{sameOrigin(request);const session=(await cookies()).get(sessionCookie)?.value;if(session)await runtime().vault.remove('session',session);const response=NextResponse.json({signedOut:true});response.cookies.set(sessionCookie,'',{...cookieOptions(),maxAge:0});return response;}
- catch(error){return NextResponse.json(errorEnvelope(error,'signout'),{status:403});}
+export async function POST(request:Request,context:{params:Promise<{operation:string}>}){
+ try{
+  const {operation}=await context.params;
+  if(operation==='backchannel-logout'){await runtime().backchannelLogout(request);return NextResponse.json({signedOut:true},{headers:{'cache-control':'no-store'}});}
+  if(operation!=='logout')throw new CloudError('CONTRACT_INVALID');
+  sameOrigin(request);const session=(await cookies()).get(sessionCookie)?.value;if(session)await runtime().vault.remove('session',session);const response=NextResponse.json({signedOut:true});response.cookies.set(sessionCookie,'',{...cookieOptions(),maxAge:0});return response;
+ }catch(error){return NextResponse.json(errorEnvelope(error,'signout'),{status:error instanceof CloudError?error.status:503,headers:{'cache-control':'private, no-store'}});}
 }

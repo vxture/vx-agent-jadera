@@ -30,6 +30,11 @@ export async function localResp() {
     }
     if (name === "EVAL") {
       const script=args[0]!, location=args[2]!, expected=args[3]!;
+      if(script.startsWith('-- session-create')||script.startsWith('-- session-replace')){
+        const revoked=args[3]!,index=args[4]!,replace=script.startsWith('-- session-replace');if(get(revoked)||(replace&&get(location)?.value!==args[5]))return 0;
+        values.set(location,{value:args[replace?6:5]!,expires:Date.now()+3600000});const set=(get(index)?.value as Set<string>)??new Set<string>();set.add(location);values.set(index,{value:set,expires:Date.now()+3600000});return 1;
+      }
+      if(script.startsWith('-- session-revoke')){const index=args[3]!,sessions=[...((get(index)?.value as Set<string>)??[])];values.set(location,{value:'1',expires:Date.now()+86400000});sessions.forEach(name=>values.delete(name));values.delete(index);return sessions.length;}
       if(args[1]==='2'&&script.includes("redis.call('srem'")){const index=args[3]!,revision=args[4]!,member=args[5]!;if((get(location)?.value??'')!==revision)return 0;(get(index)?.value as Set<string>|undefined)?.delete(member);values.delete(location);return 1;}
       if (get(location)?.value !== expected) return 0;
       if (script.includes("redis.call('set'")) { values.set(location,{value:args[4]!,expires:Date.now()+Number(args[5])*1000});return 1; }

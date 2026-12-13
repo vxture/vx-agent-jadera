@@ -11,7 +11,7 @@ export function inventoryIdentity(){
   if(p.startsWith('docs/'))boundary='historical-record';
   else if(p.startsWith('deploy/database/ddl/'))boundary='immutable-ddl-upgrade';
   else if(p.startsWith('agent-server/scripts/generate-'))boundary='immutable-ddl-generator';
-  else if(p.startsWith('agent-server/scripts/migration/'))boundary='offline-original-source-decoder';
+  else if(p.startsWith('agent-server/scripts/migration/')||p==='deploy/cloud/atlas-binding.mjs')boundary='offline-original-source-decoder';
   else if(p.startsWith('agent-server/test')||p.startsWith('portals/cloud/test'))boundary='negative-or-migration-test';
   else if(p.startsWith('portals/app/')||p.startsWith('portals/desktop/')||p.startsWith('portals/packages/'))boundary='independently-backed-recovery-source';
   else if(p.startsWith('scripts/guardrails/')||p.startsWith('deploy/cloud/check-'))boundary='retirement-detector';

@@ -28,8 +28,8 @@ function matches(step,v,p){
  case 'import':return idle(v)&&migrationMatches(v,p);
  case 'identity':return idle(v)&&identityMatches(v,p);
  case 'candidate':return idle(v)&&candidateMatches(v,p);
- case 'route':return idle(v)&&v.routeRevision===p.candidateRevision&&v.route==='candidate';
- case 'enable':return v.oldStopped===true&&v.candidateStopped===false&&v.route==='candidate'&&v.routeRevision===p.candidateRevision;
+ case 'route':return idle(v)&&migrationMatches(v,p)&&identityMatches(v,p)&&candidateMatches(v,p)&&v.routeRevision===p.candidateRevision&&v.route==='candidate';
+ case 'enable':return migrationMatches(v,p)&&identityMatches(v,p)&&candidateMatches(v,p)&&v.oldStopped===true&&v.candidateStopped===false&&v.route==='candidate'&&v.routeRevision===p.candidateRevision;
  case 'verify':return matches('enable',v,p)&&v.onlineAcceptanceVerified===true&&v.currentWriterCount===1;
  default:return false;
  }
@@ -80,5 +80,6 @@ export function createReleaseController({journal,observe,perform,now=Date.now}){
 export function rollbackPlan(plan,observation){
  const failures=[];if(!idle(observation))failures.push('WRITERS_NOT_FENCED');if(observation.routeRevision!==plan.candidateRevision)failures.push('ROUTE_CHANGED');if(!Number.isSafeInteger(observation.newWrites)||observation.newWrites<0)failures.push('DELTA_UNKNOWN');
  const hasWrites=observation.newWrites>0;if(hasWrites&&(!hex.test(observation.deltaHash)||observation.deltaVerified!==true))failures.push('DELTA_NOT_PRESERVED');
+ if(observation.newWrites===0&&observation.rollbackIdentityVerified!==true)failures.push('ROLLBACK_IDENTITY_UNVERIFIED');
  return {ready:failures.length===0,failures,restoreOverNewData:false,enableOldWriter:failures.length===0&&!hasWrites,mode:hasWrites?'preserve-delta-and-reconcile':'restore-previous-route',planHash:plan.planHash};
 }

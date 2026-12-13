@@ -3,6 +3,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url)),read=p=>fs.readFileS
 const retired=/bidproposal|vx-agent-bid(?:proposal)?|vxture-bidproposal|\/srv\/md0\/ruyin/i;
 const profile=JSON.parse(read('configs/jadera-product.json'));
 assert.equal(profile.registeredProductUuid,'0b08ade1-a81b-4a82-b70f-99ca90df077f');assert.equal(profile.productCode,'jadera');assert.equal(profile.clientId,'jadera');assert.equal(profile.stackRoot,'/srv/md0/jadera');assert.equal(profile.image,'ghcr.io/vxture/jadera-app');assert.equal(profile.runtimeRole,'jadera_svc');
+assert.equal(profile.identityAuthority.platformIdentityApplied,true);assert.equal(profile.identityAuthority.protocolClientMigration,'platform-applied-final-jadera');
 assert.equal(profile.office.owner,'platform');assert.equal(profile.office.consumerOnly,true);assert.equal(profile.office.deploymentRoot,null);assert(!Object.hasOwn(profile,'officeRoot'));
 assert.equal(profile.office.origin,'https://documents.vxture.com','Active metadata must match the independent shared document browser origin');
 assert(!read('docker-compose.yml').includes('onlyoffice/'),'Product stack must not own the shared Office engine');
