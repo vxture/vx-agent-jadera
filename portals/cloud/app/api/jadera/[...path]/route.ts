@@ -23,8 +23,10 @@ async function handle(request:Request,context:Context){
   }
   const session=await host.resolve(request),{scope,service,files,documents}=session;
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
-  const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{})};
+  const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{}),...(u.searchParams.has('historyItemId')?{historyItemId:u.searchParams.get('historyItemId')!}:{})};
   if(['GET','HEAD'].includes(request.method)){
+   if(path[0]==='history'&&path.length===1)return json(await session.history.list(scope,{...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('container')?{container:u.searchParams.get('container')!}:{}),...(u.searchParams.has('category')?{category:u.searchParams.get('category')!}:{}),...(u.searchParams.has('search')?{search:u.searchParams.get('search')!}:{}),limit:Number(u.searchParams.get('limit')??30),offset:Number(u.searchParams.get('offset')??0)}));
+   if(path[0]==='history'&&path.length===2)return json(await session.history.read(scope,path[1]!));
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===5){if(!host.contentEnabled())return json({available:false});const workflow=await host.content(session.credentialRef),view=await workflow.read(path[1]!,path[3]!);if(view.execution&&(['queued','running','verifying','waiting_retry','reconciling'].includes(String(view.execution.state))||view.execution.state==='needs_input'&&await workflow.pending()))await host.wakeContent(session.credentialRef);return json(view);}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
     const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;

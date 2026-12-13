@@ -130,6 +130,9 @@ jobs:
       - name: Reviewed R3.4 writing review increment
         run: python3 agent-server/scripts/generate-writing-ddl.py --check
 
+      - name: Reviewed R4.1 canonical migration increment
+        run: node agent-server/scripts/generate-migration-ddl.mjs
+
       - name: Reviewed durable execution increment matches final manifest
         run: python3 agent-server/scripts/generate-execution-ddl.py --check
 
@@ -337,6 +340,7 @@ jobs:
           pnpm test:markdown
           pnpm test:content
           pnpm test:business
+          pnpm test:migration
 
       - name: Retain PostgreSQL acceptance evidence
         if: always()
@@ -345,6 +349,7 @@ jobs:
           name: r12-database-acceptance
           path: |
             out/business-ux-660
+            out/r41-closure/browser
             out/r12-evidence
             out/r13-evidence
             out/r21-evidence

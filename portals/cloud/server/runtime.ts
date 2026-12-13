@@ -11,6 +11,7 @@ import {CloudError} from '../../../agent-server/dist/errors.js';
 import {createPostgresPersistence} from '../../../agent-server/dist/persistence/postgres.js';
 import {createOssStore,createStoreWithClient,type OssOptions} from '../../../agent-server/dist/objects/oss.js';
 import {createFileService} from '../../../agent-server/dist/files/service.js';
+import {createMigrationHistory} from '../../../agent-server/dist/migration/service.js';
 import {createDocumentService} from '../../../agent-server/dist/documents/service.js';
 import {createSharedOfficeWorkspace} from '../../../agent-server/dist/documents/shared-office.js';
 import {createDocumentResourceGrants} from '../../../agent-server/dist/documents/resource-grant.js';
@@ -120,7 +121,7 @@ function createRuntime(){
    },officeToken:async()=>{
     const exchange=createTokenExchange(identityHttp,{clientId,clientSecret,productCode},verify);
     return (await exchange('office',{mode:'obo',scope,subjectToken:currentSession.accessToken})).value;
-   },documents:createDocumentService(persistence,files),service:createProposalService(persistence,files,directory),profile:{id:scope.actor.id,name:currentSession.name,workspaceId:scope.workspaceId},request};
+   },history:createMigrationHistory(persistence,files),documents:createDocumentService(persistence,files),service:createProposalService(persistence,files,directory),profile:{id:scope.actor.id,name:currentSession.name,workspaceId:scope.workspaceId},request};
   },
  };
  const officeOrigin=documentServiceOrigin(process.env);

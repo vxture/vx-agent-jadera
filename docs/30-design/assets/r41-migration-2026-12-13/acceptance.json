@@ -1,0 +1,54 @@
+{
+  "schema": "jadera-r41-public-acceptance/1",
+  "date": "2026-12-13",
+  "sourceCutoff": "2026-12-10 frozen source; not current production",
+  "sourceArchiveSha256": "b86ab0f6e8dffb1937261448108856ab78db5a9c49566a5b3b33e644386a0dd5",
+  "sourceUnchanged": true,
+  "independentTargets": 2,
+  "sourceRecords": 3728,
+  "canonicalProjects": 2,
+  "historicalContainers": 5,
+  "logicalGroups": 6,
+  "libraryAssets": 14,
+  "assetRevisions": 17,
+  "fileReferences": 44,
+  "deduplicatedOriginals": 25,
+  "visibleRecords": 160,
+  "protectedRecords": 3568,
+  "normalizedLedgerHash": "8587f9f143c700bec3497618790291ad5b93b229839cb1da783095a48aebe1a5",
+  "exactTargetLedgerEqual": true,
+  "executionRuns": 0,
+  "syntheticBrowser": {
+    "passed": true,
+    "cases": [
+      "M41-normal-login-history-discovery",
+      "M41-bounded-history-excludes-private-and-internal-runtime",
+      "M41-readonly-business-body-four-responsive-widths",
+      "M41-original-existing-reader-download-hash-readonly",
+      "M41-canonical-overview-version-basis-and-contextual-history",
+      "M41-no-http-import-invalid-pagination-and-auth-boundary"
+    ],
+    "screens": 5,
+    "realAiCalls": 0,
+    "errors": []
+  },
+  "realSourceBrowser": {
+    "passed": true,
+    "cases": [
+      "real-fixed-source-two-canonical-projects-normal-oidc",
+      "real-seven-project-containers-six-logical-groups-discoverable",
+      "real-business-content-readable-without-model-execution",
+      "real-original-authenticated-download-hash-match"
+    ],
+    "screens": "2 private screenshots; customer content excluded",
+    "realAiCalls": 0,
+    "errors": []
+  },
+  "productionWrites": 0,
+  "newRealModelCalls": 0,
+  "newParseCalls": 0,
+  "newOfficeSessions": 0,
+  "newConversions": 0,
+  "exactHeadCi": "pending",
+  "r41Closed": false
+}

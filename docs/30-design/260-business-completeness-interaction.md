@@ -1,6 +1,6 @@
 # 业务完整性、合理性与协作交互设计
 
-2026-12-13（Asia/Shanghai）。状态：用户已批准实施，开发及本地验收进行中，最终结果见实施310。用户明确将接入修正延后，优先业务完整性、合理性和交互设计。本设计承接设计230、实施260/270/280及现有独立云端代码；执行清单见[计划660](../70-workplan/660-business-completeness-interaction.md)，[HTML任务页](assets/product-experience-2026-12-10/next-batch.html)。设计250/计划650保留为后续接入前置，不能继续当成当前主线。
+2026-12-13（Asia/Shanghai）。状态：已实施并完成开发验收，准确CI与证据见实施310第9节。用户明确将接入修正延后，优先业务完整性、合理性和交互设计。本设计承接设计230、实施260/270/280及现有独立云端代码；执行清单见[计划660](../70-workplan/660-business-completeness-interaction.md)，[HTML任务页](assets/product-experience-2026-12-10/next-batch.html)。设计250/计划650保留为后续接入前置，不能继续当成当前主线。
 
 ## 1. 目标与已实现基础
 

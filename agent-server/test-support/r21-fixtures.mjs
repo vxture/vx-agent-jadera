@@ -24,6 +24,7 @@ export async function environment(){
  const u=new URL(url);u.username='jadera_svc';u.password=pw;const serviceUrl=u.href;
  const pools=[];
  return {admin,serviceUrl,cluster,
+  /** @param {{steps?:ReturnType<typeof specs>,maxUnits?:number,binding?:{tenantId:string,workspaceId:string,productId:string,orgId?:string|null},grant?:Record<string,unknown>}} [options] */
   async fixture({steps=specs(),maxUnits=20,binding,grant={}}={}){
    const s=binding??{tenantId:randomUUID(),workspaceId:randomUUID(),productId:randomUUID()};
    const client=new pg.Client({connectionString:serviceUrl});await client.connect();

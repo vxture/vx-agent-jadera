@@ -1,3 +1,4 @@
+import {migrationSql,migrationAction} from '../migration/sql.js';
 import type { PoolClient, QueryResultRow } from "pg";
 import type { TransactionContext } from "../ports.js";
 import { CloudError } from "../errors.js";
@@ -49,15 +50,16 @@ export async function queryStatement<T extends QueryResultRow>(context: Transact
   const tdAction=tenderAction(key);
   const wrAction=writingAction(key);
   const dlAction=deliveryAction(key);
-  if (!Object.hasOwn(statements, key) && !exAction && !prAction && !docAction&&!tdAction&&!wrAction&&!dlAction) throw new CloudError("CONTRACT_INVALID");
-  const action = dlAction??wrAction??tdAction??docAction ?? prAction ?? exAction ?? (key === "readProject" ? "project.read" : key === "readConfirmedFile" ? "file.read"
+  const mgAction=migrationAction(key);
+  if (!Object.hasOwn(statements, key) && !exAction && !prAction && !docAction&&!tdAction&&!wrAction&&!dlAction&&!mgAction) throw new CloudError("CONTRACT_INVALID");
+  const action = mgAction??dlAction??wrAction??tdAction??docAction ?? prAction ?? exAction ?? (key === "readProject" ? "project.read" : key === "readConfirmedFile" ? "file.read"
     : key === "cleanupLock" || key === "cleanupSeal" ? "file.cleanup"
     : ["prepareUpload", "lockUpload", "markUploaded", "confirmUpload", "insertObject", "insertFileVersion"].includes(key) ? "file.write" : "project.write");
   assertScope(context.scope, exAction ? session.action : action);
   // Execution commands/work use a single short transaction but may read their own
   // rows. Control may mutate only execution SQL, never project/file statements.
-  if (session.action !== action && !(dlAction&&(session.action==='execution.work'||session.action==='execution.control'&&key==='dlInsert_delivery'||dlAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(wrAction&&(session.action==='execution.work'||session.action==='execution.control'&&['wrAttach','wrLock','wrRead'].includes(key)||wrAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(tdAction&&(session.action==='execution.work'||session.action==='execution.control'&&['tdWorkflowSet','tdLock'].includes(key)||tdAction==='project.read'&&['project.write','execution.control','execution.work'].includes(session.action))) && !(docAction==='document.view'&&session.action==='document.edit') && !(key==='docDraftTransfer'&&session.action==='project.write') && !(prAction==="project.read"&&["project.write","execution.work","execution.control","document.view","document.edit"].includes(session.action)) && !(exAction && session.action==="project.write"&&proposalInvalidationKeys.has(key)) && !(exAction && ["execution.control","execution.work"].includes(session.action)
+  if (session.action !== action && !(mgAction==='project.read'&&key==='mgFile'&&['document.view','document.edit'].includes(session.action)) && !(dlAction&&(session.action==='execution.work'||session.action==='execution.control'&&key==='dlInsert_delivery'||dlAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(wrAction&&(session.action==='execution.work'||session.action==='execution.control'&&['wrAttach','wrLock','wrRead'].includes(key)||wrAction==='project.read'&&['project.write','execution.control'].includes(session.action))) && !(tdAction&&(session.action==='execution.work'||session.action==='execution.control'&&['tdWorkflowSet','tdLock'].includes(key)||tdAction==='project.read'&&['project.write','execution.control','execution.work'].includes(session.action))) && !(docAction==='document.view'&&session.action==='document.edit') && !(key==='docDraftTransfer'&&session.action==='project.write') && !(prAction==="project.read"&&["project.write","execution.work","execution.control","document.view","document.edit"].includes(session.action)) && !(exAction && session.action==="project.write"&&proposalInvalidationKeys.has(key)) && !(exAction && ["execution.control","execution.work"].includes(session.action)
     && (action==="execution.read" || session.action==="execution.control"&&action==="execution.work")))
     throw new CloudError("FORBIDDEN");
-  return session.client.query<T>(dlAction?deliverySql[key]!:wrAction?writingSql[key]!:tdAction?tenderSql[key]!:docAction?documentSql[key]!:prAction?proposalSql[key]!:exAction ? executionSql[key]! : statements[key as keyof typeof statements], [...values]);
+  return session.client.query<T>(mgAction?migrationSql[key]!:dlAction?deliverySql[key]!:wrAction?writingSql[key]!:tdAction?tenderSql[key]!:docAction?documentSql[key]!:prAction?proposalSql[key]!:exAction ? executionSql[key]! : statements[key as keyof typeof statements], [...values]);
 }

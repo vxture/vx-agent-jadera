@@ -10,7 +10,7 @@ import type {createFileService} from '../files/service.js';
 import {bytesContent} from '../objects/integrity.js';
 import {formatOf,contentHeaders,utf8,verifyReadable} from './content.js';
 type Row=QueryResultRow;
-export type FileContext={projectId?:string;versionId?:string;draftKey?:string};
+export type FileContext={projectId?:string;versionId?:string;draftKey?:string;historyItemId?:string};
 const rows=async(t:TransactionContext,k:string,a:readonly unknown[]=[]) => (await queryStatement<Row>(t,k,a)).rows;
 const first=async(t:TransactionContext,k:string,a:readonly unknown[]=[]) => (await rows(t,k,a))[0];
 const required=(v:Row|undefined):Row=>{if(!v)throw new CloudError('FILE_NOT_FOUND');return v;};
@@ -20,6 +20,12 @@ export const documentContextHash=(projectId:string,versionId:string|null)=>diges
 /** Same relation check for metadata, content, download and every edit/receipt. */
 export async function authorizeDocument(t:TransactionContext,fileId:string,context:FileContext,write=false){
  assertScope(t.scope,'file.read');const f=required(await first(t,'prFileRead',[id(fileId)]));
+ if(context.historyItemId){
+  if(context.projectId||context.versionId||context.draftKey)throw new CloudError('FILE_NOT_FOUND');
+  required(await first(t,'mgFile',[id(context.historyItemId),f.id]));
+  if(write)throw new CloudError('DOCUMENT_READ_ONLY');
+  return {f,binding:undefined,p:undefined,v:undefined,d:undefined,editable:false,locked:true,historical:true,contextHash:digest({historyItemId:context.historyItemId,fileId})};
+ }
  let binding:Row|undefined,p:Row|undefined,v:Row|undefined,d:Row|undefined,listed=false,historical=false;
  if(context.projectId&&context.draftKey||!context.projectId&&!context.draftKey)throw new CloudError('FILE_NOT_FOUND');
  if(context.projectId){

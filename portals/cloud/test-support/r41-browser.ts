@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {chromium,expect,type BrowserContext,type Page} from '@playwright/test';
+import Redis from 'ioredis';
+import {localResp} from './resp';
+import {oidcFixture} from './oidc.mjs';
+import {r31Environment} from '../../../agent-server/test-support/r31-fixtures.mjs';
+import {createVault} from '../server/vault';
+
+import {mapping} from '../../../agent-server/test-support/r4-migration-fixture.mjs';
+import {canonicalFixture} from '../../../agent-server/test-support/r41-fixture.mjs';
+import {scope} from '../../../agent-server/test-support/database-fixtures.mjs';
+import {environment} from '../../../agent-server/test-support/r21-fixtures.mjs';
+import {startOssFixture} from '../../../agent-server/test-support/oss-fixture.mjs';
+import {createFileService} from '../../../agent-server/dist/files/service.js';
+import {canonicalPlan,materializeCanonical} from '../../../agent-server/scripts/migration/canonical.mjs';
+import {planMigration} from '../../../agent-server/scripts/migration/manifest.mjs';
+import {preserveMigration} from '../../../agent-server/scripts/migration/preserve.mjs';
+const evidence=path.resolve('../../out/r41-closure/browser');fs.mkdirSync(evidence,{recursive:true});
+const env=await environment(),f=await env.fixture({binding:mapping.scope}),oss=await startOssFixture(),fixture={...f,oss};
+const files=createFileService(f.persistence,oss.store),operator=await scope(mapping.scope,{actor:{kind:'service',id:'migration_operator'},mode:'service',allowedActions:['migration.write','project.read','file.write','file.read'],expiresAtMs:Date.now()+600000}),value=canonicalFixture(),sourcePlan=planMigration(value,[mapping]),plan=canonicalPlan(value,sourcePlan,{actors:['usr_fixture']});
+const preserved=await preserveMigration({boundary:undefined,value,plan:sourcePlan,expectedPlanHash:sourcePlan.planHash,scope:operator,files});await materializeCanonical({boundary:undefined,value,sourcePlan,plan,expectedPlanHash:plan.planHash,scope:operator,persistence:f.persistence,files,archiveFileId:preserved.preserved[0].id});
+const auth=await oidcFixture(fixture.binding),resp=process.env.R31_REDIS_URL?null:await localResp();
+const redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl),sessionKey=randomBytes(32);
+const port=await new Promise<number>(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=(s.address() as net.AddressInfo).port;s.close(()=>r(p));});});
+const origin='http://127.0.0.1:'+port,cases:string[]=[],errors:string[]=[];
+const logs=fs.createWriteStream(path.join(evidence,'web-server.log'));
+const standalone=path.resolve('.next/standalone/portals/cloud/server.js');
+// Linux CI launches the deployable artifact, including static assets. Windows
+// checks the same production compilation through next start (no symlink grant).
+if(process.platform!=='win32'){
+ assert(fs.existsSync(standalone));fs.cpSync('.next/static',path.join(path.dirname(standalone),'.next/static'),{recursive:true});fs.cpSync('public',path.join(path.dirname(standalone),'public'),{recursive:true});
+}
+const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{
+ cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',
+ JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,
+ JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,
+ JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:sessionKey.toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,
+ JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
+child.stdout.pipe(logs);child.stderr.pipe(logs);
+const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'}:{})});
+const context=await browser.newContext({viewport:{width:1655,height:881}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+const vault=createVault(redis,sessionKey,'jadera:cloud:');
+const json=async(resource:string,method='GET',body?:unknown,ctx=context,extra:Record<string,string>={})=>{
+ const response=await ctx.request.fetch(origin+'/api/jadera/'+resource,{method,headers:{origin,...extra},...(body===undefined?{}:{data:body})});return {status:response.status(),body:await response.json()};
+};
+const command=(payload:unknown,expectedRevision='0',key=randomUUID())=>({schemaVersion:1,requestId:randomUUID(),idempotencyKey:key,expectedRevision,payload});
+async function login(ctx:BrowserContext=context,target:Page=page){await target.goto(origin+'/projects');await target.getByRole('link',{name:'登录工作空间',exact:true}).click();await expect(target.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();}
+async function rotate(){const sid=(await context.cookies()).find(c=>c.name==='jadera_cloud_session')!.value;const saved=await vault.read<Record<string,unknown>>('session',sid);await vault.put('session',sid,{...saved,authorityChecked:0},3600);}
+async function screenshot(name:string){await page.screenshot({path:path.join(evidence,name+'.png'),fullPage:true,animations:'disabled'});}
+try{
+ await expect.poll(async()=>{try{return (await fetch(origin+'/projects')).status;}catch{return 0;}},{timeout:60000}).toBe(200);
+ await login();await page.getByRole('link',{name:'查看历史',exact:true}).click();await expect(page.getByRole('heading',{name:'历史项目与资料',exact:true})).toBeVisible();await expect(page.locator('.migration-row')).toHaveCount(1);cases.push('M41-normal-login-history-discovery');
+ await page.locator('.migration-row').click();await expect(page.getByRole('region',{name:'历史记录详情'})).toContainText('项目信息与主文件已接续');await page.getByRole('link',{name:'查看版本内容与原件'}).click();await expect(page.locator('.migration-row')).toHaveCount(8);assert(!(await page.locator('body').innerText()).includes('DO_NOT_EXPOSE'));cases.push('M41-bounded-history-excludes-private-and-internal-runtime');
+ await page.getByLabel('历史记录类型').selectOption('document');await expect(page.locator('.migration-row')).toHaveCount(5);await page.getByLabel('检索历史资料').fill('bid_chapter');await page.getByRole('button',{name:'查找',exact:true}).click();await expect(page.locator('.migration-row')).toHaveCount(1);await page.locator('.migration-row').click();await expect(page.locator('.migration-record-reader')).toContainText('历史人工正文');
+ for(const width of [363,760,1046,1655]){await page.setViewportSize({width,height:881});await expect(page.locator('.migration-record-reader')).toBeVisible();assert((await page.getByLabel('检索历史资料').boundingBox())!.width>=180);const g=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,header:document.querySelector('.cloud-header')?.getBoundingClientRect().height,underlines:[...document.querySelectorAll('a')].filter(e=>getComputedStyle(e).textDecorationLine.includes('underline')).length}));assert(g.scroll<=g.width,JSON.stringify(g));assert.equal(g.header,48);assert.equal(g.underlines,0);await screenshot('history-body-'+width);}cases.push('M41-readonly-business-body-four-responsive-widths');
+ await page.setViewportSize({width:1655,height:881});await page.goto(origin+'/projects/history?container=projects/prj_abcd&category=file');await expect(page.locator('.migration-row')).toHaveCount(1);await page.locator('.migration-row').click();const download=page.getByRole('link',{name:'下载原件',exact:true}),downloadUrl=await download.getAttribute('href');assert(downloadUrl);const original=await context.request.get(origin+downloadUrl);assert.equal(original.status(),200);assert.equal(createHash('sha256').update(await original.body()).digest('hex'),value.objects[0].sha256);const m=downloadUrl.match(/files\/([^?]+).*historyItemId=([^&]+)/)!;assert.equal((await json('files/'+m[1]+'/register?historyItemId='+m[2],'POST',{})).status,409);
+ await page.getByRole('link',{name:'浏览原件',exact:true}).click();await expect(page.getByRole('region',{name:'文件工作台'})).toBeVisible();await expect(page.getByLabel('阅读内容')).toContainText('合成历史原件');await expect(page.getByRole('button',{name:'保存新修订'})).toHaveCount(0);await screenshot('history-original-1655');cases.push('M41-original-existing-reader-download-hash-readonly');
+ await page.goto(origin+'/projects/'+plan.projects[0].id);await expect(page.getByRole('heading',{name:'合成历史标书',exact:true})).toBeVisible();await expect(page.locator('.cloud-version')).toHaveCount(1);await page.getByRole('link',{name:'历史项目与资料',exact:true}).click();await expect(page.locator('.migration-row')).toHaveCount(8);cases.push('M41-canonical-overview-version-basis-and-contextual-history');
+ const all=(await json('history?limit=100')).body;assert.equal(all.length,8);for(const row of all){assert(!JSON.stringify(row).includes('DO_NOT_EXPOSE'));}assert.equal((await json('history','POST',{})).status,404);assert.equal((await json('history?limit=101')).status,400);auth.flags.valid=false;assert.equal((await json('history')).status,403);auth.flags.valid=true;cases.push('M41-no-http-import-invalid-pagination-and-auth-boundary');
+ assert.equal(errors.length,0,errors.join('\n'));fs.writeFileSync(path.join(evidence,'results.json'),JSON.stringify({passed:true,cases,screens:5,realAiCalls:0,errors},null,2));console.log(JSON.stringify({passed:true,cases:cases.length,screens:5}));
+}catch(e){await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{});console.error(JSON.stringify({url:page.url(),alerts:await page.getByRole('alert').allTextContents()}));throw e;}
+finally{await context.close();await browser.close();if(child.exitCode===null){const exited=once(child,'exit');child.kill();await exited;}logs.end();await redis.quit();await resp?.close();await auth.close();await oss.close();await env.close();}

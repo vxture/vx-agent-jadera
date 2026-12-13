@@ -1,4 +1,8 @@
 export const ERROR_DEFINITIONS = {
+  MIGRATION_PLAN_CHANGED:{status:409,message:'迁移来源或映射已变化，请重新核对固定计划。',retryable:false},
+  MIGRATION_TARGET_MODIFIED:{status:409,message:'目标项目已有修改，迁移已停止，现有内容未覆盖。',retryable:false},
+  MIGRATION_TARGET_CONFLICT:{status:409,message:'目标迁移记录不一致，请核对后恢复。',retryable:false},
+  MIGRATION_RECONCILIATION_FAILED:{status:409,message:'迁移对账未通过，尚未确认完成。',retryable:false},
   DELIVERY_NOT_READY:{status:409,message:'成果尚未满足正式交付条件，请先处理正文、格式或真实分页核验缺口。',retryable:false},
   CAPABILITY_OUTPUT_LIMIT:{status:422,message:'模型输出达到本次上限，完整回执已保留，截断内容未采纳。请缩小处理单元后继续。',retryable:false},
   DOCUMENT_SAVE_UNAVAILABLE:{status:409,message:'编辑服务的临时保存文件已不可用，本次修改尚未采用。请保留编辑内容并核对保存记录。',retryable:false},

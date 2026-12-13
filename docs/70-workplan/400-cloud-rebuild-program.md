@@ -1,3 +1,23 @@
+## 当前交付与真实剩余范围（2026-12-13）
+
+用户指出持续重复剩余批次数量，无法看见变化。当前报告先看能力交付和具体退出缺口，再附原编号；文档号640/650/660不是新增产品批次。本节为当前摘要，下面历次检查点保留历史。
+
+| 能力 | 已交付／已验证 | 实际剩余 |
+| --- | --- | --- |
+| 云端基础 | 独立Jadera、PostgreSQL／OSS隔离；R1用户已通过 | 承接既有基础，无新一轮重建 |
+| 项目到内容稿 | 项目／版本、只读原件、解读／需求／规划、编写／核验、MD；独立云端本地协议与准确CI已验 | 独立云端生产接入后的真实全链验收；不能将合成能力视作真实AI全程已验 |
+| 小瑜与协作体验 | 已实现同父目标续接、必要资料／决定、人工稿保护；本批补自动私有稿检查点、资料确认后唤醒发现、准确状态／加载与成果说明 | 真实上线时统一用户验收；不再把这批已关闭工作报成待开发 |
+| Office（R3.2） | 独立候选新合同代码及本地保存／恢复已验；当前在线旧端原生编辑保存和下载已验 | 新独立候选真实服务保存及原任务收口；接入650按用户要求延后 |
+| 正式成果（R3.5） | MD闭环已验；DOCX／PDF基础与恢复已本地验证 | 共享服务正式转换、许可及真实文件质量门禁 |
+| 历史迁移（R4.1） | 原始数据保全、备份／恢复及隔离校验已有证据 | 规范业务导入、关系对账与历史只读界面收口 |
+| 切换与发布（R4.2／R5.1／R5.2） | 服务器目录隔离已执行；独立镜像和候选CI通过 | 延后的同产品身份／入口修正，完整切换／回退包、最终候选整合、批准上线及真实验收 |
+
+计划660 A–H已完成开发验收，运行候选f92f049b／CI49014274166通过，详见实施310。当前PR97仍为草稿，未合并／部署；以上新体验尚未出现在现在线上。最后文档提交不等于新运行候选重新检查。
+
+原账仍有3总批次／6个未关闭子批次（R3.2、R3.5、R4.1、R4.2、R5.1、R5.2），但它表示六个尚缺退出证据的条目，不表示六轮全新功能开发或剩余工作量不变。每次报告必须写本次关闭项、上述剩余差异、是否已经上线；不能仅重复总数，也不凭测试数量计算完成百分比。R2 AC05真实撤权与AC19外部技能信任单独可见。当前不据本条报告启动接入650、发布或另加新批次。
+
+Current2026-12-13 plan660 development VERIFIED: [implementation310](../40-implementation/310-business-completeness-interaction.md), [actual screens](../30-design/assets/product-experience-2026-12-10/business-closure.html), [CI49014274166](https://github.com/vxture/vx-agent-jadera/actions/runs/49014274166). Runtime f92f049 all11 checks pass; A-H/24 local cases close with real PG/browser evidence. Plan650 deferred; no production/paid/DDL. Remaining3overall/6sub, AC05/AC19 retained. Final local doc receipt newer than checked runtime.
+
 Current2026-12-13 business/UX local delivery: [implementation310](../40-implementation/310-business-completeness-interaction.md), [design260](../30-design/260-business-completeness-interaction.md), [plan660](../70-workplan/660-business-completeness-interaction.md), [actual screens](../30-design/assets/product-experience-2026-12-10/business-closure.html). Private checkpoints, six-stage facts/loading, honest MD/status and confirmed-evidence wake discovery fixed. Local checks passed; exactheadCI/finalhandoff pending. No production/paid/DDL; plan650 deferred, remaining3overall/6sub. Earlier planning states historical.
 
 Current2026-12-13 BUSINESS/UX PRIORITY: owner explicitly defers plan650 access repair. [Plan660](660-business-completeness-interaction.md)/[design260](../30-design/260-business-completeness-interaction.md)/[HTML](../30-design/assets/product-experience-2026-12-10/next-batch.html) continue existing R3/plan640 product-quality closure first: completeness/reasonableness, useful AI, editing/MD and interaction. No new numbered sub-batch; remaining3overall/6sub. Plan650 resumes after this local acceptance and before actual candidate/release. Planning-only;0newruntime/production/config/DDL/paidcalls. Earlier next-step650 entries are superseded.
