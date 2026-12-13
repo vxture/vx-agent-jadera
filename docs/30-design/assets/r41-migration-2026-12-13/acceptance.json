@@ -21,7 +21,7 @@
   "syntheticBrowser": {
     "passed": true,
     "cases": [
-      "M41-normal-login-history-discovery",
+      "M41-normal-login-history-discovery-and-contextual-assistant",
       "M41-bounded-history-excludes-private-and-internal-runtime",
       "M41-readonly-business-body-four-responsive-widths",
       "M41-original-existing-reader-download-hash-readonly",

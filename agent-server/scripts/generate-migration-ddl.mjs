@@ -9,7 +9,7 @@ model.ddlAuthority.push('deploy/database/ddl/incr/0016_jadera_canonical_migratio
 const scope=model.scopeColumns,sql=['-- Plan560 canonical migration. Explicit isolated db-init only.','BEGIN;'];
 const col=(name,type='text',nullable=false,def=null,mutable=false)=>({name,type,nullable,default:def,mutable});
 const base=kind=>structuredClone(model.tables.find(t=>t.name=== (kind==='P'?'projects':'source_units')).columns.slice(0,kind==='P'?8:6));
-const table=(name,kind,columns)=>{const t={schema:'proposal',name,kind,columns:[...base(kind),...columns],unique:[...[]],foreignKeys:[],checks:[],indexes:[scope],policies:['scope_read','scope_insert','scope_update'],owner:'jadera_domain_owner',serviceRole:'jadera_svc'};model.tables.push(t);return t;};
+const table=(name,kind,columns)=>{const t={schema:'proposal',name,kind,columns:[...base(kind),...columns],unique:[],foreignKeys:[],checks:[],indexes:[scope],policies:['scope_read','scope_insert','scope_update'],owner:'jadera_domain_owner',serviceRole:'jadera_svc'};model.tables.push(t);return t;};
 const batches=table('migration_batches','P',[
  col('source_fingerprint','character varying(64)'),col('export_hash','character varying(64)'),col('mapping_hash','character varying(64)'),col('importer_version','character varying(64)'),col('source_namespace','character varying(64)'),col('status','character varying(32)',false,"'prepared'::character varying",true),col('actor_kind','character varying(32)',false,"'service'::character varying"),col('actor_ref','character varying(200)'),col('source_record_count','integer'),col('archive_file_version_id','uuid'),
 ]);

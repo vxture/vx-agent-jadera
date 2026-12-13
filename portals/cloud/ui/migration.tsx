@@ -10,6 +10,7 @@ const reasons:Record<string,string>={canonical_configuration:'项目信息与主
 const categories=[['','全部记录'],['document','需求 / 目录 / 正文'],['file','原件与成果文件'],['task','历史任务'],['project','项目与版本'],['library','资料库']];
 const url=(values:Record<string,string>)=>'/projects/history?'+new URLSearchParams(Object.fromEntries(Object.entries(values).filter(([,v])=>v)));
 async function read<T>(path:string,signal:AbortSignal){const r=await fetch('/api/jadera/history'+path,{signal,cache:'no-store'}),v=await r.json();if(!r.ok)throw Error(v.error?.message??'历史资料暂时无法读取。');return v as T;}
+export function MigrationAssistant(){return <div className="cloud-assistant-content"><span className="cloud-assistant-symbol">✦</span><h2>核对旧内容，接续当前项目</h2><p>这里保留旧版本的依据、编写内容和原件。历史任务不会重新执行，旧成果也不会自动成为当前版本的正式成果。</p><div className="cloud-assistant-checks"><span>从项目或资料库进入，按类型和名称查找</span><span>缺少主文件或配置的记录保持只读</span><span>原件可浏览下载，私有稿按原归属保留</span></div><p>有“进入项目”入口时，可回到当前配置和主文件；继续编写前，请核对本版采用范围。</p></div>;}
 export function MigrationHistory(){
  const query=useSearchParams(),container=query.get('container')??'',projectId=query.get('projectId')??'',selected=query.get('item')??'',category=query.get('category')??(container||projectId?'':'project'),offset=Number(query.get('offset')??0),search=query.get('search')??'';
  const [rows,setRows]=useState<Item[]>([]),[item,setItem]=useState<Item|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[input,setInput]=useState(search),[reload,setReload]=useState(0);const generation=useRef(0);

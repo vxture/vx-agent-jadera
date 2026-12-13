@@ -4,12 +4,11 @@ import path from 'node:path';
 import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import {chromium,expect,type BrowserContext,type Page} from '@playwright/test';
 import Redis from 'ioredis';
 import {localResp} from './resp';
 import {oidcFixture} from './oidc.mjs';
-import {r31Environment} from '../../../agent-server/test-support/r31-fixtures.mjs';
 import {createVault} from '../server/vault';
 
 import {mapping} from '../../../agent-server/test-support/r4-migration-fixture.mjs';
@@ -49,13 +48,12 @@ const vault=createVault(redis,sessionKey,'jadera:cloud:');
 const json=async(resource:string,method='GET',body?:unknown,ctx=context,extra:Record<string,string>={})=>{
  const response=await ctx.request.fetch(origin+'/api/jadera/'+resource,{method,headers:{origin,...extra},...(body===undefined?{}:{data:body})});return {status:response.status(),body:await response.json()};
 };
-const command=(payload:unknown,expectedRevision='0',key=randomUUID())=>({schemaVersion:1,requestId:randomUUID(),idempotencyKey:key,expectedRevision,payload});
 async function login(ctx:BrowserContext=context,target:Page=page){await target.goto(origin+'/projects');await target.getByRole('link',{name:'登录工作空间',exact:true}).click();await expect(target.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();}
 async function rotate(){const sid=(await context.cookies()).find(c=>c.name==='jadera_cloud_session')!.value;const saved=await vault.read<Record<string,unknown>>('session',sid);await vault.put('session',sid,{...saved,authorityChecked:0},3600);}
 async function screenshot(name:string){await page.screenshot({path:path.join(evidence,name+'.png'),fullPage:true,animations:'disabled'});}
 try{
  await expect.poll(async()=>{try{return (await fetch(origin+'/projects')).status;}catch{return 0;}},{timeout:60000}).toBe(200);
- await login();await page.getByRole('link',{name:'查看历史',exact:true}).click();await expect(page.getByRole('heading',{name:'历史项目与资料',exact:true})).toBeVisible();await expect(page.locator('.migration-row')).toHaveCount(1);cases.push('M41-normal-login-history-discovery');
+ await login();await page.getByRole('link',{name:'查看历史',exact:true}).click();await expect(page.getByRole('heading',{name:'历史项目与资料',exact:true})).toBeVisible();await expect(page.locator('.migration-row')).toHaveCount(1);await page.getByRole('button',{name:'小瑜',exact:true}).click();await expect(page.locator('.cloud-assistant')).toContainText('核对旧内容，接续当前项目');await expect(page.locator('.cloud-assistant')).not.toContainText('正在处理');await page.getByRole('button',{name:'收起小瑜',exact:true}).click();cases.push('M41-normal-login-history-discovery-and-contextual-assistant');
  await page.locator('.migration-row').click();await expect(page.getByRole('region',{name:'历史记录详情'})).toContainText('项目信息与主文件已接续');await page.getByRole('link',{name:'查看版本内容与原件'}).click();await expect(page.locator('.migration-row')).toHaveCount(8);assert(!(await page.locator('body').innerText()).includes('DO_NOT_EXPOSE'));cases.push('M41-bounded-history-excludes-private-and-internal-runtime');
  await page.getByLabel('历史记录类型').selectOption('document');await expect(page.locator('.migration-row')).toHaveCount(5);await page.getByLabel('检索历史资料').fill('bid_chapter');await page.getByRole('button',{name:'查找',exact:true}).click();await expect(page.locator('.migration-row')).toHaveCount(1);await page.locator('.migration-row').click();await expect(page.locator('.migration-record-reader')).toContainText('历史人工正文');
  for(const width of [363,760,1046,1655]){await page.setViewportSize({width,height:881});await expect(page.locator('.migration-record-reader')).toBeVisible();assert((await page.getByLabel('检索历史资料').boundingBox())!.width>=180);const g=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,header:document.querySelector('.cloud-header')?.getBoundingClientRect().height,underlines:[...document.querySelectorAll('a')].filter(e=>getComputedStyle(e).textDecorationLine.includes('underline')).length}));assert(g.scroll<=g.width,JSON.stringify(g));assert.equal(g.header,48);assert.equal(g.underlines,0);await screenshot('history-body-'+width);}cases.push('M41-readonly-business-body-four-responsive-widths');

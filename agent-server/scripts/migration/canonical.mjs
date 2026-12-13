@@ -11,6 +11,7 @@ const fail=code=>{throw Object.hasOwn(ERROR_DEFINITIONS,code)?new CloudError(cod
 const parse=value=>{try{return JSON.parse(value);}catch{return null;}};
 const hash=value=>sha(Buffer.from(JSON.stringify(value)));
 const version='jadera-canonical-2';
+const compareIdentifiers=(left,right)=>{if(left<right)return -1;return Number(left>right);};
 const safeName=value=>String(value??'历史记录').replace(/[\x00-\x1f\x7f]/g,' ').slice(0,500);
 const date=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():null;
 function safeDocument(id,doc){
@@ -52,7 +53,7 @@ export function canonicalPlan(value,plan,{actors=/** @type {string[]} */([])}={}
   }
   projects.push({legacyId:legacy,id:migrationId(scope,'canonical-project',group.rootId),group,versionId:migrationId(scope,'canonical-version',legacy),source,setup,reason,name:safeName(projectDoc?.value?.value?.name??group.projectName??legacy),registry:registry?.value??null});
  }
- const body={schema:'jadera-canonical-plan/1',version,sourceFingerprint:value.sourceFingerprint,sourcePlanHash:plan.planHash,exportHash:plan.exportSha256,scope,actors:[...actors].sort(),assessmentHash:assessment.assessmentHash,projects,assets,logicalProjectGroups:new Set(projects.map(p=>p.group.rootId)).size,automaticDispatch:false};
+ const body={schema:'jadera-canonical-plan/1',version,sourceFingerprint:value.sourceFingerprint,sourcePlanHash:plan.planHash,exportHash:plan.exportSha256,scope,actors:[...actors].sort(compareIdentifiers),assessmentHash:assessment.assessmentHash,projects,assets,logicalProjectGroups:new Set(projects.map(p=>p.group.rootId)).size,automaticDispatch:false};
  return {...body,planHash:hash(body)};
 }
 export async function materializeCanonical({value,sourcePlan,plan,expectedPlanHash,scope,persistence,files,archiveFileId,boundary}){
