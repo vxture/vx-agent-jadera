@@ -77,13 +77,13 @@ try{
   assert.equal((await post(auth.jwt(base,'unrelated-client'))).status(),401);assert.equal((await post(auth.jwt({}))).status(),401);
   const signed=auth.jwt(base),parts=signed.split('.');parts[2]=(parts[2]![0]==='a'?'b':'a')+parts[2]!.slice(1);assert.equal((await post(parts.join('.'))).status(),401);
   assert.equal((await context.request.post(origin+'/auth/backchannel-logout',{data:{logout_token:signed}})).status(),400);assert.equal((await context.request.post(origin+'/auth/not-logout',{headers:{origin}})).status(),400);assert.equal((await json('bootstrap')).status,200);cases.push('C42-logout-rejects-forgery-wrong-aud-event-nonce-time-and-route');
-  const sibling=await browser.newContext(),other=await browser.newContext();let release=()=>{};
+  const sibling=await browser.newContext(),other=await browser.newContext(),originalSid=auth.flags.loginSid;let release=()=>{};
   try{
-   await login(sibling,await sibling.newPage());auth.flags.loginSid='another-device';await login(other,await other.newPage());auth.flags.loginSid='fixture-session';
+   await login(sibling,await sibling.newPage());auth.flags.loginSid=originalSid+'-other-device';await login(other,await other.newPage());auth.flags.loginSid=originalSid;
    await rotate();let reached!:()=>void;const started=new Promise<void>(r=>reached=r),hold=new Promise<void>(r=>release=r);auth.flags.refreshHold={started:reached,release:hold};const pending=json('bootstrap');await started;const waiting=json('bootstrap');
    try{assert.equal((await post(signed)).status(),200);assert.equal((await post(signed)).status(),200);}finally{release();}
    assert.equal((await pending).status,401);assert.equal((await waiting).status,401);assert.equal((await json('bootstrap')).status,401);assert.equal((await json('bootstrap','GET',undefined,sibling)).status,401);assert.equal((await json('bootstrap','GET',undefined,other)).status,200);cases.push('C42-platform-logout-real-http-held-refresh-sibling-replay-other-device');
-  }finally{release();auth.flags.loginSid='fixture-session';await sibling.close();await other.close();}
+  }finally{release();auth.flags.loginSid=originalSid;await sibling.close();await other.close();}
  }
  assert.equal(errors.length,0,errors.join('\n'));fs.writeFileSync(path.join(evidence,'results.json'),JSON.stringify({passed:true,cases,screens:5,realAiCalls:0,errors},null,2));console.log(JSON.stringify({passed:true,cases:cases.length,screens:5}));
 }catch(e){await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{});console.error(JSON.stringify({url:page.url(),alerts:await page.getByRole('alert').allTextContents()}));throw e;}
