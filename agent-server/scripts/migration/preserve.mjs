@@ -2,7 +2,7 @@
 import zlib from 'node:zlib';
 import {assertPlanPin,assertExportPin,validateLegacyExport,migrationId,sha} from './manifest.mjs';
 import {assertScope} from '../../dist/scope.js';
-import {bytesContent} from '../../dist/objects/integrity.js';
+import {migrationFile} from './file.mjs';
 const fail=code=>{throw Object.assign(Error(code),{code});};
 /** Preserve exact private archive + original bytes using existing PG/FileService.
  * This is a resumable preservation stage, not canonical business activation.
@@ -19,9 +19,7 @@ export async function preserveMigration({value,plan,expectedPlanHash,scope,files
  const preserved=[];
  for(const item of staged){
   const id=migrationId(scope,'preservation',plan.sourceFingerprint+'/'+item.kind+'/'+item.sha256);
-  const state=await files.prepare(scope,{id,name:'migration-'+item.kind+'-'+item.sha256+'.'+(item.kind==='archive'?'json.gz':'bin'),mime:'application/octet-stream',sha256:item.sha256,size:item.bytes.length,purpose:'asset',origin:'internal'});
-  if(state.status!=='confirmed'){await files.upload(scope,id,bytesContent(item.bytes));await boundary?.('uploaded',id);await files.confirm(scope,id);}
-  const actual=await files.read(scope,id);if(actual.sha256!==item.sha256||actual.size!==item.bytes.length)fail('MIGRATION_TARGET_HASH');
+  await migrationFile({files,scope,input:{id,name:'migration-'+item.kind+'-'+item.sha256+'.'+(item.kind==='archive'?'json.gz':'bin'),mime:'application/octet-stream',sha256:item.sha256,size:item.bytes.length,purpose:'asset',origin:'internal'},bytes:item.bytes,onPrepared:()=>boundary?.('prepared',id),onUploaded:()=>boundary?.('uploaded',id)});
   preserved.push({id,kind:item.kind,sha256:item.sha256,size:item.bytes.length});await boundary?.('confirmed',id);
  }
  return {schema:'jadera-preservation-receipt/1',sourceFingerprint:plan.sourceFingerprint,planHash:plan.planHash,scope:{tenantId:scope.tenantId,workspaceId:scope.workspaceId,productId:scope.productId,orgId:scope.orgId??null},preserved,canonicalMaterialized:false,automaticDispatch:false,productionReady:false};

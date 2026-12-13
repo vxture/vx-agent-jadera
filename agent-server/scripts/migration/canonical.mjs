@@ -4,7 +4,7 @@ import {assessLegacySources} from './sources.mjs';
 import {emptySetup,configuration} from '../../dist/proposals/contracts.js';
 import {queryStatement} from '../../dist/persistence/session.js';
 import {assertScope} from '../../dist/scope.js';
-import {bytesContent} from '../../dist/objects/integrity.js';
+import {migrationFile} from './file.mjs';
 import {digest} from '../../dist/execution/contracts.js';
 import {CloudError,ERROR_DEFINITIONS} from '../../dist/errors.js';
 const fail=code=>{throw Object.hasOwn(ERROR_DEFINITIONS,code)?new CloudError(code):Object.assign(Error(code),{code});};
@@ -74,9 +74,8 @@ export async function materializeCanonical({value,sourcePlan,plan,expectedPlanHa
   const target=id('canonical-file',f.id),object=value.objects.find(o=>o.sha256===f.hash);if(!object)fail('MIGRATION_FILE_MISSING');
   if(fileMap.has(f.id)&&fileMap.get(f.id).hash!==f.hash)fail('MIGRATION_FILE_CONFLICT');
   const name=safeName(f.name??f.filename??f.originalName??f.id).replace(/[\\/]/g,'_').slice(0,255),mime=typeof f.media_type==='string'?f.media_type:typeof f.mediaType==='string'?f.mediaType:typeof f.mime==='string'?f.mime:'application/octet-stream';
-  const prepared=await files.prepare(scope,{id:target,name,mime,sha256:f.hash,size:f.bytes,purpose:'main',origin:'external'});
-  if(prepared.status!=='confirmed'){await files.upload(scope,target,bytesContent(Buffer.from(object.base64,'base64')));await boundary?.('file_uploaded',target);await files.confirm(scope,target);}
-  const read=await files.read(scope,target);if(read.sha256!==f.hash||read.size!==f.bytes)fail('MIGRATION_TARGET_HASH');fileMap.set(f.id,{id:target,hash:f.hash});
+  await migrationFile({files,scope,input:{id:target,name,mime,sha256:f.hash,size:f.bytes,purpose:'main',origin:'external'},bytes:Buffer.from(object.base64,'base64'),onPrepared:()=>boundary?.('file_prepared',target),onUploaded:()=>boundary?.('file_uploaded',target)});
+  fileMap.set(f.id,{id:target,hash:f.hash});
  }}
  const sourceCount=value.containers.reduce((n,c)=>n+1+Object.values(c.rows).reduce((a,r)=>a+r.length,0),0);
  await persistence.transaction(scope,'migration.write',async t=>{
