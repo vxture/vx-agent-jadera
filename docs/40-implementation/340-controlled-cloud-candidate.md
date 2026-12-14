@@ -1,5 +1,26 @@
 # 独立候选准备与真实接入推进
 
+## 2026-12-14 14:04-14:09 现网旧标识复核
+
+平台已统一jadera，但本产品现网切换尚未完成。不能用新源码的旧标识零命中代替服务器验收。[机器回执](../30-design/assets/r42-release-2026-12-13/live-identity-audit-2026-12-14.json)与私有执行证据保存本次只读检查。
+
+| 对象 | 本次实际结果 |
+| --- | --- |
+| 独立目标源码／部署入口 | 124个活动文件守卫通过；product／client为jadera，新镜像jadera-app，目标库vxturebiz_jadera_prod、角色jadera_svc |
+| 现网jadera-app | 仍运行旧bidproposal-app镜像；OIDC_CLIENT_ID=bidproposal，数据库连接仍指向vxturebiz_bidproposal_prod／bidproposal_svc；实际可解析@vxture/ruyin-node-runtime |
+| 现网受控配置 | etc/.env、etc/app.env仍旧client／数据库连接；etc/db.env仍旧POSTGRES_DB。文件0600，密钥值不输出 |
+| 候选配置 | cloud.env／db.env均已jadera，旧值0；候选三个容器仍不存在，不能说已生效 |
+| 登录实际影响 | 公网/auth/login仍307到client_id=bidproposal，平台授权400；同一公共参数只改client_id=jadera得到302/login。未提交用户凭据 |
+| 路径／旧恢复 | 活动容器卷都在/srv/md0/jadera；/srv/md0/bidproposal目录仍保留data／etc／deploy／backups等，未被活动产品挂载；3个恢复容器为exited。/srv/md0/ruyin不存在 |
+| GitHub配置 | 仓库／production明文变量未检出旧值，仓库secret名称未检出旧名；不读取secret值，不将此说成秘密内容已全查 |
+| 保留源与历史 | 440个tracked文件含旧名：259恢复源、122文档、16不可变DDL、8对应生成器、8离线解码器、13测试、8检测器、4恢复CI／workspace、2工作约定历史。新镜像闭包排除旧源／RUYIN／SQLite；不能全仓替换历史字节 |
+
+结论：本轮可确认的活动残留在产品现网镜像、配置和旧存储／运行时，已经影响重新登录。不能只把.env中client改掉就宣称完成；旧镜像还有固化业务码与旧存储协议，需要原计划中的隔离目标、业务导入、同产品准入和受控切换。原订阅／产品UUID／凭据不重建，源保持恢复能力。
+
+PR102已合并main ed6b88f841821c1432e117c31ecb06ee9e7427cd，PR准确CI49213414595及主干CI49215482026全部成功。一次多材料承接停滞的根因仍未确认；本地并发／14浏览器和随后PR／main通过不将原问题标为已解决，候选业务出口保留该风险与新增任务链诊断。
+
+恢复[run49224370307](https://github.com/vxture/vx-agent-jadera/actions/runs/49224370307)已提交：expected_sha=ed6b88f、candidate_revision=301e56b、镜像仍f5935d05摘要，原planhash／配置／DDL保持。当前waiting production reviewer=stonesmoker，新run尚未执行；旧run49203109576已审批且失败，二者不得混淆。GitHub每个deployment单独保护，没有代替reviewer或从SSH补做写入。候选初始化不切路由／导入业务／启worker；后续仍需真实持票与业务验收。
+
 ## 最新：审批已完成，网络缺失误判已定位并修复
 
 PR102恢复CI49206151116中，PG隔离／迁移、正常登录、资料、Office合同、编写与MD等已通过，但多材料浏览器场景在三条事实均保存后停止，parent／writing child均needs_input、evidenceRequests为空。该失败不能当作页面或网络超时处理。本地原缓存构建14浏览器场景与隔离PG并发复现通过（0真实模型、PG错误0），尚未复现CI原因。已保留原失败artifact并补充仅合成项目的父子任务链／步骤／尝试／调用状态及唤醒计数，不含令牌或provider正文，不改原断言或延长超时。此风险保留在原R4.2业务出口；候选初始化和实际业务承接分别验收。

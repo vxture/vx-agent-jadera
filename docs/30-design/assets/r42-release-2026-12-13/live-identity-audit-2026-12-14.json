@@ -1,0 +1,94 @@
+{
+  "schema": "jadera-identity-audit/1",
+  "date": "2026-12-14",
+  "timeZone": "Asia/Shanghai",
+  "sourceRevision": "ed6b88f841821c1432e117c31ecb06ee9e7427cd",
+  "activeTarget": {
+    "auditedFiles": 124,
+    "retiredNames": 0,
+    "product": "jadera",
+    "runtimeRole": "jadera_svc",
+    "database": "vxturebiz_jadera_prod",
+    "image": "ghcr.io/vxture/jadera-app",
+    "candidateEnvironmentRetiredValues": 0,
+    "candidateContainersPresent": false
+  },
+  "production": {
+    "identityMigrated": false,
+    "clientId": "bidproposal",
+    "image": "ghcr.io/vxture/bidproposal-app",
+    "database": "vxturebiz_bidproposal_prod",
+    "runtimeRole": "bidproposal_svc",
+    "controlledFiles": [
+      "/srv/md0/jadera/etc/.env",
+      "/srv/md0/jadera/etc/app.env",
+      "/srv/md0/jadera/etc/db.env"
+    ],
+    "activeRoot": "/srv/md0/jadera",
+    "oldRootStillExists": "/srv/md0/bidproposal",
+    "oldRootMountedByActiveProduct": false
+  },
+  "authProbe": {
+    "schema": "jadera-public-identity-probe/1",
+    "observedAt": "2026-12-14T06:07:01.856Z",
+    "loginStatus": 307,
+    "authorization": {
+      "origin": "https://accounts.vxture.com",
+      "path": "/oidc/authorize",
+      "clientId": "bidproposal"
+    },
+    "bidproposal": {
+      "status": 400,
+      "error": "Bad Request"
+    },
+    "jadera": {
+      "status": 302,
+      "redirectPath": "/login",
+      "error": null
+    }
+  },
+  "sourceInventory": {
+    "files": 440,
+    "counts": {
+      "preserved-recovery-ci": 4,
+      "working-agreement-history": 2,
+      "immutable-ddl-generator": 8,
+      "offline-original-source-decoder": 8,
+      "negative-or-migration-test": 13,
+      "retirement-detector": 8,
+      "immutable-ddl-upgrade": 16,
+      "historical-record": 122,
+      "independently-backed-recovery-source": 259
+    }
+  },
+  "github": {
+    "retiredRepositoryVariableValues": 0,
+    "retiredProductionVariableValues": 0,
+    "retiredRepositorySecretNames": 0,
+    "secretValuesInspected": false
+  },
+  "runtimeDependency": {
+    "activeLegacyRuntimeDependencies": {
+      "@vxture/ruyin-node-runtime": true,
+      "@vxture/ruyin-core": false
+    },
+    "mutations": 0
+  },
+  "retry": {
+    "workflow": "db-init.yml",
+    "action": "prepare-candidate",
+    "confirm": "yes",
+    "expected_sha": "ed6b88f841821c1432e117c31ecb06ee9e7427cd",
+    "candidate_revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+    "candidate_image": "ghcr.io/vxture/jadera-app@sha256:f5935d05000153e7fe6a9daf5cd001b41f5e1da790fbea69fcd8df92f000c535",
+    "executed": false,
+    "run": 49224370307,
+    "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49224370307",
+    "state": "waiting",
+    "environment": "production",
+    "requiredReviewer": "stonesmoker"
+  },
+  "paidCalls": 0,
+  "productionMutations": 0,
+  "businessContinuationCaveat": "CI49206151116 stalled once; local and subsequent PR/main CI pass; root cause not confirmed, preserve candidate acceptance exit"
+}

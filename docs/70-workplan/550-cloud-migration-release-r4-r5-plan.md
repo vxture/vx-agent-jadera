@@ -1,6 +1,6 @@
 # R4–R5 持续实施：迁移、发布候选与上线验收
 
-当前2026-12-14：用户已批准初始化49203109576，production门禁和SSH均通过；执行在网络创建前失败，实际原因是Docker网络缺失提示未被脚本识别。准确镜像和私有计划／配置在位，候选容器均不存在，源三容器仍运行。16项无Docker／网络效果的恢复边界测试已通过；修复后的准确CI和受保护重试待完成。重试保留原301e56b镜像／计划／凭据，不删档重建。详见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。
+当前2026-12-14：PR102已合main ed6b88f，准确PR／主干CI全部成功。恢复run49224370307已提交，当前等待GitHub production必需审核人stonesmoker，保留原301e56b运行时镜像／计划／配置。现网旧镜像、OIDC_CLIENT_ID、数据库／角色及RUYIN-node-runtime依赖仍实际存在，公网旧client授权400；新目标源码／候选变量已jadera但尚未启动切流。本次只读实查和持续出口见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。旧run49203109576已审批且失败，不能说仍待审批。
 
 
 ## 2026-12-14 连续执行：独立候选真实接入准备（原R4.2／C65-D–H）
