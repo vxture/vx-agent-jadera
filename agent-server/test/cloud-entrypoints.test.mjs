@@ -14,6 +14,7 @@ test('Recovery dependencies, floating source, missing coverage or deploy access 
   v=>v.lock+='\n  "@vxture/ruyin-core": {}\n',v=>v.ci+='\nrun: pnpm --filter @bidproposal/app build\n',
   v=>v.ci=v.ci.replace('pnpm test:content\n',''),v=>v.ci=v.ci.replace('pnpm test:office\n',''),
   v=>v.ci=v.ci.replace('pnpm test:ddl','pnpm test:unknown'),v=>v.ci=v.ci.replace('    name: audit','    name: dependency-audit'),
+  v=>v.ci=v.ci.replaceAll('NODE_AUTH_TOKEN:','UNRELATED_TOKEN:'),
   v=>v.recovery=v.recovery.replace('ed6b88f841821c1432e117c31ecb06ee9e7427cd','main'),
   v=>v.recovery+='\n  pull_request:\n',v=>v.recovery+='\n    environment: production\n'];
  for(const mutate of cases){const v=fixture();mutate(v);assert.throws(()=>verifyCloudEntrypoints(v));}

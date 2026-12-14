@@ -15,6 +15,7 @@ export function verifyCloudEntrypoints({pkg,workspace,lock,ci,recovery}){
   assert(pkg.scripts[key].includes('--dir agent-server')&&pkg.scripts[key].includes('--dir portals/cloud'),'Both cloud packages required in '+key);
  }
  assert(!legacy.test(ci),'Default CI reaches historical recovery implementation');
+ for(const step of ci.split(/(?=^      - )/m))if(step.includes('pnpm install:cloud'))assert(step.includes('NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}'),'Independent cloud install requires the existing package-read credential binding');
  for(const name of ['quality-gate','build','test-coverage','audit'])assert.match(ci,new RegExp('^    name: '+name+'$','m'),'Stable check context missing: '+name);
  const browser=ci.slice(ci.indexOf('  browser-delivery:'),ci.indexOf('  test-coverage:'));
  const contracts=ci.slice(ci.indexOf('  test-coverage:'));

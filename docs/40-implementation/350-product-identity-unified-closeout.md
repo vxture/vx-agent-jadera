@@ -24,6 +24,8 @@
 
 ## 仍待完成的同一次出口
 
+首次准确CI49228454894的默认build在新install:cloud步骤返回GitHub Packages401，原因为该新步骤遗漏既有NODE_AUTH_TOKEN绑定；旧安装步骤的env不会跨step继承。已补充原secret引用，不更换凭据；新增入口回归拒绝遗漏该绑定。另明确type-check:all先生成后端dist再检查BFF，避免缓存产物掩盖干净检出的依赖顺序。随后须以新准确提交重跑CI。
+
 [初始化run49224370307](https://github.com/vxture/vx-agent-jadera/actions/runs/49224370307)当前仍waiting production reviewer；原包固定ed6b88f脚本／301e56b镜像／原计划与凭据，本轮工具修改不替换它。之后承接实际候选ready、可信HTTPS正常登录／C2／C3、原件和历史结果迁移、唯一writer切换、旧活动配置归档与线上回归。
 
 一次多材料承接停滞的原因仍未确认，保留失败artifact和执行链诊断；后续PR／main与本地通过不将其标为根因已解决。正式Office／DOCX／PDF和AC05／AC19仍按真实能力证据收口。新增真实模型／技能／收费转换0；不擅自重置原预算。

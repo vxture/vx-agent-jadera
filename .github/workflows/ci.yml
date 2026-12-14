@@ -212,6 +212,8 @@ jobs:
 
       - name: Install independent cloud packages and type-check
         run: pnpm install:cloud && pnpm type-check:all
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
       - name: Build app (Next.js standalone)
         run: pnpm build

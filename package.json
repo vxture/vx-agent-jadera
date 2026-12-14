@@ -37,7 +37,7 @@
     "build": "pnpm --dir agent-server build && pnpm --dir portals/cloud build",
     "start": "pnpm --dir portals/cloud start",
     "test": "pnpm --dir agent-server test && pnpm --dir portals/cloud test",
-    "type-check:all": "pnpm --dir agent-server type-check && pnpm --dir portals/cloud type-check",
+    "type-check:all": "pnpm --dir agent-server type-check && pnpm --dir agent-server build && pnpm --dir portals/cloud type-check",
     "lint": "pnpm type-check:all",
     "lint:docs-numbering": "node scripts/guardrails/check-docs-numbering.mjs --strict",
     "lint:data-design": "node scripts/guardrails/check-data-architecture.mjs --strict",
