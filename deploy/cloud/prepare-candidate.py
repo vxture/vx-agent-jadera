@@ -211,7 +211,8 @@ def prepare(image, revision, ddl):
     value = configuration(plan, source, objects)
     env_file('cloud.env', value['cloud'])
     env_file('db.env', value['postgres'])
-    run(['docker', 'pull', image])
+    # Reuse the deployment user's existing registry login; root has no copy.
+    run(['docker', '--config', '/home/stone/.docker', 'pull', image])
     metadata = inspect('image', image)
     image_env = dict(entry.split('=', 1) for entry in metadata['Config']['Env'] if '=' in entry)
     if image_env.get('GIT_SHA') != revision or metadata['Config'].get('User') != 'nextjs':
