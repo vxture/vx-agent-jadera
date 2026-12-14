@@ -19,6 +19,7 @@ import {createDocumentEventVerifier} from '../../../agent-server/dist/capabiliti
 import {createSharedOfficeClient} from '../../../agent-server/dist/capabilities/documents.js';
 import {documentServiceOrigin} from './document-configuration';
 import {platformConfiguration} from './platform-configuration';
+import {capabilityConfiguration} from './capability-configuration';
 import {identityConfiguration} from './identity-configuration';
 import {createTokenExchange} from '../../../agent-server/dist/platform/identity.js';
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
@@ -133,8 +134,8 @@ function createRuntime(){
  const office=sharedClient&&officeOrigin?createSharedOfficeWorkspace({persistence,files,origin:fetchBase.replace(/\/$/,''),channel:'stable',office:sharedClient,grants:createDocumentResourceGrants(configured('JADERA_CLOUD_SESSION_KEY')),events:createDocumentEventVerifier({issuer:officeOrigin,product:productCode,publicKeys:sharedClient.publicKeys}),authority:async ref=>{const resolved=await api.resolveReference(ref);return {scope:resolved.scope,token:resolved.officeToken};}}):null;
  const tenderWakeKey=identityConfig.vaultNamespace+'tender-wake';
  const workflowOptions=async(reference:string,writing=false)=>{
-  const atlasOrigin=configured('JADERA_CLOUD_ATLAS_ORIGIN'),runosOrigin=configured('JADERA_CLOUD_RUNOS_ORIGIN');
-  const atlas=createAtlas(createHttpPort(atlasOrigin,{loopbackTest:loopback(atlasOrigin)&&loopback(appOrigin())})),runos=createRunos(createHttpPort(runosOrigin,{loopbackTest:loopback(runosOrigin)&&loopback(appOrigin())}));
+  const atlasConfig=capabilityConfiguration('atlas',process.env),runosConfig=capabilityConfiguration('runos',process.env);
+  const atlas=createAtlas(createHttpPort(atlasConfig.origin,atlasConfig)),runos=createRunos(createHttpPort(runosConfig.origin,runosConfig));
   const protectedPolicy=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as {writingBudget?:unknown};const budget=writing?writingPolicy(protectedPolicy.writingBudget):undefined;
   return {persistence,files,...(budget?{budget}:{}),getScope:async()=> (await api.resolveReference(reference)).scope,
    services:{atlas,runos,token:async(audience:'atlas'|'runos')=>(await api.resolveReference(reference)).capabilityToken(audience)},

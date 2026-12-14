@@ -1,5 +1,7 @@
 # 原订阅连续性与独立云端候选接入设计
 
+> 2026-12-14恢复执行：业务体验660及R4.1开发已完成，平台／Atlas／Runos身份配置已真实通过。Owner要求持续推进；当前承接原D/F/G–H，不重做平台A–C或新建产品。独立目标与受控执行见[设计270](../30-design/270-controlled-cloud-candidate.md)、[实施340](../40-implementation/340-controlled-cloud-candidate.md)和计划550；下文“已延后／invalid_client／UUID未确定”均为历史，不能作为当前阻断。
+
 > **已延后，设计保留。** 当前按用户要求优先[业务与交互设计260](260-business-completeness-interaction.md)／[计划660](../70-workplan/660-business-completeness-interaction.md)。本设计的身份、受信入口与真实候选联调继续作为后续发布前置，不阻挡本地业务验收。
 
 2026-12-13（Asia/Shanghai）。状态：详细设计，待本轮实施范围确认；未修改运行代码或平台登记。执行清单见[计划650](../70-workplan/650-subscription-continuity-candidate-access.md)。承接设计200/240、计划560/570/600/640和[真实验收300](../40-implementation/300-shared-office-live-preflight.md)。Jadera为独立云端产品，RUYIN桌面及共享Office服务分别独立。

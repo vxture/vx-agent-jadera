@@ -92,28 +92,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
         run: |
-          set -euo pipefail
-          # jadera ships prod-only (ADR-002); a non-v tag never reaches deploy.yml,
-          # so anything but a v*.*.* tag is a local/manual build and stages as dev.
-          case "$REF_TYPE:$REF_NAME" in
-            tag:v*) stage="production" ;;
-            *)      stage="dev" ;;
-          esac
-          # The immutable tag carries the STAGE as well as the commit, because
-          # DEPLOY_STAGE is baked into the image and the retag-by-digest path
-          # below keys on this tag alone. Without the suffix, a manual dispatch
-          # build of some commit (stage=dev) would be retagged and shipped when
-          # that same commit is later released - putting an image whose
-          # DEPLOY_STAGE says "dev" into production, where it would silently
-          # disable the guard that refuses mock resolvers.
-          short_sha="${PASSED_SHA::7}"
-          if [ "$stage" = "production" ]; then
-            echo "image_tag=sha-$short_sha" >> "$GITHUB_OUTPUT"
-          else
-            echo "image_tag=sha-$short_sha-$stage" >> "$GITHUB_OUTPUT"
-          fi
-          echo "ref_tag=$REF_NAME" >> "$GITHUB_OUTPUT"
-          echo "stage=$stage" >> "$GITHUB_OUTPUT"
+          bash deploy/cloud/image-metadata.sh >> "$GITHUB_OUTPUT"
 
       # Health provenance (025 section 4.2): derive the four build-injected values
       # from git tag / sha / date, with honest fallbacks. gitSha is BARE (no

@@ -1,3 +1,5 @@
+当前2026-12-14：平台上游Atlas／Runos身份配置已完成，独立复核通过（旧0、新12／879；原ID／权限保持），解除等待平台#796。产品真实持票接入、独立目标／新鲜迁移／切换及R3.2／R3.5正式交付门禁仍保留，未关闭子批次仍5，不新增批次。见[当前交接](../80-liaison/10-jadera-commercial-and-protocol-cutover.md)。
+
 Current2026-12-13 PLATFORM IDENTITY APPLIED: issue10107:43:29Z confirms final commercial/client/aud/plans jadera, originalUUID/secret unchanged, oldclient removed/refresh revoked. Candidate now strict jadera only; temporary nondefault binding removed. Product live stillv0.3.37/old identity and C3 watermarks1/2;Atlas12old active bindings remain. Implementation330/liaison10 current;no product/Atlas production writes,no newpaidcalls,5open sub. Earlier keep-client notes superseded.
 
 ## 当前R4.1完成与R4.2交付（2026-12-13）
@@ -18,7 +20,7 @@ Current2026-12-13 PLATFORM IDENTITY APPLIED: issue10107:43:29Z confirms final co
 | Office（R3.2） | 独立候选新合同代码及本地保存／恢复已验；当前在线旧端原生编辑保存和下载已验 | 新独立候选真实服务保存及原任务收口；接入650按用户要求延后 |
 | 正式成果（R3.5） | MD闭环已验；DOCX／PDF基础与恢复已本地验证 | 共享服务正式转换、许可及真实文件质量门禁 |
 | 历史迁移（R4.1） | 开发已关闭：3728条真实固定源双目标、规范项目／文件关系、原件与只读历史页面、准确CI和独立备份 | 生产维护窗的新鲜源／增量及实际导入归R4.2 |
-| 切换与发布（R4.2／R5.1／R5.2） | 目录隔离完成；平台最终jadera身份已完成，候选身份／退出、C3／Atlas精确工具、持久切换与delta保护通过开发验证 | 产品配置／Atlas实际接续、新鲜数据和候选真实接入；最终受保护切换／正式成果／在线验收 |
+| 切换与发布（R4.2／R5.1／R5.2） | 目录隔离完成；平台最终jadera身份已完成，候选身份／退出、C3／Atlas精确工具、持久切换与delta保护通过开发验证 | 产品配置／上游已完成回执核对、新鲜数据和候选真实持票接入；最终受保护切换／正式成果／在线验收 |
 
 计划660 A–H已完成开发验收，运行候选f92f049b／CI49014274166通过，详见实施310。当前PR97仍为草稿，未合并／部署；以上新体验尚未出现在现在线上。最后文档提交不等于新运行候选重新检查。
 

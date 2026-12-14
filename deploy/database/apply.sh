@@ -6,8 +6,33 @@ ACTION="${JADERA_DDL_ACTION:?apply or verify required}"
 CONT=jadera-db
 DB=vxturebiz_jadera_prod
 ENV_FILE=/srv/md0/jadera/etc/.env
+TARGET="${JADERA_DDL_TARGET:-active}"
+if [ "$TARGET" = candidate ]; then
+  CONT=jadera-candidate-db
+  ENV_FILE=/srv/md0/jadera/candidate/etc/cloud.env
+  [[ "${JADERA_CANDIDATE_PLAN_HASH:?candidate plan required}" =~ ^[a-f0-9]{64}$ ]] || exit 1
+  test "$(docker inspect -f '{{index .Config.Labels "vxture.jadera.target"}}' "$CONT")" = candidate
+  test "$(docker inspect -f '{{index .Config.Labels "vxture.jadera.plan"}}' "$CONT")" = "$JADERA_CANDIDATE_PLAN_HASH"
+  test "$(docker inspect -f '{{index .Config.Labels "vxture.jadera.source-db"}}' "$CONT")" = "$(docker inspect -f '{{.Id}}' jadera-db)"
+  test "$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Source}}{{end}}{{end}}' "$CONT")" = /srv/md0/jadera/candidate/data/db
+  test "$(docker inspect -f '{{.Id}}' "$CONT")" != "$(docker inspect -f '{{.Id}}' jadera-db)"
+  source_instance="$(docker exec -i jadera-db psql -U postgres -d postgres -X -At -v ON_ERROR_STOP=1 -c 'SELECT system_identifier FROM pg_control_system()')"
+  target_instance="$(docker exec -i "$CONT" psql -U postgres -d postgres -X -At -v ON_ERROR_STOP=1 -c 'SELECT system_identifier FROM pg_control_system()')"
+  [[ "$source_instance" =~ ^[0-9]+$ && "$target_instance" =~ ^[0-9]+$ ]] || exit 1
+  test "$source_instance" != "$target_instance" || { echo 'Candidate must use an independent PostgreSQL instance'; exit 1; }
+else
+  test "$TARGET" = active
+fi
 run() { docker exec -i "$CONT" psql -U postgres -d "$DB" -X -v ON_ERROR_STOP=1 "$@"; }
 if [ "$ACTION" = verify ]; then
+  test -n "$(run -At -c "SELECT to_regclass('jadera_migration.ddl_journal')")"
+  for file in "$DDL/00_baseline.sql" "$DDL/97_service_role.sql" "$DDL/98_column_locks.sql" "$DDL"/incr/*.sql; do
+    name="${file#"$DDL/"}"
+    [[ "$name" =~ ^[a-zA-Z0-9_./-]+$ ]] || exit 1
+    sum="$(sha256sum "$file" | cut -d ' ' -f1)"
+    previous="$(run -At -c "SELECT sha256 || ':' || status FROM jadera_migration.ddl_journal WHERE file_name='$name'")"
+    test "$previous" = "$sum:applied" || { echo 'DDL verification requires exact applied checksums'; exit 1; }
+  done
   run -c "SELECT rolname,rolcanlogin,rolsuper,rolbypassrls FROM pg_roles WHERE rolname IN ('jadera_svc','jadera_domain_owner');"
   run -c "SELECT table_schema,table_name FROM information_schema.tables WHERE table_schema IN ('proposal','document','execution') ORDER BY 1,2;"
   exit 0
@@ -15,7 +40,9 @@ fi
 test "$ACTION" = apply
 exec 9>/tmp/jadera-ddl.lock
 flock -n 9 || { echo 'Another Jadera DDL operation owns the lock'; exit 1; }
-test -z "$(docker ps --filter name='^jadera-app$' --format '{{.Names}}')" || { echo 'Stop the Jadera writer before reviewed DDL'; exit 1; }
+writer=jadera-app
+if [ "$TARGET" = candidate ]; then writer=jadera-candidate-app; fi
+test -z "$(docker ps --filter name="^${writer}$" --format '{{.Names}}')" || { echo 'Stop the Jadera writer before reviewed DDL'; exit 1; }
 test -r "$ENV_FILE"
 test -r "$DDL/00_baseline.sql"
 [[ "${JADERA_SOURCE_REVISION:?}" =~ ^[a-f0-9]{40}$ ]] || exit 1

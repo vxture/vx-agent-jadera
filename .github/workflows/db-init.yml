@@ -27,6 +27,11 @@ on:
         options:
           - apply
           - verify
+          - prepare-candidate
+      candidate_image:
+        description: "Exact ghcr.io/vxture/jadera-app@sha256 digest; prepare-candidate only"
+        required: false
+        type: string
       confirm:
         description: "Type 'yes' to confirm a structure change"
         required: true
@@ -42,6 +47,7 @@ concurrency:
 
 permissions:
   contents: read
+  checks: read
 
 env:
   PRODUCT_CODE: jadera
@@ -60,6 +66,8 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
           ACTUAL_SHA: ${{ github.sha }}
+          ACTION: ${{ inputs.action }}
+          CANDIDATE_IMAGE: ${{ inputs.candidate_image }}
         run: |
           set -euo pipefail
           if [ "$CONFIRM" != "yes" ]; then echo "confirm must be 'yes'" >&2; exit 1; fi
@@ -67,11 +75,26 @@ jobs:
             echo "expected_sha ($EXPECTED_SHA) != run sha ($ACTUAL_SHA) - refusing" >&2
             exit 1
           fi
+          if [ "$ACTION" = prepare-candidate ]; then
+            [[ "$CANDIDATE_IMAGE" =~ ^ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}$ ]]
+          fi
 
       - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+
+      - name: Verify the exact candidate source passed required checks
+        if: ${{ inputs.action == 'prepare-candidate' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" \
+            --jq '.check_runs[] | [.name,.conclusion] | @tsv' > "$RUNNER_TEMP/jadera-candidate-checks.tsv"
+          for check in quality-gate build test-coverage audit gitleaks independent-cloud-image; do
+            grep -Fxq "$(printf '%s\tsuccess' "$check")" "$RUNNER_TEMP/jadera-candidate-checks.tsv"
+          done
 
       - name: Validate secrets
         shell: bash
@@ -109,12 +132,17 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          CANDIDATE_IMAGE: ${{ inputs.candidate_image }}
         run: |
           set -euo pipefail
           port="${DEPLOY_PORT:-22}"
           count="$(find deploy/database/ddl/incr -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')"
-          tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl database/apply.sh
+          tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl database/apply.sh cloud/prepare-candidate.py
           opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
           scp -i ~/.ssh/deploy_key -P "$port" /tmp/jadera-ddl.tgz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/jadera-ddl.tgz"
-          printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; JADERA_DDL_DIR="$dir/database/ddl" JADERA_DDL_ACTION=%q JADERA_SOURCE_REVISION=%q JADERA_EXPECTED_INCREMENTS=%q bash "$dir/database/apply.sh"' "$ACTION" "$PINNED_SHA" "$count"
+          if [ "$ACTION" = prepare-candidate ]; then
+            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/prepare-candidate.py" %q %q "$dir/database"' "$CANDIDATE_IMAGE" "$PINNED_SHA"
+          else
+            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; JADERA_DDL_DIR="$dir/database/ddl" JADERA_DDL_ACTION=%q JADERA_SOURCE_REVISION=%q JADERA_EXPECTED_INCREMENTS=%q bash "$dir/database/apply.sh"' "$ACTION" "$PINNED_SHA" "$count"
+          fi
           printf '%s\n' "$command" | ssh "${opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" bash -s

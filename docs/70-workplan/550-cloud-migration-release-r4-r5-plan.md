@@ -1,5 +1,36 @@
 # R4–R5 持续实施：迁移、发布候选与上线验收
 
+## 2026-12-14 连续执行：独立候选真实接入准备（原R4.2／C65-D–H）
+
+Owner明确上游修正后“开始推进下一批次，持续完成”。本轮直接承接R4.2及恢复计划650的D/F/G，不重做已完成平台／Atlas／Runos配置，不新增总批次。上游12／879已复核；下一关口在本产品：准确可拉取镜像、独立PG实例／Redis／OSS前缀、受控配置、DDL、可信入口和真实能力验收。
+
+A 固定当前原UUID／受控凭据位置／旧容器与数据卷只读基线；B 完善候选镜像手动构建的合法标签，固定源码／CI与registry digest；C 在既有db-init的production reviewer保护下增加prepare-candidate操作，创建独立候选资源，初始化仍走唯一apply.sh，不在应用启动迁移；D 候选DDL严格固定容器、数据目录、PG实例指纹与来源隔离，保留旧PG全局角色；E 复用原OIDC/webhook/OSS密钥生成仅候选私有配置，随机新候选会话／DB凭据不覆盖原凭据，对象前缀位于既有stable/files/授权范围内；F 精确镜像非root／只读／无公开端口启动，只完成实际依赖ready检查，不自动启AI／背景任务；G 按现有注册HTTPS来源准备可信入口，再用户正常登录／共享Office合成资料原生保存与正式成果验收；H 更新实际回执、完整CI、独立备份及可审受保护执行包。
+
+已授权业务开发和隔离验证持续执行，新增模型／解析／收费转换默认0。prepare-candidate明确不切现网路由、不停旧writer、不导入生产业务、不改上游配置；DDL和宿主变更仍遵守既有GitHub production required-reviewer，不从SSH绕过。真实入口和最终全量／delta／唯一writer仍是后续原出口。独立候选准备不是第二个产品或订阅，平台原UUID保持。
+
+详细设计见[候选目标设计270](../30-design/270-controlled-cloud-candidate.md)。任何缺口先完成具体代码、验证、准确镜像与可审配置，再将确实需要人工review的最终执行包提交；不重复询问批次批准。
+
+
+## 当前：平台上游修正已完成并复核（2026-12-14）
+
+[平台#796完成回执](https://github.com/vxture-platform/vxture-platform/issues/796#issuecomment-7675414747)已正式关闭；本产品于12月14日09:40—09:49（Asia/Shanghai）独立只读复核，原“等待平台修正Atlas”不再是阻塞项。
+
+| 项目 | 最新事实 | 连续性证据 |
+| --- | --- | --- |
+| Atlas活动授权 | 旧码0／jadera12 | 原12个ID一致；产品码投影回旧值后的全行MD5仍c9ae2e0c24afde9b1440754dac340f89，与本产品12月13日21:08快照完全一致；12条成功审计对应同批原ID |
+| Runos产品授权 | 旧主体0／jadera879 | 与平台原始before.json的879条授权按grant_id逐字典比较，除subject_ref外全部字段相同；均direct／read／critical_requires_approval=true；879条成功审计与原capability集合一致 |
+| 运行生效 | 平台已证明Atlas现网仓储按请求读库、无授权缓存；本产品复查Runos运行中快照staleness=0、刷新约0.07秒 | 无服务重启、无扩权；RUNOS_ENTITLEMENT_ENFORCED仍未设置，本轮不将此配置状态说成当前实际调用阻断或完整鉴权证明 |
+| 历史保留 | Atlas旧历史210；Runos旧调用5、汇总3，数量独立复核 | 完整历史摘要来自平台正式提交回执；本产品没有将不同序列化的试算摘要当作历史变更或独立全字节复核 |
+
+Atlas已于12月13日23:31:07执行批次5a787a73-5f1c-4ec3-94df-9eb9aaa414df，固定计划SHA256 3a42867e54adb2701cd3e5b77b1fe2b8882040444cd97d40932ebd3f222e6502；Runos于23:46:03执行批次f804e09f-2433-4703-88ac-be18e7198aaf，计划SHA256 5d684119099154a0afad1fcc38da0a7877fc2d2e75fc0e4a46deb15ef9985fc7。服务器计划文件SHA与各自committed／ok正式回执均相符，备份目录0700／文件0600。Runos审计object_id合同是product:jadera:{capability_id}，并非grant_id；按该实际合同核对879条均匹配，不将错用裸ID比较的结果报故障。
+
+[长期机器回执](../30-design/assets/r42-release-2026-12-13/upstream-verification-2026-12-14.json)记录本次证据及边界。本产品不运行原Atlas离线apply脚本、不重做平台已完成配置；该脚本只保留本地演练用途。Jadera真实持票HTTP／C2／C3及新候选部署验收仍待完成，不能把授权配置通过等同产品上线。原R4.2及5个未关闭子批次数量不变；本轮运行代码／DDL／生产配置写入／模型与技能调用均0，无新构建或付费测试。
+
+以下12月13日的“平台未修正／等待回执”是当时检查记录，已由本节取代。
+
+
+当前2026-12-13 21:08：Owner要求先核Atlas。真实只读仍旧活动12／新活动0，已转交[平台#796](https://github.com/vxture-platform/vxture-platform/issues/796)负责受控配置和权限连续验收；产品不直接写Atlas数据库，原产品离线演练工具不作为Atlas生产执行入口。产品只等平台完成回执后复查接入，不把已建Issue当作已修正。此责任划分取代下文可能由产品执行Atlas迁移的早先措辞；平台#750已完成范围不重开。运行代码／准确CI保持，生产写入和模型调用0。
+
 ## 当前生效交接：平台已完成最终jadera身份（2026-12-13）
 
 Jadera issue101于07:43:29Z追加正式回执，已取代PR794保留旧client的方案：product_code、OIDC client_id／aud、5活动套餐码及33列活动配置均为jadera，原product UUID与client行UUID／密钥hash保持；旧client已不存在，23条有效旧刷新票撤销，30条退出投递完成。审计90c42170-5b10-47b9-afb6-0c8aa5fb04dd。该平台操作未修改本产品或Atlas。
@@ -82,3 +113,7 @@ O52-01–08：发布保护、备份及源停写、DDL/导入核对、配置/路�
 当前交付见[实施210](../40-implementation/210-cloud-migration-release-r4-r5.md)和[32项机器矩阵](../30-design/assets/r4-r5-development-2026-12-10.json)。真实导出/密文恢复、私有PG保全工具、独立Linux镜像、流式执行修复及切换/回退检查器已实施验证。规范化业务迁移、可信产品UUID、候选Office完整保存续租、正式转换和生产切换未完成；不减少剩余批次，不将候选当线上版本。
 
 下一实施单元已细化为[R4.1业务迁移收口计划560](560-cloud-business-migration-r41-closeout-plan.md)。继续使用原M41-01–08验收编号；不新增总批次，承接本计划和已通过的精确候选检查。
+
+## 2026-12-13 最终R4.2开发回执
+
+[实施330](../40-implementation/330-cloud-release-continuity-r42.md)：运行6e1d0bd7803b666fd2ce9f07b2061abdaf814ccf／树6d998a572a75ccd31036e60ce9a36e8cafe495b4、CI49091109133全部11项通过。原A–H开发修正、真实PG／HTTP／进程恢复、Linux实际Redis会话竞争／退出及完整业务页面回归均有证据。维护窗新鲜源／独立目标与受控DDL／Atlas接续／真实候选／唯一writer／正式成果仍是原出口；不得以已开发测试代替生产事实。原5子批次保持，不再重复R4.1或业务体验开发。

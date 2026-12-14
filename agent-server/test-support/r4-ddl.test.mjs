@@ -46,3 +46,36 @@ exec "$JADERA_TEST_PSQL" -d "$JADERA_TEST_DATABASE" "$@"
  assert.equal((await admin.query("SELECT count(*)::int n FROM pg_roles WHERE rolname LIKE 'bidproposal%'")).rows[0].n,0);
  await admin.query('DROP TABLE jadera_migration.ddl_journal');const unadopted=invoke();assert.notEqual(unadopted.status,0);assert.match(unadopted.stdout,/reviewed checksum-adoption receipt/);
 });
+
+test('Candidate DDL uses a distinct actual PostgreSQL instance and preserves the running source role',{timeout:240000},async t=>{
+ const source=await startTestCluster(),target=await startTestCluster(),sourceDb=new pg.Client({connectionString:source.adminUrl}),targetDb=new pg.Client({connectionString:target.adminUrl});await sourceDb.connect();await targetDb.connect();
+ const parent=fs.realpathSync(os.tmpdir()),stage=fs.mkdtempSync(path.join(parent,'jadera-candidate-ddl-test-'));t.after(async()=>{await sourceDb.end();await targetDb.end();await source.close();await target.close();assert.equal(path.dirname(stage),parent);fs.rmSync(stage,{recursive:true,force:true,maxRetries:5,retryDelay:100});});
+ const password=randomBytes(24).toString('hex');for(const db of [sourceDb,targetDb])await db.query("CREATE ROLE bidproposal_svc LOGIN PASSWORD '"+password+"'");const before=(await sourceDb.query("SELECT rolpassword FROM pg_authid WHERE rolname='bidproposal_svc'")).rows[0].rolpassword;
+ const portable=p=>p.replaceAll('\\','/'),ddl=path.join(stage,'ddl'),bin=path.join(stage,'bin'),envFile=path.join(stage,'protected.env');fs.mkdirSync(bin);fs.cpSync(path.join(repositoryRoot,'deploy/database/ddl'),ddl,{recursive:true});fs.writeFileSync(envFile,'# Synthetic protected configuration\n');
+ let script=fs.readFileSync(path.join(repositoryRoot,'deploy/database/apply.sh'),'utf8').replace('ENV_FILE=/srv/md0/jadera/candidate/etc/cloud.env','ENV_FILE="'+portable(envFile)+'"').replace('/tmp/jadera-ddl.lock',portable(path.join(stage,'ddl.lock')));fs.writeFileSync(path.join(stage,'apply.sh'),script);
+ const plan='a'.repeat(64),sourceId='b'.repeat(64),targetId='c'.repeat(64);
+ fs.writeFileSync(path.join(bin,'docker'),`#!/usr/bin/env bash
+set -euo pipefail
+if [ "$1" = inspect ]; then
+  if [[ "$3" == *vxture.jadera.target* ]]; then echo candidate
+  elif [[ "$3" == *vxture.jadera.plan* ]]; then echo "\${JADERA_TEST_LABEL_HASH:-${plan}}"
+  elif [[ "$3" == *vxture.jadera.source-db* ]]; then echo '${sourceId}'
+  elif [[ "$3" == *Mounts* ]]; then echo "\${JADERA_TEST_MOUNT:-/srv/md0/jadera/candidate/data/db}"
+  elif [ "$4" = jadera-db ]; then echo '${sourceId}'
+  else echo '${targetId}'; fi; exit 0
+fi
+if [ "$1" = ps ]; then if [ "\${JADERA_TEST_CANDIDATE_WRITER:-}" = active ]; then echo jadera-candidate-app; fi; exit 0; fi
+test "$1" = exec; name="$3"; shift 8
+if [ "$name" = jadera-db ] || [ "\${JADERA_TEST_SAME_INSTANCE:-}" = yes ]; then
+ exec "$JADERA_TEST_PSQL" -d "$JADERA_TEST_SOURCE" "$@"
+else
+ exec "$JADERA_TEST_PSQL" -d "$JADERA_TEST_TARGET" "$@"
+fi
+`,{mode:0o700});
+ if(process.platform==='win32')fs.writeFileSync(path.join(bin,'flock'),'#!/usr/bin/env bash\nexit 0\n',{mode:0o700});
+ const invoke=extra=>spawnSync(process.platform==='win32'?'C:/Program Files/Git/bin/bash.exe':'bash',[portable(path.join(stage,'apply.sh'))],{cwd:repositoryRoot,windowsHide:true,encoding:'utf8',timeout:90000,env:{...process.env,PATH:portable(bin)+path.delimiter+process.env.PATH,JADERA_DDL_TARGET:'candidate',JADERA_CANDIDATE_PLAN_HASH:plan,JADERA_TEST_SOURCE:source.adminUrl,JADERA_TEST_TARGET:target.adminUrl,JADERA_TEST_PSQL:process.env.R12_PG_BIN?portable(path.join(process.env.R12_PG_BIN,'psql'+(process.platform==='win32'?'.exe':''))):'psql',JADERA_DDL_DIR:portable(ddl),JADERA_DDL_ACTION:'apply',JADERA_SOURCE_REVISION:'d'.repeat(40),JADERA_EXPECTED_INCREMENTS:String(readDdlPlan().length-3),...extra}});
+ for(const extra of [{JADERA_TEST_LABEL_HASH:'e'.repeat(64)},{JADERA_TEST_MOUNT:'/srv/md0/jadera/data/db'},{JADERA_TEST_SAME_INSTANCE:'yes'},{JADERA_TEST_CANDIDATE_WRITER:'active'}]){const result=invoke(extra);assert.notEqual(result.status,0,result.stdout+result.stderr);assert.equal((await targetDb.query("SELECT to_regclass('jadera_migration.ddl_journal') name")).rows[0].name,null);}
+ const first=invoke();assert.equal(first.status,0,first.stdout+'\n'+first.stderr);assert.equal((await targetDb.query("SELECT count(*)::int n FROM jadera_migration.ddl_journal WHERE status='applied'")).rows[0].n,readDdlPlan().length);
+ assert.equal((await sourceDb.query("SELECT rolpassword FROM pg_authid WHERE rolname='bidproposal_svc'")).rows[0].rolpassword,before);assert.equal((await sourceDb.query("SELECT count(*)::int n FROM pg_roles WHERE rolname='jadera_svc'")).rows[0].n,0);assert.equal((await targetDb.query("SELECT count(*)::int n FROM pg_roles WHERE rolname='jadera_svc'")).rows[0].n,1);
+ assert.equal(invoke({JADERA_DDL_ACTION:'verify'}).status,0);fs.appendFileSync(path.join(ddl,'00_baseline.sql'),'\n-- changed candidate bytes\n');assert.notEqual(invoke({JADERA_DDL_ACTION:'verify'}).status,0);
+});

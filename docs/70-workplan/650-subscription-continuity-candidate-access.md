@@ -1,5 +1,7 @@
 # 下一批：原订阅连续修正与独立候选接入
 
+> 2026-12-14恢复执行：业务体验660及R4.1开发已完成，平台／Atlas／Runos身份配置已真实通过。Owner要求持续推进；当前承接原D/F/G–H，不重做平台A–C或新建产品。独立目标与受控执行见[设计270](../30-design/270-controlled-cloud-candidate.md)、[实施340](../40-implementation/340-controlled-cloud-candidate.md)和计划550；下文“已延后／invalid_client／UUID未确定”均为历史，不能作为当前阻断。
+
 > **顺序调整：已延后。** 用户明确优先业务完整性、合理性和交互设计；当前主线为[计划660](660-business-completeness-interaction.md)。本计划保留，待业务与体验收口后恢复，仍是独立候选真实联调／上线的前置。下文任务与验收为保留方案，尚未实施；通用状态／保存反馈／窄屏问题先由660处理。
 
 2026-12-13（Asia/Shanghai）。状态：任务清单与验收规划，尚未实施本计划的新工作。用户要求规划下一批，本轮只更新长期保留的计划、设计与索引。详细设计见[设计250](../30-design/250-subscription-continuity-candidate-access.md)，可视化任务页见[下一批规划](../30-design/assets/shared-office-live-2026-12-13/next-batch.html)。归属R4.1/R4.2前置收口，并为R3.2真实候选联调提供输入，不新增大批次或子批次。

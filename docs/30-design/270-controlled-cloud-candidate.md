@@ -1,0 +1,25 @@
+# 独立云端候选目标与受控初始化
+
+2026-12-14（Asia/Shanghai）。承接设计200／250、实施330、平台796完成回执；登记于计划550原C42-01–08和C65-10–12，不新增业务批次。当前79表1225列、0004–0016、历史原件／已付费回执／独立桌面恢复保持。
+
+## 固定边界
+
+源仍为jadera-app／jadera-db／jadera-redis与原data目录；候选固定为jadera-candidate-app／jadera-candidate-db／jadera-candidate-redis，独立网络jadera-candidate-net，目录/srv/md0/jadera/candidate。PostgreSQL全局角色属于实例，必须独立实例，不能只在旧实例加新库。源容器ID／数据卷／环境指纹与候选receipt分别保存，目标不能引用原数据卷。prepare时不改源容器、现网路由或上游。
+
+## 受保护执行顺序
+
+镜像按固定SHA构建和registry digest锁定；手动分支构建不得把含斜杠的分支名当镜像tag。唯一db-init流程增加prepare-candidate动作，保留production reviewer／准确expected_sha／全量检查与互斥。候选初始化前固定原宿主镜像ID、新目标路径及原受控凭据位置；脚本仅接受固定目标，不接收任意shell或SQL。
+
+宿主脚本先验证源和计划，创建仅候选0700根／0600配置，再准确创建隔离network／PG／Redis；每个资源有候选来源标签和原计划hash，重复执行先观察实际资源、漂移拒绝、未知进程效果不盲清理。无schema时的DB创建只在受保护db-init中执行。apply.sh增加固定candidate目标，校验容器标签／数据路径以及源与目标PG system_identifier不相等；仍使用原不可变DDL、checksum／started/applied回执。不能只因目标库名正确便执行。
+
+候选会话key及PG新凭据仅用于新资源，原OIDC／webhook／OSS密钥留受控文件和内存，不进镜像／命令行／日志。OSS候选前缀使用stable/files/candidate-<planhash>/，不改RAM权限。预检对象只为技术依赖，不能凭它宣称客户业务已迁移；原租户／工作区仍必须可信Scope。无凭据就绪不得200。
+
+候选app只从精确digest运行，非root、只读、丢弃capability、no-new-privileges、资源限制，无公开端口，默认不启AIworker。正式登录和Documents取件／保存必须承载在已登记的HTTPS来源；仅loopback探针／fixture不算真实持票或Office通过。公网入口／切流继续原受保护门禁。
+
+## 验证与证据
+
+实现应验证：同SHA构建可合法发布候选tag；误指源容器／卷／实例拒绝；源writer运行不妨碍独立候选初始化，但源目标相同时拒绝；新实例显式DDL全部79表及RLS／最小权限通过；重放不重建角色／凭据，未知或漂移停下；无秘密输出。当前环境仅允许免费鉴权／原生合成文件边界，模型／解析／收费转换0；真实文件交付及AC05/AC19保留。
+
+## 已实现的内网接入约束
+
+只读源环境确认平台admission为100.100.197.42:8080，Atlas为100.76.219.48:3100，Runos为同主机:3120，均Tailscale加密网络。新capabilityConfiguration与既有平台配置采用同样的显式主机绑定，精确检查CGNAT地址范围／固定服务端口／无userinfo／path／query；HTTPS不需mesh绑定。不会将私网字符串自动可信或放宽通用HttpPort。候选默认关闭worker，未有成本策略和正常用户授权不会调用AI；ready验证PG／Redis／OSS，不等于能力已持票通过。

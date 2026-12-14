@@ -36,7 +36,8 @@
     "protocolScreens": 5,
     "localRedis": "RESP fixture; real Redis mandatory in Linux CI",
     "legacyClientReferencesInActiveTarget": 0,
-    "rotationFailureReproduced": true
+    "rotationFailureReproduced": true,
+    "sharedStoreBrowserPassed": true
   },
   "productionWrites": 0,
   "ddlChanges": 0,
@@ -47,7 +48,16 @@
     "R5.1",
     "R5.2"
   ],
-  "exactCi": "pending final refresh fix",
+  "exactCi": {
+    "run": 49091109133,
+    "local": "0dbae877b533587ea95db880c393778a001acca1",
+    "remote": "6e1d0bd7803b666fd2ce9f07b2061abdaf814ccf",
+    "tree": "6d998a572a75ccd31036e60ce9a36e8cafe495b4",
+    "allPassed": true,
+    "checks": 11,
+    "prTestRevision": "2b63f010f622696812eae7964eb64a0abb2476e5",
+    "prTestTree": "6d998a572a75ccd31036e60ce9a36e8cafe495b4"
+  },
   "productionReady": false,
   "productionObservation": {
     "version": "v0.3.37",
@@ -59,5 +69,26 @@
       "2"
     ],
     "deliveries": 6
+  },
+  "linux": {
+    "realPostgres": true,
+    "realRedis": true,
+    "signedProtocolBrowserCases": 10,
+    "independentImageClosure": true
+  },
+  "upstream": {
+    "configurationVerified": true,
+    "verifiedAt": "2026-12-14T01:49:07.461693+00:00",
+    "platformIssue": "https://github.com/vxture-platform/vxture-platform/issues/796",
+    "platformState": "CLOSED",
+    "atlasOld": 0,
+    "atlasJadera": 12,
+    "runosOld": 0,
+    "runosJadera": 879,
+    "originalGrantFieldsPreserved": true,
+    "runosSnapshotFresh": true,
+    "productBearerHttpVerified": false,
+    "productDeploymentVerified": false,
+    "evidence": "upstream-verification-2026-12-14.json"
   }
 }
