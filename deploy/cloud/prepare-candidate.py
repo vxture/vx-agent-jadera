@@ -34,7 +34,12 @@ def run(args, data=None):
 def inspect(kind, name, optional=False):
     result = subprocess.run(['docker', kind, 'inspect', name], text=True, capture_output=True, timeout=15)
     if result.returncode:
-        if optional and 'No such' in result.stderr:
+        # Docker uses a different not-found response for networks. Match only
+        # this exact resource; daemon/permission/mixed errors are never absence.
+        absent = {'container': 'No such container: ' + name,
+                  'image': 'No such image: ' + name,
+                  'network': 'network ' + name + ' not found'}.get(kind)
+        if optional and absent and result.returncode == 1 and result.stderr.strip() == 'Error response from daemon: ' + absent:
             return None
         fail('CANDIDATE_INSPECTION_FAILED')
     return json.loads(result.stdout)[0]
@@ -133,7 +138,15 @@ def env_file(name, entries):
     content = ''.join(key + '=' + value + '\n' for key, value in entries.items())
     file = ROOT / 'etc' / name
     if file.exists():
-        if file.is_symlink() or file.stat().st_mode & 0o077 or file.read_text() != content:
+        if file.is_symlink() or file.stat().st_mode & 0o077:
+            fail('CANDIDATE_ENVIRONMENT_DRIFT')
+        # JSON journals sort keys. Environment ordering is not a value change;
+        # preserve the original file bytes, rejecting ambiguous duplicate keys.
+        lines = file.read_text().splitlines()
+        if any('=' not in line for line in lines):
+            fail('CANDIDATE_ENVIRONMENT_DRIFT')
+        actual = dict(line.split('=', 1) for line in lines)
+        if len(actual) != len(lines) or actual != entries:
             fail('CANDIDATE_ENVIRONMENT_DRIFT')
     else:
         secure_file(file, content)

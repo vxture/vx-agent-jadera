@@ -1,0 +1,111 @@
+{
+  "schema": "jadera-controlled-candidate-acceptance/1",
+  "date": "2026-12-14",
+  "sourceRevision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+  "sourceTree": "460567549ddba9026f763381504ddcc4c2a146f7",
+  "pr": {
+    "number": 97,
+    "state": "MERGED",
+    "ci": 49198243489,
+    "allPassed": true
+  },
+  "mainCi": {
+    "run": 49200506804,
+    "allPassed": true,
+    "checks": 11
+  },
+  "image": {
+    "ref": "ghcr.io/vxture/jadera-app@sha256:f5935d05000153e7fe6a9daf5cd001b41f5e1da790fbea69fcd8df92f000c535",
+    "buildRun": 49200565789,
+    "anonymousHostManifestRead": true
+  },
+  "development": {
+    "backendUnit": 153,
+    "cloudUnit": 23,
+    "pythonBoundary": 9,
+    "actualPgDdlCases": 2,
+    "protocolBrowserCases": 10,
+    "businessScreens": 30
+  },
+  "freshRehearsal": {
+    "archiveSha256": "8b6568a2b4ca1cbd15f9e894e8e0d0d2f1e93deea8615be8b5663703d88b529d",
+    "sourceFingerprint": "e55d0f5675af94dc84f84c2beb5dd95ae743b04741a5413e6b505770862a46b7",
+    "independentTargets": 2,
+    "normalizedLedgerHash": "bf8b79b737d9aaef0351d3123d0263c5c063fd299fe5627499ad0d4bb7011520",
+    "equalTargetHashes": true,
+    "migrationRecords": 3735,
+    "canonicalProjects": 2,
+    "historicalProjectContainers": 5,
+    "logicalProjectGroups": 6,
+    "assets": 14,
+    "assetRevisions": 21,
+    "fileReferences": 51,
+    "addedOriginalObjects": 7,
+    "removedOriginalObjects": 0,
+    "runs": 0,
+    "sourceUnchanged": true,
+    "finalMaintenanceSnapshot": false
+  },
+  "initialization": {
+    "run": 49203109576,
+    "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49203109576",
+    "action": "prepare-candidate",
+    "ref": "main",
+    "expectedSha": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+    "image": "ghcr.io/vxture/jadera-app@sha256:f5935d05000153e7fe6a9daf5cd001b41f5e1da790fbea69fcd8df92f000c535",
+    "state": "completed",
+    "environment": "production",
+    "requiredReviewer": "stonesmoker",
+    "approvalSatisfied": true,
+    "executed": true,
+    "root": "/srv/md0/jadera/candidate",
+    "postgres": "jadera-candidate-db",
+    "redis": "jadera-candidate-redis",
+    "app": "jadera-candidate-app",
+    "network": "jadera-candidate-net",
+    "newPublicPorts": 0,
+    "sourceConfigurationChanged": false,
+    "businessImported": false,
+    "publicRouteChanged": false,
+    "workerEnabled": false,
+    "conclusion": "failure",
+    "errorCode": "CANDIDATE_INSPECTION_FAILED",
+    "confirmedCause": "exact missing network response was not recognized",
+    "candidateResourcesCreated": false,
+    "privatePlanAndConfigurationPresent": true,
+    "sourceContainersRunning": true
+  },
+  "upstreamConfigurationVerified": true,
+  "productBearerHttpVerified": false,
+  "realOfficeCandidateVerified": false,
+  "formalDeliveryVerified": false,
+  "productionCutover": false,
+  "newModelCalls": 0,
+  "newSkillCalls": 0,
+  "newPaidConversions": 0,
+  "remainingOpenSubBatches": [
+    "R3.2",
+    "R3.5",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ],
+  "recovery": {
+    "state": "remote-ci-failed-business-continuation",
+    "pythonBoundaryTests": 16,
+    "originalRuntimeRetained": true,
+    "originalPlanAndCredentialsRetained": true,
+    "productionRetryExecuted": false,
+    "environmentOrderRegression": {
+      "hostConfirmed": true,
+      "beforeFailed": true,
+      "afterPassed": true,
+      "originalBytesPreserved": true
+    },
+    "failedCi": 49206151116,
+    "localConcurrentPgPassed": true,
+    "localContentBrowserCases": 14,
+    "ciContinuationFailureResolved": false,
+    "executionChainDiagnosticsAdded": true
+  }
+}

@@ -50,6 +50,29 @@ class CandidateBoundary(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ENVIRONMENT_DRIFT'):
             candidate.env_file('cloud.env', {**value['cloud'], 'JADERA_CLOUD_CLIENT_ID': 'other'})
 
+    def test_loaded_configuration_preserves_existing_environment_bytes_on_replay(self):
+        value = candidate.configuration(self.plan, self.source, self.objects)
+        candidate.env_file('cloud.env', value['cloud'])
+        candidate.env_file('db.env', value['postgres'])
+        before = {name: (self.root / 'etc' / name).read_bytes() for name in ['cloud.env', 'db.env']}
+        loaded = candidate.configuration(self.plan, self.source, self.objects)
+        self.assertNotEqual(list(loaded['cloud']), list(value['cloud']))
+        candidate.env_file('cloud.env', loaded['cloud'])
+        candidate.env_file('db.env', loaded['postgres'])
+        self.assertEqual(before, {name: (self.root / 'etc' / name).read_bytes() for name in before})
+
+    def test_environment_duplicate_missing_extra_or_malformed_keys_fail_closed(self):
+        entries = {'ONE': 'synthetic=value', 'TWO': 'two'}
+        file = self.root / 'etc/cloud.env'
+        for content in ['ONE=synthetic=value\nTWO=two\nONE=synthetic=value\n',
+                        'ONE=synthetic=value\n', 'ONE=synthetic=value\nTWO=two\nEXTRA=x\n',
+                        'ONE=synthetic=value\nTWO=two\ninvalid\n', 'ONE=other\nTWO=two\n']:
+            if file.exists():
+                file.unlink()
+            candidate.secure_file(file, content)
+            with self.assertRaisesRegex(ValueError, '^CANDIDATE_ENVIRONMENT_DRIFT$'):
+                candidate.env_file('cloud.env', entries)
+
     def test_unjournaled_configuration_and_newline_values_fail_closed(self):
         candidate.secure_file(self.root / 'etc/cloud.env', 'unexpected=true\n')
         with self.assertRaisesRegex(ValueError, 'UNCONFIRMED'):
@@ -107,6 +130,109 @@ class CandidateBoundary(unittest.TestCase):
         with patch.object(candidate.subprocess, 'run', return_value=result):
             with self.assertRaisesRegex(ValueError, '^CANDIDATE_OPERATION_UNCONFIRMED$'):
                 candidate.run(['docker', 'inspect', 'jadera-candidate-app'])
+
+    def test_exact_missing_container_network_and_image_are_optional(self):
+        cases = [('container', 'jadera-candidate-app', 'No such container: jadera-candidate-app'),
+                 ('network', 'jadera-candidate-net', 'network jadera-candidate-net not found'),
+                 ('image', self.plan['image'], 'No such image: ' + self.plan['image'])]
+        for kind, name, error in cases:
+            with self.subTest(kind=kind):
+                result = subprocess.CompletedProcess([], 1, '[]', 'Error response from daemon: ' + error + '\n')
+                with patch.object(candidate.subprocess, 'run', return_value=result):
+                    self.assertIsNone(candidate.inspect(kind, name, optional=True))
+                    with self.assertRaisesRegex(ValueError, '^CANDIDATE_INSPECTION_FAILED$'):
+                        candidate.inspect(kind, name)
+
+    def test_inspection_does_not_confuse_daemon_or_other_resource_errors_with_absence(self):
+        for error in ['Cannot connect to the Docker daemon', 'permission denied: synthetic-secret',
+                      'Error response from daemon: network other-network not found',
+                      'Error response from daemon: No such container: jadera-candidate-net',
+                      'Error response from daemon: network jadera-candidate-net not found\npermission denied',
+                      'Error response from daemon: network jadera-candidate-net not found-extra']:
+            result = subprocess.CompletedProcess([], 1, '[]', error)
+            with patch.object(candidate.subprocess, 'run', return_value=result):
+                with self.assertRaisesRegex(ValueError, '^CANDIDATE_INSPECTION_FAILED$'):
+                    candidate.inspect('network', candidate.NETWORK, optional=True)
+        with patch.object(candidate.subprocess, 'run', return_value=subprocess.CompletedProcess([], 125, '', 'Error response from daemon: network jadera-candidate-net not found')):
+            with self.assertRaisesRegex(ValueError, '^CANDIDATE_INSPECTION_FAILED$'):
+                candidate.inspect('network', candidate.NETWORK, optional=True)
+
+    def test_missing_network_is_created_once_then_verified_on_replay(self):
+        missing = subprocess.CompletedProcess([], 1, '[]', 'Error response from daemon: network jadera-candidate-net not found\n')
+        created = subprocess.CompletedProcess([], 0, 'network-id\n', '')
+        existing = subprocess.CompletedProcess([], 0, json.dumps([{'Labels': candidate.labels(self.plan)}]), '')
+        with patch.object(candidate.subprocess, 'run', side_effect=[missing, created, existing]) as docker:
+            candidate.ensure_network(self.plan)
+            candidate.ensure_network(self.plan)
+        self.assertEqual(len(docker.call_args_list), 3)
+        creation = docker.call_args_list[1].args[0]
+        self.assertEqual(creation[:3], ['docker', 'network', 'create'])
+        self.assertEqual(creation[-1], candidate.NETWORK)
+        self.assertIn('vxture.jadera.plan=' + self.plan['planHash'], creation)
+
+    def test_existing_network_drift_is_never_adopted(self):
+        existing = subprocess.CompletedProcess([], 0, json.dumps([{'Labels': {'vxture.jadera.plan': 'other'}}]), '')
+        with patch.object(candidate.subprocess, 'run', return_value=existing) as docker:
+            with self.assertRaisesRegex(ValueError, '^CANDIDATE_NETWORK_DRIFT$'):
+                candidate.ensure_network(self.plan)
+        self.assertEqual(docker.call_count, 1)
+
+    def test_control_repair_pins_both_sources_and_identical_ddl_without_network(self):
+        checkout = Path(self.directory.name) / 'checkout'
+        checkout.mkdir()
+        def git(*args):
+            return subprocess.run(['git', *args], cwd=checkout, text=True, capture_output=True, check=True).stdout.strip()
+        git('init', '-q')
+        git('config', 'user.name', 'Candidate test')
+        git('config', 'user.email', 'candidate@example.invalid')
+        ddl = checkout / 'deploy/database'
+        ddl.mkdir(parents=True)
+        (ddl / 'baseline.sql').write_text('SELECT 1;\n')
+        git('add', '.')
+        git('commit', '-qm', 'runtime')
+        runtime = git('rev-parse', 'HEAD')
+        (checkout / 'control.txt').write_text('fixed\n')
+        git('add', '.')
+        git('commit', '-qm', 'control repair')
+        control = git('rev-parse', 'HEAD')
+        binary = Path(self.directory.name) / 'bin'
+        binary.mkdir()
+        gh = binary / 'gh'
+        gh.write_text("""#!/usr/bin/env python3
+import os,sys
+from pathlib import Path
+request=sys.argv[3]
+with open(os.environ['TEST_REQUESTS'],'a') as log:
+    log.write(request+'\\n')
+for check in ['quality-gate','build','test-coverage','audit','gitleaks','independent-cloud-image']:
+    status='failure' if os.environ.get('TEST_FAILED_REVISION','missing') in request and check=='build' else 'success'
+    print(check+'\\t'+status)
+""")
+        gh.chmod(0o700)
+        requests = Path(self.directory.name) / 'requests.txt'
+        env = {**os.environ, 'PATH': str(binary) + os.pathsep + os.environ['PATH'], 'GITHUB_SHA': control,
+               'CANDIDATE_REVISION': runtime, 'GITHUB_REPOSITORY': 'vxture/vx-agent-jadera', 'TEST_REQUESTS': str(requests)}
+        helper = str(Path(__file__).with_name('verify-candidate-source.sh'))
+        def verify(**changes):
+            return subprocess.run(['bash', helper], cwd=checkout, env={**env, **changes}, text=True, capture_output=True, timeout=10)
+        result = verify()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(set(requests.read_text().splitlines()), {'repos/vxture/vx-agent-jadera/commits/' + sha + '/check-runs?per_page=100' for sha in [runtime, control]})
+        for sha in [runtime, control]:
+            self.assertNotEqual(verify(TEST_FAILED_REVISION=sha).returncode, 0)
+        self.assertNotEqual(verify(GITHUB_SHA=runtime).returncode, 0)
+        self.assertNotEqual(verify(CANDIDATE_REVISION='main;exit 0').returncode, 0)
+        (ddl / 'baseline.sql').write_text('SELECT 2;\n')
+        git('add', '.')
+        git('commit', '-qm', 'different DDL')
+        changed = git('rev-parse', 'HEAD')
+        before = requests.read_text()
+        self.assertNotEqual(verify(GITHUB_SHA=changed).returncode, 0)
+        self.assertEqual(requests.read_text(), before)
+        git('checkout', '--orphan', 'unrelated')
+        git('commit', '-qm', 'unrelated root')
+        self.assertNotEqual(verify(GITHUB_SHA=git('rev-parse', 'HEAD')).returncode, 0)
+        self.assertEqual(requests.read_text(), before)
 
     def test_command_line_cannot_select_a_ddl_script_or_add_docker_options(self):
         script = str(Path(__file__).with_name('prepare-candidate.py'))

@@ -1,5 +1,8 @@
 当前2026-12-14：平台上游Atlas／Runos身份配置已完成，独立复核通过（旧0、新12／879；原ID／权限保持），解除等待平台#796。产品真实持票接入、独立目标／新鲜迁移／切换及R3.2／R3.5正式交付门禁仍保留，未关闭子批次仍5，不新增批次。见[当前交接](../80-liaison/10-jadera-commercial-and-protocol-cutover.md)。
 
+当前2026-12-14：独立候选准备代码已随PR97合main301e56b，主干CI49200506804全部通过、准确镜像已发布并验证。新鲜源双目标恢复3735迁移记录／51文件引用／14资料21修订通过，原件新增7且未删除、旧任务0执行。初始化[run49203109576](https://github.com/vxture/vx-agent-jadera/actions/runs/49203109576)已排队，现有production reviewer=stonesmoker待审批；尚未初始化、切流或真实持票验收。详见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。
+
+
 Current2026-12-13 PLATFORM IDENTITY APPLIED: issue10107:43:29Z confirms final commercial/client/aud/plans jadera, originalUUID/secret unchanged, oldclient removed/refresh revoked. Candidate now strict jadera only; temporary nondefault binding removed. Product live stillv0.3.37/old identity and C3 watermarks1/2;Atlas12old active bindings remain. Implementation330/liaison10 current;no product/Atlas production writes,no newpaidcalls,5open sub. Earlier keep-client notes superseded.
 
 ## 当前R4.1完成与R4.2交付（2026-12-13）
