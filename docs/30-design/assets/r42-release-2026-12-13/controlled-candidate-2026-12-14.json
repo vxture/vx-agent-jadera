@@ -91,7 +91,7 @@
     "R5.2"
   ],
   "recovery": {
-    "state": "local-regression-passed",
+    "state": "remote-ci-failed-business-continuation",
     "pythonBoundaryTests": 16,
     "originalRuntimeRetained": true,
     "originalPlanAndCredentialsRetained": true,
@@ -101,6 +101,11 @@
       "beforeFailed": true,
       "afterPassed": true,
       "originalBytesPreserved": true
-    }
+    },
+    "failedCi": 49206151116,
+    "localConcurrentPgPassed": true,
+    "localContentBrowserCases": 14,
+    "ciContinuationFailureResolved": false,
+    "executionChainDiagnosticsAdded": true
   }
 }

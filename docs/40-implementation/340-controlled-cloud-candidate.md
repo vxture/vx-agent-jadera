@@ -2,6 +2,8 @@
 
 ## 最新：审批已完成，网络缺失误判已定位并修复
 
+PR102恢复CI49206151116中，PG隔离／迁移、正常登录、资料、Office合同、编写与MD等已通过，但多材料浏览器场景在三条事实均保存后停止，parent／writing child均needs_input、evidenceRequests为空。该失败不能当作页面或网络超时处理。本地原缓存构建14浏览器场景与隔离PG并发复现通过（0真实模型、PG错误0），尚未复现CI原因。已保留原失败artifact并补充仅合成项目的父子任务链／步骤／尝试／调用状态及唤醒计数，不含令牌或provider正文，不改原断言或延长超时。此风险保留在原R4.2业务出口；候选初始化和实际业务承接分别验收。
+
 用户已批准run49203109576；该run实际通过production reviewer、源码检查和SSH，在执行prepare时失败，错误CANDIDATE_INSPECTION_FAILED。服务器只读核对：原三容器ID保持且运行，候选镜像已拉取、plan／configuration／env为0600，receipt不存在，候选network／app／db／redis均不存在。实际Docker原文为`Error response from daemon: network jadera-candidate-net not found`，旧逻辑仅识别`No such`。未运行候选DDL或业务迁移。
 
 修复准确匹配资源类型、资源名和单条daemon缺失响应；权限／daemon不可达／其他资源／混合错误均继续拒绝。16项纯测试通过，新增网络缺失→准确创建→重放只观察、标签漂移拒绝和错误隔离。另在临时真实Git仓库与本地假gh验证：原运行时与修复脚本双SHA均须CI通过，HEAD准确、运行时祖先及database整树相同；错误SHA／任一CI失败／DDL不同／无关历史均拒绝，测试不接Docker或网络。
