@@ -192,7 +192,8 @@ def ensure_container(plan, kind):
     run(args + [image])
 
 
-def prepare(image, revision, ddl):
+def prepare(image, revision):
+    ddl = Path(__file__).resolve().parents[1] / 'database'
     ensure_directories()
     lock = open(ROOT / 'prepare.lock', 'a', encoding='utf8')
     os.chmod(ROOT / 'prepare.lock', 0o600)
@@ -211,8 +212,8 @@ def prepare(image, revision, ddl):
     value = configuration(plan, source, objects)
     env_file('cloud.env', value['cloud'])
     env_file('db.env', value['postgres'])
-    # Reuse the deployment user's existing registry login; root has no copy.
-    run(['docker', '--config', '/home/stone/.docker', 'pull', image])
+    # This product registry package is public. Do not copy or rotate host logins.
+    run(['docker', 'pull', image])
     metadata = inspect('image', image)
     image_env = dict(entry.split('=', 1) for entry in metadata['Config']['Env'] if '=' in entry)
     if image_env.get('GIT_SHA') != revision or metadata['Config'].get('User') != 'nextjs':
@@ -255,9 +256,15 @@ def prepare(image, revision, ddl):
 
 if __name__ == '__main__':
     try:
-        if len(sys.argv) != 4:
+        if len(sys.argv) != 3:
             fail('CANDIDATE_FIXED_ARGUMENTS_REQUIRED')
-        prepare(sys.argv[1], sys.argv[2], sys.argv[3])
+        raw_image, raw_revision = sys.argv[1:]
+        if not re.fullmatch(r'ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}', raw_image) or not re.fullmatch(r'[a-f0-9]{40}', raw_revision):
+            fail('CANDIDATE_EXACT_IMAGE_REQUIRED')
+        # Decode and re-encode fixed-length binary IDs before any process call.
+        image = 'ghcr.io/vxture/jadera-app@sha256:' + bytes.fromhex(raw_image.rsplit(':', 1)[1]).hex()
+        revision = bytes.fromhex(raw_revision).hex()
+        prepare(image, revision)
     except Exception as error:
         # Docker/HTTP exception details may contain protected configuration.
         code = str(error) if isinstance(error, ValueError) and re.fullmatch(r'CANDIDATE_[A-Z_]+', str(error)) else 'CANDIDATE_OPERATION_UNCONFIRMED'

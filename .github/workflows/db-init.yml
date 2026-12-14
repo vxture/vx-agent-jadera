@@ -141,7 +141,7 @@ jobs:
           opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
           scp -i ~/.ssh/deploy_key -P "$port" /tmp/jadera-ddl.tgz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/jadera-ddl.tgz"
           if [ "$ACTION" = prepare-candidate ]; then
-            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/prepare-candidate.py" %q %q "$dir/database"' "$CANDIDATE_IMAGE" "$PINNED_SHA"
+            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/prepare-candidate.py" %q %q' "$CANDIDATE_IMAGE" "$PINNED_SHA"
           else
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; JADERA_DDL_DIR="$dir/database/ddl" JADERA_DDL_ACTION=%q JADERA_SOURCE_REVISION=%q JADERA_EXPECTED_INCREMENTS=%q bash "$dir/database/apply.sh"' "$ACTION" "$PINNED_SHA" "$count"
           fi

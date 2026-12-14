@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -105,6 +107,14 @@ class CandidateBoundary(unittest.TestCase):
         with patch.object(candidate.subprocess, 'run', return_value=result):
             with self.assertRaisesRegex(ValueError, '^CANDIDATE_OPERATION_UNCONFIRMED$'):
                 candidate.run(['docker', 'inspect', 'jadera-candidate-app'])
+
+    def test_command_line_cannot_select_a_ddl_script_or_add_docker_options(self):
+        script = str(Path(__file__).with_name('prepare-candidate.py'))
+        for args in [[], ['--privileged', 'a' * 40], ['ghcr.io/vxture/jadera-app:latest', 'a' * 40], [self.plan['image'], 'a' * 40, '/tmp/other-script'], [self.plan['image'], '--help']]:
+            result = subprocess.run([sys.executable, '-B', script, *args], text=True, capture_output=True, timeout=5)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(json.loads(result.stdout)['ready'])
+            self.assertNotIn('Traceback', result.stderr)
 
 
 if __name__ == '__main__':
