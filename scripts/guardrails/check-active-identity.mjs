@@ -15,6 +15,7 @@ assert(officeInventory.includes('test "${1:-inspect}" = inspect'),'Only read-onl
 const walk=p=>fs.readdirSync(path.join(root,p),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p+'/'+e.name):[p+'/'+e.name]);
 const files=['agent-server/src','portals/cloud/app','portals/cloud/server','portals/cloud/ui'].flatMap(walk).filter(p=>/\.(?:ts|tsx|css)$/.test(p));
 files.push('portals/cloud/instrumentation.ts','portals/cloud/middleware.ts','portals/cloud/Dockerfile');
+files.push('.github/workflows/ci.yml','pnpm-workspace.yaml','pnpm-lock.yaml');
 files.push('configs/jadera-product.json','docker-compose.yml','.env.example','deploy/deploy.sh','deploy/database/apply.sh','.github/workflows/build.yml','.github/workflows/deploy.yml','.github/workflows/rollback.yml','.github/workflows/db-init.yml','.github/workflows/onlyoffice-validation.yml','deploy/cloud/compose.yml','deploy/cloud/cutover.mjs','scripts/guardrails/check-product-release.mjs');
 for(const p of files)assert(!retired.test(read(p)),'Retired active identity in '+p);
 assert(!retired.test(read('deploy/cloud/prepare-candidate.py')),'Candidate initialization must use the current independent product identity');

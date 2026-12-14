@@ -34,11 +34,11 @@
   },
   "scripts": {
     "dev": "pnpm --dir agent-server build && pnpm --dir portals/cloud dev",
-    "build": "pnpm --dir agent-server install --frozen-lockfile && pnpm --dir agent-server build && pnpm --dir portals/cloud install --frozen-lockfile && pnpm --dir portals/cloud build",
+    "build": "pnpm --dir agent-server build && pnpm --dir portals/cloud build",
     "start": "pnpm --dir portals/cloud start",
-    "test": "pnpm --recursive --if-present test",
-    "type-check:all": "pnpm --recursive --if-present type-check",
-    "lint": "pnpm --recursive --if-present lint",
+    "test": "pnpm --dir agent-server test && pnpm --dir portals/cloud test",
+    "type-check:all": "pnpm --dir agent-server type-check && pnpm --dir portals/cloud type-check",
+    "lint": "pnpm type-check:all",
     "lint:docs-numbering": "node scripts/guardrails/check-docs-numbering.mjs --strict",
     "lint:data-design": "node scripts/guardrails/check-data-architecture.mjs --strict",
     "lint:placeholders": "node scripts/guardrails/check-no-placeholders.mjs --strict",
@@ -47,6 +47,7 @@
     "lint:sca": "node scripts/guardrails/check-sca-consistency.mjs --strict",
     "lint:repository": "node scripts/guardrails/check-repository-identity.mjs",
     "lint:product-boundary": "node scripts/guardrails/check-product-boundary.mjs",
-    "lint:active-identity": "node scripts/guardrails/check-active-identity.mjs"
+    "lint:active-identity": "node scripts/guardrails/check-active-identity.mjs",
+    "install:cloud": "pnpm --dir agent-server install --frozen-lockfile && pnpm --dir portals/cloud install --frozen-lockfile"
   }
 }

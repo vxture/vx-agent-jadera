@@ -1,12 +1,3 @@
-# pnpm workspace roots. The app profile roots packages under portals/, per the
-# governance source-directory slots: portals/app is the Next.js application
-# (@bidproposal/app) and portals/packages/* holds shared workspace packages
-# (@bidproposal/shared).
-packages:
-  - "portals/*"
-  - "!portals/cloud"
-  - "portals/packages/*"
-
-# The shared server adapter uses a real encrypted SQLite native binding.
-allowBuilds:
-  better-sqlite3-multiple-ciphers: true
+# Independent cloud packages own their frozen lockfiles and install explicitly.
+# Historical recovery sources are excluded from the default workspace.
+packages: []

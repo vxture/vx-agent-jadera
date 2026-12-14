@@ -13,7 +13,7 @@ Deployment and bootstrap material for this repo.
 
 Pushing a `vX.Y.Z` tag runs `deploy.yml`, which routes to the `production` GitHub
 Environment (required reviewer, so the job pauses), calls the reusable
-`build.yml` to publish `ghcr.io/vxture/bidproposal-app:sha-<short>` with an Aliyun ACR
+`build.yml` to publish `ghcr.io/vxture/jadera-app:sha-<short>` with an Aliyun ACR
 mirror, then joins the tailnet via the `tailnet-ssh-connect` action and runs
 `deploy/deploy.sh` on worker02. `rollback.yml` re-points the app container at a
 previously built image; `db-init.yml` is the only path that touches DB structure.
@@ -26,5 +26,12 @@ Two properties are worth knowing before reading those files:
   `PRODUCT_CODE` repo variable in the path - the deployed image is built from the
   repository as it stands.
 
-bidproposal is production-only (ADR-002): there is no beta environment and `deploy.yml`
+Jadera is production-only (ADR-002): there is no beta environment and `deploy.yml`
 rejects any tag that is not `v*.*.*`.
+
+Default installation, build and CI now use only agent-server and portals/cloud.
+The manually triggered frozen-recovery workflow checks the exact ed6b88f
+historical desktop/Web workspace; it cannot publish or change production.
+See [unified identity closeout](../30-design/280-product-identity-retirement.md).
+The live source can still be the old image until the reviewed data and route
+cutover completes; source-tree identity is not proof of that deployment.

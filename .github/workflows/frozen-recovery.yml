@@ -1,0 +1,93 @@
+name: frozen-recovery
+
+# Historical desktop/Web source is a frozen recovery artifact, never the
+# default product workspace, deployment input, or current business CI.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type verify-frozen-recovery; no production or provider calls"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frozen-recovery
+  cancel-in-progress: false
+
+jobs:
+  recovery:
+    name: frozen-recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: frozen-recovery
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379/tcp"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - name: Require exact recovery intent
+        working-directory: ${{ github.workspace }}
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: test "$CONFIRM" = verify-frozen-recovery
+      - uses: actions/checkout@v7
+        with:
+          ref: ed6b88f841821c1432e117c31ecb06ee9e7427cd
+          path: frozen-recovery
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: corepack enable
+      - name: Install exact historical workspace and verify desktop
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @bidproposal/app test
+          pnpm --filter @bidproposal/desktop verify
+      - name: Install isolated legacy document engines
+        run: |
+          sudo python3 scripts/ci/configure-ubuntu-mirror.py
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml python3-venv poppler-utils fonts-noto-cjk fonts-crosextra-carlito
+          python3 -m venv /tmp/q3-reader
+          /tmp/q3-reader/bin/pip install --require-hashes -r portals/app/node_modules/@vxture/ruyin-node-runtime/dist/requirements.lock
+          pnpm --filter @bidproposal/app exec playwright install --with-deps chromium
+          node portals/app/workbench/build.mjs
+          pnpm --filter @bidproposal/app prisma:generate
+          /tmp/q3-reader/bin/python portals/app/test-support/browser/template.py /tmp/q3-template.docx
+      - name: Build exact frozen Web artifact
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: pnpm --filter @bidproposal/app build
+      - name: Verify historical browser interactions and document bytes
+        env:
+          Q3_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
+          Q3_READER_PYTHON: /tmp/q3-reader/bin/python
+          Q3_TEMPLATE_PATH: /tmp/q3-template.docx
+        run: |
+          pnpm --filter @bidproposal/app test:browser
+          /usr/bin/python3 -B portals/app/test-support/browser/check-delivery.py
+      - name: Verify historical planning and Writer regression
+        working-directory: frozen-recovery/portals/app
+        run: |
+          node --import tsx test-support/q2-ai-baseline.ts --write-report
+          /usr/bin/python3 -B document-engine/source_preview_test.py
+          node --import tsx test-support/production-writer.ts
+          /usr/bin/python3 -B test-support/production-writer-check.py
+      - name: Keep frozen recovery evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: frozen-recovery-ed6b88f
+          path: frozen-recovery/portals/app/test-results
+          retention-days: 14

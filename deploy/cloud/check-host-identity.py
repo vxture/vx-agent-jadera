@@ -1,40 +1,183 @@
-"""Read-only worker02 identity check. No credentials or business rows are read."""
-import json,subprocess,sys
+"""Read-only pinned identity proof. Private values never enter the receipt."""
+import argparse
+import datetime
+import hashlib
+import json
 from pathlib import Path
+import re
+import subprocess
+from urllib.parse import urlsplit
+
+PRODUCT = '0b08ade1-a81b-4a82-b70f-99ca90df077f'
+RETIRED = re.compile(r'bidproposal|vx-agent-bid|vxture-ruyin|/srv/md0/ruyin', re.I)
+LEGACY_KEYS = {'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_ISSUER', 'DATABASE_URL', 'BID_RUNTIME'}
+TARGETS = {
+    'active': {'prefix': 'jadera-', 'root': '/srv/md0/jadera', 'network': 'jadera-net',
+               'files': ['etc/.env', 'etc/app.env', 'etc/db.env', 'etc/redis.env']},
+    'candidate': {'prefix': 'jadera-candidate-', 'root': '/srv/md0/jadera/candidate', 'network': 'jadera-candidate-net',
+                  'files': ['etc/cloud.env', 'etc/db.env']},
+}
+
 
 def call(args):
-    return subprocess.run(args,check=True,capture_output=True,text=True).stdout
+    result = subprocess.run(args, capture_output=True, text=True, timeout=30)
+    if result.returncode:
+        raise ValueError('PROBE_UNAVAILABLE')
+    return result.stdout
 
-def inspect():
-    failures=[];containers=[]
-    names=call(['docker','ps','-a','--format','{{.Names}}']).splitlines()
-    for old in [n for n in names if n.startswith('bidproposal')]:
-        value=json.loads(call(['docker','inspect',old]))[0]
-        if value['State']['Running']:
-            failures.append({'code':'RETIRED_CONTAINER_RUNNING','object':old})
-    for name in ['jadera-app','jadera-db','jadera-redis']+[n for n in names if 'office' in n.lower()]:
-        if name not in names:
-            failures.append({'code':'TARGET_CONTAINER_MISSING','object':name});continue
-        value=json.loads(call(['docker','inspect',name]))[0];labels=value['Config'].get('Labels') or {}
-        paths=[labels.get('com.docker.compose.project.working_dir','')]+[m['Source'] for m in value.get('Mounts',[])]
-        for p in paths:
-            if 'bidproposal' in p.lower():failures.append({'code':'RETIRED_ACTIVE_PATH','object':name,'path':p})
-            if 'office' in name.lower() and (p=='/srv/md0/jadera' or p.startswith('/srv/md0/jadera/')):
-                failures.append({'code':'PLATFORM_OFFICE_UNDER_PRODUCT_ROOT','object':name,'path':p})
-        containers.append({'name':name,'running':value['State']['Running'],'image':value['Config']['Image'],'paths':paths})
-    for p in ['/srv/md0/jadera/deploy/docker-compose.yml','/srv/md0/jadera/etc/.env']:
-        if not Path(p).is_file():failures.append({'code':'TARGET_CONFIG_MISSING','path':p})
-    if 'jadera-db' in names:
-        query="SELECT json_build_object('database',current_database(),'oldRoles',(SELECT count(*) FROM pg_roles WHERE rolname ~ '^bidproposal'),'serviceRole',(SELECT count(*) FROM pg_roles WHERE rolname='jadera_svc' AND NOT rolsuper AND NOT rolbypassrls));"
-        result=subprocess.run(['docker','exec','jadera-db','psql','-X','-U','postgres','-d','vxturebiz_jadera_prod','-At','-c',query],capture_output=True,text=True)
-        if result.returncode:failures.append({'code':'TARGET_DATABASE_UNAVAILABLE'})
-        else:
-            roles=json.loads(result.stdout)
-            if roles['oldRoles'] or roles['serviceRole']!=1:failures.append({'code':'DATABASE_IDENTITY_INCOMPLETE'})
-    return {'schema':'jadera-host-identity/1','ready':not failures,'failures':failures,'containers':containers,'readOnly':True}
 
-if __name__=='__main__':
+def environment(text):
+    result = {}
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        key, separator, value = line.partition('=')
+        key = key.strip()
+        if not separator or not re.fullmatch(r'[A-Z_][A-Z0-9_]*', key) or key in result:
+            raise ValueError('ENVIRONMENT_INVALID')
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        result[key] = value
+    return result
+
+
+def inspect_file(file):
+    if file.is_symlink() or not file.is_file() or file.stat().st_mode & 0o077 or file.stat().st_size > 65536:
+        raise ValueError('PRIVATE_FILE_INVALID')
+    return environment(file.read_text())
+
+
+def observe(target):
+    profile = TARGETS[target]
+    snapshots, unavailable = {}, []
+    for kind in ['app', 'db', 'redis']:
+        name = profile['prefix'] + kind
+        try:
+            snapshots[kind] = json.loads(call(['docker', 'container', 'inspect', name]))[0]
+        except Exception:
+            unavailable.append('CONTAINER_UNAVAILABLE_' + kind.upper())
+    files = {}
+    for relative in profile['files']:
+        file = Path(profile['root']) / relative
+        required = relative == profile['files'][0]
+        if not required and not file.exists() and not file.is_symlink():
+            continue
+        try:
+            files[relative] = inspect_file(file)
+        except Exception:
+            unavailable.append('CONTROLLED_FILE_UNCONFIRMED')
+    running = []
     try:
-        result=inspect();print(json.dumps(result));sys.exit(0 if result['ready'] else 2)
+        for line in call(['docker', 'ps', '--format', '{{json .}}']).splitlines():
+            row = json.loads(line)
+            if not re.fullmatch(r'(?:jadera-[a-z0-9_.-]+|bidproposal[a-z0-9_.-]*)', row['Names']):
+                continue
+            # docker ps may display only an image ID after tags move. Inspect
+            # the actual running config instead of trusting that display name.
+            config = json.loads(call(['docker', 'container', 'inspect', row['Names']]))[0]['Config']
+            values = environment('\n'.join(config['Env']))
+            if RETIRED.search(row['Names'] + ' ' + config['Image']) or any(RETIRED.search(k) or RETIRED.search(v) or k in LEGACY_KEYS for k, v in values.items()):
+                running.append(row['Names'])
     except Exception:
-        print(json.dumps({'ready':False,'code':'HOST_INSPECTION_UNAVAILABLE','readOnly':True}));sys.exit(1)
+        unavailable.append('RUNNING_INVENTORY_UNCONFIRMED')
+    query = """SELECT json_build_object('database',current_database(),
+      'oldRoles',(SELECT count(*) FROM pg_roles WHERE rolname ~ '^bidproposal'),
+      'serviceRole',(SELECT count(*) FROM pg_roles WHERE rolname='jadera_svc' AND rolcanlogin AND NOT rolsuper AND NOT rolbypassrls),
+      'ownerRole',(SELECT count(*) FROM pg_roles WHERE rolname='jadera_domain_owner' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls))"""
+    database = None
+    try:
+        database = json.loads(call(['docker', 'exec', profile['prefix'] + 'db', 'psql', '-X', '-U', 'postgres', '-d', 'vxturebiz_jadera_prod', '-At', '-c', query]))
+    except Exception:
+        unavailable.append('DATABASE_IDENTITY_UNCONFIRMED')
+    health, ready, closure = None, None, None
+    if 'app' in snapshots:
+        # Only aggregate dependency/identity facts leave the container.
+        script = """const fs=require('node:fs'),path=require('node:path');let independent=true;
+        function walk(p){for(const e of fs.readdirSync(p,{withFileTypes:true})){const n=path.join(p,e.name);
+        if(/(?:better-sqlite3|@vxture[+/]ruyin|@bidproposal[+/]|\\.env(?:\\.|$)|\\.npmrc$)/i.test(n))independent=false;
+        if(e.isDirectory())walk(n);}}walk('/app');
+        if(fs.existsSync('/app/portals/app')||fs.existsSync('/app/portals/desktop'))independent=false;
+        (async()=>{const h=await fetch('http://127.0.0.1:4070/api/health',{signal:AbortSignal.timeout(5000)}),r=await fetch('http://127.0.0.1:4070/api/ready',{signal:AbortSignal.timeout(10000)});
+        const health=await h.json(),ready=await r.json();console.log(JSON.stringify({independent,health:{product:health.product,runtime:health.runtime,revision:health.revision},ready:{status:ready.status,revision:ready.revision,http:r.status}}));})().catch(()=>process.exit(1));"""
+        try:
+            result = json.loads(call(['docker', 'exec', profile['prefix'] + 'app', 'node', '-e', script]))
+            health, ready, closure = result['health'], result['ready'], result['independent']
+        except Exception:
+            unavailable.append('RUNTIME_PROBE_UNCONFIRMED')
+    return {'containers': snapshots, 'files': files, 'runningRetired': running, 'database': database,
+            'health': health, 'ready': ready, 'closure': closure, 'unavailable': unavailable}
+
+
+def assess(snapshot, target, revision):
+    profile = TARGETS[target]
+    failures = list(snapshot['unavailable'])
+    def need(ok, code):
+        if not ok:
+            failures.append(code)
+    records = []
+    for kind, container in snapshot['containers'].items():
+        config, host = container['Config'], container['HostConfig']
+        need(container['State']['Running'], 'CONTAINER_NOT_RUNNING')
+        need(list(container['NetworkSettings']['Networks']) == [profile['network']], 'NETWORK_MISMATCH')
+        need(not RETIRED.search(config['Image']), 'RETIRED_RUNNING_IMAGE')
+        values = environment('\n'.join(config['Env']))
+        need(not any(RETIRED.search(k) or RETIRED.search(v) or k in LEGACY_KEYS for k, v in values.items()), 'RETIRED_CONTAINER_ENVIRONMENT')
+        mounts = [m for m in container.get('Mounts', []) if m['Type'] == 'bind']
+        need(not any(RETIRED.search(m['Source']) for m in mounts), 'RETIRED_ACTIVE_MOUNT')
+        if kind == 'app':
+            need(bool(re.fullmatch(r'ghcr\.io/vxture/jadera-app(?::[a-zA-Z0-9_.-]+|@sha256:[a-f0-9]{64})', config['Image'])), 'PRODUCT_IMAGE_MISMATCH')
+            need(values.get('GIT_SHA') == revision, 'RUNTIME_REVISION_MISMATCH')
+            need(config.get('User') == 'nextjs' and host.get('ReadonlyRootfs') is True and 'ALL' in (host.get('CapDrop') or []) and 'no-new-privileges:true' in (host.get('SecurityOpt') or []), 'APP_SECURITY_MISMATCH')
+            need(not mounts, 'APP_HOST_DATA_MOUNT')
+            for key, value in {'JADERA_CLOUD_CLIENT_ID': 'jadera', 'JADERA_CLOUD_PRODUCT_ID': PRODUCT,
+                               'JADERA_CLOUD_ORIGIN': 'https://jadera.ruyin.work'}.items():
+                need(values.get(key) == value, 'PRODUCT_ENVIRONMENT_MISMATCH')
+            url = urlsplit(values.get('JADERA_CLOUD_DATABASE_URL', ''))
+            need(url.scheme in ['postgres', 'postgresql'] and url.username == 'jadera_svc' and url.hostname == profile['prefix'] + 'db' and url.port == 5432 and url.path == '/vxturebiz_jadera_prod' and not url.query and not url.fragment and bool(url.password), 'DATABASE_CONNECTION_MISMATCH')
+            need(values.get('JADERA_CLOUD_REDIS_URL') == 'redis://' + profile['prefix'] + 'redis:6379', 'REDIS_CONNECTION_MISMATCH')
+            for entries in snapshot['files'].values():
+                need(all(values.get(k) == v for k, v in entries.items() if k.startswith('JADERA_CLOUD_')), 'CONTROLLED_ENVIRONMENT_DRIFT')
+            if target == 'candidate':
+                need(not host.get('PortBindings'), 'CANDIDATE_PUBLIC_PORT')
+        else:
+            need(len(mounts) == 1 and mounts[0]['Source'] == profile['root'] + '/data/' + kind, 'DATA_MOUNT_MISMATCH')
+            need(not host.get('PortBindings'), 'DATABASE_PUBLIC_PORT')
+        records.append({'container': profile['prefix'] + kind, 'imageId': container['Image'],
+                        'configurationHash': hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()})
+    need(set(snapshot['containers']) == {'app', 'db', 'redis'}, 'TARGET_INCOMPLETE')
+    need(profile['files'][0] in snapshot['files'], 'PRIMARY_ENVIRONMENT_MISSING')
+    for values in snapshot['files'].values():
+        need(not any(RETIRED.search(k) or RETIRED.search(v) or k in LEGACY_KEYS for k, v in values.items()), 'RETIRED_CONTROLLED_ENVIRONMENT')
+    db = snapshot['database'] or {}
+    need(db.get('database') == 'vxturebiz_jadera_prod' and db.get('oldRoles') == 0 and db.get('serviceRole') == 1 and db.get('ownerRole') == 1, 'DATABASE_IDENTITY_INCOMPLETE')
+    health, ready = snapshot['health'] or {}, snapshot['ready'] or {}
+    need(health.get('product') == 'jadera' and health.get('runtime') == 'independent-cloud' and health.get('revision') == revision, 'HEALTH_IDENTITY_MISMATCH')
+    need(ready.get('status') == 'ready' and ready.get('http') == 200 and ready.get('revision') == revision, 'READINESS_UNCONFIRMED')
+    need(snapshot['closure'] is True, 'LEGACY_RUNTIME_CLOSURE')
+    if target == 'active':
+        need(not snapshot['runningRetired'], 'RETIRED_PRODUCT_STILL_RUNNING')
+    result = {'schema': 'jadera-host-identity/2', 'target': target, 'revision': revision,
+              'ready': not failures, 'activeRuntimeIdentityVerified': target == 'active' and not failures,
+              'productionCutoverVerified': False, 'normalUserVerified': False,
+              'sourceRetiredStillRunning': bool(snapshot['runningRetired']), 'failures': sorted(set(failures)),
+              'containers': records, 'readOnly': True}
+    result['receiptHash'] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
+    return result
+
+
+if __name__ == '__main__':
+    try:
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--target', choices=TARGETS, default='active')
+        parser.add_argument('--revision', required=True)
+        args = parser.parse_args()
+        if not re.fullmatch(r'[a-f0-9]{40}', args.revision):
+            raise ValueError('REVISION_REQUIRED')
+        result = assess(observe(args.target), args.target, args.revision)
+        result['observedAt'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        print(json.dumps(result))
+        raise SystemExit(0 if result['ready'] else 2)
+    except Exception:
+        print(json.dumps({'ready': False, 'code': 'HOST_INSPECTION_UNAVAILABLE', 'readOnly': True}))
+        raise SystemExit(1)
