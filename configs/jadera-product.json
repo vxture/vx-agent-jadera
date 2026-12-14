@@ -1,0 +1,39 @@
+{
+  "schema": "jadera-active-identity/1",
+  "productCode": "jadera",
+  "clientId": "jadera",
+  "repository": "vxture/vx-agent-jadera",
+  "origin": "https://jadera.ruyin.work",
+  "stackRoot": "/srv/md0/jadera",
+  "composeProject": "jadera",
+  "image": "ghcr.io/vxture/jadera-app",
+  "dockerfile": "portals/cloud/Dockerfile",
+  "containers": [
+    "jadera-app",
+    "jadera-db",
+    "jadera-redis"
+  ],
+  "network": "jadera-net",
+  "database": "vxturebiz_jadera_prod",
+  "runtimeRole": "jadera_svc",
+  "ownerRole": "jadera_domain_owner",
+  "port": 4070,
+  "office": {
+    "owner": "platform",
+    "origin": "https://documents.vxture.com",
+    "deploymentRoot": null,
+    "consumerOnly": true
+  },
+  "registeredProductUuid": "0b08ade1-a81b-4a82-b70f-99ca90df077f",
+  "productionIdentityMigrated": false,
+  "identityAuthority": {
+    "repository": "vxture-platform/vxture-platform",
+    "revision": "4ff1896d8b1fca43e845a7eae9f371d9ae6b2cfb",
+    "issue": "https://github.com/vxture/vx-agent-jadera/issues/101",
+    "protocolClientMigration": "platform-applied-final-jadera",
+    "auditId": "90c42170-5b10-47b9-afb6-0c8aa5fb04dd",
+    "clientRowUuid": "0a2bfbfa-e40c-4037-826b-6b8553ad5908",
+    "handoffObservedAt": "2026-12-13T07:43:29Z",
+    "platformIdentityApplied": true
+  }
+}

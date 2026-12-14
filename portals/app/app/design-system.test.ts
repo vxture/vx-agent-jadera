@@ -246,13 +246,18 @@ test("a BEM modifier with a pseudo-class is not a token definition", () => {
   assert.deepEqual(definedIn("color: var(--bidproposal-deck-dim);"), []);
 });
 
-test("every token bidproposal defines for itself is namespaced", () => {
+test("each cloud or preserved product stylesheet uses its own token namespace", () => {
   const stray: string[] = [];
   for (const file of ourStylesheets()) {
+    // The scan includes the independent cloud portal. Its current identity must
+    // not inherit the preserved desktop/Web stylesheet's retired namespace.
+    const prefix = file.replaceAll("\\", "/").includes("/portals/cloud/")
+      ? "--jadera-"
+      : OUR_PREFIX;
     for (const t of definedIn(readFileSync(file, "utf8"))) {
       // `--tw-*` is Tailwind's own runtime plumbing, written by the compiler.
-      if (!t.startsWith(OUR_PREFIX) && !t.startsWith("--tw-")) {
-        stray.push(`${file.split(/[\\/]/).pop()}: ${t}`);
+      if (!t.startsWith(prefix) && !t.startsWith("--tw-")) {
+        stray.push(`${file.split(/[\\/]/).pop()}: ${t} (expected ${prefix})`);
       }
     }
   }
@@ -261,7 +266,7 @@ test("every token bidproposal defines for itself is namespaced", () => {
     stray.sort(),
     [],
     `these are defined in an unnamespaced slot, so a future DS release can collide with them ` +
-      `silently:\n  ${stray.join("\n  ")}\nPrefix them with ${OUR_PREFIX}.`,
+      `silently:\n  ${stray.join("\n  ")}\nUse the owning product's namespace.`,
   );
 });
 

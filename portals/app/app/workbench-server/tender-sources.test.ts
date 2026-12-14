@@ -526,18 +526,14 @@ test("F3 incremental interpretation reuses completed originals, preserves unrela
     const path = ["projects", pid, "tender-execution"];
     async function start() {
       const requestId = randomUUID();
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const state = await (await call(s, path)).json();
-        try {
-          await call(s, path, "POST", { requestId, revision: state.revision, action: "start" });
-          return;
-        } catch (error) {
-          // The background tick may win after GET. Exercise the normal refresh
-          // path with the same intent; stale-write rejection remains mandatory.
-          if (attempt === 2 || (error as { status?: number; code?: string }).status !== 409 ||
-              (error as { code?: string }).code !== "TENDER_COMMAND") throw error;
-        }
-      }
+      // This source-reuse test drives advance explicitly. Take its initial
+      // snapshot and command under the same project queue as the POST route,
+      // so the background timer cannot invalidate the fixture between them.
+      // Stale HTTP commands retain their separate rejection coverage.
+      await s.projectMutation(pid, () => s.run(access, async () => {
+        const state = await s.tender.view(pid);
+        await s.tender.command(pid, { requestId, revision: state.revision, action: "start" }, actor);
+      }));
     }
     async function complete() {
       let state;

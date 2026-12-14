@@ -33,3 +33,23 @@ Jadera仍在/srv/md0/bidproposal，三个旧容器与网络、原11表PG和加�
 目录迁移实际通过后，基于最新平台main的POST /platform/office/sessions及POST callback合同适配独立agent-server。平台已删除Office套餐/席位/profile和旧read/renew；保留customer OBO来源保护，以当前源码为准，不重新发明授权策略。产品负责文件ACL、租户隔离、只读原件、CAS修订、保存幂等和持久恢复；共享服务不归Jadera、不在产品内安装引擎或持有其JWT密钥。
 
 先补本地合同与重放测试，明确签名保存投递/产品持久回执，再做批准范围内的真实联调。沿用旧预算：新增Atlas/Runos/解析/转换0，不因接口适配重置额度。剩余仍3个大批次/6个子批次：R3.2、R3.5、R4.1、R4.2、R5.1、R5.2；此处完成不自动关闭它们。
+
+## 5. 执行准备验收
+
+PR99已合入main 5446ad948c5157d10773bbbe14f7056710aae810。准确候选756c449的完整CI48496777358、浏览器交互/下载回归、Sonar、安全扫描均通过；21项Linux故障/恢复测试及真实PG隔离恢复通过，原行数不变而内容变化也能识别。宿主Compose只读解析12项匹配，Jadera与共享Office入口均200。付费AI/解析/转换新增0。
+
+维护run48497615188已在准确main再次通过专项及真实PG恢复测试，目前等待production人工批准。现场指纹d6f6c579708ea023e951f0fc002c231dcd06976ea166bed806dabf1b810f3bda；脚本SHA256为0cecee1ed089acc1b9b4c914cc1a55b1a9ccce8ab2e3a3f0daf9c89251e4bf44。Jadera本轮服务器写入0，源容器未停止、目标数据未迁入，不能标迁移完成。合入后的main完整CI还会再次执行；受控执行器要求五项准确main检查均成功及人工审批收据有效，才允许prepare/apply/verify。
+
+忽略目录out/jadera-directory/execution-handoff.json保存准确执行入口及恢复操作。批准后执行器先核对run/reviewer/准确脚本hash，再在宿主执行；成功后同步现有DEPLOY_DIR秘密作用域的非凭据路径值。失败依据私有phase恢复，保全delta后才恢复原writer。没有自审production，没有发布独立云端业务镜像，Office适配仍是目录验收后的下一项。
+
+## 6. 生产目录迁移已实际完成
+
+owner stonesmoker已批准run48497615188；准确main完整CI48497583253、Sonar、维护专项均成功。已执行审批绑定脚本的prepare、apply、verify，不是只完成PR或配置准备。
+
+活动根/srv/md0/jadera；jadera-app、jadera-db、jadera-redis均运行于jadera-net，三个持久挂载分别为data/workbench、data/db、data/redis，Compose位于deploy/docker-compose.yml。全部活动容器的旧产品root挂载扫描0项。production作用域现有DEPLOY_DIR已同步/srv/md0/jadera/deploy，迁移标记阻止未经云端切换验收的新镜像发布。旧容器已停止并禁自动重启，保留为jadera-recovery-*，旧目录只作恢复，不删除。
+
+真实PG逻辑备份恢复核对11表/10行及全部行内容hash；停写后的PG1336个、Redis6个、workbench126个文件/目录对象复制校验一致。8个加密资料库可读，73条任务仍为66完成、4失败、3取消，无活跃任务、无重算。原应用/PG/Redis镜像、密钥和业务身份保留，只有DB/Redis内部主机名调整。
+
+Office原容器ID、镜像及挂载指纹不变，仍独立于/srv/md0/office。迁移后Jadera内部首页/health均200，公网/api/health为200，首页307跳正常登录。Cloudflare探测出现个别连接建立前超时，两个公网IPv4的首页均取得307；该网络波动单独记入证据，不误报应用错误，也未改DNS/入口。Office公网health及editor API均200。本次未执行登录后业务编辑、AI、解析或转换。
+
+执行收据、挂载清单、入口探测及部署路径收据位于out/jadera-directory，另有D盘独立副本。目录隔离已完成；独立云端运行库替换、商业身份迁移、历史业务导入以及共享Office新合同保存联调仍按既有主线验收，不因改目录而计作完成。下一步实施边界详见[计划600](600-jadera-shared-office-adaptation.md)。

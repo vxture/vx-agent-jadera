@@ -1,8 +1,16 @@
 {
-  "name": "vxture-bidproposal",
+  "name": "vx-agent-jadera",
   "version": "0.0.0",
   "private": true,
-  "description": "bidproposal - a deployed Vxture product and the reference build new product repos are copied from.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vxture/vx-agent-jadera.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vxture/vx-agent-jadera/issues"
+  },
+  "homepage": "https://jadera.ruyin.work/",
+  "description": "Jadera independent proposal agent product; cloud candidate and retained migration sources.",
   "packageManager": "pnpm@10.30.3",
   "engines": {
     "node": ">=22"
@@ -25,9 +33,9 @@
     }
   },
   "scripts": {
-    "dev": "pnpm --filter @bidproposal/app dev",
-    "build": "pnpm --filter @bidproposal/app build",
-    "start": "pnpm --filter @bidproposal/app start",
+    "dev": "pnpm --dir agent-server build && pnpm --dir portals/cloud dev",
+    "build": "pnpm --dir agent-server install --frozen-lockfile && pnpm --dir agent-server build && pnpm --dir portals/cloud install --frozen-lockfile && pnpm --dir portals/cloud build",
+    "start": "pnpm --dir portals/cloud start",
     "test": "pnpm --recursive --if-present test",
     "type-check:all": "pnpm --recursive --if-present type-check",
     "lint": "pnpm --recursive --if-present lint",
@@ -36,6 +44,9 @@
     "lint:placeholders": "node scripts/guardrails/check-no-placeholders.mjs --strict",
     "lint:ports": "node scripts/guardrails/check-port-consistency.mjs --strict",
     "lint:ruleset": "node scripts/guardrails/check-ruleset.mjs --strict",
-    "lint:sca": "node scripts/guardrails/check-sca-consistency.mjs --strict"
+    "lint:sca": "node scripts/guardrails/check-sca-consistency.mjs --strict",
+    "lint:repository": "node scripts/guardrails/check-repository-identity.mjs",
+    "lint:product-boundary": "node scripts/guardrails/check-product-boundary.mjs",
+    "lint:active-identity": "node scripts/guardrails/check-active-identity.mjs"
   }
 }

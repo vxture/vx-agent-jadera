@@ -1,0 +1,58 @@
+{
+  "schema": "jadera-r33-closeout-sources/1",
+  "date": "2026-12-09",
+  "files": [
+    {
+      "path": "agent-server/src/tender/batching.ts",
+      "sha256": "581dbd7ca6a8d29e36763a3ed884c4551d2b26898c0060b13516f81ae9b55114"
+    },
+    {
+      "path": "agent-server/src/tender/handoff.ts",
+      "sha256": "b7c80b2d77e90294ea5d0e3eaed6380b75f5684343e89287bc3db050b9752c22"
+    },
+    {
+      "path": "agent-server/src/tender/legacy-prompts.ts",
+      "sha256": "12442a1d8e9c4efc3d814022816994e830da4b130144c2a88f3dda044e607170"
+    },
+    {
+      "path": "agent-server/src/tender/plan-quality.ts",
+      "sha256": "8c22d1f4ac947138e6534b2556f8c2eb53068dd2ab9b923e05acd45bef2a5a62"
+    },
+    {
+      "path": "agent-server/src/tender/rules.ts",
+      "sha256": "db283267c28afc3b7e1fb4a15ed00b2d9a010334074bcf4c43eb68415f0fbdf8"
+    },
+    {
+      "path": "agent-server/src/tender/semantics.ts",
+      "sha256": "3ae9fa75aeb7ed0039a78bb5cb250331f88c8f96edf27e30c5dfe9c4fb10de03"
+    },
+    {
+      "path": "agent-server/src/tender/service.ts",
+      "sha256": "73e686c0bf31444467cd0c0319d9dd518fc8fe95c3c365120687ab9c4c165ac2"
+    },
+    {
+      "path": "agent-server/src/tender/sql.ts",
+      "sha256": "58a6dd8bd22a0f0bfe5fc45b9d509f844d41ed52466f1f7d41c5da1450cdaead"
+    },
+    {
+      "path": "agent-server/src/tender/workflow.ts",
+      "sha256": "4710e6fefb32392b47a331010068435296c43d3606f84ce18226fb22ee6920c2"
+    },
+    {
+      "path": "agent-server/src/execution/calls.ts",
+      "sha256": "8d7bc972220108e5a30cd0105386c34fe0a74b66129bb378a3fe1e0fdba2e51f"
+    },
+    {
+      "path": "portals/cloud/ui/tender.tsx",
+      "sha256": "fb466aa65492f05a4a64ddc35b0fc01315521f70921f7cb8d50dcf10b9794e17"
+    },
+    {
+      "path": "portals/cloud/ui/tender-tools.tsx",
+      "sha256": "58a6e3240f2c94c2eb49a50f0dc92e401b1609ab051422e788283069cfe975c3"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0011_jadera_tender_closeout.sql",
+      "sha256": "c7bf42c09a086e31dcfb6560da0ffb16459b78d1d02bbdbcca9293b0d88b9dda"
+    }
+  ]
+}

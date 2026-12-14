@@ -1,0 +1,167 @@
+{
+  "schema": "jadera-r32-plan-validation/1",
+  "date": "2026-12-08",
+  "status": "passed-documentation-only",
+  "htmlPages": 39,
+  "localHtmlLinks": 1886,
+  "localLinksIncludingMarkdown": 1994,
+  "workPackages": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "plannedCases": 36,
+  "businessCasesExecuted": false,
+  "browser": {
+    "status": "passed",
+    "results": [
+      {
+        "name": "files-r32",
+        "width": 1655,
+        "title": "统一文件入口，保留原件和每次修订 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "files-r32",
+        "width": 1655,
+        "title": "统一文件入口，保留原件和每次修订 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      },
+      {
+        "name": "office-r32",
+        "width": 1655,
+        "title": "Office原格式打开，保存以新版本为准 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "office-r32",
+        "width": 1655,
+        "title": "Office原格式打开，保存以新版本为准 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      },
+      {
+        "name": "acceptance-r32",
+        "width": 1655,
+        "title": "R3.2 A–H与36项开发验收 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "acceptance-r32",
+        "width": 1655,
+        "title": "R3.2 A–H与36项开发验收 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      },
+      {
+        "name": "files-r32",
+        "width": 1046,
+        "title": "统一文件入口，保留原件和每次修订 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "files-r32",
+        "width": 1046,
+        "title": "统一文件入口，保留原件和每次修订 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      },
+      {
+        "name": "office-r32",
+        "width": 1046,
+        "title": "Office原格式打开，保存以新版本为准 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "office-r32",
+        "width": 1046,
+        "title": "Office原格式打开，保存以新版本为准 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      },
+      {
+        "name": "acceptance-r32",
+        "width": 1046,
+        "title": "R3.2 A–H与36项开发验收 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "acceptance-r32",
+        "width": 1046,
+        "title": "R3.2 A–H与36项开发验收 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      },
+      {
+        "name": "files-r32",
+        "width": 614,
+        "title": "统一文件入口，保留原件和每次修订 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "files-r32",
+        "width": 614,
+        "title": "统一文件入口，保留原件和每次修订 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      },
+      {
+        "name": "office-r32",
+        "width": 614,
+        "title": "Office原格式打开，保存以新版本为准 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "office-r32",
+        "width": 614,
+        "title": "Office原格式打开，保存以新版本为准 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      },
+      {
+        "name": "acceptance-r32",
+        "width": 614,
+        "title": "R3.2 A–H与36项开发验收 · Jadera R3.2",
+        "theme": "light",
+        "overflow": false
+      },
+      {
+        "name": "acceptance-r32",
+        "width": 614,
+        "title": "R3.2 A–H与36项开发验收 · Jadera R3.2",
+        "theme": "dark",
+        "overflow": false
+      }
+    ],
+    "plannedCasesVisible": 36,
+    "plannedCasesExecuted": false,
+    "evidenceDownloads": "HTTP200"
+  },
+  "originalArchitectureUnchanged": true,
+  "previousDdlUnchanged": true,
+  "runtimeCodeChanged": false,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "remainingOverallBatches": 3,
+  "remainingSubBatches": 8,
+  "nextGate": "owner approval of R3.2 A-H implementation",
+  "externalGates": [
+    "Office production enrollment and deployed protocol version",
+    "official convert/force-save availability and temporary URL lifecycle",
+    "real Office view/edit/save/read-back and bounded conversion"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "jadera-r22-continuation-ci/1",
+  "date": "2026-12-08",
+  "status": "passed",
+  "runId": 47986851976,
+  "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986851976",
+  "remoteImplementationHead": "797cbbcf81dd1b0f82686790691d18b34e5cdf9f",
+  "localImplementationHead": "34e3a220bfce5b06d7d59277654f1805344b255c",
+  "checks": [
+    {
+      "name": "SonarCloud Code Analysis",
+      "conclusion": "success",
+      "url": "https://sonarcloud.io/dashboard?id=vxture_vx-agent-bid&pullRequest=97"
+    },
+    {
+      "name": "quality-gate",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986851976/job/147209362421"
+    },
+    {
+      "name": "build",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986851976/job/147209295962"
+    },
+    {
+      "name": "browser-delivery",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986851976/job/147209295749"
+    },
+    {
+      "name": "audit",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986851976/job/147209295748"
+    },
+    {
+      "name": "test-coverage",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986851976/job/147209295646"
+    },
+    {
+      "name": "static-checks",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986851976/job/147209295472"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986851831/job/147209294353"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success",
+      "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/47986846736/job/147209277873"
+    }
+  ],
+  "ownerAcceptance": "pending",
+  "additionalPaidCalls": 0,
+  "productionOperations": 0
+}

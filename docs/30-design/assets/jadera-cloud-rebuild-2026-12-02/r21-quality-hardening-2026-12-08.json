@@ -1,0 +1,240 @@
+{
+  "schema": "jadera-r21-quality-hardening/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "localBase": "ab44c64f62cf799963ceadd23ece8c7d3a1ceebb",
+  "pullRequest": "https://github.com/vxture/vx-agent-jadera/pull/97",
+  "scope": "R2.1 quality closure; owner acceptance pending",
+  "unitTests": 61,
+  "dataGroups": 30,
+  "fileGroups": 24,
+  "executionGroups": 30,
+  "results": "local and code-baseline remote CI checks passed; owner acceptance pending",
+  "dependencyFixes": {
+    "cross-spawn": {
+      "before": "7.1.0",
+      "after": "7.1.1",
+      "literalArgumentsPassed": true
+    },
+    "dompurify": {
+      "before": "3.4.18",
+      "after": "3.5.0",
+      "browser": "installed Edge headless, isolated fresh context",
+      "maliciousMarkupPassed": true
+    }
+  },
+  "rootLock": "offline frozen lockfile-only validation passed; only two targeted upgrades",
+  "ciShellSyntax": {
+    "yamlParsed": true,
+    "multilineScripts": 6,
+    "linuxContainer": "passed on GitHub Linux Node22, PG16.11-alpine with ephemeral credential"
+  },
+  "runEvidence": [
+    {
+      "suite": "database",
+      "recordedAt": "2026-12-08T01:25:29.516Z",
+      "cases": 30,
+      "sha256": "2ac3d91909507692deebc2675e3abe16e6411b72fa887108c410f0f6c5ac3033"
+    },
+    {
+      "suite": "files",
+      "recordedAt": "2026-12-08T01:25:35.992Z",
+      "cases": 24,
+      "sha256": "3eb8a5451bad091cfef31503bf89d828538a7f1f362cc4e384f6ca0b32723a63"
+    },
+    {
+      "suite": "execution",
+      "recordedAt": "2026-12-08T01:26:09.839Z",
+      "cases": 30,
+      "sha256": "c6a30e19450590629811389ff65c96a3fc84942b5252d9e2afe79fedb147239e"
+    }
+  ],
+  "logs": [
+    {
+      "path": "out/github-submit/quality-verify.log",
+      "sha256": "df3fef93884d9089fe4d03fa19bfae254ab3a3a99d5df7c5cff083e3a789596a"
+    },
+    {
+      "path": "out/github-submit/quality-database.log",
+      "sha256": "b229f84ef85de0067a00531d42ceb7c9d8335087443cdb2bdebbf96391e0152d"
+    },
+    {
+      "path": "out/github-submit/quality-execution.log",
+      "sha256": "15ef2194fdf2938503e6680b692bf6a5f0da3726763e3f950d3f07b2243913e2"
+    },
+    {
+      "path": "out/github-submit/quality-dom-regression.json",
+      "sha256": "17eae442d2818b179f1255a3086ca329e1bae302a18a9de0894a0a1c36ffcc4b"
+    }
+  ],
+  "frozenReports": {
+    "jadera-system-architecture-2026-12-02.html": "70619f9d95d2757944338e1b1d28d2d7e2fb2decaf71793e400c042647d94c6b",
+    "jadera-cloud-rebuild-2026-12-02.html": "cef38f0287defac241ce112da66614cc6d4acec3f53180341b50c86b5b97741f"
+  },
+  "paidCalls": 0,
+  "productionOperations": 0,
+  "release": false,
+  "verifiedCode": {
+    "localCommit": "75ee0b52f339a8f31e53b4468d9aa8554cd0a0d0",
+    "remoteCommit": "467ce3c87f12521bd1f9b1abad63428b6d63ed70",
+    "tree": "63ed27fdc34ad05772045b078113b26d24c80969",
+    "ciRun": 47963112065
+  },
+  "remoteChecks": [
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/47963112065/job/147130325271",
+      "name": "quality-gate",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://sonarcloud.io/dashboard?id=vxture_vx-agent-bid&pullRequest=97",
+      "name": "SonarCloud Code Analysis",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/47963112065/job/147130239627",
+      "name": "audit",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/47963112045/job/147130239375",
+      "name": "gitleaks",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/47963112065/job/147130239689",
+      "name": "static-checks",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/47963112065/job/147130239662",
+      "name": "build",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/47963112065/job/147130239275",
+      "name": "browser-delivery",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/47963112065/job/147130239747",
+      "name": "test-coverage",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/vxture/vx-agent-jadera/actions/runs/47963105341/job/147130218937",
+      "name": "gitleaks",
+      "state": "SUCCESS"
+    }
+  ],
+  "sonar": {
+    "gate": "OK",
+    "reliability": "A",
+    "security": "A",
+    "maintainability": "A",
+    "bugs": 0,
+    "vulnerabilities": 0,
+    "duplicatedLinesPercent": 1.3,
+    "nonblockingCodeSmells": 227,
+    "allMaintenanceSuggestionsResolved": false
+  },
+  "localArchive": {
+    "htmlPages": 30,
+    "linksVerified": 1361,
+    "browser": "installed Edge headless, current acceptance page loaded without errors"
+  },
+  "verifiedSources": [
+    {
+      "path": "agent-server/src/contracts.ts",
+      "sha256": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521"
+    },
+    {
+      "path": "agent-server/src/errors.ts",
+      "sha256": "bb6194240e39d0a0a6aa83cbf2b02f0ba5d9b1de79a1da17c2a82040385cc595"
+    },
+    {
+      "path": "agent-server/src/execution/artifacts.ts",
+      "sha256": "73e95fc7714fa700af1496a910ac9ca9b2226c8b6e7d46006ca8ebc90fe27e81"
+    },
+    {
+      "path": "agent-server/src/execution/contracts.ts",
+      "sha256": "1dea3cdc8255c2f6c676a8bb86549cd1a9bdd0f48019f4e828a90357f8ff53f4"
+    },
+    {
+      "path": "agent-server/src/execution/projection.ts",
+      "sha256": "ca339eeab8aff4632817157c8aca519489776531d40d01668b6dd2259e2ea9d6"
+    },
+    {
+      "path": "agent-server/src/execution/repository.ts",
+      "sha256": "2a232ef11becd549e477d2ce0d265a4fc087927b6c1388491ba543c3a9326435"
+    },
+    {
+      "path": "agent-server/src/execution/sql.ts",
+      "sha256": "dbfa979a2653cb517b0938ef19c459bb0d608a4af23e3ee5afccc7648b09c950"
+    },
+    {
+      "path": "agent-server/src/execution/worker.ts",
+      "sha256": "30ddaf9faf5f1bad98c5536323b7bf468f1ff6863b213a2dc85603fd77a2eb2b"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "sha256": "d71fa2f1ca9b4c9b8ee189e331df9a95c8901917dcc6abc7f58b0c5a797eddce"
+    },
+    {
+      "path": "agent-server/src/lifecycle.ts",
+      "sha256": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c"
+    },
+    {
+      "path": "agent-server/src/main.ts",
+      "sha256": "9328fc71936942c7e3f208f8c2eeec5d15738163640c238238ac5dc1f3237139"
+    },
+    {
+      "path": "agent-server/src/objects/integrity.ts",
+      "sha256": "8a426c6f85452e9f6b6cb8ee9f05839ff73b8d315db59306ee16aeb083a718ee"
+    },
+    {
+      "path": "agent-server/src/objects/oss.ts",
+      "sha256": "d8061bfbe80a9fb71da00c8886563491c7ce59af333a87dd9b52b401c775c025"
+    },
+    {
+      "path": "agent-server/src/persistence/postgres.ts",
+      "sha256": "fdf527509cb94d2228d5e8781849512b50894220eb6fd262b4574bfb6180ba08"
+    },
+    {
+      "path": "agent-server/src/persistence/projects.ts",
+      "sha256": "ed93cab38ad52319a64a19b5417cf96ccf0c955ed1066ccc7ade953c6966577c"
+    },
+    {
+      "path": "agent-server/src/persistence/session.ts",
+      "sha256": "81fc6de6ef1f6d176fbe85d223222ff9156d6cf488df41a6eecc73961f14633b"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "sha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "agent-server/src/scope.ts",
+      "sha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0"
+    }
+  ],
+  "remoteRunEvidence": [
+    {
+      "file": "r12-evidence/database-results.json",
+      "recordedAt": "2026-12-08T01:33:05.357Z",
+      "cases": 30,
+      "sha256": "a4d85e9ce926311fce222b21e10909dbd38cae7914b2ee40fd5f4d01addda998"
+    },
+    {
+      "file": "r13-evidence/files-results.json",
+      "recordedAt": "2026-12-08T01:33:07.646Z",
+      "cases": 24,
+      "sha256": "acf252c453aea715eb1df27fc5d59bf401a5b541c3814c888ea1890b1977a36c"
+    },
+    {
+      "file": "r21-evidence/execution-results.json",
+      "recordedAt": "2026-12-08T01:33:35.066Z",
+      "cases": 30,
+      "sha256": "962c26f182c3912f27f3305de423c78f63e5cf7aed63f1920d12dbf217c206a6"
+    }
+  ]
+}

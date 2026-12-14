@@ -1,0 +1,3281 @@
+{
+  "schema": "jadera-product-ux-optimization/1",
+  "date": "2026-12-10",
+  "scope": "product workflow and interaction; sample is a state trigger",
+  "sourcePlan": 640,
+  "design": 230,
+  "implementation": 260,
+  "screens": [
+    {
+      "name": "projects",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": null,
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1439,
+          "height": 881
+        },
+        "parent": null,
+        "context": null,
+        "stageNav": null,
+        "scroll": null,
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "新建标书",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "1 个版本合成标书项目TEST-345bb2b1继续编制",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "project-create",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": null,
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1439,
+          "height": 1210
+        },
+        "parent": null,
+        "context": null,
+        "stageNav": null,
+        "scroll": null,
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "返回",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "选择文件",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "保存草稿",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(2, 10, 61)"
+          },
+          {
+            "text": "下一步",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "project-overview",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": null,
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1439,
+          "height": 1009
+        },
+        "parent": null,
+        "context": null,
+        "stageNav": null,
+        "scroll": null,
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "项目设置",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(2, 10, 61)"
+          },
+          {
+            "text": "查看历史",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "Content-browser.md",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "下载Content-browser.md",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "添加原件",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "新建版本",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "V01 · 建设方案",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "编辑版本建设方案",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-idle",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": null,
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1439,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1439,
+          "height": 56
+        },
+        "context": {
+          "top": 160,
+          "left": 216,
+          "width": 1439,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 208,
+          "left": 216,
+          "width": 1439,
+          "height": 632
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "交给小瑜 · 完成内容稿",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "交给小瑜",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-idle",
+      "width": 1366,
+      "metrics": {
+        "viewport": {
+          "width": 1366,
+          "height": 881
+        },
+        "scrollWidth": 1366,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": null,
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1150,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1150,
+          "height": 56
+        },
+        "context": {
+          "top": 160,
+          "left": 216,
+          "width": 1150,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 208,
+          "left": 216,
+          "width": 1150,
+          "height": 632
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "交给小瑜 · 完成内容稿",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "交给小瑜",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-idle",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": null,
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 866,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 866,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 180,
+          "width": 866,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 180,
+          "width": 866,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "交给小瑜 · 完成内容稿",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "交给小瑜",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-idle",
+      "width": 760,
+      "metrics": {
+        "viewport": {
+          "width": 760,
+          "height": 881
+        },
+        "scrollWidth": 760,
+        "nav": null,
+        "assistant": null,
+        "main": {
+          "top": 0,
+          "left": 0,
+          "width": 760,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 0,
+          "width": 760,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 0,
+          "width": 760,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 0,
+          "width": 760,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "交给小瑜 · 完成内容稿",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "交给小瑜",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-running",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1335,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1119,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1119,
+          "height": 68
+        },
+        "context": {
+          "top": 172,
+          "left": 216,
+          "width": 1119,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 220,
+          "left": 216,
+          "width": 1119,
+          "height": 661
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "暂停整版任务",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-running",
+      "width": 1366,
+      "metrics": {
+        "viewport": {
+          "width": 1366,
+          "height": 881
+        },
+        "scrollWidth": 1366,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1046,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 830,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 830,
+          "height": 108
+        },
+        "context": {
+          "top": 205,
+          "left": 216,
+          "width": 830,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 253,
+          "left": 216,
+          "width": 830,
+          "height": 628
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "暂停整版任务",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-running",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 108
+        },
+        "context": {
+          "top": 205,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 253,
+          "left": 180,
+          "width": 580,
+          "height": 628
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "暂停整版任务",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-running",
+      "width": 760,
+      "metrics": {
+        "viewport": {
+          "width": 760,
+          "height": 881
+        },
+        "scrollWidth": 760,
+        "nav": null,
+        "assistant": {
+          "top": 24,
+          "left": 337,
+          "width": 399,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 0,
+          "width": 760,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 0,
+          "width": 760,
+          "height": 108
+        },
+        "context": {
+          "top": 205,
+          "left": 0,
+          "width": 760,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 253,
+          "left": 0,
+          "width": 760,
+          "height": 628
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "暂停整版任务",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "projects-running",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1335,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1119,
+          "height": 881
+        },
+        "parent": null,
+        "context": null,
+        "stageNav": null,
+        "scroll": null,
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "新建标书",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "1 个版本合成标书项目TEST-345bb2b1正在处理 · 1/4",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-complete",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1335,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1119,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1119,
+          "height": 56
+        },
+        "context": {
+          "top": 160,
+          "left": 216,
+          "width": 1119,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 208,
+          "left": 216,
+          "width": 1119,
+          "height": 632
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "调整要求",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "查看原文引用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "需求基线 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编制规划 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis-complete",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 180,
+          "width": 580,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "Content-browser.md外部依据 · 只读浏览",
+            "label": null,
+            "background": "rgb(20, 29, 44)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "调整要求",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "查看原文引用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "需求基线 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编制规划 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "requirements-complete",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1335,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1119,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1119,
+          "height": 56
+        },
+        "context": {
+          "top": 160,
+          "left": 216,
+          "width": 1119,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 208,
+          "left": 216,
+          "width": 1119,
+          "height": 632
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "调整要求",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "查看原文引用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "需求基线 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编制规划 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "requirements-complete",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 180,
+          "width": 580,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "保存关系",
+            "label": null,
+            "disabled": true,
+            "background": "rgb(30, 81, 255)"
+          },
+          {
+            "text": "调整要求",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "查看原文引用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "需求基线 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编制规划 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "planning-complete",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1335,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1119,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1119,
+          "height": 56
+        },
+        "context": {
+          "top": 160,
+          "left": 216,
+          "width": 1119,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 208,
+          "left": 216,
+          "width": 1119,
+          "height": 632
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "调整编制规划",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(2, 10, 61)"
+          },
+          {
+            "text": "检查编写准备情况",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(2, 10, 61)"
+          },
+          {
+            "text": "需求基线 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编制规划 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "planning-complete",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 180,
+          "width": 580,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "调整编制规划",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(2, 10, 61)"
+          },
+          {
+            "text": "检查编写准备情况",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(2, 10, 61)"
+          },
+          {
+            "text": "需求基线 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编制规划 1",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "writing-complete",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1335,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1119,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1119,
+          "height": 56
+        },
+        "context": {
+          "top": 160,
+          "left": 216,
+          "width": 1119,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 208,
+          "left": 216,
+          "width": 1119,
+          "height": 632
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01实施方案已采用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "质量核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "依据",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编辑",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "AI 候选",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "历史修订",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "writing-complete",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 180,
+          "width": 580,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01实施方案已采用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "质量核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "依据",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编辑",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "AI 候选",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "历史修订",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "review-complete",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1335,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1119,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1119,
+          "height": 56
+        },
+        "context": {
+          "top": 160,
+          "left": 216,
+          "width": 1119,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 208,
+          "left": 216,
+          "width": 1119,
+          "height": 632
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01实施方案已采用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "返回正文",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "依据",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编辑",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "AI 候选",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "历史修订",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "review-complete",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 180,
+          "width": 580,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01实施方案已采用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "返回正文",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "依据",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编辑",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "AI 候选",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "历史修订",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "export-complete",
+      "width": 1655,
+      "metrics": {
+        "viewport": {
+          "width": 1655,
+          "height": 881
+        },
+        "scrollWidth": 1655,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 216,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 1335,
+          "width": 320,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 216,
+          "width": 1119,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 216,
+          "width": 1119,
+          "height": 56
+        },
+        "context": {
+          "top": 160,
+          "left": 216,
+          "width": 1119,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 208,
+          "left": 216,
+          "width": 1119,
+          "height": 632
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核对生成条件",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "浏览MD",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "下载MD",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "查看版本配置",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "返回正文编写",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "export-complete",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 180,
+          "width": 580,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核对生成条件",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "浏览MD",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "下载MD",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "查看版本配置",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "返回正文编写",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "writing-evidence-drawer",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 180,
+          "width": 580,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01实施方案已采用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "质量核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "依据",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编辑",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "AI 候选",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "历史修订",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "navigation-drawer",
+      "width": 760,
+      "metrics": {
+        "viewport": {
+          "width": 760,
+          "height": 881
+        },
+        "scrollWidth": 760,
+        "nav": {
+          "top": 24,
+          "left": 24,
+          "width": 399,
+          "height": 833
+        },
+        "assistant": null,
+        "main": {
+          "top": 0,
+          "left": 0,
+          "width": 760,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 0,
+          "width": 760,
+          "height": 83
+        },
+        "context": {
+          "top": 180,
+          "left": 0,
+          "width": 760,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 228,
+          "left": 0,
+          "width": 760,
+          "height": 613
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "查看小瑜进展",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01实施方案已采用",
+            "label": null,
+            "disabled": false,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "质量核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "依据",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核验",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "编辑",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "AI 候选",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "历史修订",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "offline",
+      "width": 1046,
+      "metrics": {
+        "viewport": {
+          "width": 1046,
+          "height": 881
+        },
+        "scrollWidth": 1046,
+        "nav": {
+          "top": 0,
+          "left": 0,
+          "width": 180,
+          "height": 881
+        },
+        "assistant": {
+          "top": 48,
+          "left": 760,
+          "width": 286,
+          "height": 833
+        },
+        "main": {
+          "top": 0,
+          "left": 180,
+          "width": 580,
+          "height": 881
+        },
+        "parent": {
+          "top": 48,
+          "left": 180,
+          "width": 580,
+          "height": 115
+        },
+        "context": {
+          "top": 212,
+          "left": 180,
+          "width": 580,
+          "height": 48
+        },
+        "stageNav": null,
+        "scroll": {
+          "top": 260,
+          "left": 180,
+          "width": 580,
+          "height": 581
+        },
+        "stageProgress": null,
+        "actions": [
+          {
+            "text": "查看详细进展",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "",
+            "label": "整版任务更多操作",
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "01招标解读",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02需求确认",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03编制规划",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04正文编写",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "05成果排版",
+            "label": null,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "06成果导出",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "项目概览",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "核对生成条件",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "浏览MD",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "下载MD",
+            "label": null,
+            "background": "rgb(26, 38, 56)"
+          },
+          {
+            "text": "查看版本配置",
+            "label": null,
+            "disabled": false,
+            "background": "oklch(0.145 0 0)"
+          },
+          {
+            "text": "返回正文编写",
+            "label": null,
+            "disabled": false,
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ]
+      }
+    }
+  ],
+  "browserGroups": {
+    "content": 10,
+    "writing": 19,
+    "workflow": 28,
+    "delivery": 20,
+    "project": 4,
+    "documents": 10,
+    "markdown": 5
+  },
+  "cloudUnitTests": 8,
+  "newRealModelCalls": 0,
+  "productionChanges": 0,
+  "ddlChanges": 0,
+  "tables": 77,
+  "columns": 1185,
+  "geometry1046": {
+    "initial": {
+      "summary": 401,
+      "businessScroll": 254
+    },
+    "firstFix": {
+      "summary": 191,
+      "businessScroll": 464
+    },
+    "current": {
+      "summary": 108,
+      "businessScroll": 628
+    }
+  },
+  "limits": [
+    "material upload destination tested; complex multiple inputs and automatic continuation remain U4",
+    "synthetic protocol fixtures do not establish real AI content quality",
+    "Office formal adaptation and cloud production cutover remain separate"
+  ],
+  "totalBrowserGroups": 96
+}

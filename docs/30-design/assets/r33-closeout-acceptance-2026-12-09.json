@@ -1,0 +1,309 @@
+{
+  "schema": "jadera-r33-closeout-acceptance/1",
+  "date": "2026-12-09",
+  "status": "development_accepted",
+  "implementationApproved": true,
+  "workPackages": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "cases": [
+    {
+      "id": "RC01",
+      "package": "A",
+      "requirement": "代码/CI/65表基线、两份架构及0004–0010指纹固定，已有私有检查点可读",
+      "mapsTo": "J33-01/32/33",
+      "status": "pass",
+      "evidence": "Frozen baseline unit test; populated0010 upgrade/0011 replay/catalog; offline private checkpoint replay."
+    },
+    {
+      "id": "RC02",
+      "package": "A",
+      "requirement": "36项逐条核准；派生锚点与已完成CI按原要求判定，外部关口不被冒称通过",
+      "mapsTo": "J33-05/27/33/36",
+      "status": "pass",
+      "evidence": "Original36 calibrated against exact plannedRequirement; explicit derived anchor/OCR limitation; sourceReadability counterexample."
+    },
+    {
+      "id": "RC03",
+      "package": "B",
+      "requirement": "同义归组保留全部成员/引用；明确相关但不同的义务不误合并",
+      "mapsTo": "J33-09/10",
+      "status": "pass",
+      "evidence": "Exact-equivalence golden and near-synonym counterexample; original members/citations preserved; realPG/browser group undo."
+    },
+    {
+      "id": "RC04",
+      "package": "B",
+      "requirement": "金额/单位/份数/否定/主体/条件/标包/响应位置不同，拒绝直接等价合并",
+      "mapsTo": "J33-06/10/13",
+      "status": "pass",
+      "evidence": "Numbers/units/negation/actor/conditions/lot/location mutation cases reject equivalence; strict revision/scope."
+    },
+    {
+      "id": "RC05",
+      "package": "B",
+      "requirement": "跨批根因与既有决定按依据及条件复用；同题变义不误用，已解事项不循环",
+      "mapsTo": "J33-11/12/13",
+      "status": "pass",
+      "evidence": "rootIdentity exact basis/revisions/evidence/options; changed condition appends decision; cross-batch group test."
+    },
+    {
+      "id": "RC06",
+      "package": "B",
+      "requirement": "澄清/通用/专用/多标包关系有来源与采用证据，不按上传先后猜优先级",
+      "mapsTo": "J33-03/11/18",
+      "status": "pass",
+      "evidence": "R31 adopted sources/source_relations and scope controls retained; handoff includes effective basis/replacement relations. No timestamp priority."
+    },
+    {
+      "id": "RC07",
+      "package": "B",
+      "requirement": "价格公式分段/资格附件/时长/数量遗漏可检出；留空和原文矛盾不被虚构填齐",
+      "mapsTo": "J33-06/08/10/13",
+      "status": "pass",
+      "evidence": "Numeric/formula bands/date/duration/count/attachment omissions surfaced; repair refuses dropping original hard constraints or unsupported additions."
+    },
+    {
+      "id": "RC08",
+      "package": "C",
+      "requirement": "需求归组/拆组追加修订或关系，原引用/成员/旧基线仍可重放",
+      "mapsTo": "J33-17/22",
+      "status": "pass",
+      "evidence": "Append-only link/unlink; immutable baseline history/current citations/requirements unchanged; UI collapsed equivalent view."
+    },
+    {
+      "id": "RC09",
+      "package": "C",
+      "requirement": "并发同键只执行一次，变更内容/陈旧revision/跨Scope或版本猜ID拒绝",
+      "mapsTo": "J33-02/17/31/32",
+      "status": "pass",
+      "evidence": "Concurrent identical command shares receipt; changed hash/stale revision/scope/version rejects; all68 physicalFK/RLS/grants checked."
+    },
+    {
+      "id": "RC10",
+      "package": "C",
+      "requirement": "近义未定可保留而不堆人工待办；缺事实与实质商务决定分开，阻塞阶段明确",
+      "mapsTo": "J33-12/13/14/15",
+      "status": "pass",
+      "evidence": "Uncertain synonyms remain independent with no forced human task; fact vs decision gaps and writing/release stage strict schema."
+    },
+    {
+      "id": "RC11",
+      "package": "D",
+      "requirement": "目录改名/重排保持逻辑身份，拆分/合并的from→to可追溯到精确旧节点",
+      "mapsTo": "J33-19/22",
+      "status": "pass",
+      "evidence": "Rename stable key; split/merge fresh identities with exact old/new node FK lineage; actualPG/browser operations."
+    },
+    {
+      "id": "RC12",
+      "package": "D",
+      "requirement": "人工改动有差异；晚到结果/旧稿不能覆盖新稿，取消导航保留未存输入",
+      "mapsTo": "J33-18/22/31",
+      "status": "pass",
+      "evidence": "Browser unsaved diff/undo, stale expectedRevision rejects; lost-response same receipt, late oldRun ignored."
+    },
+    {
+      "id": "RC13",
+      "package": "D",
+      "requirement": "跨版本谱系/父子、循环、重复key及无映射删除拒绝，旧规划仍可读",
+      "mapsTo": "J33-19/32",
+      "status": "pass",
+      "evidence": "CrossVersionFK, duplicate/cyclic parent, unmapped deletion/reused retired identities rejected; historical outlines unchanged."
+    },
+    {
+      "id": "RC14",
+      "package": "E",
+      "requirement": "仅“安排章节”不等于充分响应；泛化技术章不能覆盖全部资格/报价/格式",
+      "mapsTo": "J33-20",
+      "status": "pass",
+      "evidence": "Generic technical response cannot cover proof/price/form. Specific purpose-kind-detail checked; content quality remains R34."
+    },
+    {
+      "id": "RC15",
+      "package": "E",
+      "requirement": "覆盖绑定当前需求revision和响应用途；遗漏/陈旧/越界/无意义重复可见",
+      "mapsTo": "J33-15/20",
+      "status": "pass",
+      "evidence": "Exact requirementRevision links; stale/foreign refs reject; meaningless repeated purpose visible; old legacy plan requires quality review."
+    },
+    {
+      "id": "RC16",
+      "package": "E",
+      "requirement": "容器汇总与独立正文预算明确；合法正文父预算不因数字相等被删除",
+      "mapsTo": "J33-21",
+      "status": "pass",
+      "evidence": "Only explicit container removes rollup; equal numeric content parent retains own pages; v1 legacy readable, no silent repair."
+    },
+    {
+      "id": "RC17",
+      "package": "E",
+      "requirement": "整数下界/总量/覆盖同时满足；不可行目标集中请求选择，不删义务凑数",
+      "mapsTo": "J33-14/21",
+      "status": "pass",
+      "evidence": "Integer minPages/total/coverage preserved; infeasible target persists as waiting decision and visible choices, no obligation deletion."
+    },
+    {
+      "id": "RC18",
+      "package": "F",
+      "requirement": "发送前/已发送/持久化/核验/采纳/人工等待切点故障恢复，不重发完整已付费调用",
+      "mapsTo": "J33-04/23/24/25",
+      "status": "pass",
+      "evidence": "Actual killed child at pre-send/sent/resultFile/callDurable/resultDurable/verified/applied/humanWait. Known durable result no re-inference."
+    },
+    {
+      "id": "RC19",
+      "package": "F",
+      "requirement": "本地额度/权限拒绝与远端未知分开；持续有效流无总时限、停止和迟到结果有fence",
+      "mapsTo": "J33-25/26/27",
+      "status": "pass",
+      "evidence": "Durable not_sent before network on local cost refusal; cached complete result bypasses cost/token; streaming/stop/fence inherited suites."
+    },
+    {
+      "id": "RC20",
+      "package": "F",
+      "requirement": "跳页/关页/重连/乱序/旧Run响应保留同序号投影和最后已知值，同主体恢复",
+      "mapsTo": "J33-27/28/31",
+      "status": "pass",
+      "evidence": "Actual Next navigation while backend works; old workflow revision/oldRun snapshot cannot zero current state; projection gap reducer retained."
+    },
+    {
+      "id": "RC21",
+      "package": "F",
+      "requirement": "中文空/失败/等待/未知/历史状态，真实字数；DS/48px头/键盘/三宽度明暗一致",
+      "mapsTo": "J33-29/30",
+      "status": "pass",
+      "evidence": "Chinese states and not_sent/unknown labels; actual counts; DS 48px headers; keyboard editor, 3 widths light/dark. Narrow assistant drawer closed for editing."
+    },
+    {
+      "id": "RC22",
+      "package": "F",
+      "requirement": "恶意源文/工具数据不能增工具/预算/权限/URL；损坏缓存、空结果、错quote拒绝",
+      "mapsTo": "J33-04/07/08",
+      "status": "pass",
+      "evidence": "Strict output fields reject tool/budget/URL/tenant authority; corrupted source/cache/exact quote and unknown outcome never adopted."
+    },
+    {
+      "id": "RC23",
+      "package": "G",
+      "requirement": "版本化交接包hash/Scope/来源/基线/决定/谱系/覆盖/预算/缺口完整，R34预检无副作用",
+      "mapsTo": "J33-18/23/36",
+      "status": "pass",
+      "evidence": "Deterministic versioned handoff with expectedHash+Scope/basis/baseline/outline checks; exact materials/citations/lineage; GET no Run/Call/pointer effects."
+    },
+    {
+      "id": "RC24",
+      "package": "H",
+      "requirement": "完整前序回归、当前CI/Sonar/审计/密钥检查、设计/矩阵/备份一致，新增付费调用0",
+      "mapsTo": "J33-33/35/36",
+      "status": "pass",
+      "evidence": "Full previous backend/cloud suites and new cases; FullCI48302611806 / all9 checks; Sonar, dependency audit and secret scans passed. Independent local bundle/checkpoint backup verified."
+    }
+  ],
+  "newPaidCalls": 0,
+  "newParseInvokes": 0,
+  "newBatch": false,
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 7
+  },
+  "baselineRuntime": "1fd7a3d8e2486351947dcbc5d1ef35a75448652c",
+  "baselineRemote": "0f9ad6a4136f536dc83451e7173c78ae66380970",
+  "baselineCi": 48285721110,
+  "productionChanges": 0,
+  "scopeLimits": [
+    "No new live model generation evaluated; bounded synthetic/recorded-result evidence only. Near synonyms conservatively remain separate.",
+    "Legacy12-node small-file plan remains readable; explicit roles/response quality required before writing; no retroactive rewriting.",
+    "Real Office/conversion and AC05/AC19 remain external gates with original ownership.",
+    "No productionDDL/config/Qinling writes, chapter generation, merge or publication."
+  ],
+  "model": {
+    "tables": 68,
+    "columns": 1047,
+    "priorTables": 65,
+    "priorColumns": 997,
+    "increment": "0011_jadera_tender_closeout.sql"
+  },
+  "verification": {
+    "schema": "jadera-r33-closeout-local/1",
+    "date": "2026-12-09",
+    "status": "passed",
+    "backendCounts": {
+      "unit": 101,
+      "database": 56,
+      "execution": 32,
+      "capabilities": 18,
+      "projects": 25,
+      "documentsOffice": 29,
+      "tender": 33
+    },
+    "backendTotal": 294,
+    "workflowBrowserCases": 28,
+    "designBrowserCases": 30,
+    "existingCloudSuites": [
+      "project",
+      "documents",
+      "office-protocol"
+    ],
+    "realOfficeEngine": false,
+    "paidCalls": 0,
+    "parseInvokes": 0,
+    "productionChanges": 0,
+    "killedProcessCuts": 8,
+    "logs": [
+      {
+        "suite": "unit",
+        "tests": 101,
+        "failed": 0,
+        "sha256": "c123aa93776fc48bdf8e1dd4762a06fe2b6ea4d1b1a58d0c0b99c5509e593afe"
+      },
+      {
+        "suite": "database",
+        "tests": 56,
+        "failed": 0,
+        "sha256": "37c696c652f8c163cd23a2ac68aa7c45d6010e94bfa5a6061145290247d57a11"
+      },
+      {
+        "suite": "execution",
+        "tests": 32,
+        "failed": 0,
+        "sha256": "6e630f36cc0b48b17718ed586192123c1f35d237866a40aa88ecec57fc5a4bb5"
+      },
+      {
+        "suite": "capabilities",
+        "tests": 18,
+        "failed": 0,
+        "sha256": "5db5ad2453c28220cd9efe99a296b0fb5baf5ea1326a9b4250c8a2bc4dd31d70"
+      },
+      {
+        "suite": "projects",
+        "tests": 25,
+        "failed": 0,
+        "sha256": "a818bf78bc82070cd129907b7ff5bd782cee8b9c08a9ad72d1935fa2d24e18e3"
+      },
+      {
+        "suite": "documentsOffice",
+        "tests": 29,
+        "failed": 0,
+        "sha256": "7aa316cffd392d8ce28b446504ff0d3fce3a5d3826037090fca7c48b57a3e800"
+      },
+      {
+        "suite": "tender",
+        "tests": 33,
+        "failed": 0,
+        "sha256": "5fb8825a9c85b8fab9a7307579d2350e467fd12585d9bd4a0bded746cc9db552"
+      }
+    ],
+    "sourceFingerprints": "r33-closeout-source-fingerprints-2026-12-09.json",
+    "currentCi": 48302611806
+  },
+  "ciEvidence": "r33-closeout-ci-2026-12-09.json",
+  "backup": "Independent git bundle, review tree, private checkpoints and verification logs; 89 files initially verified, final appendix checked separately."
+}

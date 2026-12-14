@@ -1,0 +1,65 @@
+{
+  "schema": "jadera-r32-worker-stop/1",
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "status": "local_targeted_pass_full_current_ci_required",
+  "reproduction": "Worker enters unknown_outcome after no data, but inner HTTP download remains open because provider ignored its internal AbortSignal; releasing late bytes continued candidate preparation",
+  "fix": [
+    "pass the attempt AbortSignal through Office read/download and poll collection",
+    "check stopped state at candidate preparation/upload/confirmation/adoption boundaries",
+    "stopping does not permanently fail session or remove confirmed candidate; existing fenced PG facts remain authority"
+  ],
+  "actualPG": true,
+  "actualHTTP": true,
+  "tests": [
+    "internal no-data stop closes actual HTTP socket before fixture release",
+    "late bytes create no upload intent/candidate/receipt/current pointer change",
+    "explicit resume retains original Run and saves exact bytes with one assetVersion/receipt",
+    "stop after candidate confirmation keeps readable candidate; resume without another download",
+    "original five process cuts/deadlock40P01/partial-body retry remain passing"
+  ],
+  "localChecks": {
+    "unit": 80,
+    "documentsAndOffice": 29,
+    "cloudTypeCheck": true,
+    "productBoundary": true
+  },
+  "backendRelatedBaseline": 240,
+  "previousFullCi": 48091705750,
+  "currentFullCi": "https://github.com/vxture/vx-agent-jadera/pull/97/checks",
+  "productionWorkerTimingChanged": false,
+  "totalTimeoutAdded": false,
+  "productionChanges": 0,
+  "ddlChanged": false,
+  "paidCalls": 0,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "ownerDecision": "production configuration deferred",
+  "caseCounts": {
+    "local_pass": 24,
+    "partial": 7,
+    "external_pending": 5
+  },
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/documents/office.ts",
+      "normalizedLfSha256": "7b7515a1a2b87d4eb0fafe8afbf654a8334f3fa0b5da38ae9e6abd112c24f548"
+    },
+    {
+      "path": "agent-server/src/capabilities/office.ts",
+      "normalizedLfSha256": "cd30a341439f1d6745d1d1d7c614cf184e19926df91d08e1b1d66878ebacba71"
+    },
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "normalizedLfSha256": "694efd7f6be99f0dd17a4a13e56581494f83085e76b9597be3ea4152d0981db6"
+    },
+    {
+      "path": "agent-server/test-support/r32-office-fixture.mjs",
+      "normalizedLfSha256": "17d5789f4599c24267fec143957fb7ff9ae92a54cd940ee1ff680db479d3b4ff"
+    }
+  ],
+  "remaining": [
+    3,
+    8
+  ]
+}

@@ -238,3 +238,7 @@ Not vxtpl's to fix - varda is platform-line (L0), and where its three components
 (bff / server / studio) land inside `3090-3099` is theirs to decide. Recorded
 here because vxtpl shares the host and found it, and a collision discovered at
 the moment someone enables a beta stack is the expensive way to find out.
+## Repository rename
+
+- [10-repository-rename.md](10-repository-rename.md) - Current repository/local paths, canonical links, retained source evidence and checks.
+- [20-product-repository-boundaries.md](20-product-repository-boundaries.md) - Separate Jadera/RUYIN products and applied Jadera main protection.

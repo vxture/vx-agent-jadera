@@ -1,5 +1,15 @@
 # AGENTS
 
+This is Jadera, repository vxture/vx-agent-jadera, not the RUYIN repository.
+Jadera and RUYIN are separate products, projects and repositories.
+Canonical primary checkout: D:/MyWebSite/vxtureagents/vx-agent-jadera.
+Authorized cloud checkout remains
+C:/Users/stonesomker/.codex/worktrees/bid-shared-runtime/vxture-ruyin.
+Its historical directory name does not select RUYIN code or instructions.
+Use explicit cwd; verify origin with pnpm lint:product-boundary -- --local.
+Current independent cloud target: agent-server. Legacy portals are preserved
+migration inputs, not the target cloud runtime. Read design120 first.
+
 Thin entry point for AI agents. Substantive guidance lives in `docs/`; this file
 only points there.
 
@@ -10,5 +20,5 @@ only points there.
 - Docs map: `docs/00-meta/00-index.md`
 - Batch tracker: `docs/70-workplan/00-index.md`
 
-Authority for the standards is the platform repo (`D:\MyWebSite\vxture`), not this
+Authority for the standards is the platform repo (`D:/MyWebSite/vxture/vxture-platform`), not this
 repo. Fix a standard gap there first, then mirror it here.

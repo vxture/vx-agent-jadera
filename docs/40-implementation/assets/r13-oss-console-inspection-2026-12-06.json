@@ -1,0 +1,89 @@
+{
+  "schema": "jadera-r13-oss-console-inspection/1",
+  "observedAt": "2026-12-06T14:20:16.941873+00:00",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "authorization": "owner requests inspection of logged-in Aliyun OSS; any addition requires owner approval",
+  "mode": "read only; no cloud configuration mutation",
+  "bucket": {
+    "name": "agent-jadera-stable",
+    "region": "oss-cn-beijing",
+    "storageClass": "Standard",
+    "redundancy": "LRS",
+    "acl": "private",
+    "blockPublicAccess": true,
+    "objectList": "empty",
+    "overviewObjectCount": 0,
+    "overviewBytes": 0,
+    "metricsMayLag": true,
+    "versioning": "disabled",
+    "transferAcceleration": "disabled",
+    "defaultServerSideEncryption": "none",
+    "allowedTlsVersions": "not restricted at bucket",
+    "bucketPolicyRows": 0,
+    "corsRules": 0,
+    "publicEndpoint": "oss-cn-beijing.aliyuncs.com",
+    "bucketDomain": "agent-jadera-stable.oss-cn-beijing.aliyuncs.com"
+  },
+  "ramInspection": {
+    "userListCount": 5,
+    "jaderaDedicatedUserObserved": false,
+    "roleNameSearch": "jadera",
+    "roleNameSearchRows": 0,
+    "customPolicyCountObserved": 3,
+    "jaderaDedicatedCustomPolicyObserved": false,
+    "generalPurposeUser": "power-application-user",
+    "generalPurposePolicy": "PowerUserAccess",
+    "generalPurposeScope": "account wide; not selected for product tests",
+    "accessKeySecretsRead": false,
+    "newUserCreated": false,
+    "newPolicyCreated": false,
+    "newGrantCreated": false
+  },
+  "hostIdentity": {
+    "worker02Ssh": "verified in prior recheck",
+    "worker02MetadataProbe": "region/instance/role-name endpoints unavailable; no credential body requested",
+    "ecsConsole": "one visible instance vx-worker-01 in Beijing; worker02 ECS role attachment not established",
+    "existingInstanceRoleChanged": false
+  },
+  "proposedAddition": {
+    "status": "awaiting explicit owner approval",
+    "principal": "jadera-oss-r13-test",
+    "consoleLogin": false,
+    "policyName": "JaderaOssR13Acceptance",
+    "policyFile": "docs/30-design/assets/r13-oss-test-policy-2026-12-06.json",
+    "resources": [
+      "acs:oss:*:*:agent-jadera-stable/r13-acceptance/*"
+    ],
+    "actions": [
+      "oss:GetObject",
+      "oss:PutObject",
+      "oss:DeleteObject"
+    ],
+    "productionPrefixesIncluded": false,
+    "accessKeyHandling": "user-controlled creation/storage; never posted to chat or repository",
+    "bucketChangesProposedForThisApproval": []
+  },
+  "sources": [
+    "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/overview",
+    "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/permission/block-access",
+    "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/permission/policy",
+    "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/data-security/encryption",
+    "https://oss.console.aliyun.com/bucket/oss-cn-beijing/agent-jadera-stable/data-security/cors",
+    "https://ram.console.aliyun.com/users",
+    "https://ram.console.aliyun.com/roles",
+    "https://ram.console.aliyun.com/policies",
+    "https://help.aliyun.com/zh/oss/user-guide/access-control-base-on-ram-policy",
+    "https://help.aliyun.com/zh/oss/developer-reference/putobject"
+  ],
+  "boundaries": {
+    "cloudObjectWrites": 0,
+    "bucketChanges": 0,
+    "identityChanges": 0,
+    "credentialChanges": 0,
+    "productionDatabaseAccess": false,
+    "modelCalls": 0,
+    "actualOssSdkAcceptancePassed": false,
+    "r1FullExitPassed": false
+  }
+}

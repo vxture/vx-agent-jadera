@@ -1,0 +1,19 @@
+{
+  "schema": "jadera-r34-plan-validation/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "scope": "Planning documents only; implementation/tests not executed",
+  "casesPlanned": 36,
+  "documentationBrowserCases": 24,
+  "localDesignLinks": 2245,
+  "allChangesDocsOnly": true,
+  "runtimeSourceFingerprintsUnchanged": true,
+  "newPaidCalls": 0,
+  "newParseInvokes": 0,
+  "productionChanges": 0,
+  "baselineCi": 48304541645,
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 7
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "jadera-r21-plan-validation/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "status": "documentation validation passed",
+  "ownerR1Acceptance": "passed",
+  "r21ImplementationApproved": false,
+  "newPages": 3,
+  "sharedNavigationPages": 27,
+  "localLinksAndAnchorsVerified": 1235,
+  "proposedAcceptanceCases": 30,
+  "proposedTestsRun": 0,
+  "existingExecutionTablesVerified": 21,
+  "applicationOrDdlChanges": 0,
+  "softwareTestsRun": 0,
+  "serviceCalls": 0,
+  "productionChanges": 0,
+  "firstArchitecturePreserved": true,
+  "browserReview": "passed: three-page content/navigation, task/acceptance page visual inspection",
+  "boundaries": "Static planning checks only; no EX case has been executed.",
+  "archiveHashMode": "canonical LF bytes; ZIP entries verified against manifest"
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "jadera-r32-interaction-closeout/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "local_development_passed_external_integration_deferred",
+  "developmentBase": "bcdb4718d1731cba47ef35a5ce8fbf531468b6c2",
+  "previousVerifiedRemote": "f5b5d4a94243431617375aa01633c43e44029035",
+  "previousVerifiedRun": 48049502954,
+  "targetedDocumentOfficeChecks": 25,
+  "browser": {
+    "status": "passed",
+    "realEngine": false,
+    "syntheticDocsApi": true,
+    "actualNextInstrumentation": true,
+    "actualOidc": true,
+    "actualPG": true,
+    "actualRedis": false,
+    "backgroundSave": true,
+    "noChangeClose": true,
+    "refreshPreservesEditor": true,
+    "authorizationRecoveryPreservesEditor": true,
+    "failedCandidateDownload": true,
+    "paidCalls": 0,
+    "errors": []
+  },
+  "regressions": [
+    {
+      "case": "read status",
+      "before": "destroy count increased; editor recreated",
+      "after": "same editor and unsaved text; no new session or terminal callback"
+    },
+    {
+      "case": "restore same session authorization",
+      "after": "same editor and text; actual BFF resume accepted"
+    },
+    {
+      "case": "failed confirmed candidate",
+      "before": "download link absent",
+      "after": "downloadable exact verified bytes; asset pointer and successful receipt count unchanged"
+    }
+  ],
+  "ownerDecision": {
+    "date": "2026-12-08",
+    "productionConfiguration": "deferred",
+    "reconfirmationRequested": false
+  },
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "sourceFiles": [
+    {
+      "path": "portals/cloud/ui/documents/office.tsx",
+      "normalizedLfSha256": "82994080d71c74959782efaca576b4804e04420d84912b676810a8a7b7824214"
+    },
+    {
+      "path": "portals/cloud/test-support/r32-office-browser.ts",
+      "normalizedLfSha256": "96d50549071a2d72f54fbde49de0843d8201e0e09711b3b125108de9cf8630ac"
+    },
+    {
+      "path": "agent-server/test-support/r32-office-fixture.mjs",
+      "normalizedLfSha256": "08335473ccbc922044ac960b41397731df439ab3d61737a773b428fbdac17a8c"
+    }
+  ],
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  },
+  "currentHeadCi": "https://github.com/vxture/vx-agent-jadera/pull/97/checks"
+}

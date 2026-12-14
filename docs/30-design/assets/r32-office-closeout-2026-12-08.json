@@ -1,0 +1,87 @@
+{
+  "schema": "jadera-r32-office-closeout/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "local_recovery_verified_external_gates_open",
+  "implementationBase": "03132fc4287c78f97391a143badf92b7a5153c53",
+  "platformSource": "67a882812b3878017d63424ff24d9dcce1027635",
+  "platformRunningShaVerified": false,
+  "officeProfileVerified": false,
+  "engine": {
+    "image": "onlyoffice/documentserver@sha256:ca17889f10b11141cc6441836aebdd2835cf3e1b49681b2fd6e155c94b7850b3",
+    "imageId": "sha256:ca17889f10b11141cc6441836aebdd2835cf3e1b49681b2fd6e155c94b7850b3",
+    "startedAt": "2026-11-26T18:23:13.265770623Z",
+    "jwtEnabled": "true",
+    "keyConfigured": true,
+    "health": "healthy"
+  },
+  "probes": {
+    "internalHealth": 200,
+    "internalEditorScript": 200,
+    "publicHealth": 404,
+    "publicEditorScript": 404,
+    "platformSessionWithoutToken": 401,
+    "nonexistentPlatformRoute": 404
+  },
+  "recoveryCuts": [
+    "candidate_downloaded",
+    "candidate_uploaded",
+    "candidate_confirmed",
+    "adoption_committing",
+    "adoption_committed"
+  ],
+  "localChecks": {
+    "unit": 80,
+    "databaseAndOss": 56,
+    "execution": 32,
+    "capabilities": 18,
+    "projects": 25,
+    "documentsAndOffice": 25,
+    "productionDependencyVulnerabilities": 0,
+    "totalBackendRelated": 236
+  },
+  "realOfficeEngine": false,
+  "conversion": false,
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/capabilities/office.ts",
+      "normalizedLfSha256": "1244a3aa67dce4110e69367a783d8ff3930a16a8cc49266a8681f57d379aa06b"
+    },
+    {
+      "path": "agent-server/src/documents/office.ts",
+      "normalizedLfSha256": "5e2a77590e9937b3ad2936a1e1c0a0933d13a6fe357d4bd0d715e3af98e4d9ef"
+    },
+    {
+      "path": "agent-server/src/errors.ts",
+      "normalizedLfSha256": "77f79db4651f29220f073a07980817162ffa75efeea9b2e01cc5052ed8be959f"
+    },
+    {
+      "path": "agent-server/test/office-protocol.test.mjs",
+      "normalizedLfSha256": "8f2f6dc1418074eaa88c9d6fbc217068e7cfb211cb61927efa5568bfafc24f18"
+    },
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "normalizedLfSha256": "784f447005a604cc1ee0fd1f42f0619ed313c690338778db77ebebe0b32510a7"
+    },
+    {
+      "path": "agent-server/test-support/r32-office-fixture.mjs",
+      "normalizedLfSha256": "6fb2ad2a01e84775669bd920ba37011d6b748f82c61b884d5f4641f13e5f15eb"
+    },
+    {
+      "path": "portals/cloud/ui/documents/office.tsx",
+      "normalizedLfSha256": "eeb22b5acd70fa0e26286551cb102160a126e9fa60eab14ec920ad74ea50a5bf"
+    },
+    {
+      "path": "portals/cloud/test-support/r32-office-browser.ts",
+      "normalizedLfSha256": "fa35d275921023fb03aade65d28713c5690a21a9cccec880121c0d858fad4013"
+    }
+  ],
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  },
+  "ci": "https://github.com/vxture/vx-agent-jadera/pull/97/checks",
+  "noChangeClose": "closed/failed/expired stop browser polling; no-change closure does not claim a new save"
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "jadera-r32-verified-baseline/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "localHead": "df80c9be6ec9de531d8d28ab8e3a60c45add9e41",
+  "remoteHead": "5e2f34a1ebe7289359995d0fb41e1fa2b95c5321",
+  "tree": "8f825b06a4c850af231f1a28f4c7a76779220ae8",
+  "runId": 48091705750,
+  "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48091705750",
+  "checks": [
+    {
+      "name": "SonarCloud Code Analysis",
+      "conclusion": "success"
+    },
+    {
+      "name": "quality-gate",
+      "conclusion": "success"
+    },
+    {
+      "name": "static-checks",
+      "conclusion": "success"
+    },
+    {
+      "name": "audit",
+      "conclusion": "success"
+    },
+    {
+      "name": "build",
+      "conclusion": "success"
+    },
+    {
+      "name": "test-coverage",
+      "conclusion": "success"
+    },
+    {
+      "name": "browser-delivery",
+      "conclusion": "success"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success"
+    },
+    {
+      "name": "gitleaks",
+      "conclusion": "success"
+    }
+  ],
+  "caseCounts": {
+    "local_pass": 24,
+    "partial": 7,
+    "external_pending": 5
+  },
+  "backendRelatedTests": 238,
+  "documentOfficeTests": 27,
+  "J32_27": "locally verified; native40P01 reproduced in original five cuts and recovered on same Run",
+  "actualPgDeadlock40P01Verified": true,
+  "serializationCommitRecoveryWithoutRedispatch": true,
+  "interruptedCandidateRecoveryVerified": true,
+  "actualRedis": true,
+  "actualPG": true,
+  "linuxStandalone": true,
+  "saveLocksText": true,
+  "oldSaveDoesNotNavigate": true,
+  "oldSaveErrorDoesNotLeak": true,
+  "delayedSaveBytesRetained": true,
+  "hiddenNavigationSkipped": true,
+  "expandedNavigationKeyboardReachable": true,
+  "mirrorVerification": {
+    "actualFinalRunner": "azure.archive.ubuntu.com",
+    "changedFiles": 0,
+    "installationPassed": true,
+    "ec2Rewrite": "actual direct/indirect layout fixture passed; this successful Azure run does not verify network performance of rewritten EC2 runner"
+  },
+  "priorCi": {
+    "runId": 48084086202,
+    "conclusion": "cancelled",
+    "reason": "legacy browser job exhausted20min downloading from EC2 Ubuntu archive; all other checks including cloud/PG/browser passed"
+  },
+  "historicalFailureSqlStateWasCaptured": false,
+  "recoveryRootCauseConfirmed": true,
+  "r32Complete": false,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "ownerDecision": "production configuration deferred",
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "remaining": [
+    3,
+    8
+  ],
+  "verifiedOn": "2026-12-09",
+  "role": "previous_full_ci_baseline_before_stop_signal_fix",
+  "runtimeAndTests": {
+    "validatedLocalHead": "df80c9be6ec9de531d8d28ab8e3a60c45add9e41",
+    "validatedRemoteHead": "5e2f34a1ebe7289359995d0fb41e1fa2b95c5321",
+    "paths": [
+      "agent-server",
+      "portals/cloud"
+    ],
+    "trackedPaths": 129,
+    "gitTreeEntriesSha256": "4c1779b4688e19d6c551197cd47e207fe52d497f98420966bf6e438220964bd5",
+    "role": "previous_verified_code_baseline"
+  }
+}

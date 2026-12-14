@@ -1,0 +1,20 @@
+{
+  "schema": "jadera-r35-plan-validation/1",
+  "date": "2026-12-10",
+  "status": "passed",
+  "scope": "Planning documents only; not DOCX/PDF business acceptance",
+  "plannedCases": 36,
+  "documentationLayoutCases": 24,
+  "localHtmlLinks": 2804,
+  "runtimeAndDdlFingerprintsUnchanged": true,
+  "onlyDocumentationChanges": true,
+  "newModelCalls": 0,
+  "newParseInvokes": 0,
+  "newConversions": 0,
+  "productionChanges": 0,
+  "baselineFinalCi": 48351460192,
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 6
+  }
+}

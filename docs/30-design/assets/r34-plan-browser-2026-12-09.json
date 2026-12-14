@@ -1,0 +1,392 @@
+{
+  "schema": "jadera-r34-plan-browser/1",
+  "date": "2026-12-09",
+  "status": "passed",
+  "scope": "Documentation only, no R34 business implementation",
+  "results": [
+    {
+      "width": 614,
+      "name": "writing-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 614,
+      "name": "writing-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 614,
+      "name": "review-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 614,
+      "name": "review-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 614,
+      "name": "recovery-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 614,
+      "name": "recovery-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 614,
+      "name": "acceptance-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 614,
+      "name": "acceptance-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1046,
+      "name": "writing-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1046,
+      "name": "writing-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1046,
+      "name": "review-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1046,
+      "name": "review-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1046,
+      "name": "recovery-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1046,
+      "name": "recovery-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1046,
+      "name": "acceptance-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1046,
+      "name": "acceptance-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1655,
+      "name": "writing-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1655,
+      "name": "writing-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1655,
+      "name": "review-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1655,
+      "name": "review-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1655,
+      "name": "recovery-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1655,
+      "name": "recovery-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1655,
+      "name": "acceptance-r34",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    },
+    {
+      "width": 1655,
+      "name": "acceptance-r34",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "pending": true,
+      "links": [
+        "writing-r34.html",
+        "review-r34.html",
+        "recovery-r34.html",
+        "acceptance-r34.html",
+        "r33-closeout-plan.html"
+      ],
+      "underlines": 0
+    }
+  ]
+}

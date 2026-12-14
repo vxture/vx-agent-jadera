@@ -1,0 +1,5 @@
+import {pdfBytes} from './r32-pdf-fixture.mjs';
+import {bytesHash} from '../dist/delivery/contracts.js';
+/** Deliberately synthetic trusted-port response. Never evidence of engine fidelity. */
+/** @returns {import('../dist/delivery/conversion.js').ConversionPort & {calls:string[]}} */
+export function conversionFixture({verified=false,fail=null,hold=null}={}){const calls=[];return {calls,contractVersion:'r35-protocol-fixture-1',async convert(input,signal){calls.push(input.requestId);if(hold)await hold(input,signal);signal.throwIfAborted();if(fail)throw fail;const pdf=pdfBytes(),docx=input.docx;return {docx,pdf,proof:{engine:'ONLYOFFICE',version:'PROTOCOL-FIXTURE-NOT-ENGINE',fontSetHash:'f'.repeat(64),pages:3,physicalVerified:verified,diagnostics:verified?[]:[{code:'PROTOCOL_FIXTURE',message:'协议夹具不证明真实分页与字体',blocking:true}],checks:{sourceHash:input.sourceHash,docxHash:bytesHash(docx),pdfHash:bytesHash(pdf),textVerified:verified,fieldsVerified:verified,fontsVerified:verified,licensed:verified}}};}};}

@@ -1,6 +1,23 @@
 # The app workspace
 
-## Layout
+## Current cloud and repository boundary
+
+Jadera is an independent cloud agent product.
+agent-server contains the approved independent cloud candidate; src/execution,
+src/persistence and src/files own its task, PostgreSQL and file boundaries.
+It builds/tests with its own pnpm manifest and lock, separately from the retained
+portals workspace. RUYIN belongs to vxture/vxture-ruyin and is a separate desktop
+Harness product, project and repository. This repository never substitutes
+RUYIN's checkout, package graph or release channel for Jadera cloud implementation.
+
+[Architecture70](../30-design/70-cloud-rebuild-architecture.md),
+[boundary120](../30-design/120-product-repository-boundaries.md) and
+[R2.1 delivery140](140-cloud-execution-r21.md) define the target and actual state.
+The layout and W/Q migration records below describe retained legacy code.
+Its remaining host dependencies are tracked, not evidence that the independent
+candidate or production migration is complete.
+
+## Retained legacy layout
 
 A pnpm workspace under `portals/`, per the governance
 source-directory slots:

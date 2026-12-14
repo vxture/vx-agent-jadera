@@ -64,12 +64,12 @@ const SITES = [
     re: /healthcheck[\s\S]*?127\.0\.0\.1:(\d+)\/api\/health/,
   },
   {
-    file: "portals/app/Dockerfile",
+    file: "portals/cloud/Dockerfile",
     what: "image PORT default",
     re: /^ENV\s+.*\bPORT=(\d+)/m,
   },
   {
-    file: "portals/app/Dockerfile",
+    file: "portals/cloud/Dockerfile",
     what: "image EXPOSE",
     re: /^EXPOSE\s+(\d+)/m,
   },
@@ -79,9 +79,9 @@ const SITES = [
     re: /^APP_CONTAINER_PORT=(\d+)/m,
   },
   {
-    file: "portals/app/package.json",
+    file: "portals/cloud/package.json",
     what: "dev server",
-    re: /"dev":\s*"next dev -p (\d+)"/,
+    re: /"dev":\s*"next dev -p (\d+)(?: |")/,
   },
   {
     file: ".env.example",
@@ -89,7 +89,7 @@ const SITES = [
     re: /^APP_PUBLISH_PORT=(\d+)/m,
   },
   {
-    file: "configs/edge/bidproposal.vxture.com.conf",
+    file: "configs/edge/jadera.ruyin.work.conf",
     what: "edge upstream (source of record for the installed vhost)",
     re: /set \$upstream\s+"[^":]+:(\d+)"/,
   },

@@ -1,0 +1,23 @@
+{
+  "schema": "jadera-r13-real-oss/1",
+  "date": "2026-12-06T15:05:50.417Z",
+  "status": "passed",
+  "prefix": "r13-acceptance/3adad924f6dc00422b7478e7/",
+  "checks": [
+    "V4 private upload and verified bytes",
+    "real HEAD size",
+    "no-overwrite retry reconciled",
+    "PG confirmation idempotent",
+    "download exact SHA256/size and original bytes",
+    "cross-tenant read rejected before object access",
+    "unsigned original read refused",
+    "confirmed original excluded from orphan cleanup",
+    "orphan deletion and idempotent retry"
+  ],
+  "productionDatabaseOperations": 0,
+  "bucketPolicyChanges": 0,
+  "nonTestObjectOperations": 0,
+  "paidModelCalls": 0,
+  "anonymousHttp": 403,
+  "cleanupErrors": 0
+}

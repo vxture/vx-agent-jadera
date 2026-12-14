@@ -1,0 +1,185 @@
+{
+  "schema": "jadera-content-development/1",
+  "date": "2026-12-10",
+  "status": "local-development-verified",
+  "backendUnit": 142,
+  "databaseAndFiles": 56,
+  "durableExecution": 32,
+  "capabilities": 18,
+  "projects": 25,
+  "documentsProtocol": 29,
+  "tender": 33,
+  "writing": 36,
+  "deliveryIncludingMarkdown": 35,
+  "contentWorkflow": 12,
+  "migration": 1,
+  "provisioning": 1,
+  "identity": 1,
+  "ddl": 1,
+  "cloudUnit": 7,
+  "contentBrowser": 5,
+  "actualContentProcessKills": 3,
+  "tables": 77,
+  "columns": 1185,
+  "newTables": 0,
+  "newColumns": 1,
+  "increment": "0015_jadera_content_target.sql",
+  "originalDdlPreserved": "0004-0014",
+  "newRealModelCalls": 0,
+  "newPaidParsing": 0,
+  "newPaidConversion": 0,
+  "productionChanges": 0,
+  "fullOriginalManuscriptReady": false,
+  "priorRealSevenCallBudgetExhausted": true,
+  "checks": {
+    "AM01": {
+      "status": "development-passed",
+      "evidence": [
+        "Plan620-A saved real full-file audit; content source/version bindings; unknown+basis-change PG test"
+      ]
+    },
+    "AM02": {
+      "status": "development-passed",
+      "evidence": [
+        "Plan620-A saved real full-file audit; content source/version bindings; unknown+basis-change PG test"
+      ]
+    },
+    "AM03": {
+      "status": "development-passed",
+      "evidence": [
+        "Plan620-A saved real full-file audit; content source/version bindings; unknown+basis-change PG test"
+      ]
+    },
+    "AM04": {
+      "status": "development-passed",
+      "evidence": [
+        "Plan620-A saved real full-file audit; content source/version bindings; unknown+basis-change PG test"
+      ]
+    },
+    "AM05": {
+      "status": "development-passed",
+      "evidence": [
+        "content-workflow.test: duplicate/concurrent start, service recreation,3 actual SIGKILL; content-browser: page closed"
+      ]
+    },
+    "AM06": {
+      "status": "development-passed",
+      "evidence": [
+        "content-workflow.test: duplicate/concurrent start, service recreation,3 actual SIGKILL; content-browser: page closed"
+      ]
+    },
+    "AM07": {
+      "status": "development-passed",
+      "evidence": [
+        "content-workflow.test: duplicate/concurrent start, service recreation,3 actual SIGKILL; content-browser: page closed"
+      ]
+    },
+    "AM08": {
+      "status": "development-passed",
+      "evidence": [
+        "content-workflow.test: duplicate/concurrent start, service recreation,3 actual SIGKILL; content-browser: page closed"
+      ]
+    },
+    "AM09": {
+      "status": "development-passed",
+      "evidence": [
+        "content-evidence.test; mixed technical/qualification PG; historical issue dispositions; retained user scoring choice"
+      ]
+    },
+    "AM10": {
+      "status": "development-passed",
+      "evidence": [
+        "content-evidence.test; mixed technical/qualification PG; historical issue dispositions; retained user scoring choice"
+      ]
+    },
+    "AM11": {
+      "status": "development-passed",
+      "evidence": [
+        "content-evidence.test; mixed technical/qualification PG; historical issue dispositions; retained user scoring choice"
+      ]
+    },
+    "AM12": {
+      "status": "development-passed",
+      "evidence": [
+        "content-evidence.test; mixed technical/qualification PG; historical issue dispositions; retained user scoring choice"
+      ]
+    },
+    "AM13": {
+      "status": "development-passed",
+      "evidence": [
+        "R21/R34 streaming, idle, unknown and grant regression; content cumulative budget/revocation tests"
+      ]
+    },
+    "AM14": {
+      "status": "development-passed",
+      "evidence": [
+        "R21/R34 streaming, idle, unknown and grant regression; content cumulative budget/revocation tests"
+      ]
+    },
+    "AM15": {
+      "status": "development-passed",
+      "evidence": [
+        "R21/R34 streaming, idle, unknown and grant regression; content cumulative budget/revocation tests"
+      ]
+    },
+    "AM16": {
+      "status": "development-passed",
+      "evidence": [
+        "R21/R34 streaming, idle, unknown and grant regression; content cumulative budget/revocation tests"
+      ]
+    },
+    "AM17": {
+      "status": "development-passed",
+      "evidence": [
+        "content-state.test; content-browser 5 actual Next/OIDC/PG groups"
+      ]
+    },
+    "AM18": {
+      "status": "development-passed",
+      "evidence": [
+        "content-state.test; content-browser 5 actual Next/OIDC/PG groups"
+      ]
+    },
+    "AM19": {
+      "status": "development-passed",
+      "evidence": [
+        "content-state.test; content-browser 5 actual Next/OIDC/PG groups"
+      ]
+    },
+    "AM20": {
+      "status": "development-passed",
+      "evidence": [
+        "content-state.test; content-browser 5 actual Next/OIDC/PG groups"
+      ]
+    },
+    "AM21": {
+      "status": "development-passed",
+      "evidence": [
+        "content Scope/FK immutable and stale-source tests; existing delivery35/MD chain11; separate7-call receipt remains unchanged"
+      ]
+    },
+    "AM22": {
+      "status": "development-passed",
+      "evidence": [
+        "content Scope/FK immutable and stale-source tests; existing delivery35/MD chain11; separate7-call receipt remains unchanged"
+      ]
+    },
+    "AM23": {
+      "status": "development-passed",
+      "evidence": [
+        "content Scope/FK immutable and stale-source tests; existing delivery35/MD chain11; separate7-call receipt remains unchanged"
+      ]
+    },
+    "AM24": {
+      "status": "development-passed",
+      "evidence": [
+        "content Scope/FK immutable and stale-source tests; existing delivery35/MD chain11; separate7-call receipt remains unchanged"
+      ]
+    }
+  },
+  "limits": [
+    "Synthetic model responses and local protocol fixtures validate mechanisms, not full original tender quality",
+    "Full original source has2 previously adopted units/14not fully generated; enterprise evidence must be supplied or left pending",
+    "Formal Office/PDF, true production identity/migration/cutover/online acceptance remain"
+  ]
+}

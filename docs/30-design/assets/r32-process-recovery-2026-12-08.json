@@ -1,0 +1,45 @@
+{
+  "schema": "jadera-r32-process-recovery-acceptance/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "local_pass_current_ci_pending",
+  "failedRun": 48058338239,
+  "failedRemoteHead": "c609bd5db9b7ec9cbb5287d4e752c53609b6a341",
+  "failedSubtest": "five process kill boundaries",
+  "observedFailure": "done returned before requested barrier",
+  "deterministicReproduction": "isolated PG dispatch next_run_at delayed by1s reproduces the same premature done branch",
+  "fix": [
+    "do not treat a single unclaimable tick as test completion",
+    "match the requested operationId at the barrier",
+    "wait boundedly for the target Run status",
+    "wait on actual PG lease expiry before takeover",
+    "assert target Run succeeded as well as one revision/receipt",
+    "clean up child process on success, assertion failure and timeout"
+  ],
+  "remainingUncertainty": "original CI did not capture which unclaimable condition occurred; the early termination branch is reproduced, without claiming a particular original host delay",
+  "documentOfficeTests": 25,
+  "backendRelatedBaseline": 236,
+  "newBackendTestCount": 0,
+  "productionWorkerChanged": false,
+  "productionTimeoutChanged": false,
+  "productionRetryChanged": false,
+  "ddlChanged": false,
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "realOfficeEngine": false,
+  "sourceFiles": [
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "normalizedLfSha256": "d86de58c1e6935ddd6da5550ce46db4a72cd7be2f8076c4e850e21dc031bd9fb"
+    },
+    {
+      "path": "agent-server/test-support/r32-office-process.mjs",
+      "normalizedLfSha256": "55ad922b69cf1b42e1624b0cabc11895984bb01cf793443be1e9cfce484725a4"
+    }
+  ],
+  "remaining": [
+    3,
+    8
+  ],
+  "currentHeadChecks": "https://github.com/vxture/vx-agent-jadera/pull/97/checks"
+}

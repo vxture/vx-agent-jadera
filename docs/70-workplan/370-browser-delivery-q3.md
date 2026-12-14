@@ -127,7 +127,7 @@ inspected: cover, updated table of contents and three body pages; no clipping,
 overlap or missing glyphs. This is synthetic software/format evidence, not live
 model quality or a completed real Qinling tender.
 
-Draft PR87: https://github.com/vxture/vx-agent-bidproposal/pull/87 . All runtime
+Draft PR87: https://github.com/vxture/vx-agent-jadera/pull/87 . All runtime
 repairs were included in that green head. Follow-up assertions require stage
 content and PDF text-layer painting before screenshots; the PR's exact-head
 check run is the final authority for those test refinements. Local full baseline

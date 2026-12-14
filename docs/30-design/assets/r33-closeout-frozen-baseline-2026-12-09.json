@@ -1,0 +1,42 @@
+{
+  "runtimeCommit": "1fd7a3d8e2486351947dcbc5d1ef35a75448652c",
+  "files": [
+    {
+      "path": "deploy/database/ddl/incr/0004_jadera_data_foundation.sql",
+      "sha256": "95cdb5391e1034b31267f496684ae2fc5859106e67a5e4ab5a1767bf09d087e7"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0005_jadera_file_access.sql",
+      "sha256": "af3c46d3355e962b79bf5eebbe0748a80f029b05ff0a5f13eb6ce299b849147a"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0006_jadera_durable_execution.sql",
+      "sha256": "602ab390974de55f919c984ba74f9e542aed688b115ceed76f0eb4ada6737ebd"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0007_jadera_provider_calls.sql",
+      "sha256": "8589ab17a7cda5af15e4e5c1f92bc28131b11431e776117aec3eb1c0261b00d7"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0008_jadera_project_configuration.sql",
+      "sha256": "6b3b891c700980149c4a26af3e876b605efb317f0d4ac69c0980e36f809aaa19"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0009_jadera_document_workspace.sql",
+      "sha256": "0aedc0a0d498ffb735ed92b1cad9b8e0b7c0395d955a28adb520f5ea16be2416"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0010_jadera_tender_planning.sql",
+      "sha256": "5d7286ada775ca5027c27f8b44191c37546670ab318d5c317e5b5a474b9367fe"
+    },
+    {
+      "path": "docs/30-design/assets/r33-physical-model-2026-12-09.json",
+      "sha256": "5887d230ab0117d8d53ce7b0832f2a5711beb54380600783e5d222f5980734e3"
+    }
+  ],
+  "oldTables": 65,
+  "oldColumns": 997,
+  "newTables": 68,
+  "newColumns": 1047,
+  "paidCallsAllowed": 0
+}

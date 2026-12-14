@@ -1,0 +1,93 @@
+{
+  "schema": "jadera-shared-office-development/1",
+  "date": "2026-12-12",
+  "status": "passed",
+  "serviceRevision": "6642f34de1e77ba4cfc115adc2a9d55e8a15d77c",
+  "platformRevision": "deed2b610a059e5978f13a0086cb31411819cdc2",
+  "unit": {
+    "tests": 149,
+    "pass": 149,
+    "fail": 0,
+    "log": "unit.log",
+    "sha256": "041c302f8009572cac1ab1354324d3ca51880f2df8ca1869a76a5732c88750ae"
+  },
+  "cloudUnit": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "log": "cloud-unit.log",
+    "sha256": "034787235ce38d88119d4da56c2a81b70a3340b9a8b61cde72917d9793aabdca"
+  },
+  "documentJoint": {
+    "tests": 43,
+    "pass": 43,
+    "fail": 0,
+    "log": "documents-regression.log",
+    "sha256": "70bd7a64febb7086ba8cb6c1cb2ea6d00ce4793207ff726542dfcac9a146a361"
+  },
+  "browser": {
+    "status": "passed",
+    "realEngine": false,
+    "syntheticDocsApi": true,
+    "actualNextInstrumentation": true,
+    "actualOidc": true,
+    "actualPG": true,
+    "actualRedis": false,
+    "backgroundSave": true,
+    "pushEvents": true,
+    "legacyRemoteCalls": 0,
+    "noChangeClose": true,
+    "refreshPreservesEditor": true,
+    "authorizationRecoveryPreservesEditor": true,
+    "cancelledRevisionKeepsEditor": true,
+    "cancelledBackKeepsEditor": true,
+    "conflictCopyVisible": true,
+    "conflictCopyDownload": true,
+    "newOriginCsp": true,
+    "paidCalls": 0,
+    "errors": []
+  },
+  "newProtocolActualProcessKills": 5,
+  "legacyProtocolActualProcessKills": 5,
+  "newRealModelCalls": 0,
+  "newParseCalls": 0,
+  "newConversionCalls": 0,
+  "productionChanges": 0,
+  "ddlChanges": 0,
+  "tables": 77,
+  "columns": 1185,
+  "remainingMajor": 3,
+  "remainingSub": [
+    "R3.2",
+    "R3.5",
+    "R4.1",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ],
+  "notVerified": [
+    "real shared native editor on independent candidate",
+    "formal conversion",
+    "production cutover",
+    "old read503 observation remains unresolved"
+  ],
+  "screens": {
+    "edit.png": "714c84f2c727ec88fc96987efa1940c50c55e6f2b4257c8f07952f18d65e9e56",
+    "conflict.png": "691956342b72d45a5380d54c88e9d5cf37e46cf2d3616176a6bc65ad4455767a"
+  },
+  "readonlyMemberView": true,
+  "explicitPrivateMeshAdmission": true,
+  "legacyLocalCheck": {
+    "status": "blocked_by_host_policy",
+    "code": "ERR_DLOPEN_FAILED",
+    "next": "Exact-head Linux CI must pass preserved legacy F3 test"
+  },
+  "taskSettlement": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "log": "task-settlement-kills.log",
+    "sha256": "5e393b987e1ffbd77d16c108f521299ff31141d1d8ff2ad81feb6251cb205870"
+  },
+  "originalR2RunsSettledAfterKill": true
+}

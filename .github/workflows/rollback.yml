@@ -26,7 +26,7 @@ permissions:
   packages: read
 
 env:
-  PRODUCT_CODE: bidproposal
+  PRODUCT_CODE: jadera
 
 jobs:
   rollback:
@@ -110,11 +110,14 @@ jobs:
         run: |
           set -euo pipefail
           port="${DEPLOY_PORT:-22}"
-          deploy_dir="${DEPLOY_DIR:-/srv/md0/${PRODUCT_CODE}/deploy}"
+          deploy_dir="/srv/md0/${PRODUCT_CODE}/deploy"
+          test "${DEPLOY_DIR:-$deploy_dir}" = "$deploy_dir" || {
+            echo '::error::DEPLOY_DIR must match the canonical Jadera deployment root'; exit 1;
+          }
           ssh_opts=(-i ~/.ssh/deploy_key -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30)
 
           ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "test ! -e /srv/md0/jadera/deploy/DIRECTORY_SEPARATED" || {
-            echo '::error::Directory relocation is active; use the reviewed Jadera cloud cutover or delta-preserving rollback.'; exit 1;
+            echo '::error::Directory-only relocation requires the reviewed delta-preserving rollback.'; exit 1;
           }
           # The checked-out target owns its verifier. An older image may not
           # expose readiness yet, so the currently installed verifier is wrong.

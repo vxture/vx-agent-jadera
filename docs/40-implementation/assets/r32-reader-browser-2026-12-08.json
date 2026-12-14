@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "cases": [
+    "J32-02",
+    "J32-04",
+    "J32-05",
+    "J32-06",
+    "J32-07",
+    "J32-08",
+    "J32-09",
+    "J32-10",
+    "J32-11",
+    "J32-12"
+  ],
+  "viewports": [
+    614,
+    1046,
+    1655
+  ],
+  "productionBuild": true,
+  "consoleErrors": [],
+  "paidCalls": 0,
+  "date": "2026-12-08",
+  "realOfficeEngine": false
+}

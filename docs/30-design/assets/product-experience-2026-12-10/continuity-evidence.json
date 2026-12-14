@@ -1,0 +1,39 @@
+{
+  "schema": "jadera-product-evidence-continuity/1",
+  "date": "2026-12-10",
+  "plan": 640,
+  "implementation": 270,
+  "scope": "product flow and interaction; synthetic documents trigger states",
+  "backendUnit": 143,
+  "cloudUnit": 8,
+  "contentJoint": 18,
+  "browserGroups": {
+    "content": 12,
+    "writing": 21,
+    "project": 4,
+    "markdown": 5
+  },
+  "screens": {
+    "continuity-evidence-resumed.png": "c80e6603a3aac6303d4744ba4a8a358eae2e801e40ce029d8b2ceb2d5bba3571",
+    "continuity-draft-conflict.png": "2fc82273dbb831f2115437515d12022afb590ac8895f596ec899ac9ead992516",
+    "continuity-save-receipt.png": "9850d3571e573c1c0b5b73be8dd8c892d3cd053205082b5508e001b3c6181732"
+  },
+  "newRealModelCalls": 0,
+  "productionChanges": 0,
+  "ddlChanges": 0,
+  "tables": 77,
+  "columns": 1185,
+  "boundaries": [
+    "explicit fact confirmation, not upload alone, unlocks work",
+    "same authorized parent and cumulative budget",
+    "paused/cancelled/unknown/failed calls never auto-resume",
+    "long local draft and remote revision are both retained until explicit comparison",
+    "lost save receipt replays the identical command",
+    "multi-commercial-decision completion and cross-user long-term drafts remain open"
+  ],
+  "concurrentWorkers": 8,
+  "observedDatabaseRollback": "40P01",
+  "databaseRecovery": "internal known-rollback marker preserves the public storage error; next content worker cycle re-reads state without repeating known model calls",
+  "firstCiRun": 48564578649,
+  "firstCiResult": "failed on concurrent fact continuation; final exact-head receipt is separate"
+}

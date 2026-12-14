@@ -1,0 +1,29 @@
+{
+  "schema": "jadera-r33-plan-validation/1",
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "status": "passed",
+  "scope": "Planning documents and layout only; 36 business cases remain unexecuted",
+  "baseline": "d56466c9cf00f3765a11f467e5afae866b14067a",
+  "htmlPages": 43,
+  "localHtmlReferences": 2287,
+  "markdownLocalReferences": 133,
+  "plannedBusinessCases": 36,
+  "documentationBrowserCases": 24,
+  "sourceFingerprintsVerified": 19,
+  "frozenOriginalArchitecture": {
+    "jadera-system-architecture-2026-12-02.html": "70619f9d95d2757944338e1b1d28d2d7e2fb2decaf71793e400c042647d94c6b",
+    "jadera-cloud-rebuild-2026-12-02.html": "cef38f0287defac241ce112da66614cc6d4acec3f53180341b50c86b5b97741f"
+  },
+  "frozenDdlAndLegacyCodeUnchanged": true,
+  "runtimeCodeChanged": false,
+  "ddlChanged": false,
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "implementationApproved": false,
+  "r32Complete": false,
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  }
+}

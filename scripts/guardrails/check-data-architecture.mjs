@@ -7,17 +7,18 @@
  * source and MUST stay in lockstep. The authoritative table set is the UNION of
  * the create-once baseline and the numbered incr/ increments (the baseline is
  * frozen, so every table added after it exists only as an increment). This
- * asserts that union equals the set of Prisma models (matched by @@schema +
- * @@map). Any drift fails under --strict (CI).
+ * checks explicit ownership: legacy Prisma models (physical schema/map names)
+ * plus individually declared raw-pg domain tables. Mandatory PostgreSQL tests
+ * inspect final types/defaults/constraints/RLS/grants; this static inventory is
+ * deliberately not described as a substitute for that executed catalog check.
  *
  * Pure node, zero dependencies.
  */
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { readModel, readDdlPlan } from "../../agent-server/scripts/data-model.mjs";
 
-const DDL = "deploy/database/ddl/00_baseline.sql";
-const INCR_DIR = "deploy/database/ddl/incr";
 const PRISMA = "portals/app/prisma/schema.prisma";
 const STRICT = process.argv.includes("--strict");
 
@@ -48,15 +49,7 @@ function diff(a, b) {
 
 /** Baseline + every numbered increment, in one set. */
 export function allDdlSql() {
-  let sql = readFileSync(DDL, "utf8");
-  let names = [];
-  try {
-    names = readdirSync(INCR_DIR).filter((f) => f.endsWith(".sql")).sort();
-  } catch {
-    // no incr dir is a valid state (fresh copy)
-  }
-  for (const f of names) sql += `\n${readFileSync(`${INCR_DIR}/${f}`, "utf8")}`;
-  return sql;
+  return readDdlPlan(process.cwd()).map(file => file.sql).join("\n");
 }
 
 // Run only when invoked directly (not when imported by a test).
@@ -66,21 +59,27 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     ddl = ddlTables(allDdlSql());
     prisma = prismaTables(readFileSync(PRISMA, "utf8"));
   } catch (e) {
-    console.log(`[data-architecture] skip: ${e.message}`);
-    process.exit(0);
+    console.error(`[data-architecture] required input failed: ${e.message}`);
+    process.exit(1);
   }
 
-  const onlyDdl = diff(ddl, prisma);
+  const model = readModel();
+  const raw = new Set(model.tables.map(table => `${table.schema}.${table.name}`));
+  const missingRaw = diff(raw, ddl);
+  const duplicateOwners = [...raw].filter(name => prisma.has(name));
+  const onlyDdl = diff(ddl, new Set([...prisma, ...raw]));
   const onlyPrisma = diff(prisma, ddl);
 
-  if (onlyDdl.length === 0 && onlyPrisma.length === 0) {
-    console.log(`[data-architecture] OK - ${ddl.size} tables in lockstep (DDL == prisma).`);
+  if (onlyDdl.length === 0 && onlyPrisma.length === 0 && !missingRaw.length && !duplicateOwners.length) {
+    console.log(`[data-architecture] static inventory OK - ${prisma.size} ORM + ${raw.size} individually declared raw-pg tables. Actual column/constraint/RLS/grant semantics require the mandatory isolated PostgreSQL suite.`);
     process.exit(0);
   }
 
   console.log("[data-architecture] DDL/prisma drift:");
   for (const t of onlyDdl) console.log(`  in DDL, missing from prisma: ${t}`);
   for (const t of onlyPrisma) console.log(`  in prisma, missing from DDL: ${t}`);
+  for (const t of missingRaw) console.log(`  in raw-pg model, missing from DDL: ${t}`);
+  for (const t of duplicateOwners) console.log(`  ambiguous ORM/raw-pg ownership: ${t}`);
   if (STRICT) {
     console.error("[data-architecture] STRICT: DDL and prisma must be in lockstep.");
     process.exit(1);

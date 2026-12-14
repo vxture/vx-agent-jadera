@@ -1,0 +1,66 @@
+{
+  "schema": "jadera-r21-plan-sources/1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "baselineCommit": "911164d4d801f0af244dfc737b53b53cf0a986b8",
+  "mode": "local read-only source and documentation changes; no service calls",
+  "sources": [
+    {
+      "path": "agent-server/src/contracts.ts",
+      "sha256": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "sha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d"
+    },
+    {
+      "path": "agent-server/src/lifecycle.ts",
+      "sha256": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c"
+    },
+    {
+      "path": "agent-server/src/scope.ts",
+      "sha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0"
+    },
+    {
+      "path": "agent-server/src/persistence/postgres.ts",
+      "sha256": "6c5769b182915e8b58047a290cbda3fabc68468cd54e5cad7a918b88561b036d"
+    },
+    {
+      "path": "agent-server/src/persistence/session.ts",
+      "sha256": "933434a85da455f78a8be54f9de274e45e78920356dde2a1ddb4eba5893b5cf7"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "sha256": "cbaa2ac7bd18023773a696b049c8c435e7ea5939d45e8ce6c36ee386d461361b"
+    },
+    {
+      "path": "agent-server/test-support/pg-cluster.mjs",
+      "sha256": "1ad45cf7aac35e7c3c30248f25261573672ff4c48a250f58f9d8073d8a59a7b5"
+    },
+    {
+      "path": "agent-server/test-support/database-fixtures.mjs",
+      "sha256": "a5dda9f94c61d3038c84d9b3afa54aca36a5a2b0e01380956be814a41e952ee5"
+    },
+    {
+      "path": "docs/30-design/assets/r13-physical-model-2026-12-06.json",
+      "sha256": "514fa08757e577dd2720a6d46dc7f60b6b61f5bac6a03235336aeaa003f65b4c"
+    },
+    {
+      "path": "docs/30-design/80-cloud-ai-execution.md",
+      "sha256": "a3a0a49a16dd2605c767e314c33aa0f2530a5f307b8b858b5df1eaeeab764fc7"
+    },
+    {
+      "path": "docs/30-design/110-cloud-execution-r21.md",
+      "sha256": "2806a644a48a1db6250198b9d9be92572fa042a60df683af9bac74fb177d3a51"
+    },
+    {
+      "path": "docs/70-workplan/460-cloud-execution-r21-plan.md",
+      "sha256": "57202d4a452050c27eebe1bc2819e9ebacaa21633b4bf1bcc5a1153dc4bfadfe"
+    },
+    {
+      "path": "docs/40-implementation/130-cloud-foundation-r1-acceptance.md",
+      "sha256": "efce0c6dc81bddfe3adf56afc3369b604afe409575d00567f56413173d2e50e5"
+    }
+  ],
+  "hashMode": "Git canonical UTF-8 text bytes with LF line endings"
+}

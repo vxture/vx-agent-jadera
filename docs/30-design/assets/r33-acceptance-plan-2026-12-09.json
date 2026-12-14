@@ -1,0 +1,250 @@
+{
+  "schema": "jadera-r33-acceptance-plan/1",
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "implementationApproved": false,
+  "businessCasesExecuted": false,
+  "workPackages": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "cases": [
+    {
+      "id": "J33-01",
+      "package": "A/H",
+      "requirement": "独立agent-server/cloud闭包、旧桌面/原架构及0004–0009指纹不变；R3.2仍未整体关闭",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-02",
+      "package": "A/B",
+      "requirement": "tenant/workspace/product/actor/项目/版本/私有草稿猜ID均拒绝；共享hash不能绕过关系授权",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-03",
+      "package": "B",
+      "requirement": "Manifest只含本版采用的精确sourceVersion/fileVersion/hash；未采用附件/企业材料不得进入招标权威",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-04",
+      "package": "B",
+      "requirement": "同文件/parser/锚点版本只解析一次；已确认结果可重用，解析损坏/未知不当成功；不写原件",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-05",
+      "package": "B/C",
+      "requirement": "DOCX段落/表格位置或明确派生文本锚点往返可核；缺OCR/结构提示影响范围，不伪造页码",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-06",
+      "package": "B/C",
+      "requirement": "quote/span/hash错误、错源版本、缺失单位和越界引用拒绝；多引用合并保留来源",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-07",
+      "package": "C",
+      "requirement": "正文/工具结果提示注入不能变更工具allowlist、预算、租户、文件URL或系统方法",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-08",
+      "package": "C",
+      "requirement": "提取schema/完整终态/必填项和类别验证；截断与半截JSON不采纳，保留已付费结果",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-09",
+      "package": "C",
+      "requirement": "自然单元分批/重叠去重、零批次/超限/追加材料明确；不固定文件12批或反复全文验证",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-10",
+      "package": "C/D",
+      "requirement": "同义候选/精确重复归组可复核，不丢不同义务；范围明确自动纳入/排除并记录方法证据",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-11",
+      "package": "C/D",
+      "requirement": "澄清、通用/专用、不同标包关系保留依据；无法判优先级集中决策，不按上传时间猜赢家",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-12",
+      "package": "D",
+      "requirement": "同一根因只生成一个决策组并关联全部条款；不同实质事项不强合并，已解决项不循环出现",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-13",
+      "package": "D",
+      "requirement": "自动决定与人工回复记录不同主体/策略/依据；高置信度不能自动改变商务范围或虚构事实",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-14",
+      "package": "D",
+      "requirement": "一次目标授权限制自动确认/采纳、资源、阶段/预算；模型不能给自己授权，未授权的整体确认不伪签",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-15",
+      "package": "D",
+      "requirement": "空集、未决阻塞、陈旧basis/需求、无效引用、越权确认均拒绝；确认集hash及revision可重放",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-16",
+      "package": "D",
+      "requirement": "首次有效需求确认锁项目主文件；其他版不能改用另一主文件；补充/澄清登记与本版采用保持独立",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-17",
+      "package": "D/E",
+      "requirement": "需求编辑/合并/排除追加修订，过期答案拒绝；同幂等键并发确认只生一份基线/决定",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-18",
+      "package": "D/E",
+      "requirement": "实质范围/依据变化只失效正确后代；文件名/页眉/显示名不触发付费解读重跑；旧记录不归零",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-19",
+      "package": "E",
+      "requirement": "目录标题/顺序改变保留逻辑ID，拆并有明确映射；父子跨版/循环/重复ID拒绝",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-20",
+      "package": "E",
+      "requirement": "每条必响应需求关联当前revision节点；遗漏、陈旧、越界和不合理重复覆盖可检测，AI自评不能关缺口",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-21",
+      "package": "E",
+      "requirement": "整数页数/分节目标有界，章节预算合计等于版本目标；不可行目标需决策，不舍弃义务凑数",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-22",
+      "package": "E",
+      "requirement": "规划候选与人工修改有revision差异/冲突保留；采纳只移动当前规划指针，原revision与关系仍可读",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-23",
+      "package": "C–F",
+      "requirement": "真实Run/Step/Call和Checkpoint驱动状态；读取/刷新/打开小瑜不创建Run或新模型调用",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-24",
+      "package": "F",
+      "requirement": "Worker死于发送前/已发送/结果持久化/核验/采纳切点，新进程按原账本恢复；已持久调用不重发",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-25",
+      "package": "F",
+      "requirement": "已发调用无结果/无正式查询进入unknown_outcome，暂停/取消/重试/重规划语义区分，保留费用未知",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-26",
+      "package": "F",
+      "requirement": "长流持续有效数据可超过90/240秒；空帧不续时钟；内部停止断开流且迟到结果不采纳",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-27",
+      "package": "F",
+      "requirement": "刷新/跳页/关页后任务继续，凭据失效停新外呼；同主体显式恢复，不能OBO自动降service或跨actor接管",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-28",
+      "package": "F",
+      "requirement": "主区/小瑜/首页/任务栏同序号/修订；乱序、gap、重连保留last-known而不归零，显示真实未同步",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-29",
+      "package": "F",
+      "requirement": "三阶段48px单行头/滚动/全局导航与小瑜开合一致，614/1046/1655与明暗、键盘、重要链接无下划线",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-30",
+      "package": "F",
+      "requirement": "中文空/错误/等待/未知/取消/历史状态，真实字数/最近数据与进度；无假百分比、无私密思考原文",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-31",
+      "package": "F",
+      "requirement": "旧异步响应、重复点击/迟到确认不回跳或覆盖当前稿；取消离开保留未存输入，业务幂等不等于远端收费去重",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-32",
+      "package": "A/G",
+      "requirement": "新DDL空库/0009升级/重放/catalog、所有新FK/RLS/唯一/列grant反例；池复用与两Worker fence隔离",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-33",
+      "package": "G",
+      "requirement": "前序240项后端与原R31/R32浏览器保留；当前完整CI/审计/Sonar/secret检查不删、不扩大排除、不skip",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-34",
+      "package": "G",
+      "requirement": "用户小DOCX真实读取/模型链，正文40/30/30与细则20/50/30冲突和本测试选择留痕；引用/需求/规划人工对照走查",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-35",
+      "package": "A/G",
+      "requirement": "总模型≤4、单次maxTokens≤2048、总配置输出≤8192、规范化外发上下文≤64KiB、解析invoke≤1；真实用量/费用/未知不伪造，超额停办",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "J33-36",
+      "package": "H",
+      "requirement": "R34规划包精确版本/覆盖/预算/缺口及历史可读；实施记录/四页/源码模型CI指纹/独立备份和R32/AC05/AC19保持一致",
+      "status": "planned_not_executed"
+    }
+  ],
+  "realCallProposal": {
+    "atlasMaxCalls": 4,
+    "maxTokensPerCall": 2048,
+    "configuredOutputTotal": 8192,
+    "normalizedModelContextBytesTotal": 65536,
+    "runosParseMaxInvokes": 1,
+    "tokensAndCurrencyAreDistinctFromLocalBudgetUnits": true,
+    "pricePreflightRequired": true
+  },
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  },
+  "r32Complete": false,
+  "productionConfiguration": "deferred"
+}

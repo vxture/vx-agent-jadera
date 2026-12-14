@@ -1,0 +1,748 @@
+{
+  "schema": "jadera-r12-database-acceptance/1",
+  "date": "2026-12-07T23:23:58.687Z",
+  "environment": "postgres (PostgreSQL) 16.11",
+  "ownedCluster": true,
+  "tables": 50,
+  "columns": 739,
+  "foreignKeys": 148,
+  "checks": 177,
+  "policies": 150,
+  "indexes": 337,
+  "functions": 5,
+  "legacyOrmModels": 11,
+  "legacyOrmColumns": 67,
+  "clientUuidDefaults": "client generated; DDL UUID defaults retained",
+  "ddlOnlyObjects": "Domain model lists each raw-pg table; legacy CHECK/FK/partial indexes are catalog-validated through init/upgrade and actual SQL tests",
+  "scopeProbes": {
+    "crossScopeReads": 150,
+    "crossScopeInserts": 150,
+    "basisGuardInsertDenials": 3,
+    "missingScopeReads": 50,
+    "unfilteredReads": 50,
+    "unfilteredUpdates": 23,
+    "deniedDeletes": 50
+  },
+  "foreignKeyIsolationProbes": {
+    "count": 148,
+    "method": "Each installed catalog FK is tested alone in a rolled-back probe schema with a valid/absent control then a fully non-null invalid tuple; service-role RLS and combined-constraint checks are separate cases.",
+    "constraints": [
+      {
+        "table": "proposal.projects",
+        "constraint": "fk_projects_0"
+      },
+      {
+        "table": "proposal.compilation_versions",
+        "constraint": "fk_compilation_versions_0"
+      },
+      {
+        "table": "proposal.compilation_versions",
+        "constraint": "fk_compilation_versions_1"
+      },
+      {
+        "table": "proposal.compilation_versions",
+        "constraint": "fk_compilation_versions_2"
+      },
+      {
+        "table": "proposal.sources",
+        "constraint": "fk_sources_0"
+      },
+      {
+        "table": "proposal.sources",
+        "constraint": "fk_sources_1"
+      },
+      {
+        "table": "proposal.source_versions",
+        "constraint": "fk_source_versions_0"
+      },
+      {
+        "table": "proposal.source_versions",
+        "constraint": "fk_source_versions_1"
+      },
+      {
+        "table": "proposal.source_versions",
+        "constraint": "fk_source_versions_2"
+      },
+      {
+        "table": "proposal.source_versions",
+        "constraint": "fk_source_versions_3"
+      },
+      {
+        "table": "proposal.basis_revisions",
+        "constraint": "fk_basis_revisions_0"
+      },
+      {
+        "table": "proposal.basis_revisions",
+        "constraint": "fk_basis_revisions_1"
+      },
+      {
+        "table": "proposal.basis_revisions",
+        "constraint": "fk_basis_revisions_2"
+      },
+      {
+        "table": "proposal.basis_entries",
+        "constraint": "fk_basis_entries_0"
+      },
+      {
+        "table": "proposal.basis_entries",
+        "constraint": "fk_basis_entries_1"
+      },
+      {
+        "table": "proposal.basis_entries",
+        "constraint": "fk_basis_entries_2"
+      },
+      {
+        "table": "proposal.basis_entries",
+        "constraint": "fk_basis_entries_3"
+      },
+      {
+        "table": "proposal.source_units",
+        "constraint": "fk_source_units_0"
+      },
+      {
+        "table": "proposal.source_units",
+        "constraint": "fk_source_units_1"
+      },
+      {
+        "table": "proposal.requirements",
+        "constraint": "fk_requirements_0"
+      },
+      {
+        "table": "proposal.requirements",
+        "constraint": "fk_requirements_1"
+      },
+      {
+        "table": "proposal.requirements",
+        "constraint": "fk_requirements_2"
+      },
+      {
+        "table": "proposal.requirement_revisions",
+        "constraint": "fk_requirement_revisions_0"
+      },
+      {
+        "table": "proposal.requirement_revisions",
+        "constraint": "fk_requirement_revisions_1"
+      },
+      {
+        "table": "proposal.requirement_revisions",
+        "constraint": "fk_requirement_revisions_2"
+      },
+      {
+        "table": "proposal.requirement_revisions",
+        "constraint": "fk_requirement_revisions_3"
+      },
+      {
+        "table": "proposal.citations",
+        "constraint": "fk_citations_0"
+      },
+      {
+        "table": "proposal.citations",
+        "constraint": "fk_citations_1"
+      },
+      {
+        "table": "proposal.citations",
+        "constraint": "fk_citations_2"
+      },
+      {
+        "table": "proposal.citations",
+        "constraint": "fk_citations_3"
+      },
+      {
+        "table": "proposal.citations",
+        "constraint": "fk_citations_4"
+      },
+      {
+        "table": "proposal.outline_revisions",
+        "constraint": "fk_outline_revisions_0"
+      },
+      {
+        "table": "proposal.outline_revisions",
+        "constraint": "fk_outline_revisions_1"
+      },
+      {
+        "table": "proposal.outline_revisions",
+        "constraint": "fk_outline_revisions_2"
+      },
+      {
+        "table": "proposal.outline_nodes",
+        "constraint": "fk_outline_nodes_0"
+      },
+      {
+        "table": "proposal.outline_nodes",
+        "constraint": "fk_outline_nodes_1"
+      },
+      {
+        "table": "proposal.outline_nodes",
+        "constraint": "fk_outline_nodes_2"
+      },
+      {
+        "table": "proposal.outline_nodes",
+        "constraint": "fk_outline_nodes_3"
+      },
+      {
+        "table": "proposal.requirement_links",
+        "constraint": "fk_requirement_links_0"
+      },
+      {
+        "table": "proposal.requirement_links",
+        "constraint": "fk_requirement_links_1"
+      },
+      {
+        "table": "proposal.requirement_links",
+        "constraint": "fk_requirement_links_2"
+      },
+      {
+        "table": "proposal.requirement_links",
+        "constraint": "fk_requirement_links_3"
+      },
+      {
+        "table": "proposal.chapters",
+        "constraint": "fk_chapters_0"
+      },
+      {
+        "table": "proposal.chapters",
+        "constraint": "fk_chapters_1"
+      },
+      {
+        "table": "proposal.chapters",
+        "constraint": "fk_chapters_2"
+      },
+      {
+        "table": "proposal.chapter_revisions",
+        "constraint": "fk_chapter_revisions_0"
+      },
+      {
+        "table": "proposal.chapter_revisions",
+        "constraint": "fk_chapter_revisions_1"
+      },
+      {
+        "table": "proposal.chapter_revisions",
+        "constraint": "fk_chapter_revisions_2"
+      },
+      {
+        "table": "proposal.chapter_revisions",
+        "constraint": "fk_chapter_revisions_3"
+      },
+      {
+        "table": "proposal.chapter_revisions",
+        "constraint": "fk_chapter_revisions_4"
+      },
+      {
+        "table": "proposal.review_runs",
+        "constraint": "fk_review_runs_0"
+      },
+      {
+        "table": "proposal.review_runs",
+        "constraint": "fk_review_runs_1"
+      },
+      {
+        "table": "proposal.review_runs",
+        "constraint": "fk_review_runs_2"
+      },
+      {
+        "table": "proposal.findings",
+        "constraint": "fk_findings_0"
+      },
+      {
+        "table": "proposal.findings",
+        "constraint": "fk_findings_1"
+      },
+      {
+        "table": "proposal.findings",
+        "constraint": "fk_findings_2"
+      },
+      {
+        "table": "proposal.findings",
+        "constraint": "fk_findings_3"
+      },
+      {
+        "table": "proposal.dispositions",
+        "constraint": "fk_dispositions_0"
+      },
+      {
+        "table": "proposal.dispositions",
+        "constraint": "fk_dispositions_1"
+      },
+      {
+        "table": "proposal.dispositions",
+        "constraint": "fk_dispositions_2"
+      },
+      {
+        "table": "proposal.dispositions",
+        "constraint": "fk_dispositions_3"
+      },
+      {
+        "table": "proposal.dispositions",
+        "constraint": "fk_dispositions_4"
+      },
+      {
+        "table": "document.file_versions",
+        "constraint": "fk_file_versions_0"
+      },
+      {
+        "table": "document.file_versions",
+        "constraint": "fk_file_versions_1"
+      },
+      {
+        "table": "document.assets",
+        "constraint": "fk_assets_0"
+      },
+      {
+        "table": "document.asset_versions",
+        "constraint": "fk_asset_versions_0"
+      },
+      {
+        "table": "document.asset_versions",
+        "constraint": "fk_asset_versions_1"
+      },
+      {
+        "table": "document.office_sessions",
+        "constraint": "fk_office_sessions_0"
+      },
+      {
+        "table": "document.save_receipts",
+        "constraint": "fk_save_receipts_0"
+      },
+      {
+        "table": "document.save_receipts",
+        "constraint": "fk_save_receipts_1"
+      },
+      {
+        "table": "document.deliveries",
+        "constraint": "fk_deliveries_0"
+      },
+      {
+        "table": "document.deliveries",
+        "constraint": "fk_deliveries_1"
+      },
+      {
+        "table": "document.deliveries",
+        "constraint": "fk_deliveries_2"
+      },
+      {
+        "table": "document.deliveries",
+        "constraint": "fk_deliveries_3"
+      },
+      {
+        "table": "document.delivery_manifests",
+        "constraint": "fk_delivery_manifests_0"
+      },
+      {
+        "table": "document.delivery_manifests",
+        "constraint": "fk_delivery_manifests_1"
+      },
+      {
+        "table": "document.delivery_manifests",
+        "constraint": "fk_delivery_manifests_2"
+      },
+      {
+        "table": "document.delivery_manifests",
+        "constraint": "fk_delivery_manifests_3"
+      },
+      {
+        "table": "document.delivery_manifests",
+        "constraint": "fk_delivery_manifests_4"
+      },
+      {
+        "table": "document.delivery_entries",
+        "constraint": "fk_delivery_entries_0"
+      },
+      {
+        "table": "document.delivery_entries",
+        "constraint": "fk_delivery_entries_1"
+      },
+      {
+        "table": "document.delivery_entries",
+        "constraint": "fk_delivery_entries_2"
+      },
+      {
+        "table": "document.delivery_entries",
+        "constraint": "fk_delivery_entries_3"
+      },
+      {
+        "table": "document.formal_approvals",
+        "constraint": "fk_formal_approvals_0"
+      },
+      {
+        "table": "document.formal_approvals",
+        "constraint": "fk_formal_approvals_1"
+      },
+      {
+        "table": "document.formal_approvals",
+        "constraint": "fk_formal_approvals_2"
+      },
+      {
+        "table": "document.formal_approvals",
+        "constraint": "fk_formal_approvals_3"
+      },
+      {
+        "table": "execution.goals",
+        "constraint": "fk_goals_0"
+      },
+      {
+        "table": "execution.goals",
+        "constraint": "fk_goals_1"
+      },
+      {
+        "table": "execution.goals",
+        "constraint": "fk_goals_2"
+      },
+      {
+        "table": "execution.runs",
+        "constraint": "fk_runs_0"
+      },
+      {
+        "table": "execution.runs",
+        "constraint": "fk_runs_1"
+      },
+      {
+        "table": "execution.runs",
+        "constraint": "fk_runs_2"
+      },
+      {
+        "table": "execution.runs",
+        "constraint": "fk_runs_3"
+      },
+      {
+        "table": "execution.plan_revisions",
+        "constraint": "fk_plan_revisions_0"
+      },
+      {
+        "table": "execution.plan_revisions",
+        "constraint": "fk_plan_revisions_1"
+      },
+      {
+        "table": "execution.plan_revisions",
+        "constraint": "fk_plan_revisions_2"
+      },
+      {
+        "table": "execution.steps",
+        "constraint": "fk_steps_0"
+      },
+      {
+        "table": "execution.steps",
+        "constraint": "fk_steps_1"
+      },
+      {
+        "table": "execution.steps",
+        "constraint": "fk_steps_2"
+      },
+      {
+        "table": "execution.step_dependencies",
+        "constraint": "fk_step_dependencies_0"
+      },
+      {
+        "table": "execution.step_dependencies",
+        "constraint": "fk_step_dependencies_1"
+      },
+      {
+        "table": "execution.step_dependencies",
+        "constraint": "fk_step_dependencies_2"
+      },
+      {
+        "table": "execution.attempts",
+        "constraint": "fk_attempts_0"
+      },
+      {
+        "table": "execution.attempts",
+        "constraint": "fk_attempts_1"
+      },
+      {
+        "table": "execution.attempts",
+        "constraint": "fk_attempts_2"
+      },
+      {
+        "table": "execution.attempts",
+        "constraint": "fk_attempts_3"
+      },
+      {
+        "table": "execution.tool_calls",
+        "constraint": "fk_tool_calls_0"
+      },
+      {
+        "table": "execution.tool_calls",
+        "constraint": "fk_tool_calls_1"
+      },
+      {
+        "table": "execution.artifacts",
+        "constraint": "fk_artifacts_0"
+      },
+      {
+        "table": "execution.artifacts",
+        "constraint": "fk_artifacts_1"
+      },
+      {
+        "table": "execution.artifacts",
+        "constraint": "fk_artifacts_2"
+      },
+      {
+        "table": "execution.artifacts",
+        "constraint": "fk_artifacts_3"
+      },
+      {
+        "table": "execution.artifacts",
+        "constraint": "fk_artifacts_4"
+      },
+      {
+        "table": "execution.input_manifests",
+        "constraint": "fk_input_manifests_0"
+      },
+      {
+        "table": "execution.manifest_entries",
+        "constraint": "fk_manifest_entries_0"
+      },
+      {
+        "table": "execution.manifest_entries",
+        "constraint": "fk_manifest_entries_1"
+      },
+      {
+        "table": "execution.manifest_entries",
+        "constraint": "fk_manifest_entries_2"
+      },
+      {
+        "table": "execution.manifest_entries",
+        "constraint": "fk_manifest_entries_3"
+      },
+      {
+        "table": "execution.manifest_entries",
+        "constraint": "fk_manifest_entries_4"
+      },
+      {
+        "table": "execution.manifest_entries",
+        "constraint": "fk_manifest_entries_5"
+      },
+      {
+        "table": "execution.manifest_entries",
+        "constraint": "fk_manifest_entries_6"
+      },
+      {
+        "table": "execution.checkpoints",
+        "constraint": "fk_checkpoints_0"
+      },
+      {
+        "table": "execution.checkpoints",
+        "constraint": "fk_checkpoints_1"
+      },
+      {
+        "table": "execution.authorizations",
+        "constraint": "fk_authorizations_0"
+      },
+      {
+        "table": "execution.authorizations",
+        "constraint": "fk_authorizations_1"
+      },
+      {
+        "table": "execution.human_requests",
+        "constraint": "fk_human_requests_0"
+      },
+      {
+        "table": "execution.human_requests",
+        "constraint": "fk_human_requests_1"
+      },
+      {
+        "table": "execution.human_requests",
+        "constraint": "fk_human_requests_2"
+      },
+      {
+        "table": "execution.human_requests",
+        "constraint": "fk_human_requests_3"
+      },
+      {
+        "table": "execution.decision_events",
+        "constraint": "fk_decision_events_0"
+      },
+      {
+        "table": "execution.decision_events",
+        "constraint": "fk_decision_events_1"
+      },
+      {
+        "table": "execution.decision_events",
+        "constraint": "fk_decision_events_2"
+      },
+      {
+        "table": "execution.decision_events",
+        "constraint": "fk_decision_events_3"
+      },
+      {
+        "table": "execution.leases",
+        "constraint": "fk_leases_0"
+      },
+      {
+        "table": "execution.leases",
+        "constraint": "fk_leases_1"
+      },
+      {
+        "table": "execution.command_receipts",
+        "constraint": "fk_command_receipts_0"
+      },
+      {
+        "table": "execution.execution_events",
+        "constraint": "fk_execution_events_0"
+      },
+      {
+        "table": "execution.execution_events",
+        "constraint": "fk_execution_events_1"
+      },
+      {
+        "table": "execution.outbox_entries",
+        "constraint": "fk_outbox_entries_0"
+      },
+      {
+        "table": "execution.outbox_entries",
+        "constraint": "fk_outbox_entries_1"
+      },
+      {
+        "table": "execution.projections",
+        "constraint": "fk_projections_0"
+      },
+      {
+        "table": "execution.projections",
+        "constraint": "fk_projections_1"
+      },
+      {
+        "table": "execution.dispatch_entries",
+        "constraint": "fk_dispatch_entries_0"
+      },
+      {
+        "table": "execution.dispatch_entries",
+        "constraint": "fk_dispatch_entries_1"
+      },
+      {
+        "table": "execution.budget_reservations",
+        "constraint": "fk_budget_reservations_0"
+      },
+      {
+        "table": "execution.budget_reservations",
+        "constraint": "fk_budget_reservations_1"
+      },
+      {
+        "table": "execution.budget_reservations",
+        "constraint": "fk_budget_reservations_2"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "DB01",
+      "title": "personal tenant without org uses all 50 domain tables"
+    },
+    {
+      "id": "DB02",
+      "title": "cross tenant/workspace/product cannot read or insert"
+    },
+    {
+      "id": "DB03",
+      "title": "missing/malformed scope has no fallback and fake scopes reject"
+    },
+    {
+      "id": "DB04",
+      "title": "queries without WHERE remain scoped and historical rows cannot change"
+    },
+    {
+      "id": "DB05",
+      "title": "composite FKs reject cross scope/project/parent links"
+    },
+    {
+      "id": "DB06",
+      "title": "deferred current-head FKs retain same entity identity"
+    },
+    {
+      "id": "DB07",
+      "title": "runtime cannot update anchors or acquire owner/DDL privileges"
+    },
+    {
+      "id": "DB08",
+      "title": "all history/link records and source bytes are immutable"
+    },
+    {
+      "id": "DB09",
+      "title": "requirement confirmation locks project main and cannot undo it"
+    },
+    {
+      "id": "DB10",
+      "title": "attachment upload and adoption are distinct persisted facts"
+    },
+    {
+      "id": "DB11",
+      "title": "concurrent expectedRevision allows one update"
+    },
+    {
+      "id": "DB12",
+      "title": "lost-response replay returns same receipt and changed payload conflicts"
+    },
+    {
+      "id": "DB13",
+      "title": "single connection reuses A/B/no-scope after rollback and expiry"
+    },
+    {
+      "id": "DB14",
+      "title": "expired transaction handles and failed rollback never reuse unsafe client"
+    },
+    {
+      "id": "DB15",
+      "title": "row_security off errors rather than bypasses FORCE policy"
+    },
+    {
+      "id": "DB16",
+      "title": "invalid FK/check/unique values roll back and public errors are safe"
+    },
+    {
+      "id": "DB17",
+      "title": "lease uniqueness and fence records persist without starting a scheduler"
+    },
+    {
+      "id": "DB18",
+      "title": "event/outbox and business changes roll back atomically"
+    },
+    {
+      "id": "DB19",
+      "title": "BIGINT above 2^53 is exact through driver and command repository"
+    },
+    {
+      "id": "DB20",
+      "title": "JSON schema/size and typed manifest references reject malformed data"
+    },
+    {
+      "id": "DB21",
+      "title": "fresh install and old-contract upgrade give equal catalogs"
+    },
+    {
+      "id": "DB22",
+      "title": "replay preserves data and malformed ordered DDL cannot succeed"
+    },
+    {
+      "id": "DB23",
+      "title": "missing/invalid targets and required SQL inputs fail closed"
+    },
+    {
+      "id": "DB24",
+      "title": "catalog guard rejects column null/type/default/identity drift"
+    },
+    {
+      "id": "DB25",
+      "title": "catalog guard rejects FK/CHECK/index semantics drift"
+    },
+    {
+      "id": "DB26",
+      "title": "catalog guard rejects policy/role/table/column/function privilege expansion"
+    },
+    {
+      "id": "DB27",
+      "title": "adapter rejects implicit environment/admin authority; default idle remains separate"
+    },
+    {
+      "id": "DB28",
+      "title": "required DB checks have no skip and malformed DDL rolls back"
+    },
+    {
+      "id": "DB29",
+      "title": "driver errors and credentials never cross public envelope"
+    },
+    {
+      "id": "DB30",
+      "title": "final catalog"
+    }
+  ],
+  "paidCalls": 0,
+  "productionOperations": 0
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "jadera-r22-planning-validation/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "planning artifacts verified; no implementation or live-service acceptance",
+  "planningOnly": true,
+  "workPackages": 8,
+  "acceptanceCases": 32,
+  "predecessorContinuity": [
+    "R1 IdentityPort/Scope/RLS",
+    "R1 FileService/ArtifactStore",
+    "R2.1 Run/Step/Attempt/Worker",
+    "R2.1 Goal budget and authorizations",
+    "R2.1 checkpoint/outbox/projection"
+  ],
+  "links": {
+    "htmlPages": 33,
+    "localHtmlLinks": 1512,
+    "acceptanceCases": 32,
+    "workPackages": 8,
+    "newTablesHaveHeaderScopes": true,
+    "linksAndIdsPassed": true
+  },
+  "browser": {
+    "browser": "installed Edge headless, isolated contexts",
+    "results": [
+      {
+        "page": "identity-r22.html",
+        "title": "真实身份接入同一执行链",
+        "themeToggle": true,
+        "desktop": {
+          "width": 1440,
+          "scrollWidth": 1440
+        },
+        "mobile": {
+          "width": 614,
+          "scrollWidth": 614
+        },
+        "errors": [],
+        "passed": true
+      },
+      {
+        "page": "capabilities-r22.html",
+        "title": "让模型和工具成为可恢复的步骤",
+        "themeToggle": true,
+        "desktop": {
+          "width": 1440,
+          "scrollWidth": 1440
+        },
+        "mobile": {
+          "width": 614,
+          "scrollWidth": 614
+        },
+        "errors": [],
+        "passed": true
+      },
+      {
+        "page": "acceptance-r22.html",
+        "title": "按贯通结果验收能力接入",
+        "themeToggle": true,
+        "desktop": {
+          "width": 1440,
+          "scrollWidth": 1440
+        },
+        "mobile": {
+          "width": 614,
+          "scrollWidth": 614
+        },
+        "errors": [],
+        "passed": true
+      }
+    ]
+  },
+  "sourceRecords": 19,
+  "localSourceMatches": 17,
+  "sourceHashes": [
+    {
+      "path": "docs/30-design/130-cloud-capability-integration-r22.md",
+      "normalizedSha256": "85e1e428955dedeebc530fec59efa8a4c97e7c07d890d301681a808a4b61cacb"
+    },
+    {
+      "path": "docs/70-workplan/470-cloud-capability-r22-plan.md",
+      "normalizedSha256": "f51e2e73ac2f3bd48b3aeb6a7744fb94f63654487a853550b30be64830cdc06a"
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/identity-r22.html",
+      "normalizedSha256": "3c373b0ef70b88ef91cf221997b13dbb571bc8e3d8d5f4bacab5623aa6f74059"
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/capabilities-r22.html",
+      "normalizedSha256": "f03d698a68f7578371dd3704a64bc98728f66a87ccbdb450f55c6aa00b20f053"
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/acceptance-r22.html",
+      "normalizedSha256": "86e40c58485af30a8ef30653678b09d0648c627193f72df3065b4c7bc2a88e07"
+    }
+  ],
+  "frozenReportsUnchanged": true,
+  "runtimeChanges": 0,
+  "ddlChanges": 0,
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "externalMessages": 0,
+  "predecessorOwnerAcceptance": "R1 accepted; R2.1 pending",
+  "R22ImplementationApproved": false
+}

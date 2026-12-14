@@ -1,0 +1,153 @@
+{
+  "schema": "jadera-r41-public-acceptance/1",
+  "date": "2026-12-13",
+  "sourceCutoff": "2026-12-10 frozen source; not current production",
+  "sourceArchiveSha256": "b86ab0f6e8dffb1937261448108856ab78db5a9c49566a5b3b33e644386a0dd5",
+  "sourceUnchanged": true,
+  "independentTargets": 2,
+  "sourceRecords": 3728,
+  "canonicalProjects": 2,
+  "historicalContainers": 5,
+  "logicalGroups": 6,
+  "libraryAssets": 14,
+  "assetRevisions": 17,
+  "fileReferences": 44,
+  "deduplicatedOriginals": 25,
+  "visibleRecords": 160,
+  "protectedRecords": 3568,
+  "normalizedLedgerHash": "900a8b7ce096da5254fb21dc045695247530c565e8ec206ed4a67796254000d7",
+  "exactTargetLedgerEqual": true,
+  "executionRuns": 0,
+  "syntheticBrowser": {
+    "passed": true,
+    "cases": [
+      "M41-normal-login-history-discovery-and-contextual-assistant",
+      "M41-bounded-history-excludes-private-and-internal-runtime",
+      "M41-readonly-business-body-four-responsive-widths",
+      "M41-original-existing-reader-download-hash-readonly",
+      "M41-canonical-overview-version-basis-and-contextual-history",
+      "M41-no-http-import-invalid-pagination-and-auth-boundary"
+    ],
+    "screens": 5,
+    "realAiCalls": 0,
+    "errors": []
+  },
+  "realSourceBrowser": {
+    "passed": true,
+    "cases": [
+      "real-fixed-source-two-canonical-projects-normal-oidc",
+      "real-seven-project-containers-six-logical-groups-discoverable",
+      "real-business-content-readable-without-model-execution",
+      "real-original-authenticated-download-hash-match"
+    ],
+    "screens": "2 private screenshots; customer content excluded",
+    "realAiCalls": 0,
+    "errors": []
+  },
+  "productionWrites": 0,
+  "newRealModelCalls": 0,
+  "newParseCalls": 0,
+  "newOfficeSessions": 0,
+  "newConversions": 0,
+  "exactHeadCi": {
+    "schema": "jadera-r41-ci/1",
+    "local": "7c515cf495b273f2dbb79e3d2a1b3f6a599c5196",
+    "remote": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+    "tree": "57a2887570c2786f8fd9b595c6abff5b6df0a096",
+    "run": 49078717748,
+    "allPassed": true,
+    "checks": [
+      {
+        "name": "SonarCloud Code Analysis",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/runs/150969112655"
+      },
+      {
+        "name": "quality-gate",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078717748/job/150968668749"
+      },
+      {
+        "name": "test-coverage",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078717748/job/150968612879"
+      },
+      {
+        "name": "browser-delivery",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078717748/job/150968612742"
+      },
+      {
+        "name": "static-checks",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078717748/job/150968612724"
+      },
+      {
+        "name": "build",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078717748/job/150968612701"
+      },
+      {
+        "name": "audit",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078717748/job/150968612423"
+      },
+      {
+        "name": "gitleaks",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078717561/job/150968612004"
+      },
+      {
+        "name": "independent-cloud-image",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078717448/job/150968611496"
+      },
+      {
+        "name": "independent-cloud-image",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078712048/job/150968594395"
+      },
+      {
+        "name": "gitleaks",
+        "head": "84c040d5f55c52a573a5d7463f12a4d1d32b5c48",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/49078711924/job/150968594110"
+      }
+    ],
+    "productionWrites": 0
+  },
+  "r41Closed": true,
+  "identityValidation": "Local signed OIDC protocol fixture; production identity/candidate ingress650 remains deferred",
+  "canonicalPlanHash": "6495dff11d1e3385f80c7d8ed41322df65c5639f214506f58e50f1c21f1360cc",
+  "groupingClassification": "Known version relationships; containers lacking grouping registration are held separately. Missing legacy version numbers stay unknown.",
+  "remainingOpenSubBatches": 5,
+  "remaining": [
+    "R3.2",
+    "R3.5",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ],
+  "productionReady": false
+}

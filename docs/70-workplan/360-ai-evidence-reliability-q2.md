@@ -132,11 +132,11 @@ reuse, server-only scheduling, new scope evidence and independent refusal paths.
 The temporary integration branch was not pushed; the checkout returned to Q2.
 This is compatibility evidence, not a merge of either PR into main.
 
-Draft PR86: https://github.com/vxture/vx-agent-bidproposal/pull/86 .
+Draft PR86: https://github.com/vxture/vx-agent-jadera/pull/86 .
 Code head ee3d92dd0c1c5c19110223bf25432102c3b9e47b passed all five check contexts,
 Sonar, Linux standalone/API smoke, independent desktop artifact, real read-only
 source conversion and real Writer DOCX/PDF generation/download checks in run:
-https://github.com/vxture/vx-agent-bidproposal/actions/runs/46656561518 .
+https://github.com/vxture/vx-agent-jadera/actions/runs/46656561518 .
 Both ai-reliability-baseline and production-writer-acceptance artifacts were
 retained. Final documentation-only head must also receive its own checks.
 

@@ -1,0 +1,85 @@
+{
+  "schema": "jadera-r32-recovery-open-issue/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "resolved_native_deadlock_observed_in_original_five_cuts",
+  "failedRun": 48072942765,
+  "failedHead": "538debf8f0af1d1ace82b504649839da8fbe513e",
+  "cut": "candidate_downloaded",
+  "error": "TARGET_FAILED",
+  "originalAttemptErrorCaptured": false,
+  "rootCauseConfirmed": true,
+  "productionIncidentClaimed": false,
+  "localDiagnosticRuns": {
+    "runs": 3,
+    "checksPerRun": 25,
+    "failedChecks": 0
+  },
+  "diagnosticChange": "retain before-kill/recovery phase, run state/control reason, attempts phase/outcome/error code/kind, operation status/error/candidate presence, and provider code; no URLs/tokens/bodies",
+  "closureEvidenceRequired": [
+    "capture the underlying failed attempt or reproduce a mechanism with matching scoped evidence",
+    "fix the confirmed cause without weakening five barriers or unique revision/receipt assertions",
+    "pass targeted regression and exact-head full CI"
+  ],
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/persistence/postgres.ts",
+      "normalizedLfSha256": "4d546bd0c54f67895f1b1c3e3825920f3c86f55e3a8a05e71c070fd53e33949a"
+    },
+    {
+      "path": "agent-server/test-support/r32-office-process.mjs",
+      "normalizedLfSha256": "6bea0c97a2367be6f4f071cd7afcdce38b8c86716445e790683b488c4fd1ea77"
+    },
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "normalizedLfSha256": "4ba11288370a2ff0c1e5f2c02f5fe4ab37882edcd7533c7e50f83f4d682e1a0f"
+    },
+    {
+      "path": "agent-server/test-support/r21-execution.test.mjs",
+      "normalizedLfSha256": "bad0e2ae7528ed561a1fb3fe08e59a46cda2edc656587dc2184b4e52a059901a"
+    }
+  ],
+  "productionWorkerChanged": false,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "currentHeadChecks": "https://github.com/vxture/vx-agent-jadera/pull/97/checks",
+  "remaining": [
+    3,
+    8
+  ],
+  "additionalUnchangedOfficeProbes": {
+    "runs": 6,
+    "checksPerRun": 16,
+    "failedChecks": 0,
+    "rootCauseEstablished": false
+  },
+  "separateDownloadInterruptionFix": "docs/30-design/assets/r32-download-interruption-2026-12-08.json",
+  "latestFailedRun": 48080446961,
+  "latestObservedFailure": {
+    "runId": 48080446961,
+    "head": "0bf97e9757b88843462d8f5c5b999012a8c4eb7e",
+    "cut": "candidate_downloaded",
+    "phase": "recovery",
+    "runError": "OFFICE_SAVE_FAILED",
+    "operationError": "REVISION_CONFLICT",
+    "confirmedCandidate": true,
+    "originalSqlStateCaptured": false
+  },
+  "matchingTransactionReproduction": {
+    "actualPG": true,
+    "mechanism": "hold target Run; candidate adoption holds project then waits for Run; blocker requests project, creating a real PG deadlock",
+    "sqlState": "40P01",
+    "databaseDeadlockCounterIncreased": true,
+    "beforeFix": "REVISION_CONFLICT, permanently failed operation",
+    "afterFix": "PERSISTENCE_FAILED, same Run resumes and commits one revision/receipt"
+  },
+  "matchingMechanismFixed": true,
+  "currentFixEvidence": "docs/30-design/assets/r32-transaction-recovery-2026-12-08.json",
+  "nativeSqlState": "40P01",
+  "nativeOccurrences": 2,
+  "recoveryRestored": true,
+  "verificationEvidence": "docs/30-design/assets/r32-native-recovery-2026-12-08.json",
+  "verificationRun": 48084086202,
+  "verificationRunOverall": "cancelled_due_separate_ci_dependency_install_timeout",
+  "nativeFailureHistory": "the earlier failed runs did not retain SQLSTATE; the same original five-cut path now captured40P01 twice and recovered"
+}

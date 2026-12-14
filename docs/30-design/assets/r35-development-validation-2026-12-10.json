@@ -1,0 +1,39 @@
+{
+  "schema": "jadera-r35-development-validation/1",
+  "date": "2026-12-10",
+  "status": "passed-core-with-recorded-external-gates",
+  "htmlLinks": 2812,
+  "documentationLayouts": 24,
+  "sourcesVerified": 47,
+  "frozenDdl": 9,
+  "caseCounts": {
+    "本地通过": 28,
+    "部分通过": 8
+  },
+  "backendPassed": 369,
+  "priorWorkflowBrowserPassed": 47,
+  "deliveryBrowserPassed": 20,
+  "logSha256": {
+    "unit-all-final.log": "eda719dedaab9e9ab56f5015492c3a1d2e0f0a1e2243a270bce1ed8c50eca544",
+    "r35-pg-final.log": "63d17301d3ce8e126ab445cccc62214f9deb890bf47a3137f562072c70192a62",
+    "control-regression.log": "5392746d5d180db1b3b2f8c04b8d2c778db297568318bcff6a7970cdffef8352",
+    "full-backend-final.log": "d008b1d0b81b6354c245dbf8fe5e3355ce5665128262fa70a41b7593fae5e2a9",
+    "backend-remaining.log": "67c15ae765e92e32f1e61d6ef7324b71ca1f5927ce249d22eeebcb9d86b394b3",
+    "browser-control-final.log": "881c60270719603e85ff2b12a773a8425325c712bfae0872bae7d27ca6d5e6c0",
+    "r33-browser-regression.log": "39787b5f273a82c5c22b3876712e4789274c201082c9753045dc216250c56e9d",
+    "r34-browser-regression.log": "fd60c0e8d90ab1fee8b95b50603e6cfcbc267dbaf51cf0140c4c801ad6035ae0",
+    "cloud-control-final.log": "d605d9f8566314b86f63d005545827ad55375f59e662273f9067249b80cbc5d9",
+    "real-validator.log": "4c637f6844c8076a605dd99aa81ee6e71fec1bca40dc44f4d56952c1af9442f5",
+    "gitleaks.log": "9253836b2c58dc74f4533fc72018068ebff95680f712b4acb3fdae4b965e9781",
+    "repository-last.log": "ed3f68de8d0c18aafac2376c6377b3c7a657fc25b163647ea440791ffd429501",
+    "docs-last.log": "bca78af73b6bf09403ca17dc867a570b70fd674ec2a25d36ada138469f8e7b72",
+    "product-boundary.log": "e816cfe565504933da9863c4fca6141c63fafc1a99c489dcdeb490b25fefad96",
+    "dependency-audit.json": "fbd48436a21b5866217548622af5844c91163f2b43456610570904ea8b5e2065"
+  },
+  "batchClosed": false,
+  "productionChanges": 0,
+  "remaining": {
+    "overall": 3,
+    "sub": 6
+  }
+}

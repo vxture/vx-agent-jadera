@@ -1,0 +1,80 @@
+{
+  "schema": "jadera-r22-continuation/1",
+  "date": "2026-12-08",
+  "authorization": "owner requests continued R2.2 implementation",
+  "baseLocalHead": "80949c769c054ffacfe0e814ef6600c5512ca42e",
+  "status": "local and implementation-head CI passed; final archive checks on PR97; owner acceptance pending",
+  "fixes": [
+    "C2 response workspace/product binding",
+    "official bundled-only null tier support",
+    "central rejection/unavailability cannot reuse entitlement state",
+    "acknowledge business outbox before optional feedback",
+    "feedback only for completed Steps with succeeded Runos receipts",
+    "feedback/observer failures never replay business delivery"
+  ],
+  "unitTests": 75,
+  "jointCases": 17,
+  "additionalPaidInferenceCalls": 0,
+  "additionalLiveToolInvokes": 0,
+  "productionOperations": 0,
+  "ddlChanges": 0,
+  "runtimeDependencyChanges": 0,
+  "protocolSources": [
+    {
+      "repository": "vxture-platform",
+      "head": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+      "path": "packages/shared/shared/src/types/entitlement.types.ts"
+    },
+    {
+      "repository": "vxture-runos",
+      "head": "3e247c28ff422b98a403ea0aeebd1b6b76b474ce",
+      "path": "docs/30-design/210-consumption-contract.md",
+      "section": "7; source inspection, not deployment attestation"
+    }
+  ],
+  "regressionTests": {
+    "C2": {
+      "oldImplementation": "failed: missing expected scope rejection",
+      "current": "passed"
+    },
+    "sessionPolicy": {
+      "oldImplementation": "failed: reads current entitlements after central rejection",
+      "current": "passed"
+    },
+    "pureModelFeedback": {
+      "oldImplementation": "failed: one Runos outcome for zero invocations",
+      "current": "passed"
+    },
+    "outboxAcknowledgement": {
+      "current": "passed: sent is durable before feedback, zero pending, unique sequences; observer errors isolated"
+    }
+  },
+  "remaining": {
+    "AC05": "real-user removal/revocation rehearsal not performed",
+    "AC19": "Runos145 OPEN; no external executable skill loading",
+    "productionMvpCutover": false
+  },
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/platform/policy.ts",
+      "normalizedSha256": "0190e5b2ebed3e9b03c758b7251ab2a07dbef7665a4ea28f1724b2c1e12a135d"
+    },
+    {
+      "path": "agent-server/src/integration.ts",
+      "normalizedSha256": "b9d298ed485874b95b895684117f5fae201954bcd9ec854043d27093d5c138c9"
+    },
+    {
+      "path": "agent-server/test/r22-platform.test.mjs",
+      "normalizedSha256": "edcbd09a8a85223813060f16c00559206bcf3ca94c5ce929710f5940016ffd30"
+    },
+    {
+      "path": "agent-server/test-support/r22-capabilities.test.mjs",
+      "normalizedSha256": "9da5e7fdd4e770ecef92c6a97017674e3479296032b9931a1551ff2e5178de13"
+    },
+    {
+      "path": "agent-server/test-support/r22-protocol-fixture.mjs",
+      "normalizedSha256": "e5a4241c05939600e438ecab33bf1bfd0779d9fe83db4fc5a0394f9bb81f821a"
+    }
+  ],
+  "ciEvidence": "r22-continuation-ci-2026-12-08.json"
+}

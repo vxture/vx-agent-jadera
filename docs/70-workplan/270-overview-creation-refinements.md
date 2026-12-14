@@ -35,11 +35,11 @@ docs/30-design/10-proposal-configuration.md and batch260.
 
 ## Publication evidence
 
-- PR69: https://github.com/vxture/vx-agent-bidproposal/pull/69
-- PR CI: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46252864170
-- Exact-main CI: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46253103706
+- PR69: https://github.com/vxture/vx-agent-jadera/pull/69
+- PR CI: https://github.com/vxture/vx-agent-jadera/actions/runs/46252864170
+- Exact-main CI: https://github.com/vxture/vx-agent-jadera/actions/runs/46253103706
   Five required contexts and Sonar passed for1ed72eb4fb485cf8f1cd2d416f9039bede229fba.
-- Protected deployment: https://github.com/vxture/vx-agent-bidproposal/actions/runs/46253353265
+- Protected deployment: https://github.com/vxture/vx-agent-jadera/actions/runs/46253353265
   Image build and all seven actual Writer/OOXML regressions passed. The normal
   production reviewer gate was approved by stonesmoker under the owner's explicit
   publication instruction; no protection was bypassed.
@@ -53,5 +53,5 @@ docs/30-design/10-proposal-configuration.md and batch260.
 - Deploy log: original DB/Redis containers remain Running; only app Recreated.
   No SQL, environment, credential or storage migration. Existing data is retained
   by the normal deployment path; no record-by-record comparison is claimed.
-- Release: https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.19
+- Release: https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.19
 - Rollback: v0.3.18 through the existing rollback workflow.

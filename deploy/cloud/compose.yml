@@ -1,0 +1,26 @@
+# Candidate remains on an internal network until an accepted cutover selects it.
+name: jadera-cloud-candidate
+services:
+  cloud:
+    image: ${JADERA_CLOUD_IMAGE:?exact immutable image reference required}
+    env_file:
+      - ${JADERA_CLOUD_ENV_FILE:?protected cloud configuration required}
+    environment:
+      NODE_ENV: production
+      PORT: "4070"
+      HOSTNAME: 0.0.0.0
+    expose: ["4070"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+    networks: [jadera-cloud]
+networks:
+  jadera-cloud:
+    external: true
+    name: ${JADERA_CLOUD_NETWORK:?existing isolated candidate network required}

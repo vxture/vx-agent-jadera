@@ -73,3 +73,5 @@ __pycache__/
 /portals/app/public/document/standard_fonts/
 /portals/app/public/document/wasm/
 portals/app/test-results/
+
+/portals/cloud/public/pdfjs/

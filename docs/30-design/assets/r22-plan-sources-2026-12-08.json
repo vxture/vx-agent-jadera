@@ -1,0 +1,179 @@
+{
+  "schema": "jadera-r22-planning-sources/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "planningOnly": true,
+  "baselineLocal": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+  "verifiedRemoteR21": "66444fed3f4805b2fa239f4464cbd42412f99ec2",
+  "sources": [
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/scope.ts",
+      "normalizedSha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0",
+      "bytes": 4789,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/ports.ts",
+      "normalizedSha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d",
+      "bytes": 2974,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/lifecycle.ts",
+      "normalizedSha256": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c",
+      "bytes": 1524,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/execution/contracts.ts",
+      "normalizedSha256": "1dea3cdc8255c2f6c676a8bb86549cd1a9bdd0f48019f4e828a90357f8ff53f4",
+      "bytes": 9655,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/execution/repository.ts",
+      "normalizedSha256": "2a232ef11becd549e477d2ce0d265a4fc087927b6c1388491ba543c3a9326435",
+      "bytes": 21398,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/execution/worker.ts",
+      "normalizedSha256": "30ddaf9faf5f1bad98c5536323b7bf468f1ff6863b213a2dc85603fd77a2eb2b",
+      "bytes": 18477,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/execution/projection.ts",
+      "normalizedSha256": "ca339eeab8aff4632817157c8aca519489776531d40d01668b6dd2259e2ea9d6",
+      "bytes": 874,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/execution/artifacts.ts",
+      "normalizedSha256": "73e95fc7714fa700af1496a910ac9ca9b2226c8b6e7d46006ca8ebc90fe27e81",
+      "bytes": 1809,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "agent-server/src/files/service.ts",
+      "normalizedSha256": "d71fa2f1ca9b4c9b8ee189e331df9a95c8901917dcc6abc7f58b0c5a797eddce",
+      "bytes": 8030,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "docs/30-design/assets/r21-physical-model-2026-12-07.json",
+      "normalizedSha256": "d144de62f205d55df25d949b8be148d8be12455d816b31d0703efe8a2adfa2b5",
+      "bytes": 276836,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "portals/app/app/lib/s2s-token.ts",
+      "normalizedSha256": "15d3e214355eb01bf6027dae10bde7f8e1e5bde809aee593a4229034a6f80dad",
+      "bytes": 10466,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "portals/app/app/chat/atlas-client.ts",
+      "normalizedSha256": "5ff7de2108da9201a10c02c7405fa01c9bb169ba581a76aade8f484e8573ca81",
+      "bytes": 20374,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "portals/app/app/chat/atlas-stream.ts",
+      "normalizedSha256": "96b8caac7d59c4cf3fe36e4e74d2349e22f83235be0e12745ce8b6cf3e4aa046",
+      "bytes": 7059,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "portals/app/app/runos/client.ts",
+      "normalizedSha256": "4de3e96273bd4be4b2028e6fa1789d69bac7bde7544b04d0594cf13db00bfd1b",
+      "bytes": 14667,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "jadera",
+      "commit": "765c4caa0ec0adadbe6c0bad4fe1c88b24042c16",
+      "path": "portals/app/app/runos/skill-delivery.ts",
+      "normalizedSha256": "a07182e65ef534287edbefc56030056ba72d8d726c3da8fc75e3a59842a9f603",
+      "bytes": 2826,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "platform",
+      "commit": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+      "path": "docs/30-design/product_210_tool-protocol.md",
+      "normalizedSha256": "a91d33a215b6e3525695735013ecd8d337d609db8f3782f487962f62e0c1efc3",
+      "bytes": 46431,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "platform",
+      "commit": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+      "path": "bff/auth-bff/src/oidc/token-exchange.service.ts",
+      "normalizedSha256": "25b89358ad6b7d893768e2d5de1d3aa6a174c93d7a17cf6612d827b6c25de2ca",
+      "bytes": 37103,
+      "workingCopyMatchesCommit": true
+    },
+    {
+      "repository": "vxture-foundation/vxture-atlas",
+      "commit": "854e3fd9c40420ec4beeb1762e9cbfdd22b453d0",
+      "path": "service/src/types/runtime.types.ts",
+      "normalizedSha256": "a833b499b8fe1c7e251e91c034860cb02eea3e9f6e6b49639bf5c21c71bbcb95",
+      "bytes": 32879,
+      "url": "https://github.com/vxture-foundation/vxture-atlas/blob/854e3fd9c40420ec4beeb1762e9cbfdd22b453d0/service/src/types/runtime.types.ts",
+      "observation": "read-only GitHub source; not deployed-service acceptance"
+    },
+    {
+      "repository": "vxture-foundation/vxture-runos",
+      "commit": "3f2abff1030abda404fe2423697d95f314f523d5",
+      "path": "docs/30-design/210-consumption-contract.md",
+      "normalizedSha256": "eced5552ff4a4b8aad61636bfc1ef51d556abc733c075819b05ddf8b8bf5345c",
+      "bytes": 18140,
+      "url": "https://github.com/vxture-foundation/vxture-runos/blob/3f2abff1030abda404fe2423697d95f314f523d5/docs/30-design/210-consumption-contract.md",
+      "observation": "read-only GitHub source; not deployed-service acceptance"
+    }
+  ],
+  "liaison": {
+    "url": "https://github.com/vxture-foundation/vxture-runos/issues/145",
+    "stateObserved": "OPEN",
+    "updatedAt": "2026-12-06T08:52:44Z",
+    "newMessagesSent": 0
+  },
+  "unknowns": [
+    "current deployed versions and test entitlement",
+    "detached authorization and revocation enforcement window",
+    "provider result retrieval and charge deduplication",
+    "Runos skill trust contract and usable read-only operation"
+  ],
+  "paidCalls": 0,
+  "productionChanges": 0,
+  "predecessorAcceptanceChanged": false
+}

@@ -40,3 +40,10 @@ Runos 按「baseline-only until first consumer」运行，台账近乎空；owne
 - Runos 侧：为主体 `product=bidproposal` 建授权；技能按清单注册（#14）。
 - Ruyin 侧：`RUYIN_CAPABILITY_BASE` 指向本服务 `/api`；`TurnRequest.skills` 落地后自然接上。
 - 范本里 vxtpl 的联络信件已删（它们是 vxtpl 的历史）；本仓 ADR 从 001 起。
+
+
+## 2026-12-08 仓库名称补记
+
+用户已将本仓改名为vx-agent-jadera，GitHub为vxture/vx-agent-jadera。
+上文旧仓库名保留为决策发生时的历史事实；当前仓库配置见[改名核验](../../60-operations/10-repository-rename.md)。
+这次仓库改名不改变本ADR当时的业务主体、OIDC或数据库标识。

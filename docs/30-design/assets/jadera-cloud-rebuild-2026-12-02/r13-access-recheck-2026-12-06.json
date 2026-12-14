@@ -1,0 +1,44 @@
+{
+  "schema": "jadera-r13-access-recheck/1",
+  "observedAt": "2026-12-06T13:46:58.250941+00:00",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "userAuthorization": "owner reports connectivity restored and requests retry; existing R1.3 acceptance authorization retained",
+  "ssh": {
+    "status": "passed",
+    "host": "100.76.219.48",
+    "port": 22,
+    "user": "stone",
+    "hostKeyVerification": "strict existing known_hosts",
+    "authentication": "existing encrypted key via task-local askpass; original helper had stale path",
+    "credentialValuesPrinted": false,
+    "credentialsChanged": false
+  },
+  "configurationChecks": [
+    {
+      "location": "/srv/md0/bidproposal/etc/.env",
+      "exists": true,
+      "readable": true,
+      "ossSettingNames": []
+    },
+    {
+      "location": "bidproposal-app container environment",
+      "readable": true,
+      "ossSettingNames": []
+    }
+  ],
+  "actualOss": {
+    "status": "not executed; existing access configuration location unknown",
+    "bucketExpected": "agent-jadera-stable",
+    "regionExpected": "oss-cn-beijing",
+    "bucketExistenceReverified": false,
+    "cloudObjectsWritten": 0,
+    "pendingInput": "existing RAM/STS/access configuration location only; no secrets requested in chat"
+  },
+  "productionChanges": 0,
+  "productionDatabaseAccess": false,
+  "serviceRestarts": 0,
+  "bucketPolicyChanges": 0,
+  "r1FullExitPassed": false,
+  "modelCalls": 0
+}

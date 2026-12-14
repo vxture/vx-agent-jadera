@@ -139,3 +139,42 @@ durable review integration tests, plus app type checking and strict docs
 numbering. These include hung headers/body, explicit read recovery, no mutation
 timeout/replay, distant linked evidence, budget refusal and real-conflict gates.
 No new service restart or publication was performed for these corrections.
+
+## v0.3.35 publication and authenticated acceptance
+
+Owner approved publication and continued validation on2026-12-02. PR95 merged
+as74af87237706f3fdafb3c156424f7de84f177342, with an identical tree to the
+accepted PR head63c21e3b. Main CI46805602199 passed all five required checks,
+Sonar and actual browser/download acceptance before tagv0.3.35 was created.
+Protected deployment46806142013 passed the normal production reviewer gate.
+The primary image pull timed out; the existing ACR fallback succeeded with
+digest3bf230ddfa4df03ac26949064cdaf6b1150cce60549996e4acc3ae93ce9aceeb.
+No registry, credential or deployment-policy change was needed.
+
+Public health and readiness confirmv0.3.35 /74af8723, configuration/DB/Redis OK.
+Authenticated before/after comparisons retain revision60, every issue, all40
+requirements, all9 review operations and saved relationships exactly. There was
+no active model operation during restart; the child stays waiting and production
+stays paused.
+
+The fresh UI accepted exactly one failed source-item retry. Its preparation
+message now says the request was received and source evidence is being prepared,
+without claiming a stopped task or an already-started AI call. The new pinned
+plan contains the selected clause, its explicitly linked conflict counterpart
+and both original neighborhoods; the old plan omitted that distant counterpart.
+The real generation passed deterministic validation and independent AI review.
+Its conclusion correctly retains the genuine scoring conflict as a human
+decision; this is a completed review, not an unresolved technical execution.
+The UI reports selected1, resolved0, human1, unfinished0, then stops.
+
+Exact comparisons confirmed only that selected issue and one new operation
+changed. Unselected issues, all40 requirements, old operations and relationships
+are unchanged. The owner already chose detailed20/50/30 for this test draft;
+that disposition remains distinct from changing or concealing the source conflict.
+The full workflow is still paused with38/40 confirmed requirements and32 open
+items. Whole-document DOCX/PDF business acceptance is not claimed.
+
+Initialization and stage reads still take noticeable time before becoming
+interactive. The30-second bound is per individual UI GET, not a total stage SLA
+or an AI-job cutoff. Slow reads require separate measured performance work;
+the actual source-read timeout recovery remains covered by deterministic tests.

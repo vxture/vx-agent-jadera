@@ -1,0 +1,1090 @@
+{
+  "schema": "jadera-r10-preflight/1",
+  "observedAt": "2026-12-02T18:43:04.882830+08:00",
+  "scope": "read-only source, public issue metadata and visible OSS configuration; no live SQL/data mutation/paid calls",
+  "baselines": [
+    {
+      "repo": "jadera",
+      "head": "2441e7e8f3822610f6921188b7ba541b9d513137",
+      "remote": "https://github.com/vxture/vx-agent-bidproposal.git",
+      "workingTreeEntries": 2
+    },
+    {
+      "repo": "platform",
+      "head": "2dd0fc0125cd17d3edd601f03130cbddcd91da57",
+      "remote": "https://github.com/vxture-platform/vxture-platform.git",
+      "workingTreeEntries": 34
+    },
+    {
+      "repo": "runos",
+      "head": "3e247c28ff422b98a403ea0aeebd1b6b76b474ce",
+      "remote": "https://github.com/vxture-foundation/vxture-runos.git",
+      "workingTreeEntries": 0
+    }
+  ],
+  "workspacePackages": [
+    {
+      "path": "package.json",
+      "name": "vxture-bidproposal",
+      "version": "0.0.0",
+      "ruyinDependencies": {},
+      "relevantScripts": {
+        "build": "pnpm --filter @bidproposal/app build",
+        "start": "pnpm --filter @bidproposal/app start",
+        "test": "pnpm --recursive --if-present test"
+      }
+    },
+    {
+      "path": "portals/app/package.json",
+      "name": "@bidproposal/app",
+      "version": "0.0.0",
+      "ruyinDependencies": {
+        "@vxture/ruyin-contract-schema": "0.2.2",
+        "@vxture/ruyin-core": "0.2.2",
+        "@vxture/ruyin-document": "0.2.2",
+        "@vxture/ruyin-node-runtime": "0.2.2",
+        "@vxture/ruyin-workbench-ui": "0.2.2"
+      },
+      "relevantScripts": {
+        "build": "node workbench/build.mjs && prisma generate && next build",
+        "start": "next start",
+        "type-check": "prisma generate && tsc --noEmit",
+        "test": "node --import tsx --test --experimental-test-coverage \"app/**/*.test.ts\" && pnpm --filter @bidproposal/workbench test && pnpm --filter @bidproposal/desktop test"
+      }
+    },
+    {
+      "path": "portals/desktop/package.json",
+      "name": "@bidproposal/desktop",
+      "version": "1.18.0",
+      "ruyinDependencies": {
+        "@vxture/ruyin-cli": "0.2.0"
+      },
+      "relevantScripts": {
+        "build": "node build.mjs",
+        "test": "node --test src/*.test.mjs",
+        "type-check": "tsc --noEmit && node --check build.mjs && node --check library-build.mjs && node --check verify.mjs && node --check src/bridge.mjs && node --check src/environment.mjs && node --check src/library-request.mjs"
+      }
+    },
+    {
+      "path": "portals/packages/shared/package.json",
+      "name": "@bidproposal/shared",
+      "version": "0.0.0",
+      "ruyinDependencies": {},
+      "relevantScripts": {
+        "type-check": "tsc --noEmit"
+      }
+    },
+    {
+      "path": "portals/packages/workbench/package.json",
+      "name": "@bidproposal/workbench",
+      "version": "1.17.3",
+      "ruyinDependencies": {},
+      "relevantScripts": {
+        "test": "node --test src/*.test.mjs test/*.test.mjs",
+        "type-check": "node check.mjs"
+      }
+    }
+  ],
+  "ruyinSourceReferenceFiles": [
+    {
+      "path": "portals/app/app/api/workbench/[[...path]]/route.ts",
+      "lines": [
+        {
+          "line": 13,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-assets.test.ts",
+      "lines": [
+        {
+          "line": 45,
+          "packages": [
+            "@vxture/ruyin-node-runtime/"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/assistant.test.ts",
+      "lines": [
+        {
+          "line": 7,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/compilations.ts",
+      "lines": [
+        {
+          "line": 2,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        },
+        {
+          "line": 3,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/contract.ts",
+      "lines": [
+        {
+          "line": 11,
+          "packages": [
+            "@vxture/ruyin-contract-schema"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/dispatch.ts",
+      "lines": [
+        {
+          "line": 9,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        },
+        {
+          "line": 13,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/execution-failure.test.ts",
+      "lines": [
+        {
+          "line": 5,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/execution-failure.ts",
+      "lines": [
+        {
+          "line": 1,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/execution-gateway.test.ts",
+      "lines": [
+        {
+          "line": 3,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        },
+        {
+          "line": 4,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/execution-gateway.ts",
+      "lines": [
+        {
+          "line": 1,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/execution-trace.test.ts",
+      "lines": [
+        {
+          "line": 5,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/host.ts",
+      "lines": [
+        {
+          "line": 11,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        },
+        {
+          "line": 75,
+          "packages": [
+            "@vxture/ruyin-document"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/keys.ts",
+      "lines": [
+        {
+          "line": 10,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/layout-engine.ts",
+      "lines": [
+        {
+          "line": 13,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/manuscript-execution.ts",
+      "lines": [
+        {
+          "line": 9,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/planning-execution.ts",
+      "lines": [
+        {
+          "line": 3,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/production-execution.ts",
+      "lines": [
+        {
+          "line": 2,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/project-task-contract.ts",
+      "lines": [
+        {
+          "line": 2,
+          "packages": [
+            "@vxture/ruyin-contract-schema"
+          ]
+        },
+        {
+          "line": 3,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        },
+        {
+          "line": 4,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/proposal-configuration.ts",
+      "lines": [
+        {
+          "line": 23,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/proposal-source.ts",
+      "lines": [
+        {
+          "line": 2,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/reader-limit.ts",
+      "lines": [
+        {
+          "line": 8,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/runtime-errors.test.ts",
+      "lines": [
+        {
+          "line": 10,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/runtime-errors.ts",
+      "lines": [
+        {
+          "line": 9,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/service.test.ts",
+      "lines": [
+        {
+          "line": 1714,
+          "packages": [
+            "@vxture/ruyin-document"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/service.ts",
+      "lines": [
+        {
+          "line": 43,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        },
+        {
+          "line": 44,
+          "packages": [
+            "@vxture/ruyin-contract-schema"
+          ]
+        },
+        {
+          "line": 58,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/tender-automatic-review.ts",
+      "lines": [
+        {
+          "line": 3,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/tender-execution.test.ts",
+      "lines": [
+        {
+          "line": 11,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/tender-execution.ts",
+      "lines": [
+        {
+          "line": 8,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/tender-job-recovery.ts",
+      "lines": [
+        {
+          "line": 2,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/tender-sources.ts",
+      "lines": [
+        {
+          "line": 10,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/tender-task-progress.test.ts",
+      "lines": [
+        {
+          "line": 3,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/tender-task-progress.ts",
+      "lines": [
+        {
+          "line": 1,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        },
+        {
+          "line": 2,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench-server/verification-recovery.ts",
+      "lines": [
+        {
+          "line": 3,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        },
+        {
+          "line": 4,
+          "packages": [
+            "@vxture/ruyin-core"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench/application.tsx",
+      "lines": [
+        {
+          "line": 24,
+          "packages": [
+            "@vxture/ruyin-workbench-ui"
+          ]
+        },
+        {
+          "line": 25,
+          "packages": [
+            "@vxture/ruyin-workbench-ui/api"
+          ]
+        },
+        {
+          "line": 26,
+          "packages": [
+            "@vxture/ruyin-workbench-ui/product-navigation"
+          ]
+        },
+        {
+          "line": 27,
+          "packages": [
+            "@vxture/ruyin-workbench-ui/workspace-tabs"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench/project-workspace.tsx",
+      "lines": [
+        {
+          "line": 22,
+          "packages": [
+            "@vxture/ruyin-workbench-ui"
+          ]
+        },
+        {
+          "line": 23,
+          "packages": [
+            "@vxture/ruyin-workbench-ui/workspace-tabs"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/app/workbench/workflow/task-inspection.test.ts",
+      "lines": [
+        {
+          "line": 4,
+          "packages": [
+            "@vxture/ruyin-workbench-ui"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/document-engine/layout-fixture.mjs",
+      "lines": [
+        {
+          "line": 11,
+          "packages": [
+            "@vxture/ruyin-document"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/next.config.mjs",
+      "lines": [
+        {
+          "line": 26,
+          "packages": [
+            "@vxture/ruyin-node-runtime"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/tailwind.config.mjs",
+      "lines": [
+        {
+          "line": 54,
+          "packages": [
+            "@vxture/ruyin-workbench-ui"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/app/workbench/build.mjs",
+      "lines": [
+        {
+          "line": 43,
+          "packages": [
+            "@vxture/ruyin-node-runtime/"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "portals/desktop/build.mjs",
+      "lines": [
+        {
+          "line": 12,
+          "packages": [
+            "@vxture/ruyin-cli"
+          ]
+        }
+      ]
+    }
+  ],
+  "ruyinSourceReferenceFileCount": 41,
+  "legacyDocumentKeyLiterals": [
+    "bid_analysis_manifest_",
+    "bid_analysis_manifest_analysis",
+    "bid_analysis_pending",
+    "bid_analysis_request",
+    "bid_analysis_submission_",
+    "bid_assistant",
+    "bid_chapter_context",
+    "bid_chapter_evidence_",
+    "bid_choice",
+    "bid_clarification_",
+    "bid_clarification_manifest_",
+    "bid_delivery_confirmation_",
+    "bid_delivery_confirmation_saved",
+    "bid_delivery_manifest_",
+    "bid_delivery_manifest_output",
+    "bid_delivery_request",
+    "bid_delivery_settings",
+    "bid_delivery_source_",
+    "bid_draft",
+    "bid_evidence_decisions",
+    "bid_evidence_empty",
+    "bid_evidence_extraction",
+    "bid_evidence_manifest_",
+    "bid_evidence_matching",
+    "bid_evidence_note_drafts",
+    "bid_furniture_source",
+    "bid_layout",
+    "bid_layout_",
+    "bid_layout_validation",
+    "bid_manuscript",
+    "bid_manuscript_execution",
+    "bid_plan",
+    "bid_plan_candidate",
+    "bid_plan_context",
+    "bid_plan_history_",
+    "bid_plan_request",
+    "bid_planning_execution",
+    "bid_production_execution",
+    "bid_reading_selection",
+    "bid_requirements",
+    "bid_review",
+    "bid_review_archive_",
+    "bid_review_context",
+    "bid_review_decisions",
+    "bid_revision_",
+    "bid_source_adoption",
+    "bid_source_decisions_",
+    "bid_source_plan_",
+    "bid_source_review_",
+    "bid_source_review_context",
+    "bid_source_review_saved",
+    "bid_tender_auto_",
+    "bid_tender_auto_result_",
+    "bid_tender_batch_context",
+    "bid_tender_execution",
+    "bid_tender_history_",
+    "bid_tender_relation",
+    "bid_tender_relation_",
+    "bid_tender_relation_context",
+    "bid_tender_relations_",
+    "bid_workflow",
+    "bid_writing",
+    "bid_writing_notes",
+    "bid_writing_request",
+    "runtime_auth_branch_revisions",
+    "runtime_auth_compilation_",
+    "runtime_auth_creation_",
+    "runtime_auth_execution_failure_",
+    "runtime_auth_execution_stop_",
+    "runtime_auth_execution_trace_",
+    "runtime_auth_manuscript_execution",
+    "runtime_auth_planning_execution",
+    "runtime_auth_production_execution",
+    "runtime_auth_proposal_",
+    "runtime_auth_reference_files",
+    "runtime_auth_source_review_",
+    "runtime_auth_sources_",
+    "runtime_auth_storage_accounting",
+    "runtime_auth_task_",
+    "runtime_auth_tender_execution",
+    "runtime_auth_tender_residual_",
+    "runtime_auth_test",
+    "runtime_auth_verification_",
+    "runtime_auth_version_configuration"
+  ],
+  "ddlTables": [
+    {
+      "path": "deploy/database/ddl/00_baseline.sql",
+      "tables": [
+        "vx_provision.app_instance",
+        "vx_provision.webhook_delivery",
+        "vx_provision.provision_seq",
+        "local_authz.member",
+        "local_authz.role",
+        "local_authz.permission",
+        "local_authz.member_role",
+        "local_authz.role_permission",
+        "local_usage.raw",
+        "local_usage.checkpoint"
+      ]
+    },
+    {
+      "path": "deploy/database/ddl/incr/0001_bidproposal_game.sql",
+      "tables": [
+        "bidproposal_game.run"
+      ]
+    }
+  ],
+  "ddlTableCount": 11,
+  "sourceFingerprints": [
+    {
+      "repo": "jadera",
+      "path": "package.json",
+      "sha256": "277be4bc9a295202e0fd1d91c153cee10658fa77a521245fc37a78c5d1094d54",
+      "bytes": 1639,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "pnpm-workspace.yaml",
+      "sha256": "173f6e1d246d2874e8a2c34794ae082d1bc4cfb8a8afd75fd1163ee43a7ec462",
+      "bytes": 434,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "pnpm-lock.yaml",
+      "sha256": "be920698560a1342e6e33a6ba68e29cdd65599f6d77333b4fe117ba7bd9ef605",
+      "bytes": 230950,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/package.json",
+      "sha256": "5da0b954dc4d8961adf30d7232c0e76e8893fb4132f43239e4a6fba86fd385f0",
+      "bytes": 1764,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/desktop/package.json",
+      "sha256": "4801e315e54bd2c651b586f716958cd536f8c319f40b35c16bce73e742306400",
+      "bytes": 1062,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/packages/workbench/package.json",
+      "sha256": "c7a1df4058265665fc9010c6ee9214ed27e13350eb5c638d81bb0b3f5536ffb2",
+      "bytes": 1212,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/next.config.mjs",
+      "sha256": "6eeb4bc8176381b3a05d9224589b1736b2b9bb1d2629323bdf51ae1cd023c7f3",
+      "bytes": 1159,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/workbench/build.mjs",
+      "sha256": "7ae80dedb6b2e5f2a519e5b75d83dac3387695499a2369b6ffefca27f021eeb9",
+      "bytes": 1478,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/Dockerfile",
+      "sha256": "dc8012475c5a54810aca8e0d98ba67d523f2a39558ba802c08bf7eecc6eab0d8",
+      "bytes": 3433,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "docker-compose.yml",
+      "sha256": "cd91fe407e85396372fd875554a3c2ca218a67ef01f00e33a121b45d4928920e",
+      "bytes": 3948,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/prisma/schema.prisma",
+      "sha256": "75b14004a28d1edf06875d5783c566de436f2220aeebf27b2597ce00e42546a3",
+      "bytes": 6023,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "scripts/guardrails/check-data-architecture.mjs",
+      "sha256": "fd0b3b66667fc6e4738f55b648bef1a839be311665aef40ff7ea65936b9a38c0",
+      "bytes": 2943,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "deploy/database/apply.sh",
+      "sha256": "91a715c879603e2e1761e7e63d3d75d2da897bf997dfbcd417508907be99dc01",
+      "bytes": 697,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "deploy/database/ddl/97_service_role.sql",
+      "sha256": "caa1c232ac70afc4f74d750cd6a6bc829a2317cc2d338074c7fbbb0f7284823b",
+      "bytes": 852,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "deploy/database/ddl/98_column_locks.sql",
+      "sha256": "b4ca97fa19f92dc239696e5bc08cda444b3c874c56372c51f474f9b2138b6bc0",
+      "bytes": 1737,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/host.ts",
+      "sha256": "47f5631d2fd6980c93f49569e03bb8216801133a18228cac748910cc573e1a2d",
+      "bytes": 3104,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/service.ts",
+      "sha256": "eb11d999e55156d007adcbcf5299c5df5c3510c55d6e10ff70894b66fb9f9ac0",
+      "bytes": 61956,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/identity.ts",
+      "sha256": "a1c5b94d59e755279441fe568edd08387cdcbe48dcc2f2c4d0b3f334a503dbbd",
+      "bytes": 7023,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/keys.ts",
+      "sha256": "c85b604238bf976781e99f1fbfb1de8717c0ad7ec2b478d559541fbab8029447",
+      "bytes": 1250,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/compilations.ts",
+      "sha256": "c7cddc9a237363bb2b7857811b2db0347be0faf0b5d9734c796026dc1901e61e",
+      "bytes": 11726,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/proposal-configuration.ts",
+      "sha256": "3afdb73fcd8840a238b8c983969d148fe718da62e8dbbaf53ecccd13d9ede530",
+      "bytes": 36195,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/tender-sources.ts",
+      "sha256": "0b19f6d4b195b8d1f1bd84898f6d92c1881ee193822603494b5b4578a578e0f9",
+      "bytes": 35759,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/production-execution.ts",
+      "sha256": "9c1841666bf7d51755c112ad361c86efa0b15d4c6f678b0631302b3bf9bf2225",
+      "bytes": 31873,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/office-session.ts",
+      "sha256": "c7bbd47573221f03a4dc8d6ff80acb6f1be5c215e2533e703bd7b06e5d582dfc",
+      "bytes": 1449,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/office-contract.ts",
+      "sha256": "ea53cb3f1908a06272d0bd197ad9f1ab04f0d1ed121d216b432bb46e3510c90a",
+      "bytes": 2263,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/api/office/[operation]/route.ts",
+      "sha256": "5f80671085331a80adee6a9db6a0d7f48a51d651d19e24e518defdc80731dd49",
+      "bytes": 1214,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/packages/shared/src/presentation/original-file.tsx",
+      "sha256": "e56848e17a81f772b54eb8777a7b27d731432e9df933debf052968ff4893e59f",
+      "bytes": 10920,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/packages/shared/src/presentation/office-editor.tsx",
+      "sha256": "d2da2efcb7e8472ee5bbafc135317235461a3a4a4d194fb4ddd86cf9abd46aab",
+      "bytes": 2783,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/packages/shared/src/file-formats.ts",
+      "sha256": "a2a7921f024570de5e19886531acd826fb1525daaacefa668203c72e7dab95a2",
+      "bytes": 1042,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/chat/atlas-client.ts",
+      "sha256": "5ff7de2108da9201a10c02c7405fa01c9bb169ba581a76aade8f484e8573ca81",
+      "bytes": 20374,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/chat/atlas-stream.ts",
+      "sha256": "96b8caac7d59c4cf3fe36e4e74d2349e22f83235be0e12745ce8b6cf3e4aa046",
+      "bytes": 7059,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/lib/s2s-token.ts",
+      "sha256": "15d3e214355eb01bf6027dae10bde7f8e1e5bde809aee593a4229034a6f80dad",
+      "bytes": 10466,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/runos/client.ts",
+      "sha256": "4de3e96273bd4be4b2028e6fa1789d69bac7bde7544b04d0594cf13db00bfd1b",
+      "bytes": 14667,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/chat/skill-runner.ts",
+      "sha256": "741a5c90c0cc8875370b8365b02bf9664085d1781137681a7b1b4508ba1a16d8",
+      "bytes": 10868,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "jadera",
+      "path": "portals/app/app/workbench-server/layout-engine.ts",
+      "sha256": "4197ce34e9e7991d0c47274c346459f8c72cb09d5ddcc6e3f5b3cdda20fec74e",
+      "bytes": 4007,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "platform",
+      "path": "docs/30-design/product_210_tool-protocol.md",
+      "sha256": "a91d33a215b6e3525695735013ecd8d337d609db8f3782f487962f62e0c1efc3",
+      "bytes": 46431,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "platform",
+      "path": "docs/30-design/product_240_repo-template.md",
+      "sha256": "44e391fcda99e2cabce8e83eb618e09c4f4653bd6bbae736b63806ea163b8224",
+      "bytes": 100176,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "platform",
+      "path": "docs/10-standards/140-repo-governance-standard.md",
+      "sha256": "82528e5269bf4ac3c08a3bd0fca4cb441127bc68fee0bdbc50970723dfc3ea04",
+      "bytes": 37076,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "platform",
+      "path": "bff/auth-bff/src/oidc/token-exchange.service.ts",
+      "sha256": "25b89358ad6b7d893768e2d5de1d3aa6a174c93d7a17cf6612d827b6c25de2ca",
+      "bytes": 37103,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "runos",
+      "path": "service/src/gateway/mcp.controller.ts",
+      "sha256": "a849486ca03466b0b3c52a39d9ea0d8674f8b5e5427f10b2f51bf8d7b05d9943",
+      "bytes": 4387,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "runos",
+      "path": "service/src/gateway/s2s-auth.guard.ts",
+      "sha256": "5a1e9b259fe9739d8c5c6fa33e01c7fd40fedead0c14e67a67da2bcb715b6b19",
+      "bytes": 4676,
+      "matchesLocalHeadBlob": true
+    },
+    {
+      "repo": "runos",
+      "path": "docs/30-design/210-consumption-contract.md",
+      "sha256": "ef6593544e2fc512511bb54762e0ac8e6336893e7342cb7bbc4a57b3d6cf849e",
+      "bytes": 12935,
+      "matchesLocalHeadBlob": true
+    }
+  ],
+  "ossObservation": {
+    "provider": "Alibaba Cloud OSS",
+    "bucket": "agent-jadera-stable",
+    "region": "oss-cn-beijing",
+    "acl": "private",
+    "versioning": "not enabled",
+    "observedObjectList": "empty",
+    "overviewObjectCount": 0,
+    "metricsMayLag": true,
+    "writesPerformed": false,
+    "credentialsInspected": false,
+    "applicationAccessAndRamPolicy": "not verified",
+    "testWritePrefix": "not authorized in R1.0"
+  },
+  "officeIssueObservation": {
+    "routing": {
+      "repo": "vxture-platform/vxture-platform",
+      "number": 755,
+      "state": "CLOSED",
+      "domain": "office.vxture.com"
+    },
+    "sessionContract": {
+      "number": 756,
+      "state": "OPEN",
+      "updatedAt": "2026-11-26T18:43:34Z",
+      "commentsObserved": 0
+    }
+  },
+  "publicProbeObservation": [
+    {
+      "url": "https://jadera.ruyin.work/api/health",
+      "status": 403,
+      "conclusion": "probe refused; does not prove product down or current version"
+    },
+    {
+      "url": "https://office.vxture.com/healthcheck",
+      "result": "RemoteDisconnected",
+      "conclusion": "network path unsuccessful; no authenticated session/conversion acceptance"
+    },
+    {
+      "url": "https://office.vxture.com/web-apps/apps/api/documents/api.js",
+      "result": "RemoteDisconnected",
+      "conclusion": "network path unsuccessful; not proof service absent"
+    }
+  ],
+  "liveDataInventory": {
+    "postgresSchemaRows": "not queried",
+    "encryptedWorkbench": "not opened",
+    "objectStore": "console metadata only",
+    "productionBusinessCounts": "unknown; historical acceptance counts are not current inventory"
+  },
+  "platformFacts": {
+    "tenantId": "derived from tenancy.workspaces.tenant_id; not equivalent to active_org",
+    "orgId": "nullable for personal tenants",
+    "s2sTTLSeconds": 300,
+    "oboExpired": "must refresh original user context or pause; no silent service-mode fallback",
+    "serviceMode": "explicit product-owned background job, platform coverage check, no user sub; requires explicit product authorization model"
+  }
+}

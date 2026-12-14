@@ -1,0 +1,45 @@
+{
+  "schema": "jadera-r32-download-interruption/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "local_regression_pass_current_ci_required",
+  "reproduction": "actual HTTP200 and partial candidate body, followed by connection reset, leaked raw ECONNRESET; save session permanently failed",
+  "fix": "classify response body transport errors as CAPABILITY_TRANSPORT; preserve CloudError protocol/size failures and 404/410 permanent temporary-source failure",
+  "verified": [
+    "first attempt enters waiting_retry with session open",
+    "no candidate, receipt or current asset movement after truncated download",
+    "same operation and Run resume; exactly two download requests for one interrupted and one complete body",
+    "exact saved bytes, one assetVersion and one receipt",
+    "project adoption remains pinned to original fileVersion"
+  ],
+  "documentOfficeChecks": 26,
+  "backendRelatedBaseline": 237,
+  "unitChecks": 80,
+  "fiveKillBoundariesPreserved": true,
+  "productionTimeoutChanged": false,
+  "productionRetryChanged": false,
+  "ddlChanged": false,
+  "realOfficeEngine": false,
+  "conversion": false,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "originalIntermittentIssue": "CI48072942765 underlying failure was not captured; this separate reproduction does not establish its cause or close J32-27",
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/capabilities/office.ts",
+      "normalizedLfSha256": "5b507554541838d32bb22539def650aee910df8467686369cb90396352e40294"
+    },
+    {
+      "path": "agent-server/test-support/r32-office.test.mjs",
+      "normalizedLfSha256": "294ed0f5985b51bb774324a00b1ff9b3ca42c8fe16dfc2898699933552c15721"
+    },
+    {
+      "path": "agent-server/test-support/r32-office-fixture.mjs",
+      "normalizedLfSha256": "5cce8c9dc685608f45f5752354b0f9e1696bc212a030cacdaa1252ac5565b1b5"
+    }
+  ],
+  "remaining": [
+    3,
+    8
+  ]
+}

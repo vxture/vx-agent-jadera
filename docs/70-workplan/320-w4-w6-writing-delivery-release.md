@@ -31,11 +31,11 @@
 
 ## 发布证据
 
-- PR71：https://github.com/vxture/vx-agent-bidproposal/pull/71 。包含此前未发布的 W1-W3 和本次 W4-W6。
-- PR 精确检查：https://github.com/vxture/vx-agent-bidproposal/actions/runs/46338351102 。五项必需检查和 Sonar 全部通过。首次 CI 暴露的恢复指令竞态已修复并补回归；四处排序使用明确 ID 比较函数，未修改任何门禁标准。
-- 合并提交 `84d1a5e4968e9d1a389aaec851241e5137355678` 的检查：https://github.com/vxture/vx-agent-bidproposal/actions/runs/46338629097 。五项必需检查及 Sonar 全部通过。
-- 受保护发布：https://github.com/vxture/vx-agent-bidproposal/actions/runs/46338936526 。镜像构建及七项真实 Writer/OOXML 回归通过；既有 production reviewer 审批由 stonesmoker 在用户明确上线授权下执行，未改变或绕过保护。
-- 发布：https://github.com/vxture/vx-agent-bidproposal/releases/tag/v0.3.20 。镜像 `sha256:31885b7729d52bb4e82af1a1e1422909377dcda3158e9ec4dd4c08ada7cee10e`。
+- PR71：https://github.com/vxture/vx-agent-jadera/pull/71 。包含此前未发布的 W1-W3 和本次 W4-W6。
+- PR 精确检查：https://github.com/vxture/vx-agent-jadera/actions/runs/46338351102 。五项必需检查和 Sonar 全部通过。首次 CI 暴露的恢复指令竞态已修复并补回归；四处排序使用明确 ID 比较函数，未修改任何门禁标准。
+- 合并提交 `84d1a5e4968e9d1a389aaec851241e5137355678` 的检查：https://github.com/vxture/vx-agent-jadera/actions/runs/46338629097 。五项必需检查及 Sonar 全部通过。
+- 受保护发布：https://github.com/vxture/vx-agent-jadera/actions/runs/46338936526 。镜像构建及七项真实 Writer/OOXML 回归通过；既有 production reviewer 审批由 stonesmoker 在用户明确上线授权下执行，未改变或绕过保护。
+- 发布：https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.20 。镜像 `sha256:31885b7729d52bb4e82af1a1e1422909377dcda3158e9ec4dd4c08ada7cee10e`。
 - 2026-11-30 10:17（Asia/Shanghai）公开复核：health/ready 返回 v0.3.20、`84d1a5e4`、production；configuration/db/redis 均正常；18 项入口静态资源返回 200，5 项匿名业务接口返回 401，匿名 /app 正确转到 gate。
 - 部署日志显示 DB/Redis 容器保持 Running，仅 app Recreated；无 SQL、环境或凭据迁移。按部署路径保留现有业务数据，未声称逐条线上比对。
 - “秦岭项目四期”尚未访问、修改或完成业务验收。当前浏览器连接不可用，未绕过浏览器访问限制或使用数据库写入替代；真实 AI 质量、登录后项目走查和像素验收保留待验状态。

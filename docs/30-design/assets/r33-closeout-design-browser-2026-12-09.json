@@ -1,0 +1,246 @@
+{
+  "status": "passed",
+  "scope": "Design documents only; separate from actual business browser28 cases",
+  "results": [
+    {
+      "width": 614,
+      "file": "r33-closeout-plan",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "r33-closeout-plan",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "analysis-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "analysis-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "requirements-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "requirements-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "planning-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "planning-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "acceptance-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 614,
+      "file": "acceptance-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "r33-closeout-plan",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "r33-closeout-plan",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "analysis-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "analysis-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "requirements-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "requirements-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "planning-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "planning-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "acceptance-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1046,
+      "file": "acceptance-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "r33-closeout-plan",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "r33-closeout-plan",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "analysis-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "analysis-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "requirements-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "requirements-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "planning-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "planning-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "acceptance-r33",
+      "theme": "light",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    },
+    {
+      "width": 1655,
+      "file": "acceptance-r33",
+      "theme": "dark",
+      "overflow": false,
+      "heading": true,
+      "latest": true
+    }
+  ]
+}

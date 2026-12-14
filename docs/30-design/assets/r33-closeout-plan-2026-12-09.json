@@ -1,0 +1,197 @@
+{
+  "schema": "jadera-r33-closeout-plan/1",
+  "date": "2026-12-09",
+  "status": "planned_not_approved",
+  "implementationApproved": false,
+  "workPackages": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "cases": [
+    {
+      "id": "RC01",
+      "package": "A",
+      "requirement": "代码/CI/65表基线、两份架构及0004–0010指纹固定，已有私有检查点可读",
+      "mapsTo": "J33-01/32/33",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC02",
+      "package": "A",
+      "requirement": "36项逐条核准；派生锚点与已完成CI按原要求判定，外部关口不被冒称通过",
+      "mapsTo": "J33-05/27/33/36",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC03",
+      "package": "B",
+      "requirement": "同义归组保留全部成员/引用；明确相关但不同的义务不误合并",
+      "mapsTo": "J33-09/10",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC04",
+      "package": "B",
+      "requirement": "金额/单位/份数/否定/主体/条件/标包/响应位置不同，拒绝直接等价合并",
+      "mapsTo": "J33-06/10/13",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC05",
+      "package": "B",
+      "requirement": "跨批根因与既有决定按依据及条件复用；同题变义不误用，已解事项不循环",
+      "mapsTo": "J33-11/12/13",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC06",
+      "package": "B",
+      "requirement": "澄清/通用/专用/多标包关系有来源与采用证据，不按上传先后猜优先级",
+      "mapsTo": "J33-03/11/18",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC07",
+      "package": "B",
+      "requirement": "价格公式分段/资格附件/时长/数量遗漏可检出；留空和原文矛盾不被虚构填齐",
+      "mapsTo": "J33-06/08/10/13",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC08",
+      "package": "C",
+      "requirement": "需求归组/拆组追加修订或关系，原引用/成员/旧基线仍可重放",
+      "mapsTo": "J33-17/22",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC09",
+      "package": "C",
+      "requirement": "并发同键只执行一次，变更内容/陈旧revision/跨Scope或版本猜ID拒绝",
+      "mapsTo": "J33-02/17/31/32",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC10",
+      "package": "C",
+      "requirement": "近义未定可保留而不堆人工待办；缺事实与实质商务决定分开，阻塞阶段明确",
+      "mapsTo": "J33-12/13/14/15",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC11",
+      "package": "D",
+      "requirement": "目录改名/重排保持逻辑身份，拆分/合并的from→to可追溯到精确旧节点",
+      "mapsTo": "J33-19/22",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC12",
+      "package": "D",
+      "requirement": "人工改动有差异；晚到结果/旧稿不能覆盖新稿，取消导航保留未存输入",
+      "mapsTo": "J33-18/22/31",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC13",
+      "package": "D",
+      "requirement": "跨版本谱系/父子、循环、重复key及无映射删除拒绝，旧规划仍可读",
+      "mapsTo": "J33-19/32",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC14",
+      "package": "E",
+      "requirement": "仅“安排章节”不等于充分响应；泛化技术章不能覆盖全部资格/报价/格式",
+      "mapsTo": "J33-20",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC15",
+      "package": "E",
+      "requirement": "覆盖绑定当前需求revision和响应用途；遗漏/陈旧/越界/无意义重复可见",
+      "mapsTo": "J33-15/20",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC16",
+      "package": "E",
+      "requirement": "容器汇总与独立正文预算明确；合法正文父预算不因数字相等被删除",
+      "mapsTo": "J33-21",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC17",
+      "package": "E",
+      "requirement": "整数下界/总量/覆盖同时满足；不可行目标集中请求选择，不删义务凑数",
+      "mapsTo": "J33-14/21",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC18",
+      "package": "F",
+      "requirement": "发送前/已发送/持久化/核验/采纳/人工等待切点故障恢复，不重发完整已付费调用",
+      "mapsTo": "J33-04/23/24/25",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC19",
+      "package": "F",
+      "requirement": "本地额度/权限拒绝与远端未知分开；持续有效流无总时限、停止和迟到结果有fence",
+      "mapsTo": "J33-25/26/27",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC20",
+      "package": "F",
+      "requirement": "跳页/关页/重连/乱序/旧Run响应保留同序号投影和最后已知值，同主体恢复",
+      "mapsTo": "J33-27/28/31",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC21",
+      "package": "F",
+      "requirement": "中文空/失败/等待/未知/历史状态，真实字数；DS/48px头/键盘/三宽度明暗一致",
+      "mapsTo": "J33-29/30",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC22",
+      "package": "F",
+      "requirement": "恶意源文/工具数据不能增工具/预算/权限/URL；损坏缓存、空结果、错quote拒绝",
+      "mapsTo": "J33-04/07/08",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC23",
+      "package": "G",
+      "requirement": "版本化交接包hash/Scope/来源/基线/决定/谱系/覆盖/预算/缺口完整，R34预检无副作用",
+      "mapsTo": "J33-18/23/36",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RC24",
+      "package": "H",
+      "requirement": "完整前序回归、当前CI/Sonar/审计/密钥检查、设计/矩阵/备份一致，新增付费调用0",
+      "mapsTo": "J33-33/35/36",
+      "status": "planned_not_executed"
+    }
+  ],
+  "newPaidCalls": 0,
+  "newParseInvokes": 0,
+  "newBatch": false,
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 8
+  },
+  "baselineRuntime": "1fd7a3d8e2486351947dcbc5d1ef35a75448652c",
+  "baselineRemote": "0f9ad6a4136f536dc83451e7173c78ae66380970",
+  "baselineCi": 48285721110,
+  "productionChanges": 0
+}

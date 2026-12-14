@@ -1,0 +1,61 @@
+{
+  "schema": "jadera-upstream-configuration-verification/1",
+  "verifiedAt": "2026-12-14T01:49:07.461693+00:00",
+  "platformIssue": "https://github.com/vxture-platform/vxture-platform/issues/796",
+  "platformReceipt": "https://github.com/vxture-platform/vxture-platform/issues/796#issuecomment-7675414747",
+  "atlas": {
+    "oldActive": 0,
+    "jaderaActive": 12,
+    "originalIdsMatch": true,
+    "allOriginalColumnsPreservedEvidence": "projected full-row fingerprint matches original 2026-12-13T13:08:18 snapshot",
+    "projectedOriginalRowsFingerprint": "c9ae2e0c24afde9b1440754dac340f89",
+    "auditRecords": 12,
+    "auditAllSuccess": true,
+    "auditResourceIdsMatch": true,
+    "planSha256": "3a42867e54adb2701cd3e5b77b1fe2b8882040444cd97d40932ebd3f222e6502",
+    "planMatchesCommittedReceipt": true,
+    "batch": "5a787a73-5f1c-4ec3-94df-9eb9aaa414df",
+    "executedAt": "2026-12-13T15:31:07.178631+00:00",
+    "oldHistoryCount": 210,
+    "historyIntegritySource": "platform committed receipt; historical digest algorithm not independently reproduced; live count independently checked",
+    "reportedHistoryFingerprint": "8555c889be4795090aeabcc3d40ff32d",
+    "cacheEvidence": "platform live repository verified every-read query/no grant cache; no independent product bearer HTTP test",
+    "projectedOriginalRowsFingerprintObservedAt": "2026-12-14T01:40:31.913201+00:00",
+    "projectedOriginalRowsFingerprintIndependentlyMatched": true
+  },
+  "runos": {
+    "oldProductGrants": 0,
+    "jaderaProductGrants": 879,
+    "allOriginalIdsAndColumnsExceptSubjectRefIdentical": true,
+    "planSha256": "5d684119099154a0afad1fcc38da0a7877fc2d2e75fc0e4a46deb15ef9985fc7",
+    "planMatchesCommittedReceipt": true,
+    "batch": "f804e09f-2433-4703-88ac-be18e7198aaf",
+    "executedAt": "2026-12-13T15:46:03.479948+00:00",
+    "auditRecords": 879,
+    "auditAllSuccess": true,
+    "auditObjectContract": "product:jadera:{capability_id}",
+    "auditObjectsMatch": true,
+    "allDirectReadCriticalRequiresApproval": true,
+    "oldHistoryCount": 5,
+    "oldRollupCount": 3,
+    "historyIntegritySource": "platform committed receipt; historical digest algorithm not independently reproduced; live counts independently checked",
+    "reportedHistoryDigest": "390f1a35a7959dfe29f3dd0934ac751de56e49affe4d2fa75153362d7582eff7",
+    "reportedRollupDigest": "a4d6d805a9d802c0caa309baa8c8184e7e56576126cd87abba4ed8c47af02674",
+    "runtimeMetrics": {
+      "status": 200,
+      "grants": [
+        "runos_snapshot_staleness_seconds{snapshot=\"grants\",component=\"runos\"} 0",
+        "runos_snapshot_refresh_seconds{snapshot=\"grants\",component=\"runos\"} 0.07"
+      ]
+    },
+    "entitlementEnforcedConfigured": "unset",
+    "enforcementSettingChanged": false
+  },
+  "verifiedConfiguration": true,
+  "productBearerHttpVerified": false,
+  "productDeploymentVerified": false,
+  "productionWritesByThisCheck": 0,
+  "modelInvocations": 0,
+  "skillInvocations": 0,
+  "historyVerificationBoundary": "Grant continuity and audit linkage independently checked. Historical row counts independently checked; full historical digests are those of the platform committed receipt. Exploratory JSON serialization hashes and raw-audit-id comparisons are not acceptance evidence."
+}

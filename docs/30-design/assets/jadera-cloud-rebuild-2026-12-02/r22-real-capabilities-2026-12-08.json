@@ -1,0 +1,109 @@
+{
+  "schema": "jadera-r22-live-acceptance/1",
+  "date": "2026-12-08T03:05:28.251Z",
+  "status": "passed",
+  "productionBusinessWrites": 0,
+  "productionDdl": 0,
+  "modelCalls": 2,
+  "toolInvokes": 1,
+  "credentialsPrinted": false,
+  "stage": "execute_chain",
+  "runId": "43de57a5-26a6-4336-99c6-854e5d0a200c",
+  "state": "succeeded",
+  "calls": [
+    {
+      "id": "e826e97f-1a68-464f-a9aa-b479f427ef7d",
+      "stepId": "a20d17bd-644e-4b8a-b221-cefc5ddfa124",
+      "provider": "atlas",
+      "operation": "chat",
+      "status": "succeeded",
+      "requestId": "f8c69d16-4675-4837-bcc6-8d273f40ceb4",
+      "receipt": "f8c69d16-4675-4837-bcc6-8d273f40ceb4",
+      "usageKnown": true,
+      "errorCode": null
+    },
+    {
+      "id": "faac0a81-24de-4324-9c58-6b114842750c",
+      "stepId": "a20d17bd-644e-4b8a-b221-cefc5ddfa124",
+      "provider": "runos",
+      "operation": "convert_to_markdown",
+      "status": "succeeded",
+      "requestId": "0fad6fab-5629-4c39-b9db-34f1cbefd1ce",
+      "receipt": "01a2539d-2983-7b62-8a6d-ef2c844e8a33",
+      "usageKnown": false,
+      "errorCode": null
+    },
+    {
+      "id": "ad5c7e66-0f69-4ec8-a9c4-12bdaf5356a3",
+      "stepId": "a20d17bd-644e-4b8a-b221-cefc5ddfa124",
+      "provider": "atlas",
+      "operation": "chat",
+      "status": "succeeded",
+      "requestId": "8bbe9367-05fe-4aa2-9d66-a35fcfabddc6",
+      "receipt": "8bbe9367-05fe-4aa2-9d66-a35fcfabddc6",
+      "usageKnown": true,
+      "errorCode": null
+    }
+  ],
+  "progress": [
+    {
+      "id": "ea1127ee-022a-4ecb-8757-692a5934e6ee",
+      "phase": "applied",
+      "outcome": "succeeded",
+      "textChars": "35",
+      "reasoningChars": "0",
+      "lastDataAt": "2026-12-08T03:05:40.883Z",
+      "lastCommitAt": "2026-12-08T03:05:41.257Z",
+      "errorCode": null,
+      "toolCalls": "1"
+    }
+  ],
+  "receipts": [
+    {
+      "provider": "atlas",
+      "status": "succeeded",
+      "request_ref": "f8c69d16-4675-4837-bcc6-8d273f40ceb4",
+      "provider_receipt_ref": "f8c69d16-4675-4837-bcc6-8d273f40ceb4",
+      "usage": {
+        "totalTokens": 534,
+        "promptTokens": 420,
+        "completionTokens": 114,
+        "cachedInputTokens": 0
+      }
+    },
+    {
+      "provider": "runos",
+      "status": "succeeded",
+      "request_ref": "0fad6fab-5629-4c39-b9db-34f1cbefd1ce",
+      "provider_receipt_ref": "01a2539d-2983-7b62-8a6d-ef2c844e8a33",
+      "usage": null
+    },
+    {
+      "provider": "atlas",
+      "status": "succeeded",
+      "request_ref": "8bbe9367-05fe-4aa2-9d66-a35fcfabddc6",
+      "provider_receipt_ref": "8bbe9367-05fe-4aa2-9d66-a35fcfabddc6",
+      "usage": {
+        "totalTokens": 608,
+        "promptTokens": 597,
+        "completionTokens": 11,
+        "cachedInputTokens": 384
+      }
+    }
+  ],
+  "context": {
+    "workspaceId": "00000000-0000-4000-a000-000000000210",
+    "tenantId": "00000000-0000-4000-a000-000000000200",
+    "commercialProductCode": "bidproposal",
+    "dataProductBinding": "isolated synthetic UUID; existing commercial identity unchanged"
+  },
+  "localData": "owned temporary PostgreSQL and official OSS SDK loopback fixture",
+  "usage": {
+    "inputTokens": 1017,
+    "outputTokens": 125,
+    "upstreamCostCny": 0.00228136,
+    "pricing": "actual Atlas server reqlog upstream cost, including cached input; not a platform invoice",
+    "preCachePriceEstimateCny": 0.003034
+  },
+  "cleanup": "passed"
+}

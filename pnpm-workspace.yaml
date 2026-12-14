@@ -4,6 +4,7 @@
 # (@bidproposal/shared).
 packages:
   - "portals/*"
+  - "!portals/cloud"
   - "portals/packages/*"
 
 # The shared server adapter uses a real encrypted SQLite native binding.

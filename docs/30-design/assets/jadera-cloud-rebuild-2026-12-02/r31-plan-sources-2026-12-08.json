@@ -1,0 +1,95 @@
+{
+  "schema": "jadera-r31-plan-sources/1",
+  "date": "2026-12-08",
+  "implementationBaseline": "51ce017",
+  "scope": "read-only local source and previous final CI; no production attestation",
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/persistence/projects.ts",
+      "normalizedLfSha256": "ed93cab38ad52319a64a19b5417cf96ccf0c955ed1066ccc7ade953c6966577c"
+    },
+    {
+      "path": "agent-server/src/files/service.ts",
+      "normalizedLfSha256": "d71fa2f1ca9b4c9b8ee189e331df9a95c8901917dcc6abc7f58b0c5a797eddce"
+    },
+    {
+      "path": "agent-server/src/persistence/postgres.ts",
+      "normalizedLfSha256": "fdf527509cb94d2228d5e8781849512b50894220eb6fd262b4574bfb6180ba08"
+    },
+    {
+      "path": "agent-server/src/persistence/session.ts",
+      "normalizedLfSha256": "81fc6de6ef1f6d176fbe85d223222ff9156d6cf488df41a6eecc73961f14633b"
+    },
+    {
+      "path": "agent-server/src/execution/worker.ts",
+      "normalizedLfSha256": "5befc77b82ce09e72ce4c8c2ae7527a19e9432094bd70bd2bf697851f7c8fd61"
+    },
+    {
+      "path": "agent-server/src/integration.ts",
+      "normalizedLfSha256": "b9d298ed485874b95b895684117f5fae201954bcd9ec854043d27093d5c138c9"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0004_jadera_data_foundation.sql",
+      "normalizedLfSha256": "95cdb5391e1034b31267f496684ae2fc5859106e67a5e4ab5a1767bf09d087e7"
+    },
+    {
+      "path": "deploy/database/ddl/incr/0007_jadera_provider_calls.sql",
+      "normalizedLfSha256": "8589ab17a7cda5af15e4e5c1f92bc28131b11431e776117aec3eb1c0261b00d7"
+    },
+    {
+      "path": "docs/30-design/assets/r22-physical-model-2026-12-08.json",
+      "normalizedLfSha256": "951c0ddd9f5e5bd3571ddb3ee2bba2082a05cac2b39de0c3994ea238a8a6e391"
+    },
+    {
+      "path": "portals/app/package.json",
+      "normalizedLfSha256": "5da0b954dc4d8961adf30d7232c0e76e8893fb4132f43239e4a6fba86fd385f0"
+    },
+    {
+      "path": "portals/packages/shared/package.json",
+      "normalizedLfSha256": "226270414849dab7b6b7743b4ea9d66d77a8777afbb90a37d3b3d786293cc549"
+    },
+    {
+      "path": "portals/app/app/workbench/proposal-page.tsx",
+      "normalizedLfSha256": "5d54601ae20fc28fa8521fc933949a6dce9ed3b183521757ac506ec583d59aad"
+    },
+    {
+      "path": "portals/app/app/api/workbench/[[...path]]/route.ts",
+      "normalizedLfSha256": "9796df77dd30239cd5c3c2ebd0ce461cb437d6171ca135640a2fca5ec71916d7"
+    },
+    {
+      "path": "portals/packages/shared/src/presentation/proposal-setup.tsx",
+      "normalizedLfSha256": "31ae0f78f36022ba731c3bfde560b8955666083903f51ae48070d1f3e149150d"
+    },
+    {
+      "path": "portals/packages/shared/src/presentation/proposal-overview.tsx",
+      "normalizedLfSha256": "6ba32d91f1bd52177156b3718c5e3372a6e171c8c0bbd9f85178b7393c9c3f7f"
+    },
+    {
+      "path": "docs/30-design/10-proposal-configuration.md",
+      "normalizedLfSha256": "72b83ccd3d0532ecf5e65b6acb099f3b807dc9764753a2c2ce5bde955639a178"
+    },
+    {
+      "path": "docs/70-workplan/330-tender-sources-readonly-plan.md",
+      "normalizedLfSha256": "c4600f509bf525dde3722b9f307786e5f163203ff0893537bb794b9bbe064681"
+    },
+    {
+      "path": "docs/30-design/140-cloud-project-version-source-r31.md",
+      "normalizedLfSha256": "362808a9173b83d556407d8c3f38f164a2ebf5fdd970b2044ceeb94e7ccf6bcd"
+    },
+    {
+      "path": "docs/70-workplan/480-cloud-project-version-source-r31-plan.md",
+      "normalizedLfSha256": "f88aae5b10521e25e32db9029ba03603a340475269aa687b93521ee532b5f213"
+    }
+  ],
+  "priorFinalCi": {
+    "head": "7b8c0f85b6e8b8a93b3eaeec242a346d74392676",
+    "run": 47987602860,
+    "status": "passed"
+  },
+  "authorization": "R3.1 planning only; agent development acceptance, owner acceptance at launch",
+  "remainingOverall": 3,
+  "remainingSubBatches": 9,
+  "runtimeCodeChanged": false,
+  "paidCalls": 0,
+  "productionChanges": 0
+}

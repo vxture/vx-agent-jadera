@@ -1,0 +1,487 @@
+{
+  "schema": "jadera-r35-development/1",
+  "date": "2026-12-10",
+  "status": "implemented-local-core-verified-batch-open",
+  "implementationApproved": true,
+  "batchClosed": false,
+  "workPackages": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "cases": [
+    {
+      "id": "D35-01",
+      "package": "A",
+      "requirement": "精确R3.4源码/CI/77表1184列、0004–0012、原架构/桌面和付费检查点固定；旧记录可读",
+      "status": "本地通过",
+      "actual": "R34原数据/DDL/桌面保存与离线检查点保持，catalog回归通过",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-02",
+      "package": "A",
+      "requirement": "handoff、项目/版本/Scope、正文revision/hash、basis/baseline/目录/配置/模板篡改或陈旧拒绝；GET无副作用",
+      "status": "本地通过",
+      "actual": "指纹前后校验、完整章节集、scope/hash、材料换版及事实过期用例；GET不建任务",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-03",
+      "package": "A",
+      "requirement": "全稿交接证据直接解析；最后只选一章不漏其他章；内容章/容器/缺章和两章样本不冒称整稿",
+      "status": "本地通过",
+      "actual": "两章/完整目录遍历、容器标题测试；样本明确非全稿",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-04",
+      "package": "A",
+      "requirement": "优先复用delivery模型；必要0013空库/升级/重放/catalog/FK/FORCE RLS/列权限，旧77表不变",
+      "status": "本地通过",
+      "actual": "复用四交付表，无0013；旧模型/DDL无变动，原PG/RLS/catalog回归",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-05",
+      "package": "B",
+      "requirement": "自定义/模板样式及页眉页脚优先级、起始页码、未知配置和缺模板反馈准确；配置修订进入指纹",
+      "status": "本地通过",
+      "actual": "自定义覆盖与模板文字页眉/字体/页面、起始页码；未知配置拒绝",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-06",
+      "package": "B",
+      "requirement": "模板正文例文不泄漏进成果；复杂表单/未知部件给兼容报告，原件/旧模板字节不改",
+      "status": "部分通过",
+      "actual": "正文排除及原hash保持通过；图片/多节/复杂资源只阻断，尚不支持保真套版",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-07",
+      "package": "B",
+      "requirement": "ZIP穿越/炸弹/重复部件、宏/OLE/外链/主动字段、恶意XML拒绝；合法模板内资源有界且不远程抓取",
+      "status": "本地通过",
+      "actual": "ZIP中央/本地目录/CRC/路径/限额、XML实体/别名前缀/分段主动字段、relationship反例通过",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-08",
+      "package": "B/C",
+      "requirement": "原生标题/段落/列表/表格/说明/Unicode/空格/否定/数字完整；同标题不重复、稳定块定位、列宽与长表可读",
+      "status": "本地通过",
+      "actual": "9项原生文档结构测试与5/9页真实样本内容/数值/否定比对",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-09",
+      "package": "C",
+      "requirement": "相同有效输入得到相同规范化组装计划和可比DOCX内容；重试不重写正文、模板/旧成果；不要求引擎ZIP时间戳恒定",
+      "status": "本地通过",
+      "actual": "相同输入规范化DOCX确定性测试，原文件与历史不覆盖",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-10",
+      "package": "C",
+      "requirement": "实际OOXML读包无坏关系/缺部件/重复ID；标题层级、列表编号、节、TOC/PAGE字段和全部必要内容正确",
+      "status": "本地通过",
+      "actual": "OOXML必需部件/relationship/ID/内容类型校验与标题/字段/书签；物理核验单列14；真实ONLYOFFICE空关系兼容通过，非空无主关系拒绝",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-11",
+      "package": "C",
+      "requirement": "必填原文表单/附件被显式列出；缺签章/资质/价格不猜填；不支持保真表单阻断正式，原件可追溯",
+      "status": "部分通过",
+      "actual": "格式类必填表单/签章预检阻断；原文复杂表单保真填入仍未支持",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-12",
+      "package": "C/E",
+      "requirement": "部分章/未核验/有缺口成果只标草稿；页面、文件名、清单与文档标识一致；草稿警示不改章节原修订",
+      "status": "本地通过",
+      "actual": "部分/未核验/缺口均草稿，文件名、封面、清单真实标识",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-13",
+      "package": "D",
+      "requirement": "正式转换契约/版本/身份/取件/工作量明确；产品不签Document Server密钥，fixture不当真实引擎",
+      "status": "部分通过",
+      "actual": "可信ConversionPort与协议夹具已实现；正式平台身份/路径/异步查询/结果取件未接入",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test/delivery-docx.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-14",
+      "package": "D",
+      "requirement": "实际ONLYOFFICE生成PDF和规范化DOCX；TOC页码/书签/封面分节/起始页码用真实分页验证，非只检查XML字段",
+      "status": "部分通过",
+      "actual": "ONLYOFFICE10实际输出/目录/页码/章序通过技术检查；有许可证水印，不能正式通过",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-15",
+      "package": "D",
+      "requirement": "中文/西文字体、粗斜/符号可读；缺字体/替代可诊断，PDF无方框/乱码/超纸内容；逐页目视检查",
+      "status": "部分通过",
+      "actual": "中文/西文/符号、字体嵌入和14页渲染检查；无水印许可验证未通过",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-16",
+      "package": "D",
+      "requirement": "多页长表表头重复、边界/断行/超高行可控，章节分页与PDF文字/数值/表格映射正确",
+      "status": "部分通过",
+      "actual": "78行9页表头重复/拆行/纸面边界与文本无遗漏；正式许可关口未过",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-17",
+      "package": "D/F",
+      "requirement": "转换未发送可重试、已发送未知不盲重发；有正式查询按同任务恢复；错来源/超大/坏PDF/结果hash不符拒绝",
+      "status": "部分通过",
+      "actual": "发送前/发送未知/成功回执恢复和坏响应已知失败通过；正式远端查询仍未验",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-18",
+      "package": "E",
+      "requirement": "DOCX/PDF各自状态真实；只有文件确认且回读通过才登记entry/显示下载；一个成功不冒称两者就绪",
+      "status": "本地通过",
+      "actual": "单格式/成对确认回读后登记，实际浏览器下载hash一致，缺能力不假造PDF",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-19",
+      "package": "E",
+      "requirement": "manifest绑定固定正文/模板/配置/引擎/字体/审核集合与字节hash；旧成果只读，输入变化使新候选stale",
+      "status": "本地通过",
+      "actual": "正文/材料/事实有效性使候选stale；不可变manifest和字节hash保留",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-20",
+      "package": "E",
+      "requirement": "正式确认重验当前输入/审核/硬缺口、明确用户授权映射和CAS；只读/编辑权限不自动获得正式确认权",
+      "status": "本地通过",
+      "actual": "owner/manager与document.approve单独映射；Scope/OBO/活授权/当前输入/CAS门禁协议测试",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-21",
+      "package": "E",
+      "requirement": "重复/丢响应的正式确认只追加一次；冻结整版符合既有formal规则；后续修改需新版本，不能删除审批回开",
+      "status": "本地通过",
+      "actual": "同命令丢响应重复确认一次；formal_approvals整版只读，编辑副本也拒绝",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-22",
+      "package": "E",
+      "requirement": "ONLYOFFICE编辑成果只生成内部副本/新修订；未重建正文证据与审核/PDF前不继承原正式或已核验状态",
+      "status": "本地通过",
+      "actual": "内部编辑副本幂等且revalidated=false，原manifest不变，后续不自动继承正式",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-23",
+      "package": "E",
+      "requirement": "查看/下载/HEAD/Range同一授权，类型/扩展名/字节/ETag/安全文件名一致；跨项目同租户猜ID也拒绝",
+      "status": "本地通过",
+      "actual": "下载/HEAD/Range/类型/名称/hash和跨项目及多Scope拒绝；真实浏览器下载",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-24",
+      "package": "F",
+      "requirement": "模板/上下文/文件/缓存/调用/事件/成果清单在tenant/workspace/product/project/version全隔离；无秘密/临时URL泄漏",
+      "status": "本地通过",
+      "actual": "沿原强Scope/RLS和项目版本关系；无公开对象URL或凭据入浏览器闭包",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-25",
+      "package": "F",
+      "requirement": "组装前后、上传/确认、转换发送/返回、核验、manifest提交/响应丢失等至少8实际中断切点恢复，已成产物不重做",
+      "status": "本地通过",
+      "actual": "9实际子进程切点，未知不重发、成功不再转换；恢复后一个逻辑成果",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-26",
+      "package": "F",
+      "requirement": "两Worker相同manifest只一次逻辑成果，版本变化CAS正确；旧fence/迟到结果不移动新指针或正式确认",
+      "status": "本地通过",
+      "actual": "6并发启动同一Run，两Worker只有一次转换；既有fence/CAS框架回归",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-27",
+      "package": "F",
+      "requirement": "暂停/停止/凭据过期/撤销原因准确；同主体恢复沿原预算和任务，跨Actor/service冒用拒绝；无效轮询不伪续命",
+      "status": "本地通过",
+      "actual": "暂停/恢复/其他Actor拒绝；同主体续权沿既有执行预算；停后不采用迟到；能力补齐恢复同Run、陈旧输入可停止专项通过",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-28",
+      "package": "F",
+      "requirement": "输入变更仅失效相关成果，原正文/材料/旧文件保留；清理只移除无引用临时对象，不误删确认结果或新唤醒",
+      "status": "本地通过",
+      "actual": "材料换版与事实自然过期试验；旧文件仍可读，临时清理沿R1规则",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-29",
+      "package": "G",
+      "requirement": "点击授权立即显示接受并打开全局小瑜；主区/小瑜/首页/任务同序号，步骤/页数/文件真实，不伪造百分比",
+      "status": "本地通过",
+      "actual": "正常OIDC/实际Next浏览器，点击唤起全局小瑜/真实步骤与文件",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-30",
+      "package": "G",
+      "requirement": "关页后台继续，刷新/重连不归零；不因GET建任务；重复点主动作不生成重复组装/转换",
+      "status": "本地通过",
+      "actual": "离开到首页/刷新/重连仍同Run，预检无副作用，重复动作不重建",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-31",
+      "package": "G",
+      "requirement": "同一Shell/DS、48px头、614/1046/1655深浅、键盘焦点/抽屉/长名/长表/滚动可用；重要链接无下划线",
+      "status": "本地通过",
+      "actual": "614/1046/1655×明暗×排版导出12布局；48px头、无下划线、键盘/滚动与下载",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-32",
+      "package": "G",
+      "requirement": "DOCX原格式浏览、PDF阅读、诊断/历史与实际浏览器下载入口贯通；Office缺能力有明确反馈，不把PDF当DOCX浏览",
+      "status": "部分通过",
+      "actual": "共享PDF阅读器与DOCX原格式入口贯通；真实Office服务未配置，明确反馈，仍未做真实Office浏览",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-33",
+      "package": "H",
+      "requirement": "既有335后端/47流程浏览器及项目/文件/Office回归保留；生产闭包无RUYIN/Bridge/SQLite/LibreOffice；检查不弱化",
+      "status": "本地通过",
+      "actual": "原335后端与47流程浏览器均回归；新增31后端与20浏览器；边界闭包/审计守卫保留",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-34",
+      "package": "H",
+      "requirement": "既有真实小文件/已付费2短章离线承接，无模板/合成模板成果可读；合成补章与真实全稿/引擎验证分开，不冒称全AI完成",
+      "status": "本地通过",
+      "actual": "两章已付费正文离线复用，按原目录顺序5页；合成78行9页模板单列，不称完整AI标书",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-35",
+      "package": "H",
+      "requirement": "本地工作量/调用账本可核；新增Atlas0/解析0/外部付费转换0，本地真实转换≤6；旧授权不重置、未知不按免费处理",
+      "status": "本地通过",
+      "actual": "额度账本6/6本地转换；新增Atlas0/解析0/外部付费转换0；旧付费检查点不变",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    },
+    {
+      "id": "D35-36",
+      "package": "H",
+      "requirement": "设计分页面、当前矩阵/源码/物理模型/文件/检查/独立备份一致；Office/AC05/AC19及R4/R5出口明确，真实PDF缺口不关批次",
+      "status": "本地通过",
+      "actual": "设计/分页面/模型/源码/文件证据及独立备份；明确保留许可/Office/AC05/AC19，R35未关闭",
+      "evidence": [
+        "docs/40-implementation/200-cloud-layout-delivery-r35.md",
+        "agent-server/test-support/r35-acceptance.test.mjs"
+      ]
+    }
+  ],
+  "counts": {
+    "localPassed": 28,
+    "partial": 8,
+    "failed": 0,
+    "notRun": 0
+  },
+  "verification": {
+    "backend": {
+      "baseline": 335,
+      "new": 34,
+      "total": 369,
+      "composition": [
+        "116 current unit tests",
+        "56 unchanged R1 DB/file tests",
+        "173 existing execution/capability/project/document/tender/writing tests",
+        "24 R35 isolated PG tests"
+      ],
+      "note": "Per-suite passed runs after relevant fixes; a prior all-suite attempt found concurrency fault and was retained privately, then repaired and all affected R35 tests rerun"
+    },
+    "workflowBrowserRegression": 47,
+    "deliveryBrowser": 20,
+    "cloudUnit": 2,
+    "actualProcessCuts": 9,
+    "concurrentStartRequests": 6,
+    "documentationLayouts": 24,
+    "exactRuntimeRemoteCi": null,
+    "priorRuntimeCiOnly": 48351460192
+  },
+  "model": {
+    "tables": 77,
+    "columns": 1184,
+    "newDdl": 0,
+    "frozenIncrements": "0004-0012"
+  },
+  "cost": {
+    "newAtlas": 0,
+    "newRunosParse": 0,
+    "externalPaidConversions": 0,
+    "localEngineConversions": 6,
+    "localEngineLimit": 6,
+    "budgetReset": false
+  },
+  "publication": {
+    "productionChanges": 0,
+    "remotePush": false,
+    "merge": false,
+    "deployment": false
+  },
+  "remaining": {
+    "overallBatches": 3,
+    "subBatches": 6,
+    "items": [
+      "R3.2",
+      "R3.5",
+      "R4.1",
+      "R4.2",
+      "R5.1",
+      "R5.2"
+    ]
+  },
+  "externalGates": [
+    "No-watermark licensed ONLYOFFICE conversion",
+    "Formal platform conversion identity/submit/query/collect contract",
+    "R3.2 actual Office and deferred production configuration",
+    "AC05",
+    "AC19"
+  ],
+  "limits": [
+    "Complex template images/multiple furniture sections and complex source forms are blocked, not silently flattened",
+    "Editable delivery copies do not automatically rebuild evidence or become formal output",
+    "Only two retained real chapters were replayed; full real manuscript not claimed"
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "schema": "jadera-main-protection/1",
+  "date": "2026-12-08",
+  "repository": "vxture/vx-agent-jadera",
+  "repositoryId": 1358124765,
+  "before": [],
+  "after": {
+    "id": 28979274,
+    "name": "main-protection",
+    "target": "branch",
+    "source_type": "Repository",
+    "source": "vxture/vx-agent-jadera",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "~DEFAULT_BRANCH"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "non_fast_forward"
+      },
+      {
+        "type": "required_linear_history"
+      },
+      {
+        "type": "pull_request",
+        "parameters": {
+          "required_approving_review_count": 0,
+          "dismiss_stale_reviews_on_push": true,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "dismissal_restriction": {
+            "enabled": false,
+            "allowed_actors": []
+          },
+          "require_last_push_approval": false,
+          "required_review_thread_resolution": false,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": [
+            "squash"
+          ]
+        }
+      },
+      {
+        "type": "required_status_checks",
+        "parameters": {
+          "strict_required_status_checks_policy": true,
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "quality-gate"
+            },
+            {
+              "context": "build"
+            },
+            {
+              "context": "test-coverage"
+            },
+            {
+              "context": "audit"
+            },
+            {
+              "context": "gitleaks"
+            }
+          ]
+        }
+      }
+    ],
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5Q81bdzgG6MEo",
+    "created_at": "2026-12-08T08:01:07.304+08:00",
+    "updated_at": "2026-12-08T08:01:07.343+08:00",
+    "bypass_actors": [],
+    "current_user_can_bypass": "never",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/vxture/vx-agent-jadera/rulesets/28979274"
+      },
+      "html": {
+        "href": "https://github.com/vxture/vx-agent-jadera/rules/28979274"
+      }
+    }
+  },
+  "actualMainRules": [
+    {
+      "parameters": null,
+      "type": "deletion"
+    },
+    {
+      "parameters": null,
+      "type": "non_fast_forward"
+    },
+    {
+      "parameters": null,
+      "type": "required_linear_history"
+    },
+    {
+      "parameters": {
+        "allowed_merge_methods": [
+          "squash"
+        ],
+        "dismiss_stale_reviews_on_push": true,
+        "dismissal_restriction": {
+          "allowed_actors": [],
+          "enabled": false
+        },
+        "require_code_owner_review": false,
+        "require_extra_approval_for_unattributed_changes": true,
+        "require_last_push_approval": false,
+        "required_approving_review_count": 0,
+        "required_review_thread_resolution": false,
+        "required_reviewers": []
+      },
+      "type": "pull_request"
+    },
+    {
+      "parameters": {
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "quality-gate"
+          },
+          {
+            "context": "build"
+          },
+          {
+            "context": "test-coverage"
+          },
+          {
+            "context": "audit"
+          },
+          {
+            "context": "gitleaks"
+          }
+        ],
+        "strict_required_status_checks_policy": true
+      },
+      "type": "required_status_checks"
+    }
+  ],
+  "requestedRuleParametersVerified": true,
+  "githubConfigurationWrites": 1,
+  "ruyinWrites": 0,
+  "productionBusinessOperations": 0,
+  "deploymentTriggered": false
+}

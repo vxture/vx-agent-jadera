@@ -1,0 +1,132 @@
+{
+  "schema": "jadera-r33-plan-sources/1",
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "authorization": "R3.3 planning only; implementation unapproved",
+  "baselineLocal": "d56466c9cf00f3765a11f467e5afae866b14067a",
+  "baselineRemote": "e18bb64bd07aa9d0265f0eee688ffcbc94ec325b",
+  "baselineTree": "3c981dc5839fe9c324118081a12f786188a1cf85",
+  "verifiedCi": {
+    "runId": 48207272704,
+    "conclusion": "success",
+    "headSha": "e18bb64bd07aa9d0265f0eee688ffcbc94ec325b",
+    "status": "completed",
+    "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/48207272704"
+  },
+  "backendRelatedBaseline": 240,
+  "r32CaseCounts": {
+    "local_pass": 24,
+    "partial": 7,
+    "external_pending": 5
+  },
+  "r32Complete": false,
+  "sourceFiles": [
+    {
+      "path": "agent-server/src/proposals/service.ts",
+      "normalizedLfSha256": "665f60b4e433df9f9c04875dffbd197966bd7180ec765a2724fc241f7ee38dbd"
+    },
+    {
+      "path": "agent-server/src/proposals/contracts.ts",
+      "normalizedLfSha256": "b546da42c4d75981c036999b5fd12050fbf3ced020fd5d30aa2674d4a2b535b3"
+    },
+    {
+      "path": "agent-server/src/proposals/sql.ts",
+      "normalizedLfSha256": "49b0592b0f1737fd4957a0fb2f631d48537e815653d6f0ac28c42aea47920c8b"
+    },
+    {
+      "path": "agent-server/src/execution/repository.ts",
+      "normalizedLfSha256": "f316e3d220abb6f7dc417ff764426c0ae35c7b324c37135c18a66559e1a33b96"
+    },
+    {
+      "path": "agent-server/src/execution/worker.ts",
+      "normalizedLfSha256": "8005c09adf0e801f53c205627786ccacd0aa87d54386c2d2ac40f9f003b0bef1"
+    },
+    {
+      "path": "agent-server/src/execution/calls.ts",
+      "normalizedLfSha256": "0bca6a75fe281e4b1ca761017d74bd91da8e8e7bf11debb5a6f91f658e247493"
+    },
+    {
+      "path": "agent-server/src/execution/delegation.ts",
+      "normalizedLfSha256": "8983537b357cde8f8eebf3355b8f78c45304660934e4203a8c91ff9a85a3dd31"
+    },
+    {
+      "path": "agent-server/src/execution/projection.ts",
+      "normalizedLfSha256": "ca339eeab8aff4632817157c8aca519489776531d40d01668b6dd2259e2ea9d6"
+    },
+    {
+      "path": "agent-server/src/capabilities/provider.ts",
+      "normalizedLfSha256": "6c1fff191425f42b8a780b26992786ed739e562ce48f34dd107360c9bce759ee"
+    },
+    {
+      "path": "agent-server/src/capabilities/atlas.ts",
+      "normalizedLfSha256": "b1b7be654a1ec253c7e55d141374d61de8f1d07088b935532c6d46960d4bfc49"
+    },
+    {
+      "path": "agent-server/src/capabilities/runos.ts",
+      "normalizedLfSha256": "5f5d3ffb3ae6d05fcbfdc61c360e9f71fa5b561efe7acdd66c1e74846fb2db49"
+    },
+    {
+      "path": "agent-server/src/integration.ts",
+      "normalizedLfSha256": "67fabb28ee8a6a58d7057c739beb2dfbc5124dc87280158ee375e61e5d4a5835"
+    },
+    {
+      "path": "agent-server/src/documents/service.ts",
+      "normalizedLfSha256": "0d4dcfa566d780ac7f13abc28d5b30a2d8649766ca6f403760834aa1de115344"
+    },
+    {
+      "path": "portals/cloud/ui/workspace.tsx",
+      "normalizedLfSha256": "147e48de22ad0c8ee35d392891dad5075f081dd81d06aab9692f0bc332fc539c"
+    },
+    {
+      "path": "portals/cloud/server/runtime.ts",
+      "normalizedLfSha256": "c40db70e5dca139ca2a8bae50cfc916b2d6c15f1e2a95933211eeb2430c68395"
+    },
+    {
+      "path": "docs/30-design/assets/r32-physical-model-2026-12-08.json",
+      "normalizedLfSha256": "eedec3d5ea2808f28d4986c5e3b0b93f19905bfbe9be31a999207fad22fff7bf"
+    },
+    {
+      "path": "docs/30-design/80-cloud-ai-execution.md",
+      "normalizedLfSha256": "a3a0a49a16dd2605c767e314c33aa0f2530a5f307b8b858b5df1eaeeab764fc7"
+    },
+    {
+      "path": "docs/30-design/160-cloud-analysis-requirements-planning-r33.md",
+      "normalizedLfSha256": "b5709635c77e2547d4c781af04c50b785ea903f54a099527d292c245d0184887"
+    },
+    {
+      "path": "docs/70-workplan/510-cloud-analysis-requirements-planning-r33-plan.md",
+      "normalizedLfSha256": "8acb1cef22939bd3823665fe865a22136a40a1c7d10fb0f0802f709b89857c30"
+    }
+  ],
+  "testSource": {
+    "filename": "询价函-项目服务平台大模型调试实施开发服务采购.docx",
+    "bytes": 22527,
+    "sha256": "846bc6e4aaae8c8039c4b3bdc33f75a4eac30898950858bde5db57e037407dcf",
+    "bodyReadOrUploadedThisTurn": false,
+    "testScoringPolicy": "detailed20/50/30 with prose40/30/30 conflict retained; prior owner decision applies only to this test"
+  },
+  "runosTrustIssue": {
+    "html_url": "https://github.com/vxture-foundation/vxture-runos/issues/145",
+    "number": 145,
+    "state": "open",
+    "title": "[liaison] Jadera cloud: clarify skill artifact trust and complete consumer verification contract",
+    "updated_at": "2026-12-08T02:35:58Z"
+  },
+  "runosSource": "3f2abff1030abda404fe2423697d95f314f523d5",
+  "officePlatformSource": "bceef8f0b91f124183750e17de7a168db00c7eb8",
+  "facts": [
+    "business table definitions already exist but new cloud analysis/requirements/planning services and views are not implemented",
+    "provider maxRounds<=4,maxTokens<=4096; R33 proposes smaller bounded actual test",
+    "current call ledger input/output reservations do not prove real token/currency caps",
+    "existing proposalBinding includes configurationRevision; precise influence domains need planned integration",
+    "R32 Office remains externally unverified; R33 planning allows independent business work proposal"
+  ],
+  "runtimeCodeChanged": false,
+  "ddlChanged": false,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "remaining": [
+    3,
+    8
+  ]
+}

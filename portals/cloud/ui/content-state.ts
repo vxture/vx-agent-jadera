@@ -1,0 +1,21 @@
+import type {ContentView} from './content';
+export function contentSummary(view:ContentView|null){
+ const execution=view?.execution;
+ if(!execution)return {title:'准备编制',note:'小瑜贯通解读、编写与内容交付。',live:false};
+ const notes:Record<string,string>={paused:'任务已暂停，已有成果保留。由你明确继续后再推进。',cancelled:'任务已停止，已有成果仍可查看。',failed:'处理未完成，请查看失败原因并重试可恢复的步骤。',authorization_required:'需要恢复原任务的有效授权，已有结果保留。',unknown_outcome:'正在核对原调用结果；确认前不会重复发起。',needs_input:'处理下列资料或实质选择后，小瑜继续原目标；独立内容仍可推进。',stale:'依据或配置已变化，请核对受影响内容后继续。'};
+ const stopped=Object.hasOwn(notes,execution.state),independent=execution.state==='needs_input'&&!!view?.childExecution?.steps?.some(s=>s.leaseLive);
+ const staleResult=execution.state==='succeeded'&&!!view?.deliveries.length&&view.deliveries.every(d=>d.status==='stale');
+ const labels:Record<string,string>={'tender-planning':'解读与规划','writing-review':'正文编写与核验',complete:'内容稿已完成',waiting_retry:'正在承接下一阶段',queued:'准备开始'};
+ return {title:staleResult?'内容已更新，成果需重新核对':stopped?execution.label:labels[view?.stage??'']??view?.childExecution?.label??execution.label,
+  note:independent?'小瑜仍在推进已具备条件的内容；下列事项只影响相关部分。':staleResult?'已有成果保留为历史。请到成果导出核对当前内容，不把旧稿用于本次提交。':notes[execution.state]??(execution.state==='succeeded'?'内容稿已生成，可浏览和下载；正式版式与提交确认另行核验。':'小瑜按当前依据推进，你可以切换环节查看结果。'),
+  live:independent||!stopped&&['queued','running','verifying','waiting_retry','reconciling'].includes(execution.state)};
+}
+/** One shared projection; an unavailable response is never an empty new job. */
+export function mergeContentView(old:ContentView|null,next:ContentView):ContentView{
+ if(!old?.execution)return next;
+ if(!next.execution)throw Error('尚未读到当前任务记录，保留上次进展。');
+ if(old.execution.runId!==next.execution.runId)return next;
+ if(BigInt(next.execution.sourceSequence)<BigInt(old.execution.sourceSequence))return old;
+ if(old.childExecution&&next.childExecution?.runId===old.childExecution.runId&&BigInt(next.childExecution.sourceSequence)<BigInt(old.childExecution.sourceSequence))return {...next,childExecution:old.childExecution};
+ return next;
+}

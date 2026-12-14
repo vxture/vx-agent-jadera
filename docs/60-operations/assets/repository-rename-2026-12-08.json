@@ -1,0 +1,512 @@
+{
+  "schema": "jadera-repository-rename/1",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "repository": {
+    "name": "vxture/vx-agent-jadera",
+    "id": 1358124765,
+    "oldNameRedirectsToSameRepository": true
+  },
+  "primaryCheckout": "D:/MyWebSite/vxtureagents/vx-agent-jadera",
+  "activeCheckout": "C:/Users/stonesomker/.codex/worktrees/bid-shared-runtime/vxture-ruyin",
+  "originsCorrected": 2,
+  "readOnlyLsRemotePassed": true,
+  "changedLinkFiles": [
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/ai-collaboration.html",
+      "urlOccurrences": 12
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/ai.html",
+      "urlOccurrences": 3
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/business.html",
+      "urlOccurrences": 3
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/code-decisions.html",
+      "urlOccurrences": 18
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/data.html",
+      "urlOccurrences": 2
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/delivery.html",
+      "urlOccurrences": 2
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/execution.html",
+      "urlOccurrences": 3
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/files.html",
+      "urlOccurrences": 4
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/migration.html",
+      "urlOccurrences": 2
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/product.html",
+      "urlOccurrences": 2
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/tenancy.html",
+      "urlOccurrences": 1
+    },
+    {
+      "path": "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/design/workspace.html",
+      "urlOccurrences": 3
+    },
+    {
+      "path": "docs/70-workplan/250-creation-release.md",
+      "urlOccurrences": 4
+    },
+    {
+      "path": "docs/70-workplan/260-workspace-panels-resources.md",
+      "urlOccurrences": 4
+    },
+    {
+      "path": "docs/70-workplan/270-overview-creation-refinements.md",
+      "urlOccurrences": 5
+    },
+    {
+      "path": "docs/70-workplan/320-w4-w6-writing-delivery-release.md",
+      "urlOccurrences": 5
+    },
+    {
+      "path": "docs/70-workplan/330-tender-sources-readonly-plan.md",
+      "urlOccurrences": 14
+    },
+    {
+      "path": "docs/70-workplan/340-production-end-to-end.md",
+      "urlOccurrences": 2
+    },
+    {
+      "path": "docs/70-workplan/340-tender-autonomous-review-plan.md",
+      "urlOccurrences": 1
+    },
+    {
+      "path": "docs/70-workplan/350-execution-recovery-q1.md",
+      "urlOccurrences": 1
+    },
+    {
+      "path": "docs/70-workplan/360-ai-evidence-reliability-q2.md",
+      "urlOccurrences": 2
+    },
+    {
+      "path": "docs/70-workplan/370-browser-delivery-q3.md",
+      "urlOccurrences": 1
+    },
+    {
+      "path": "docs/90-memory/10-agent.md",
+      "urlOccurrences": 6
+    }
+  ],
+  "localOnlyCodeSnapshots": [
+    {
+      "path": "agent-server/src/contracts.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "e7d2fa3f5e26ed2f181bc430841f36fadcddc0954a25d1b748f7b46f663f9521",
+      "bytes": 5078,
+      "anchor": "source-aa75def903d0"
+    },
+    {
+      "path": "agent-server/src/scope.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "f894acea0de9f8d4c2723a7cf05e20d0b7282194cf5c2f4f1376d0f805258ef0",
+      "bytes": 4789,
+      "anchor": "source-4b1d9ab33d9d"
+    },
+    {
+      "path": "agent-server/src/ports.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "5c1e23b4476befc741d8f462c399fc9f6518f449cd4c84a40168448d6454df6d",
+      "bytes": 2974,
+      "anchor": "source-60c50c13501f"
+    },
+    {
+      "path": "agent-server/src/lifecycle.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "b2724da23eb05681f43e244d93f1646780cb52ff906579796ae55034014f102c",
+      "bytes": 1524,
+      "anchor": "source-261ab40d5555"
+    },
+    {
+      "path": "portals/app/app/workbench-server/production-execution.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "9c1841666bf7d51755c112ad361c86efa0b15d4c6f678b0631302b3bf9bf2225",
+      "bytes": 31873,
+      "anchor": "source-873a9c5a4540"
+    },
+    {
+      "path": "portals/app/app/workbench-server/tender-execution.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "9a786f11b76c108a24e0113040632be2e2babdaaf78aa775a96f565190ed8d45",
+      "bytes": 27426,
+      "anchor": "source-b6cccbfcf991"
+    },
+    {
+      "path": "portals/app/app/chat/atlas-stream.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "96b8caac7d59c4cf3fe36e4e74d2349e22f83235be0e12745ce8b6cf3e4aa046",
+      "bytes": 7059,
+      "anchor": "source-739fa65c3618"
+    },
+    {
+      "path": "portals/app/app/chat/atlas-client.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "5ff7de2108da9201a10c02c7405fa01c9bb169ba581a76aade8f484e8573ca81",
+      "bytes": 20374,
+      "anchor": "source-93df20daf670"
+    },
+    {
+      "path": "portals/app/app/lib/s2s-token.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "15d3e214355eb01bf6027dae10bde7f8e1e5bde809aee593a4229034a6f80dad",
+      "bytes": 10466,
+      "anchor": "source-82a6175a8dbe"
+    },
+    {
+      "path": "portals/app/app/chat/skill-runner.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "741a5c90c0cc8875370b8365b02bf9664085d1781137681a7b1b4508ba1a16d8",
+      "bytes": 10868,
+      "anchor": "source-fabea9793c1a"
+    },
+    {
+      "path": "portals/app/app/runos/operation.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "59785241ee4f1700ae0816624efed19d5ebe33af0c9f897c473a927c40511b83",
+      "bytes": 1664,
+      "anchor": "source-5e102b3b83c3"
+    },
+    {
+      "path": "portals/app/app/runos/skill-delivery.ts",
+      "commit": "d867b72e417723b86df6e712fe0de6949a2c164d",
+      "sha256": "a07182e65ef534287edbefc56030056ba72d8d726c3da8fc75e3a59842a9f603",
+      "bytes": 2826,
+      "anchor": "source-9c7ee884d924"
+    }
+  ],
+  "htmlLinksVerified": 1354,
+  "frozenHistoricalFilesUnchanged": [
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/jadera-system-architecture-2026-12-02.html",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/jadera-cloud-rebuild-2026-12-02.html",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/preservation-manifest.json",
+    "docs/30-design/assets/jadera-cloud-rebuild-2026-12-02/r10-preflight-inventory.json",
+    "docs/40-implementation/assets/r10-preflight-source-inventory.json"
+  ],
+  "github": {
+    "actionsEnabled": true,
+    "productionEnvironment": [
+      "required_reviewers",
+      "branch_policy"
+    ],
+    "rulesets": [],
+    "mainBranchProtection": "404 Branch not protected",
+    "protectionSettingsChanged": false,
+    "repositoryVariables": "ALIYUN_ACR_NAMESPACE only; no old repository-name value"
+  },
+  "workflows": "GitHub repository references already derive from GITHUB_REPOSITORY/context.repo; original required context names retained",
+  "productIdentifiers": "existing bidproposal product/database/OIDC/image/package-scope IDs retained",
+  "productionOperations": 0,
+  "pushed": false,
+  "published": false,
+  "remoteLinkValidation": {
+    "status": "passed",
+    "uniqueUrls": 69,
+    "workflowRunIds": 23,
+    "results": [
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46235414835",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46235619806",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46235834874",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46242015543",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46242229134",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46242506959",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46252864170",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46253103706",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46253353265",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46338351102",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46338629097",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46338936526",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46377476342",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46377791451",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46378174396",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46400049037",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46400470555",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46400896505",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46439736682",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46449373797",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46456230832",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46484670336",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/46656561518",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/docs/30-design/10-proposal-configuration.md",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/docs/30-design/20-writing-workflow-state.md",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/docs/30-design/50-writing-review-delivery.md",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/docs/30-design/60-tender-source-library.md",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/docs/40-implementation/50-desktop-baseline.md",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/docs/70-workplan/160-dual-surface-release.md",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/docs/70-workplan/170-jadera-brand-domain.md",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/api/office/%5Boperation%5D/route.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/chat/atlas-stream.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/chat/skill-runner.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/contract.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/identity.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/keys.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/layout-engine.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/office-contract.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/production-execution.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/service.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/tender-execution.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/app/app/workbench-server/tender-sources.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/shared/src/presentation/office-editor.tsx",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/shared/src/presentation/original-file.tsx",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/shared/src/presentation/pdf-viewer.tsx",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/shared/src/presentation/resource-document-page.tsx",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/shared/src/presentation/workflow-nav.tsx",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/shared/src/proposal-configuration.ts",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/workbench/src/chapter-evidence.mjs",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/workbench/src/scope-evidence.mjs",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/workbench/src/source-auto-review.mjs",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/workbench/src/source-table-evidence.mjs",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/blob/1697da2d6e41d9e93f5f4edc66554393b19938c9/portals/packages/workbench/src/workflow-status.mjs",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/pull/65",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/pull/67",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/pull/69",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/pull/71",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/pull/84",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/pull/85",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/pull/86",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/pull/87",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.19",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.20",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.21",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.22",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.23",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.24",
+        "status": "passed"
+      },
+      {
+        "url": "https://github.com/vxture/vx-agent-jadera/releases/tag/v0.3.28",
+        "status": "passed"
+      }
+    ]
+  },
+  "browserSourceSnapshot": "passed; followed R1.1 contracts link in the built-in browser and visually verified original source and hash",
+  "localChecks": [
+    "repository identity and archive hashes",
+    "docs numbering",
+    "placeholder guard",
+    "port consistency",
+    "ruleset file semantics",
+    "SCA consistency",
+    "deployment readiness/image pull synthetic scenarios",
+    "git diff --check"
+  ]
+}
