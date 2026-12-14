@@ -52,8 +52,9 @@ class DeployBoundary(unittest.TestCase):
         for change in [{'oldRoles': 1}, {'serviceRole': 0}, {'ddlReady': False}, {'database': 'vxturebiz_bidproposal_prod'}]:
             with self.assertRaisesRegex(ValueError, 'MIGRATED_TARGET_REQUIRED'):
                 guard.verify(self.file, Mock(return_value={**self.result, **change}))
+        unavailable = Mock(side_effect=ValueError('unavailable'))
         with self.assertRaisesRegex(ValueError, 'unavailable'):
-            guard.verify(self.file, Mock(side_effect=ValueError('unavailable')))
+            guard.verify(self.file, unavailable)
 
     def test_missing_changed_or_started_ddl_never_reaches_a_regular_release(self):
         self.save()

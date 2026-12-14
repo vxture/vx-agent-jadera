@@ -102,7 +102,7 @@ printf 'OIDC_CLIENT_ID=bidproposal\n' >> "$stage/etc/.env"
 if bash "$stage/deploy/deploy.sh" start > "$stage/output"; then
   echo 'Old runtime configuration reached a regular release' >&2; exit 1
 fi
-test ! -s "$JADERA_VERIFY_LOG"
+[[ ! -s "$JADERA_VERIFY_LOG" ]]
 cp "$stage/etc/valid.env" "$stage/etc/.env"
 export JADERA_VERIFY_MIGRATED=no
 if bash "$stage/deploy/deploy.sh" start > "$stage/output"; then
