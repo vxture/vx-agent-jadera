@@ -1,6 +1,6 @@
 # 下一批：原订阅连续修正与独立候选接入
 
-当前2026-12-14：独立候选准备代码已随PR97合main301e56b，主干CI49200506804全部通过、准确镜像已发布并验证。新鲜源双目标恢复3735迁移记录／51文件引用／14资料21修订通过，原件新增7且未删除、旧任务0执行。初始化[run49203109576](https://github.com/vxture/vx-agent-jadera/actions/runs/49203109576)已排队，现有production reviewer=stonesmoker待审批；尚未初始化、切流或真实持票验收。详见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。
+当前2026-12-14：用户已批准初始化49203109576，production门禁和SSH均通过；执行在网络创建前失败，实际原因是Docker网络缺失提示未被脚本识别。准确镜像和私有计划／配置在位，候选容器均不存在，源三容器仍运行。14项无Docker／网络效果的恢复边界测试已通过；修复后的准确CI和受保护重试待完成。重试保留原301e56b镜像／计划／凭据，不删档重建。详见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。
 
 
 > 2026-12-14恢复执行：业务体验660及R4.1开发已完成，平台／Atlas／Runos身份配置已真实通过。Owner要求持续推进；当前承接原D/F/G–H，不重做平台A–C或新建产品。独立目标与受控执行见[设计270](../30-design/270-controlled-cloud-candidate.md)、[实施340](../40-implementation/340-controlled-cloud-candidate.md)和计划550；下文“已延后／invalid_client／UUID未确定”均为历史，不能作为当前阻断。

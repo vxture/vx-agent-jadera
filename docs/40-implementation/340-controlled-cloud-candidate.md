@@ -1,5 +1,13 @@
 # 独立候选准备与真实接入推进
 
+## 最新：审批已完成，网络缺失误判已定位并修复
+
+用户已批准run49203109576；该run实际通过production reviewer、源码检查和SSH，在执行prepare时失败，错误CANDIDATE_INSPECTION_FAILED。服务器只读核对：原三容器ID保持且运行，候选镜像已拉取、plan／configuration／env为0600，receipt不存在，候选network／app／db／redis均不存在。实际Docker原文为`Error response from daemon: network jadera-candidate-net not found`，旧逻辑仅识别`No such`。未运行候选DDL或业务迁移。
+
+修复准确匹配资源类型、资源名和单条daemon缺失响应；权限／daemon不可达／其他资源／混合错误均继续拒绝。14项纯测试通过，新增网络缺失→准确创建→重放只观察、标签漂移拒绝和错误隔离。另在临时真实Git仓库与本地假gh验证：原运行时与修复脚本双SHA均须CI通过，HEAD准确、运行时祖先及database整树相同；错误SHA／任一CI失败／DDL不同／无关历史均拒绝，测试不接Docker或网络。
+
+受保护重试明确区分脚本expected_sha与原candidate_revision，保留301e56b运行时镜像、原计划和受控凭据，避免为脚本修复清除原计划。新准确CI与受保护重试尚待执行；旧run不再处于waiting，文末旧待审批描述由本节取代。原始业务、路由、上游和免费验证边界保持，0新增模型／技能／收费转换。
+
 2026-12-14（Asia/Shanghai）。用户明确连续推进，承接R4.2及C65-D–H；设计270／计划550先登记。上游平台#796配置已完成并复核，不再修改Atlas／Runos。
 
 ## 已查明与修正

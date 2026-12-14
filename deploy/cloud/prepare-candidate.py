@@ -34,7 +34,12 @@ def run(args, data=None):
 def inspect(kind, name, optional=False):
     result = subprocess.run(['docker', kind, 'inspect', name], text=True, capture_output=True, timeout=15)
     if result.returncode:
-        if optional and 'No such' in result.stderr:
+        # Docker uses a different not-found response for networks. Match only
+        # this exact resource; daemon/permission/mixed errors are never absence.
+        absent = {'container': 'No such container: ' + name,
+                  'image': 'No such image: ' + name,
+                  'network': 'network ' + name + ' not found'}.get(kind)
+        if optional and absent and result.returncode == 1 and result.stderr.strip() == 'Error response from daemon: ' + absent:
             return None
         fail('CANDIDATE_INSPECTION_FAILED')
     return json.loads(result.stdout)[0]

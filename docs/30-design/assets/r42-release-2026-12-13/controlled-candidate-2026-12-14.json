@@ -53,11 +53,11 @@
     "ref": "main",
     "expectedSha": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
     "image": "ghcr.io/vxture/jadera-app@sha256:f5935d05000153e7fe6a9daf5cd001b41f5e1da790fbea69fcd8df92f000c535",
-    "state": "waiting",
+    "state": "completed",
     "environment": "production",
     "requiredReviewer": "stonesmoker",
-    "approvalSatisfied": false,
-    "executed": false,
+    "approvalSatisfied": true,
+    "executed": true,
     "root": "/srv/md0/jadera/candidate",
     "postgres": "jadera-candidate-db",
     "redis": "jadera-candidate-redis",
@@ -67,7 +67,13 @@
     "sourceConfigurationChanged": false,
     "businessImported": false,
     "publicRouteChanged": false,
-    "workerEnabled": false
+    "workerEnabled": false,
+    "conclusion": "failure",
+    "errorCode": "CANDIDATE_INSPECTION_FAILED",
+    "confirmedCause": "exact missing network response was not recognized",
+    "candidateResourcesCreated": false,
+    "privatePlanAndConfigurationPresent": true,
+    "sourceContainersRunning": true
   },
   "upstreamConfigurationVerified": true,
   "productBearerHttpVerified": false,
@@ -83,5 +89,12 @@
     "R4.2",
     "R5.1",
     "R5.2"
-  ]
+  ],
+  "recovery": {
+    "state": "local-regression-passed",
+    "pythonBoundaryTests": 14,
+    "originalRuntimeRetained": true,
+    "originalPlanAndCredentialsRetained": true,
+    "productionRetryExecuted": false
+  }
 }
