@@ -12,7 +12,7 @@
 
 ## 本地与开发验证
 
-23云端单测、153后端单测通过；8项Python边界测试在服务器临时目录执行，无Docker／网络／生产动作。两个实际PG16实例验证目标初始化：误指同实例／源数据卷／错误plan／候选writer运行均在DDL前拒绝；新目标历史DDL完整应用，原实例角色密码与名称保持，目标出现jadera最小权限角色；checksum变化和中断／未接管schema仍拒绝。正式编译产物和最终协议／业务浏览器回归运行中，准确CI／镜像／真实候选回执后续补充。
+23云端单测、153后端单测通过；9项Python边界测试在服务器临时目录执行，无Docker／网络／生产动作。两个实际PG16实例验证目标初始化：误指同实例／源数据卷／错误plan／候选writer运行均在DDL前拒绝；新目标历史DDL完整应用，原实例角色密码与名称保持，目标出现jadera最小权限角色；checksum变化和中断／未接管schema仍拒绝。编译BFF／最终协议10场景及六阶段30视图通过；准确CI及已发布镜像见下方最终回执，真实候选等待原production审批。
 
 ## 生产执行门禁
 
@@ -21,3 +21,15 @@
 真实登录／Documents要求已登记jadera.ruyin.work HTTPS来源能准确承载候选的callback、文件取件和签名推送。隔离容器ready、localhost、旧端保存通过均不代替候选真实持票验收；正式成果／AC05／AC19和最终新鲜全量／delta／唯一writer仍是原出口。新增模型／解析／收费转换0；不借用已耗尽预算。
 
 最终本地编译BFF／签名协议10场景与六阶段30视图回归通过，模型请求均合成。候选内网配置23云端单测与153后端单测通过；准确CI及部署尚未执行，不能据本地结果宣称候选真实接入。
+
+## 最终代码与受保护执行回执
+
+PR97已合并main 301e56b01dc351d60a86045f5b015ad9aff52dd5，树460567549ddba9026f763381504ddcc4c2a146f7与PR受测树完全相同。PR CI49198243489和主干CI49200506804全部检查SUCCESS；主干真实LinuxPG／Redis／完整编制和旧Writer下载、独立镜像／Sonar／审计／密钥扫描通过。build49200565789已发布精确镜像ghcr.io/vxture/jadera-app@sha256:f5935d05000153e7fe6a9daf5cd001b41f5e1da790fbea69fcd8df92f000c535，worker02匿名manifest读取已通过。
+
+参数扫描最初指出外部CLI数据进入进程参数。实际修复取消外部DDL路径，由准确源码包自身相邻目录导出；镜像／SHA严格固定长度并hex解码规范化后才进入无shell参数数组。新源码Sonar通过，无抑制规则。另实查现有部署用户registry登录对新包返回denied，而jadera-app本身是public；root匿名manifest实际通过，因此候选使用公开包匿名读取，不复制或旋转现有登录配置。
+
+当前新鲜源于12月14日只读导出，源在导出过程中指纹未变化，与12月10日开发源不同；新增7个原件对象、未删除原件。重新验证原可信映射，在两个空目标恢复并重放得到相同ledger hash：3735迁移记录、51文件引用、14资料／21修订、2规范项目＋5历史容器／6逻辑组，execution.runs=0。原始导出／规范映射／迁移记录计数口径分别保留，不将3735迁移记录冒称3727原始行。该源仍非最终维护窗停写快照；正式切换前再次固定全量和增量。私有原件与源码／证据已备份，不把客户正文放入公开设计页。
+
+[初始化任务49203109576](https://github.com/vxture/vx-agent-jadera/actions/runs/49203109576)已提交，action=prepare-candidate／expected_sha固定上述main／image固定上述digest，当前db-init job为waiting。GitHub现有production环境指定reviewer=stonesmoker，分支策略main或v*.*.*；本仓[db-init配置](../../.github/workflows/db-init.yml)第60–61行引用该环境。本轮没有调用审批API代替reviewer，也没有从SSH绕过。审批后仅创建独立候选／79表显式DDL／技术OSS探针并验证ready，不切现网、不迁入客户数据、不启AIworker。
+
+当前可审范围见[准确机器验收](../30-design/assets/r42-release-2026-12-13/controlled-candidate-2026-12-14.json)。候选初始化尚未实际运行，因此candidateReady、真实持票C2／C3／Office、正式成果和生产切换均不能标通过。下个执行动作就是该准确初始化，之后继续原真实候选接入；不新增产品批次。当前仍5个未关闭子批次R3.2／R3.5／R4.2／R5.1／R5.2及AC05／AC19；本轮新真实模型／技能／收费转换0。

@@ -90,5 +90,15 @@
     "productBearerHttpVerified": false,
     "productDeploymentVerified": false,
     "evidence": "upstream-verification-2026-12-14.json"
+  },
+  "controlledCandidate": {
+    "evidence": "controlled-candidate-2026-12-14.json",
+    "mainRevision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+    "mainCi": 49200506804,
+    "allMainChecksPassed": true,
+    "image": "ghcr.io/vxture/jadera-app@sha256:f5935d05000153e7fe6a9daf5cd001b41f5e1da790fbea69fcd8df92f000c535",
+    "initializationRun": 49203109576,
+    "state": "waiting-production-reviewer",
+    "executed": false
   }
 }
