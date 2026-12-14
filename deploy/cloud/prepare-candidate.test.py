@@ -50,6 +50,29 @@ class CandidateBoundary(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ENVIRONMENT_DRIFT'):
             candidate.env_file('cloud.env', {**value['cloud'], 'JADERA_CLOUD_CLIENT_ID': 'other'})
 
+    def test_loaded_configuration_preserves_existing_environment_bytes_on_replay(self):
+        value = candidate.configuration(self.plan, self.source, self.objects)
+        candidate.env_file('cloud.env', value['cloud'])
+        candidate.env_file('db.env', value['postgres'])
+        before = {name: (self.root / 'etc' / name).read_bytes() for name in ['cloud.env', 'db.env']}
+        loaded = candidate.configuration(self.plan, self.source, self.objects)
+        self.assertNotEqual(list(loaded['cloud']), list(value['cloud']))
+        candidate.env_file('cloud.env', loaded['cloud'])
+        candidate.env_file('db.env', loaded['postgres'])
+        self.assertEqual(before, {name: (self.root / 'etc' / name).read_bytes() for name in before})
+
+    def test_environment_duplicate_missing_extra_or_malformed_keys_fail_closed(self):
+        entries = {'ONE': 'synthetic=value', 'TWO': 'two'}
+        file = self.root / 'etc/cloud.env'
+        for content in ['ONE=synthetic=value\nTWO=two\nONE=synthetic=value\n',
+                        'ONE=synthetic=value\n', 'ONE=synthetic=value\nTWO=two\nEXTRA=x\n',
+                        'ONE=synthetic=value\nTWO=two\ninvalid\n', 'ONE=other\nTWO=two\n']:
+            if file.exists():
+                file.unlink()
+            candidate.secure_file(file, content)
+            with self.assertRaisesRegex(ValueError, '^CANDIDATE_ENVIRONMENT_DRIFT$'):
+                candidate.env_file('cloud.env', entries)
+
     def test_unjournaled_configuration_and_newline_values_fail_closed(self):
         candidate.secure_file(self.root / 'etc/cloud.env', 'unexpected=true\n')
         with self.assertRaisesRegex(ValueError, 'UNCONFIRMED'):

@@ -4,7 +4,7 @@
 
 用户已批准run49203109576；该run实际通过production reviewer、源码检查和SSH，在执行prepare时失败，错误CANDIDATE_INSPECTION_FAILED。服务器只读核对：原三容器ID保持且运行，候选镜像已拉取、plan／configuration／env为0600，receipt不存在，候选network／app／db／redis均不存在。实际Docker原文为`Error response from daemon: network jadera-candidate-net not found`，旧逻辑仅识别`No such`。未运行候选DDL或业务迁移。
 
-修复准确匹配资源类型、资源名和单条daemon缺失响应；权限／daemon不可达／其他资源／混合错误均继续拒绝。14项纯测试通过，新增网络缺失→准确创建→重放只观察、标签漂移拒绝和错误隔离。另在临时真实Git仓库与本地假gh验证：原运行时与修复脚本双SHA均须CI通过，HEAD准确、运行时祖先及database整树相同；错误SHA／任一CI失败／DDL不同／无关历史均拒绝，测试不接Docker或网络。
+修复准确匹配资源类型、资源名和单条daemon缺失响应；权限／daemon不可达／其他资源／混合错误均继续拒绝。16项纯测试通过，新增网络缺失→准确创建→重放只观察、标签漂移拒绝和错误隔离。另在临时真实Git仓库与本地假gh验证：原运行时与修复脚本双SHA均须CI通过，HEAD准确、运行时祖先及database整树相同；错误SHA／任一CI失败／DDL不同／无关历史均拒绝，测试不接Docker或网络。
 
 受保护重试明确区分脚本expected_sha与原candidate_revision，保留301e56b运行时镜像、原计划和受控凭据，避免为脚本修复清除原计划。新准确CI与受保护重试尚待执行；旧run不再处于waiting，文末旧待审批描述由本节取代。原始业务、路由、上游和免费验证边界保持，0新增模型／技能／收费转换。
 
@@ -41,3 +41,5 @@ PR97已合并main 301e56b01dc351d60a86045f5b015ad9aff52dd5，树460567549ddba902
 [初始化任务49203109576](https://github.com/vxture/vx-agent-jadera/actions/runs/49203109576)已提交，action=prepare-candidate／expected_sha固定上述main／image固定上述digest，当前db-init job为waiting。GitHub现有production环境指定reviewer=stonesmoker，分支策略main或v*.*.*；本仓[db-init配置](../../.github/workflows/db-init.yml)第60–61行引用该环境。本轮没有调用审批API代替reviewer，也没有从SSH绕过。审批后仅创建独立候选／79表显式DDL／技术OSS探针并验证ready，不切现网、不迁入客户数据、不启AIworker。
 
 当前可审范围见[准确机器验收](../30-design/assets/r42-release-2026-12-13/controlled-candidate-2026-12-14.json)。候选初始化尚未实际运行，因此candidateReady、真实持票C2／C3／Office、正式成果和生产切换均不能标通过。下个执行动作就是该准确初始化，之后继续原真实候选接入；不新增产品批次。当前仍5个未关闭子批次R3.2／R3.5／R4.2／R5.1／R5.2及AC05／AC19；本轮新真实模型／技能／收费转换0。
+
+服务器另确认cloud.env／db.env与排序后的configuration日志值相同、字节顺序不同。新增实际回归先复现CANDIDATE_ENVIRONMENT_DRIFT，修复后16项全通过；重试按唯一键／准确值比较，不改原文件字节，重复键、缺项、多项、非法行、真实值变化仍拒绝。before／after日志保存在恢复证据目录。

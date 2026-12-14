@@ -29,3 +29,5 @@
 ## 已实现的内网接入约束
 
 只读源环境确认平台admission为100.100.197.42:8080，Atlas为100.76.219.48:3100，Runos为同主机:3120，均Tailscale加密网络。新capabilityConfiguration与既有平台配置采用同样的显式主机绑定，精确检查CGNAT地址范围／固定服务端口／无userinfo／path／query；HTTPS不需mesh绑定。不会将私网字符串自动可信或放宽通用HttpPort。候选默认关闭worker，未有成本策略和正常用户授权不会调用AI；ready验证PG／Redis／OSS，不等于能力已持票通过。
+
+服务器另确认cloud.env／db.env与排序后的configuration日志值相同、字节顺序不同。新增实际回归先复现CANDIDATE_ENVIRONMENT_DRIFT，修复后16项全通过；重试按唯一键／准确值比较，不改原文件字节，重复键、缺项、多项、非法行、真实值变化仍拒绝。before／after日志保存在恢复证据目录。

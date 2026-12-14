@@ -138,7 +138,15 @@ def env_file(name, entries):
     content = ''.join(key + '=' + value + '\n' for key, value in entries.items())
     file = ROOT / 'etc' / name
     if file.exists():
-        if file.is_symlink() or file.stat().st_mode & 0o077 or file.read_text() != content:
+        if file.is_symlink() or file.stat().st_mode & 0o077:
+            fail('CANDIDATE_ENVIRONMENT_DRIFT')
+        # JSON journals sort keys. Environment ordering is not a value change;
+        # preserve the original file bytes, rejecting ambiguous duplicate keys.
+        lines = file.read_text().splitlines()
+        if any('=' not in line for line in lines):
+            fail('CANDIDATE_ENVIRONMENT_DRIFT')
+        actual = dict(line.split('=', 1) for line in lines)
+        if len(actual) != len(lines) or actual != entries:
             fail('CANDIDATE_ENVIRONMENT_DRIFT')
     else:
         secure_file(file, content)

@@ -92,9 +92,15 @@
   ],
   "recovery": {
     "state": "local-regression-passed",
-    "pythonBoundaryTests": 14,
+    "pythonBoundaryTests": 16,
     "originalRuntimeRetained": true,
     "originalPlanAndCredentialsRetained": true,
-    "productionRetryExecuted": false
+    "productionRetryExecuted": false,
+    "environmentOrderRegression": {
+      "hostConfirmed": true,
+      "beforeFailed": true,
+      "afterPassed": true,
+      "originalBytesPreserved": true
+    }
   }
 }
