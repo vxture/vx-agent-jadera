@@ -23,6 +23,31 @@ const maxBinaryParserArgumentsBytes = Math.ceil(maxBinarySourceBytes / 3) * 4 + 
 const tool = Object.freeze({ id: 'markitdown.document-to-markdown', version: '1.0.0', operation: 'convert_to_markdown', inputSchema: { type: 'object', required: ['uri'], properties: { uri: { type: 'string', description: 'data:, http:, https: or file: URI of the document to convert' } }, additionalProperties: false }, outputSchema: { type: 'object' } });
 const extractionShape = '{"requirements":[{"key":"r1","text":"必须响应的具体要求","category":"technical|business|qualification|scoring|delivery|format|other","scope":"included|excluded|uncertain","citations":[{"unitId":"原单位id","quote":"逐字原文"}]}],"issues":[{"key":"同根因稳定键","title":"需决定的实质问题","detail":"冲突依据与影响","requirements":["r1"],"options":["明确选择一","明确选择二"]}]}';
 const planShape = '{"schemaVersion":2,"nodes":[{"key":"稳定英文键","parent":null,"title":"章节名称","role":"content|container","minPages":1,"pages":1,"purpose":"响应目的","requirements":["精确需求修订id"],"responses":[{"requirementId":"精确需求修订id","kind":"method|proof|declaration|form|commitment|price","detail":"具体响应方式"}],"gaps":[{"key":"稳定键","detail":"待补真实事实或决定","kind":"fact|decision","blockingStage":"writing|release","requirements":["精确需求修订id"],"materialVersionId":null}]}]}';
+function tenderReader(service: ReturnType<typeof createTenderService>, repository: Pick<ReturnType<typeof createExecutionRepository>, 'read'>) {
+    return {
+        async read(scope: Scope, pid: string, vid: string) {
+            let view = await service.read(scope, pid, vid);
+            const execution = view.workflow?.run_id ? await repository.read(scope, String(view.workflow.run_id)) : null;
+            // Domain application and execution completion commit together. Recheck
+            // the workflow when the reads can straddle that commit.
+            if (execution && typeof execution.state === 'string' && ['succeeded', 'needs_input', 'failed', 'cancelled', 'paused'].includes(execution.state)) {
+                view = await service.read(scope, pid, vid);
+                if (view.workflow?.run_id !== execution.runId) throw new CloudError('REVISION_CONFLICT');
+            }
+            const handoff = view.nodes.length ? writingHandoff(scope, view) : null;
+            return { ...view, readiness: handoff ? { preflight: handoff.preflight, feasibility: handoff.payload.feasibility, coverage: handoff.payload.coverage } : null, execution };
+        },
+        async handoff(scope: Scope, pid: string, vid: string) {
+            return writingHandoff(scope, await service.read(scope, pid, vid));
+        },
+        history: service.history,
+    };
+}
+
+export function createTenderReader(persistence: PersistencePort) {
+    return tenderReader(createTenderService(persistence), createExecutionRepository(persistence, tenderRegistry));
+}
+
 export function createTenderWorkflow(options: {
     parentRunId?: string;
     persistence: PersistencePort;
@@ -287,6 +312,7 @@ export function createTenderWorkflow(options: {
             const next = await insert(t, 'authorization', r.project_id, { goal_id: g.id, subject_kind: auth.subject_kind, subject_ref: auth.subject_ref, requested_by_kind: auth.requested_by_kind, requested_by_ref: auth.requested_by_ref, actions: auth.actions, resources: auth.resources, policy_revision: t.scope.authzRevision, expires_at: new Date(t.scope.expiresAtMs).toISOString() });
             await rows(t, 'exSetAuthorization', [g.id, next.id]);
         } }, artifacts);
+    const reader = tenderReader(service, repository);
     return Object.freeze({ service,
         async start(pid: string, vid: string, policy: Data, expected: string) {
             const scope = await getScope(), prepared = await service.prepare(scope, pid, vid, policy, expected), w = prepared.workflow;
@@ -297,19 +323,11 @@ export function createTenderWorkflow(options: {
             return result;
         },
         async read(pid: string, vid: string) {
-            const s = await getScope();let view = await service.read(s, pid, vid);
-            const execution=view.workflow?.run_id?await repository.read(s,String(view.workflow.run_id)):null;
-            // Domain application and execution completion commit together, but
-            // these reads can straddle that commit. Never expose completed work
-            // with the old CAS revision used by its immediately visible actions.
-            if(execution&&typeof execution.state==='string'&&['succeeded','needs_input','failed','cancelled','paused'].includes(execution.state)){
-                view=await service.read(s,pid,vid);
-                if(view.workflow?.run_id!==execution.runId)throw new CloudError('REVISION_CONFLICT');
-            }
-            const handoff=view.nodes.length?writingHandoff(s,view):null;
-            return { ...view, readiness:handoff?{preflight:handoff.preflight,feasibility:handoff.payload.feasibility,coverage:handoff.payload.coverage}:null, execution };
+            return reader.read(await getScope(), pid, vid);
         },
-        async handoff(pid:string,vid:string){const s=await getScope();return writingHandoff(s,await service.read(s,pid,vid));},
+        async handoff(pid: string, vid: string) {
+            return reader.handoff(await getScope(), pid, vid);
+        },
         async control(pid: string, vid: string, raw: unknown) {
             const c = parseExecutionCommand(raw), s = await getScope(), view = await service.read(s, pid, vid);
             if (['start', 'replan'].includes(c.operation) || c.payload.runId !== view.workflow?.run_id) {

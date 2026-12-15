@@ -24,8 +24,8 @@ import {identityConfiguration} from './identity-configuration';
 import {createTokenExchange} from '../../../agent-server/dist/platform/identity.js';
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
 import {createDeliveryWorkflow} from '../../../agent-server/dist/delivery/workflow.js';
-import {createWritingWorkflow,writingPolicy} from '../../../agent-server/dist/writing/workflow.js';
-import {createTenderWorkflow} from '../../../agent-server/dist/tender/workflow.js';
+import {createWritingReader,createWritingWorkflow,writingPolicy} from '../../../agent-server/dist/writing/workflow.js';
+import {createTenderReader,createTenderWorkflow} from '../../../agent-server/dist/tender/workflow.js';
 import {createContentWorkflow,contentBudget} from '../../../agent-server/dist/content/workflow.js';
 import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
 import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
@@ -58,7 +58,7 @@ function createRuntime(){
  const persistence=createPostgresPersistence({connectionString:configured('JADERA_CLOUD_DATABASE_URL'),readOnly:!businessWritesAllowed()});
  const objectConfig=JSON.parse(configured('JADERA_CLOUD_OBJECT_CONFIG')) as OssOptions&{fixtureOrigin?:string};
  if(objectConfig.fixtureOrigin&&(!loopback(objectConfig.fixtureOrigin)||!loopback(appOrigin())))throw new CloudError('CONTRACT_INVALID');
- const objects=objectConfig.fixtureOrigin?createStoreWithClient(new OSS({region:objectConfig.region,bucket:objectConfig.bucket,endpoint:objectConfig.fixtureOrigin,cname:true,authorizationV4:true,...objectConfig.credentials}),objectConfig.prefix):createOssStore(objectConfig);
+ const objects=objectConfig.fixtureOrigin?createStoreWithClient(new OSS({region:objectConfig.region,bucket:objectConfig.bucket,endpoint:objectConfig.fixtureOrigin,cname:true,authorizationV4:true,...objectConfig.credentials}),objectConfig.prefix):createOssStore(objectConfig,OSS);
  const files=createFileService(persistence,objects);
  const basic='Basic '+Buffer.from(encodeURIComponent(clientId)+':'+encodeURIComponent(clientSecret)).toString('base64');
  const token=async(form:URLSearchParams)=>{
@@ -167,6 +167,7 @@ function createRuntime(){
  const deliveryWakeKey=identityConfig.vaultNamespace+'delivery-wake';
  const wakeDelivery=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('delivery-wake',key,{reference},9*3600);await redis.sadd(deliveryWakeKey,key);};
  return {...api,tender,writing,delivery,content,contentEnabled,wakeContent,wakeDelivery,wakeTender,
+  tenderReader:createTenderReader(persistence),writingReader:createWritingReader(persistence,files),
  async contentWork(owner:string,cursor='0',signal?:AbortSignal){const [next,keys]=await redis.sscan(contentWakeKey,cursor,'COUNT',16);let processed=0;
   for(const key of keys){if(signal?.aborted)break;const snapshot=await vault.inspect<{reference:string}>('content-wake',key);
    try{if(!snapshot.value){await vault.discard('content-wake',key,snapshot.raw,contentWakeKey,key);continue;}const w=await content(snapshot.value.reference),worked=await w.tick(owner,signal),pending=await w.pending();processed++;if(!worked&&!pending)await vault.discard('content-wake',key,snapshot.raw,contentWakeKey,key);}

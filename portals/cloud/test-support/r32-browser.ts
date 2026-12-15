@@ -92,6 +92,11 @@ try{
   await page.goto(origin+mediaBase+file.fileVersionId);await expect.poll(()=>page.locator('.document-image img').evaluate(e=>(e as HTMLImageElement).naturalWidth)).toBe(32);await page.getByRole('button',{name:'放大',exact:true}).click();await page.getByRole('button',{name:'旋转',exact:true}).click();await screenshot('image-'+file.fileVersionId.slice(0,6));
   if(file===mediaValue.files[5]){await page.getByRole('button',{name:'暂停动画'}).click();await expect(page.getByRole('button',{name:'播放动画'})).toBeVisible();await page.getByRole('button',{name:'播放动画'}).click();}
  }
+ const unavailablePdf='**/api/jadera/files/'+mediaValue.files[1].fileVersionId+'/content?*';
+ await page.route(unavailablePdf,route=>route.fulfill({status:503,json:{error:{code:'OBJECT_FAILED'}}}));
+ await page.goto(origin+mediaBase+mediaValue.files[1].fileVersionId);
+ await expect(page.getByRole('region',{name:'文件工作台'}).getByRole('alert')).toContainText('暂时无法读取PDF');
+ await page.unroute(unavailablePdf);
  await page.goto(origin+mediaBase+mediaValue.files.at(-2)!.fileVersionId);await expect(page.getByRole('region',{name:'文件工作台'}).getByRole('alert')).toContainText('PDF无法读取');
  const rawDownload=await context.request.get(origin+'/api/jadera/files/'+mediaValue.files.at(-2)!.fileVersionId+'?projectId='+mediaProject.projectId);assert.equal(rawDownload.status(),200);assert.equal((await rawDownload.body()).toString(),'not pdf');
  await page.goto(origin+mediaBase+mediaValue.files.at(-1)!.fileVersionId);await expect(page.getByRole('region',{name:'文件工作台'}).getByRole('alert')).toContainText('密码');

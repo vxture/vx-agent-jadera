@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import pg from 'pg';
+import OSS from 'ali-oss';
 import {startTestCluster,createTestDatabase,dropTestDatabase} from '../test-support/pg-cluster.mjs';
 import {readDdlPlan,repositoryRoot} from './data-model.mjs';
 import {createOssStore} from '../dist/objects/oss.js';
@@ -20,7 +21,7 @@ try{
  let raw='';for await(const chunk of process.stdin){raw+=chunk;if(raw.length>65536)throw Error('Configuration too large');}
  const config=JSON.parse(raw);raw='';
  assert.equal(config.bucket,'agent-jadera-stable');assert.equal(config.region,'oss-cn-beijing');
- store=createOssStore({region:config.region,bucket:config.bucket,prefix,credentials:config.credentials,timeoutMs:15000});
+ store=createOssStore({region:config.region,bucket:config.bucket,prefix,credentials:config.credentials,timeoutMs:15000},OSS);
  const cluster=await startTestCluster();cleanup.push(()=>cluster.close());
  const db='jadera_r12_test_liveoss_'+randomBytes(4).toString('hex'),url=await createTestDatabase(cluster.adminUrl,db);
  const admin=new pg.Client({connectionString:url});await admin.connect();cleanup.push(async()=>{await admin.end();await dropTestDatabase(cluster.adminUrl,db);});

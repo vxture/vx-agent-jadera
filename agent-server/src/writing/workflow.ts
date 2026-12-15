@@ -28,6 +28,24 @@ export function writingPolicy(raw: unknown = writingBudget): WritingBudget { con
 const REVIEW_RULES = 'writing-rules-2';
 const kinds = ['writing_generate', 'writing_review', 'writing_repair', 'writing_recheck', 'writing_adopt', 'writing_global', 'writing_window', 'writing_manual'];
 export const writingRegistry: Registry = Object.freeze(Object.fromEntries(kinds.map(kind => [kind, { version: '1', validatorVersion: '1', verify: (v: Data) => v.method === WRITING_METHOD && v.kind === kind }])));
+function writingReader(service: ReturnType<typeof createWritingService>, repository: Pick<ReturnType<typeof createExecutionRepository>, 'read'>) {
+    return {
+        async read(scope: Scope, pid: string, vid: string) {
+            const view = await service.read(scope, pid, vid);
+            const execution = view.workflow?.run_id ? await repository.read(scope, String(view.workflow.run_id)) : null;
+            return { ...view, execution };
+        },
+        candidate: service.candidate,
+        history: service.history,
+        exportHandoff: service.exportHandoff,
+    };
+}
+
+export function createWritingReader(persistence: PersistencePort, files: ReturnType<typeof createFileService>) {
+    const service = createWritingService(persistence, createExecutionArtifactStore(files), files);
+    return writingReader(service, createExecutionRepository(persistence, writingRegistry));
+}
+
 export function createWritingWorkflow(options: {
     parentRunId?: string;
     persistence: PersistencePort;
@@ -257,6 +275,7 @@ export function createWritingWorkflow(options: {
         steps.push({ key: 'window', kind: manual ? 'writing_manual' : 'writing_window', handlerVersion: '1', validatorVersion: '1', dependencies: manual ? [] : final ? ['global'] : steps.filter(s => s.kind === 'writing_adopt').map(s => s.key), input: data({ ...base, final }), maxAttempts: 2 });
         return { projectId: s.tender.project.id, versionId: s.tender.version.id, target: 'writing-review', maxUnits: 1000, steps: manual ? [steps.at(-1)!] : steps };
     }
+    const reader = writingReader(service, repository);
     const api = { service,
         async start(pid: string, vid: string, command: unknown, manual = false) {
             const scope = await getScope(),before=await service.state(scope,pid,vid);
@@ -279,7 +298,9 @@ export function createWritingWorkflow(options: {
             }
             return repository.control(scope, parseExecutionCommand({ schemaVersion: 2, requestId: key, idempotencyKey: key, expectedRevision: '0', operation: 'start', payload: p }));
         },
-        async read(pid: string, vid: string) { const s = await service.read(await getScope(), pid, vid); return { ...s, execution: s.workflow?.run_id ? await repository.read(await getScope(), String(s.workflow.run_id)) : null }; },
+        async read(pid: string, vid: string) {
+            return reader.read(await getScope(), pid, vid);
+        },
         async adopt(pid: string, vid: string, raw: unknown) {
             const command = tenderCommand(raw), ids = command.payload.candidateIds;
             if (!Array.isArray(ids) || !ids.length || ids.length > 20 || ids.some(i => typeof i !== 'string'))

@@ -17,6 +17,15 @@ for(const file of sources){const source=fs.readFileSync(file,'utf8');assert(!/@v
 }
 const built=path.join(root,'.next');assert(fs.existsSync(path.join(built,'BUILD_ID')),'Production build missing');
 for(const file of walk(path.join(built,'static')).filter(f=>f.endsWith('.js'))){const body=fs.readFileSync(file,'utf8');assert(!/JADERA_CLOUD_(?:CLIENT_SECRET|DATABASE_URL|SESSION_KEY)|private_locator/.test(body),'Server secret path reached a browser bundle');}
+const serverEntries=walk(path.join(built,'server')).filter(f=>f.endsWith('.js'));
+const entry=path.join(built,'server','app','api','jadera','[...path]','route.js');
+assert(serverEntries.includes(entry),'Business API build is missing');
+for(const file of serverEntries){
+ const body=fs.readFileSync(file,'utf8');
+ assert(!/\b(?:getStandardRegion|OSSClientError)\b/.test(body),'The Node OSS SDK was bundled into Next.js');
+}
+const requireSdk=/require\(["']ali-oss["']\)/;
+assert(requireSdk.test(fs.readFileSync(entry,'utf8')),'The business API must load the external Node OSS SDK');
 let traced=0;
 for(const file of walk(path.join(built,'server')).filter(f=>f.endsWith('.nft.json'))){
  for(const ref of JSON.parse(fs.readFileSync(file,'utf8')).files){

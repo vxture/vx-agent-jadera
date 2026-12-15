@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
+import OSS from 'ali-oss';
 import {collectBytes,bytesContent} from '../dist/objects/integrity.js';
 import {createOssStore,createStoreWithClient} from '../dist/objects/oss.js';
 import {authorizeScope} from '../dist/scope.js';
@@ -17,7 +18,7 @@ test('file stream inactivity is bounded and closes the iterator',async()=>{
 });
 test('production OSS composition rejects arbitrary region/bucket/key scope before egress',()=>{
  const options={region:'oss-cn-beijing',bucket:'agent-jadera-stable',prefix:'r13-acceptance/random/',credentials:{accessKeyId:'fixture',accessKeySecret:'fixture'}};
- for(const changed of [{prefix:'../'}, {prefix:'a//b/'},{bucket:'../bucket'},{region:'https://evil.invalid'},{timeoutMs:0}])assert.throws(()=>createOssStore({...options,...changed}),code('CONTRACT_INVALID'));
+ for(const changed of [{prefix:'../'}, {prefix:'a//b/'},{bucket:'../bucket'},{region:'https://evil.invalid'},{timeoutMs:0}])assert.throws(()=>createOssStore({...options,...changed},OSS),code('CONTRACT_INVALID'));
 });
 test('forged Scope never reaches the SDK',async()=>{
  let calls=0;const store=createStoreWithClient({async put(){calls++;},async getStream(){calls++;},async delete(){calls++;}},'r13-acceptance/test/');
