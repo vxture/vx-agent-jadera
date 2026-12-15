@@ -182,6 +182,8 @@ jobs:
           IMPORT_ARCHIVE_SHA256: ${{ inputs.import_archive_sha256 }}
           IMPORT_PLAN_HASH: ${{ inputs.import_plan_hash }}
           IMPORT_RECEIPT_SHA256: ${{ inputs.import_receipt_sha256 }}
+          ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
+          ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
         run: |
           set -euo pipefail
           port="${DEPLOY_PORT:-22}"
@@ -206,7 +208,9 @@ jobs:
           elif [ "$ACTION" = prepare-candidate ]; then
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/prepare-candidate.py" %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION"
           elif [ "$ACTION" = stage-candidate-runtime ]; then
-            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-runtime.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/stage-candidate-runtime.py" %q %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION" "$IMPORT_RECEIPT_SHA256"
+            mirror=""
+            if [ -n "$ACR_REGISTRY" ] && [ -n "$ACR_NAMESPACE" ]; then mirror="$ACR_REGISTRY/$ACR_NAMESPACE/jadera-app"; fi
+            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-runtime.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/stage-candidate-runtime.py" %q %q %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION" "$IMPORT_RECEIPT_SHA256" "$mirror"
           else
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; JADERA_DDL_DIR="$dir/database/ddl" JADERA_DDL_ACTION=%q JADERA_SOURCE_REVISION=%q JADERA_EXPECTED_INCREMENTS=%q bash "$dir/database/apply.sh"' "$ACTION" "$PINNED_SHA" "$count"
           fi

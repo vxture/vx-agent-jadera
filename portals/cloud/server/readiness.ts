@@ -6,11 +6,13 @@ import {documentServiceOrigin} from './document-configuration';
 import {platformConfiguration} from './platform-configuration';
 import {identityConfiguration} from './identity-configuration';
 import {capabilityConfiguration} from './capability-configuration';
+import {releaseMode} from './release-mode';
 
 type Environment=Record<string,string|undefined>;
 type Probe=()=>Promise<void>;
 function validConfiguration(env:Environment){
  try{
+  if(releaseMode(env)==='invalid')return false;
   documentServiceOrigin(env);
   platformConfiguration(env);
   identityConfiguration(env);
@@ -29,7 +31,7 @@ export async function inspectReadiness(env:Environment,probes:Record<'postgres'|
  const states:Record<string,string>={configuration:configured?'ready':present?'invalid':'missing'};
  if(configured){const results=await Promise.allSettled(Object.entries(probes).map(async([name,probe])=>{await probe();return name;}));for(const [i,result] of results.entries())states[Object.keys(probes)[i]!]=result.status==='fulfilled'?'ready':'unavailable';}
  let office='not_configured';try{if(documentServiceOrigin(env))office='configured_not_attested';}catch{office='invalid';}
- return {status:Object.values(states).every(s=>s==='ready')?'ready':'unavailable',product:'jadera',runtime:'independent-cloud',revision:env.GIT_SHA??'unknown',dependencies:states,capabilities:{office,conversion:'not_configured'}};
+ return {status:Object.values(states).every(s=>s==='ready')?'ready':'unavailable',product:'jadera',runtime:'independent-cloud',revision:env.GIT_SHA??'unknown',releaseMode:releaseMode(env),dependencies:states,capabilities:{office,conversion:'not_configured'}};
 }
 export async function readiness(env:Environment=process.env){
  return inspectReadiness(env,{

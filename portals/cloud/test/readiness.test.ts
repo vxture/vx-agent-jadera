@@ -9,3 +9,13 @@ test('C42 configuration rejects invented product IDs, short vault keys and plain
 test('Current Jadera admission rejects legacy or unrelated clients before probing dependencies',async()=>{let calls=0;const probe=async()=>{calls++;};for(const client of ['bidproposal','bidproposal-beta','other','']){const result=await inspectReadiness({...env,JADERA_CLOUD_CLIENT_ID:client},{postgres:probe,redis:probe,objects:probe});assert.equal(result.dependencies.configuration,'invalid');assert.equal(result.status,'unavailable');}assert.equal(calls,0);});
 
 test('Readiness shares explicit private mesh admission validation with the runtime',async()=>{const probes={postgres:async()=>{},redis:async()=>{},objects:async()=>{}},origin='http://100.76.0.1:8080';assert.equal((await inspectReadiness({...env,JADERA_CLOUD_PLATFORM_ORIGIN:origin},probes)).dependencies.configuration,'invalid');assert.equal((await inspectReadiness({...env,JADERA_CLOUD_PLATFORM_ORIGIN:origin,JADERA_CLOUD_PLATFORM_MESH_HOST:'100.76.0.1'},probes)).status,'ready');});
+
+test('Read-only cutover retains readiness, but unknown deployment mode fails closed',async()=>{
+ const probes={postgres:async()=>{},redis:async()=>{},objects:async()=>{}};
+ const current=await inspectReadiness({...env,JADERA_CLOUD_RELEASE_MODE:'read-only'},probes);
+ assert.equal(current.status,'ready');
+ assert.equal(current.releaseMode,'read-only');
+ const invalid=await inspectReadiness({...env,JADERA_CLOUD_RELEASE_MODE:'readonly'},probes);
+ assert.equal(invalid.status,'unavailable');
+ assert.equal(invalid.dependencies.configuration,'invalid');
+});

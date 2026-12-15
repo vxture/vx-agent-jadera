@@ -62,10 +62,45 @@ def input_plan(image, revision, receipt_hash):
     return {**plan, 'planHash': base.fingerprint(plan)}, original, imported, cloud
 
 
-def inspect_runtime(current, plan, cloud):
+def image_references(image, mirror_repository):
+    require(not mirror_repository or re.fullmatch(r'crpi-[a-z0-9]+\.[a-z0-9-]+\.personal\.cr\.aliyuncs\.com/[a-z0-9][a-z0-9_-]*/jadera-app', mirror_repository), 'RUNTIME_MIRROR_INVALID')
+    if not mirror_repository:
+        return [image]
+    return [mirror_repository + '@' + image.split('@', 1)[1], image]
+
+
+def verified_image(reference, revision):
+    metadata = base.inspect('image', reference)
+    env = dict(value.split('=', 1) for value in metadata['Config']['Env'] if '=' in value)
+    require(reference in (metadata.get('RepoDigests') or []) and metadata['Config'].get('User') == 'nextjs' and env.get('GIT_SHA') == revision, 'RUNTIME_IMAGE_REVISION_CHANGED')
+    return metadata['Id']
+
+
+def acquire_image(references, revision):
+    failures = []
+    for reference in references:
+        if base.inspect('image', reference, True):
+            return reference, verified_image(reference, revision)
+        docker = ['docker']
+        if not reference.startswith('ghcr.io/'):
+            # Use the existing deployment account's registry authentication.
+            docker = ['runuser', '--user', 'stone', '--', 'docker', '--host', 'unix:///var/run/docker.sock']
+        try:
+            result = subprocess.run(docker + ['pull', reference], capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            failures.append('timeout')
+            continue
+        if result.returncode:
+            failures.append('failed')
+            continue
+        return reference, verified_image(reference, revision)
+    raise ValueError('RUNTIME_IMAGE_PULL_TIMEOUT' if 'timeout' in failures else 'RUNTIME_IMAGE_UNAVAILABLE')
+
+
+def inspect_runtime(current, plan, cloud, reference, image_id):
     labels = current['Config'].get('Labels') or {}
     env = dict(value.split('=', 1) for value in current['Config']['Env'] if '=' in value)
-    require(current['Config']['Image'] == plan['image'] and labels.get('vxture.jadera.runtime-plan') == plan['planHash'] and labels.get('vxture.jadera.import') == plan['importReceiptSha256'], 'RUNTIME_CONTAINER_CHANGED')
+    require(current['Config']['Image'] == reference and current['Image'] == image_id and labels.get('vxture.jadera.runtime-plan') == plan['planHash'] and labels.get('vxture.jadera.import') == plan['importReceiptSha256'], 'RUNTIME_CONTAINER_CHANGED')
     expected = {**cloud, **dict.fromkeys(WORKERS, 'false')}
     require(all(env.get(k) == v for k, v in expected.items()) and env.get('GIT_SHA') == plan['revision'], 'RUNTIME_CONFIGURATION_CHANGED')
     require(not current['HostConfig'].get('PortBindings') and list(current['NetworkSettings']['Networks']) == [base.NETWORK] and not any(m['Type'] == 'bind' for m in current['Mounts']), 'RUNTIME_ISOLATION_CHANGED')
@@ -92,8 +127,9 @@ def source_target(original, imported):
     require(value['runs'] == 0 and value['projects'] == imported['canonical']['canonicalProjects'] and value['instances'] > 0, 'RUNTIME_TARGET_MODIFIED')
 
 
-def stage(image, revision, receipt_hash):
+def stage(image, revision, receipt_hash, mirror_repository=''):
     image, revision, receipt_hash = arguments(image, revision, receipt_hash)
+    references = image_references(image, mirror_repository)
     require(ROOT.resolve() == ROOT and ROOT.is_dir() and not ROOT.stat().st_mode & 0o077, 'RUNTIME_ROOT_NOT_PRIVATE')
     lock_file = ROOT / 'prepare.lock'
     require(not lock_file.is_symlink(), 'RUNTIME_LOCK_INVALID')
@@ -108,20 +144,17 @@ def stage(image, revision, receipt_hash):
         same_file(directory / 'plan.json', plan)
         current = base.inspect('container', NAME, True)
         if current:
-            inspect_runtime(current, plan, cloud)
+            reference = current['Config']['Image']
+            require(reference in references, 'RUNTIME_CONTAINER_CHANGED')
+            inspect_runtime(current, plan, cloud, reference, verified_image(reference, revision))
             require(current['State']['Running'], 'RUNTIME_EXISTING_STOPPED')
         else:
-            # Anonymous access to the public immutable image; no login rewrite.
-            result = subprocess.run(['docker', 'pull', image], capture_output=True, text=True, timeout=180)
-            require(result.returncode == 0, 'RUNTIME_IMAGE_UNAVAILABLE')
-            metadata = base.inspect('image', image)
-            env = dict(value.split('=', 1) for value in metadata['Config']['Env'] if '=' in value)
-            require(metadata['Config'].get('User') == 'nextjs' and env.get('GIT_SHA') == revision, 'RUNTIME_IMAGE_REVISION_CHANGED')
-            args = ['docker', 'run', '-d', '--name', NAME, '--network', base.NETWORK, '--restart', 'unless-stopped', '--security-opt', 'no-new-privileges:true', '--label', 'vxture.jadera.runtime-plan=' + plan['planHash'], '--label', 'vxture.jadera.import=' + receipt_hash, '--env-file', str(ROOT / 'etc/cloud.env'), '--read-only', '--tmpfs', '/tmp:rw,size=64m,mode=1777', '--cap-drop', 'ALL', '--pids-limit', '128', '--memory', '768m', '--cpus', '1.0']
+            reference, image_id = acquire_image(references, revision)
+            args = ['docker', 'run', '-d', '--pull=never', '--name', NAME, '--network', base.NETWORK, '--restart', 'unless-stopped', '--security-opt', 'no-new-privileges:true', '--label', 'vxture.jadera.runtime-plan=' + plan['planHash'], '--label', 'vxture.jadera.import=' + receipt_hash, '--env-file', str(ROOT / 'etc/cloud.env'), '--read-only', '--tmpfs', '/tmp:rw,size=64m,mode=1777', '--cap-drop', 'ALL', '--pids-limit', '128', '--memory', '768m', '--cpus', '1.0']
             for key in WORKERS:
                 args += ['--env', key + '=false']
-            base.run(args + [image])
-            inspect_runtime(base.inspect('container', NAME), plan, cloud)
+            base.run(args + [reference])
+            inspect_runtime(base.inspect('container', NAME), plan, cloud, reference, image_id)
         script = "Promise.all(['/api/health','/api/ready'].map(async p=>{const r=await fetch('http://127.0.0.1:4070'+p,{signal:AbortSignal.timeout(10000)});return {status:r.status,body:await r.json()};})).then(v=>console.log(JSON.stringify(v))).catch(()=>process.exit(1))"
         for _ in range(20):
             try:
@@ -135,13 +168,15 @@ def stage(image, revision, receipt_hash):
             raise ValueError('RUNTIME_READINESS_UNCONFIRMED')
         source_target(original, imported)
         result = {'schema': 'jadera-candidate-runtime-receipt/1', 'planHash': plan['planHash'], 'importReceiptSha256': receipt_hash, 'revision': revision, 'image': image, 'runtimeReady': True, 'missingAiConfiguration': [k for k in ['JADERA_CLOUD_AI_ENDPOINT', 'JADERA_CLOUD_AI_POLICY_REVISION', 'JADERA_CLOUD_AI_COST_POLICY'] if not cloud.get(k)], 'normalUserVerified': False, 'productionReady': False, 'automaticDispatch': False, 'publicRouteChanged': False}
+        if reference != image:
+            result['mirrorImage'] = reference
         same_file(directory / 'receipt.json', result)
         print(json.dumps(result))
 
 
 if __name__ == '__main__':
     try:
-        require(len(sys.argv) == 4, 'RUNTIME_FIXED_ARGUMENTS_REQUIRED')
+        require(len(sys.argv) in (4, 5), 'RUNTIME_FIXED_ARGUMENTS_REQUIRED')
         stage(*sys.argv[1:])
     except Exception as error:
         code = str(error) if isinstance(error, ValueError) and re.fullmatch(r'RUNTIME_[A-Z_]+', str(error)) else 'RUNTIME_OPERATION_UNCONFIRMED'

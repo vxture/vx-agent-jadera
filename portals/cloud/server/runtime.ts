@@ -31,6 +31,7 @@ import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
 import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
 import {createVault} from './vault';
 import {receiveLogout} from './backchannel-logout';
+import {businessWritesAllowed} from './release-mode';
 
 const productCode='jadera';
 const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control','capability.invoke'];
@@ -54,7 +55,7 @@ function createRuntime(){
  const verify=createJwtVerifier(identityHttp,issuer,'/oidc/jwks');
  const redis=new Redis(configured('JADERA_CLOUD_REDIS_URL'),{lazyConnect:true,maxRetriesPerRequest:1,connectTimeout:5000});redis.on('error',()=>{});
  const vault=createVault(redis,Buffer.from(configured('JADERA_CLOUD_SESSION_KEY'),'hex'),identityConfig.vaultNamespace);
- const persistence=createPostgresPersistence({connectionString:configured('JADERA_CLOUD_DATABASE_URL')});
+ const persistence=createPostgresPersistence({connectionString:configured('JADERA_CLOUD_DATABASE_URL'),readOnly:!businessWritesAllowed()});
  const objectConfig=JSON.parse(configured('JADERA_CLOUD_OBJECT_CONFIG')) as OssOptions&{fixtureOrigin?:string};
  if(objectConfig.fixtureOrigin&&(!loopback(objectConfig.fixtureOrigin)||!loopback(appOrigin())))throw new CloudError('CONTRACT_INVALID');
  const objects=objectConfig.fixtureOrigin?createStoreWithClient(new OSS({region:objectConfig.region,bucket:objectConfig.bucket,endpoint:objectConfig.fixtureOrigin,cname:true,authorizationV4:true,...objectConfig.credentials}),objectConfig.prefix):createOssStore(objectConfig);

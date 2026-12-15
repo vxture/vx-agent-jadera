@@ -118,6 +118,18 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
  });
  const persistence=createPostgresPersistence({connectionString:serviceUrl,max:1}),repository=createProjectRepository(persistence),sa=await scope();cleanup.push(()=>persistence.close());
  const project=await repository.create(sa,'repository project');
+ await run('DB11R','release acceptance reads under FORCE RLS and PostgreSQL rejects writes',async()=>{
+  const states=[];
+  const fenced=createPostgresPersistence({connectionString:serviceUrl,readOnly:true,observeFailure:state=>states.push(state)});
+  try{
+   const repo=createProjectRepository(fenced);
+   assert(await repo.read(sa,project.id));
+   assert.equal(await repo.read(await scope(B),project.id),undefined);
+   await assert.rejects(repo.create(sa,'blocked during release'),code('PERSISTENCE_FAILED'));
+   assert.deepEqual(states,['25006']);
+   assert(await repo.read(sa,project.id));
+  }finally{await fenced.close();}
+ });
  await run('DB11','concurrent expectedRevision allows one update',async()=>{
   const p2=createPostgresPersistence({connectionString:serviceUrl,max:1});try{
    const r2=createProjectRepository(p2);
@@ -280,7 +292,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
   const legacy=await inspectLegacyOrm(admin);
   assert(await repository.read(sa,fixture.project));assert.equal(await repository.read(await scope(B),fixture.project),undefined);
   const {semantics,...summary}=check;
-  assert.equal(cases.length,29,'Earlier database cases must have passed before evidence is complete');
+  assert.equal(cases.length,30,'Earlier database cases must have passed before evidence is complete');
   const output={schema:'jadera-r12-database-acceptance/1',date:new Date().toISOString(),environment:cluster.binaryVersion??'external dedicated PG16',ownedCluster:cluster.ownedCluster,...summary,...legacy,scopeProbes,foreignKeyIsolationProbes:{count:foreignKeyProbes.length,method:'Each installed catalog FK is tested alone in a rolled-back probe schema with a valid/absent control then a fully non-null invalid tuple; service-role RLS and combined-constraint checks are separate cases.',constraints:foreignKeyProbes},cases:[...cases,{id:'DB30',title:'final catalog'}],paidCalls:0,productionOperations:0};
   const dir=path.join(repositoryRoot,'out/r12-evidence');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'database-results.json'),JSON.stringify(output,null,2)+'\n');
  });
