@@ -21,15 +21,15 @@ function fresh(v,now){if(!v||!Number.isFinite(Date.parse(v.observedAt))||Date.pa
 function idle(v){return v.oldStopped===true&&v.candidateStopped===true&&v.inFlight===0&&v.unknownCalls===0;}
 function identityMatches(v,p){return v.productCode===p.productCode&&v.productUuid===p.productUuid&&v.protocolClient===p.finalProtocolClient&&v.platformPlanHash===p.platformPlanHash&&v.atlasVerified===true&&v.documentsDrained===true&&v.oldTicketsExpired===true&&v.commercialContinuityVerified===true;}
 function migrationMatches(v,p){return v.sourceFingerprint===p.sourceFingerprint&&v.migrationPlanHash===p.migrationPlanHash&&v.migrationVerified===true&&v.provisioningVerified===true;}
-function candidateMatches(v,p){return v.candidateRevision===p.candidateRevision&&v.image===p.image&&v.configurationHash===p.configurationHash&&v.readiness==='ready'&&v.normalIdentityVerified===true;}
+function candidateMatches(v,p){return v.candidateRevision===p.candidateRevision&&v.image===p.image&&v.configurationHash===p.configurationHash&&v.readiness==='ready';}
 function matches(step,v,p){
  switch(step){
  case 'fence':return idle(v);
  case 'import':return idle(v)&&migrationMatches(v,p);
  case 'identity':return idle(v)&&identityMatches(v,p);
- case 'candidate':return idle(v)&&candidateMatches(v,p);
- case 'route':return idle(v)&&migrationMatches(v,p)&&identityMatches(v,p)&&candidateMatches(v,p)&&v.routeRevision===p.candidateRevision&&v.route==='candidate';
- case 'enable':return migrationMatches(v,p)&&identityMatches(v,p)&&candidateMatches(v,p)&&v.oldStopped===true&&v.candidateStopped===false&&v.route==='candidate'&&v.routeRevision===p.candidateRevision;
+ case 'candidate':return idle(v)&&candidateMatches(v,p)&&v.releaseMode==='read-only';
+ case 'route':return idle(v)&&migrationMatches(v,p)&&identityMatches(v,p)&&candidateMatches(v,p)&&v.releaseMode==='read-only'&&v.currentWriterCount===0&&v.routeRevision===p.candidateRevision&&v.route==='candidate';
+ case 'enable':return migrationMatches(v,p)&&identityMatches(v,p)&&candidateMatches(v,p)&&v.oldStopped===true&&v.candidateStopped===false&&v.releaseMode==='active'&&v.activeConfigurationVerified===true&&v.normalIdentityVerified===true&&v.currentWriterCount===1&&v.route==='candidate'&&v.routeRevision===p.candidateRevision;
  case 'verify':return matches('enable',v,p)&&v.onlineAcceptanceVerified===true&&v.currentWriterCount===1;
  default:return false;
  }
@@ -66,7 +66,9 @@ export function createReleaseController({journal,observe,perform,now=Date.now}){
    if(index>=3&&!identityMatches(before,plan))fail('RELEASE_IDENTITY_CHANGED');
    if(index>=4&&!candidateMatches(before,plan))fail('RELEASE_CANDIDATE_CHANGED');
    if(step!=='fence'&&step!=='verify'&&(!idle(before)||before.oldStopped!==true))fail('RELEASE_WRITERS_NOT_FENCED');
+   if(step==='route'&&(before.releaseMode!=='read-only'||before.currentWriterCount!==0))fail('RELEASE_ROUTE_NOT_READ_ONLY');
    if(step==='enable'&&!matches('route',before,plan))fail('RELEASE_ROUTE_CHANGED');
+   if(step==='enable'&&before.normalIdentityVerified!==true)fail('RELEASE_NORMAL_IDENTITY_UNVERIFIED');
    const record={step,status:'pending',beforeHash:releaseDigest(before)};state.records.push(record);await journal.write(state);
    try{await perform(step,plan);const after=await observe();fresh(after,now());if(!matches(step,after,plan))fail('RELEASE_EFFECT_UNCONFIRMED');record.status='succeeded';record.afterHash=releaseDigest(after);await journal.write(state);return {step,status:'succeeded',complete:state.records.length===steps.length};}
    catch(error){record.status='unknown';await journal.write(state);throw error;}
