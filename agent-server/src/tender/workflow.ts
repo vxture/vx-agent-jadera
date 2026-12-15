@@ -18,6 +18,8 @@ import { writingHandoff } from './handoff.js';
 import { qualityPlan } from './plan-quality.js';
 import { extractionGroups, mergeExtraction, decodePlanning, decodeRequirementReview } from './batching.js';
 export const tenderBudget = Object.freeze({ calls: 5, input: 65536, output: 8192, providers: { atlas: 4, runos: 1 } });
+const maxBinarySourceBytes = 1024 * 1024;
+const maxBinaryParserArgumentsBytes = Math.ceil(maxBinarySourceBytes / 3) * 4 + 512;
 const tool = Object.freeze({ id: 'markitdown.document-to-markdown', version: '1.0.0', operation: 'convert_to_markdown', inputSchema: { type: 'object', required: ['uri'], properties: { uri: { type: 'string', description: 'data:, http:, https: or file: URI of the document to convert' } }, additionalProperties: false }, outputSchema: { type: 'object' } });
 const extractionShape = '{"requirements":[{"key":"r1","text":"必须响应的具体要求","category":"technical|business|qualification|scoring|delivery|format|other","scope":"included|excluded|uncertain","citations":[{"unitId":"原单位id","quote":"逐字原文"}]}],"issues":[{"key":"同根因稳定键","title":"需决定的实质问题","detail":"冲突依据与影响","requirements":["r1"],"options":["明确选择一","明确选择二"]}]}';
 const planShape = '{"schemaVersion":2,"nodes":[{"key":"稳定英文键","parent":null,"title":"章节名称","role":"content|container","minPages":1,"pages":1,"purpose":"响应目的","requirements":["精确需求修订id"],"responses":[{"requirementId":"精确需求修订id","kind":"method|proof|declaration|form|commitment|price","detail":"具体响应方式"}],"gaps":[{"key":"稳定键","detail":"待补真实事实或决定","kind":"fact|decision","blockingStage":"writing|release","requirements":["精确需求修订id"],"materialVersionId":null}]}]}';
@@ -125,10 +127,10 @@ export function createTenderWorkflow(options: {
                         markdown = new TextDecoder('utf-8', { fatal: true }).decode(file.verifiedBytes);
                     }
                     else {
-                        if (file.size > 1024 * 1024) {
+                        if (file.size > maxBinarySourceBytes) {
                             throw new CloudError('DOCUMENT_FORMAT_INVALID');
                         }
-                        const args = data({ uri: 'data:' + file.mime + ';base64,' + Buffer.from(file.verifiedBytes).toString('base64') });
+                        const args = data({ uri: 'data:' + file.mime + ';base64,' + Buffer.from(file.verifiedBytes).toString('base64') }, maxBinaryParserArgumentsBytes);
                         let ticket='';
                         const preflight=async()=>{
                             ticket=await services.token('runos',await getScope(),signal);
