@@ -59,7 +59,7 @@ export function createTenderWorkflow(options: {
     purpose: 'acceptance' | 'business';
     worker?: WorkerOptions;
     boundary?: ExecutionHooks['boundary'];
-    authorizeCost: () => Promise<void>;
+    authorizeCost: (provider: 'atlas' | 'runos') => Promise<void>;
 }) {
     const { persistence, files, getScope, services } = options, service = createTenderService(persistence), repository = createExecutionRepository(persistence, tenderRegistry, { parentRunId: options.parentRunId, accepted: async (t, run) => {
             const goal = (await first<Goal>(t, 'exGoal', [run.goal_id]))!, steps = await rows(t, 'exSteps', [run.id]);
@@ -91,7 +91,7 @@ export function createTenderWorkflow(options: {
                 throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
             }
             let token = '';
-            const preflight = async () => { await options.authorizeCost(); token = await services.token('atlas', await getScope(), signal); signal.throwIfAborted(); };
+            const preflight = async () => { await options.authorizeCost('atlas'); token = await services.token('atlas', await getScope(), signal); signal.throwIfAborted(); };
             const result = await ledger.call(request, { slot: round ? slot + '-repair' : slot, provider: 'atlas', operation: 'chat', version: options.providerVersion, input, inputLimit: bytes, outputLimit: 2048, reuseKnown: true, preflight }, async (requestId) => {
                 let last = -Infinity;
                 const response = await services.atlas({ token, tenantId: (await getScope()).tenantId, taskId: request.stepId, requestId, messages, endpointCode: options.endpointCode, maxTokens: 2048, thinking: 'off', purpose: options.purpose }, async (p) => {
@@ -158,6 +158,7 @@ export function createTenderWorkflow(options: {
                         const args = data({ uri: 'data:' + file.mime + ';base64,' + Buffer.from(file.verifiedBytes).toString('base64') }, maxBinaryParserArgumentsBytes);
                         let ticket='';
                         const preflight=async()=>{
+                            await options.authorizeCost('runos');
                             ticket=await services.token('runos',await getScope(),signal);
                             const resolved=await services.runos('runos_resolve',{capability_id:tool.id,version:tool.version},{token:ticket,taskId:request.stepId,requestId:randomUUID()},signal),contract=data(resolved.structuredContent),ops=data(contract.contract).operations;
                             const op=Array.isArray(ops)?ops.map(x=>data(x)).find(x=>x.operation===tool.operation):undefined;
