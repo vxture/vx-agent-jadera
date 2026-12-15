@@ -8,7 +8,9 @@ const fail=code=>{throw Object.assign(new Error(code),{code});};
  * and cannot be reached through the product's HTTP or ordinary runtime role. */
 export function planProvisioning(value,mapping){
  if(value?.schema!=='jadera-provisioning-export/1'||!Array.isArray(mapping?.workspaces)||!uuid.test(mapping.productId)||typeof mapping.sourceProductCode!=='string'||mapping.targetProductCode!=='jadera'||!/^[a-f0-9]{64}$/.test(mapping.authorityHash))fail('PROVISIONING_MAPPING_INVALID');
- const allowed=new Map(mapping.workspaces.map(s=>[s.workspaceId,s.tenantId]));if(allowed.size!==mapping.workspaces.length||[...allowed].some(([w,t])=>!uuid.test(w)||!uuid.test(t)))fail('PROVISIONING_MAPPING_INVALID');
+ // tenantId describes the original nullable rollup, not an entitlement or a
+ // business-data Scope. Preserve explicit nulls; never infer or fill a tenant.
+ const allowed=new Map(mapping.workspaces.map(s=>[s.workspaceId,s.tenantId]));if(allowed.size!==mapping.workspaces.length||[...allowed].some(([w,t])=>typeof w!=='string'||!uuid.test(w)||t!==null&&(typeof t!=='string'||!uuid.test(t))))fail('PROVISIONING_MAPPING_INVALID');
  const target={};
  for(const [table,fields]of Object.entries(tables)){
   const rows=value.rows?.[table];if(!Array.isArray(rows)||rows.length>100000||new Set(rows.map(r=>r.id)).size!==rows.length)fail('PROVISIONING_SOURCE_INVALID');
@@ -31,9 +33,15 @@ export async function importProvisioning({client,source,plan,expectedPlanHash,ex
  try{
   await client.query("SELECT pg_advisory_xact_lock(hashtextextended('jadera-provisioning-import',0))");
   for(const [table,fields]of Object.entries(tables)){
-   const current=stable((await client.query('SELECT '+fields.join(',')+' FROM vx_provision.'+table+' ORDER BY id')).rows.map(r=>JSON.parse(JSON.stringify(r))));
    const expected=plan.target[table];
-   if(current.length){if(provisioningDigest(current)!==provisioningDigest(expected))fail('PROVISIONING_TARGET_MODIFIED');continue;}
+   // Compare native PG values. Reading timestamptz through a JS Date would
+   // truncate microseconds and falsely reject an unchanged real-source replay.
+   const relation='vx_provision.'+table,columns=fields.join(',');
+   const current=(await client.query('WITH current_records AS (SELECT '+columns+' FROM '+relation+'), expected_records AS (SELECT '+columns+' FROM jsonb_populate_recordset(NULL::'+relation+',$1::jsonb)) SELECT (SELECT count(*)::int FROM current_records) AS count,EXISTS((SELECT * FROM current_records EXCEPT SELECT * FROM expected_records) UNION ALL (SELECT * FROM expected_records EXCEPT SELECT * FROM current_records)) AS modified',[JSON.stringify(expected)])).rows[0];
+   if(current.count){
+    if(current.modified){fail('PROVISIONING_TARGET_MODIFIED');}
+    continue;
+   }
    for(const row of expected)await client.query('INSERT INTO vx_provision.'+table+'('+fields.join(',')+') VALUES('+fields.map((_,i)=>'$'+(i+1)).join(',')+')',fields.map(k=>row[k]));
   }
   await client.query('COMMIT');

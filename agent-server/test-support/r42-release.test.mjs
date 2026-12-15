@@ -15,6 +15,39 @@ test('C42 original provisioning preserves UUID lifecycle sequence and duplicate 
  assert.equal((await send(1)).body.reason,'stale');assert.equal((await send(3)).body.reason,'processed');assert.equal((await send(3)).body.reason,'duplicate');assert.equal((await env.admin.query('SELECT last_seq FROM vx_provision.provision_seq')).rows[0].last_seq,'3');await assert.rejects(importProvisioning(options),{code:'PROVISIONING_TARGET_MODIFIED'});
  assert.throws(()=>planProvisioning(source,{...mapping,workspaces:[{workspaceId:workspace,tenantId:randomUUID()}]}),{code:'PROVISIONING_SCOPE_MISMATCH'});await assert.rejects(importProvisioning({...options,expectedTarget:{...target,database:'another'}}),{code:'PROVISIONING_TARGET_CHANGED'});
 });
+test('C42 nullable legacy C3 rollups preserve active and revoked records without granting tenant updates',{timeout:120000},async t=>{
+ const env=await environment();t.after(()=>env.close());const active=randomUUID(),revoked=randomUUID(),tenant=randomUUID(),time='2026-12-10T00:00:00.123456+00:00',workspaces=[active,revoked];
+ await env.admin.query("SET TIME ZONE 'UTC'");
+ const source={schema:'jadera-provisioning-export/1',rows:{
+  app_instance:workspaces.map((workspace_id,i)=>({id:randomUUID(),workspace_id,tenant_id:null,product_code:'legacy-original',status:i?'deprovisioned':'provisioned',env:'prod',provisioned_at:time,created_at:time,updated_at:time})),
+  provision_seq:workspaces.map((workspace_id,i)=>({id:randomUUID(),workspace_id,product_code:'legacy-original',last_seq:i?'9007199254740993':'1',updated_at:time})),
+  webhook_delivery:[{id:randomUUID(),delivery_id:'original-null-tenant',type:'tenant.deprovisioned',occurred_at:time,result:'processed',created_at:time}],
+ }},mapping={productId:productUuid,sourceProductCode:'legacy-original',targetProductCode:'jadera',authorityHash:hash,workspaces:workspaces.map(workspaceId=>({workspaceId,tenantId:null}))},plan=planProvisioning(source,mapping),options={client:env.admin,source,plan,expectedPlanHash:plan.planHash,expectedTarget:await provisioningTarget(env.admin)};
+ const receipt=await importProvisioning(options);assert.deepEqual(await importProvisioning(options),receipt);
+ for(const table of Object.keys(plan.target)){
+  const json=table==='provision_seq'?"to_jsonb(t)||jsonb_build_object('last_seq',t.last_seq::text)":'to_jsonb(t)';
+  assert.deepEqual((await env.admin.query('SELECT '+json+' AS value FROM vx_provision.'+table+' t ORDER BY id')).rows.map(r=>r.value),plan.target[table]);
+ }
+ const equivalent=structuredClone(source);for(const table of Object.keys(equivalent.rows))for(const row of equivalent.rows[table])for(const key of ['provisioned_at','created_at','updated_at','occurred_at'])if(row[key])row[key]=row[key].replace('00:00:00.123456+00:00','08:00:00.123456+08:00');
+ const equivalentPlan=planProvisioning(equivalent,mapping);await env.admin.query("SET TIME ZONE 'Asia/Shanghai'");await importProvisioning({...options,source:equivalent,plan:equivalentPlan,expectedPlanHash:equivalentPlan.planHash});
+ await env.admin.query("UPDATE vx_provision.webhook_delivery SET occurred_at=occurred_at+interval '1 microsecond'");
+ await assert.rejects(importProvisioning(options),{code:'PROVISIONING_TARGET_MODIFIED'});
+ await env.admin.query("UPDATE vx_provision.webhook_delivery SET occurred_at=occurred_at-interval '1 microsecond'");
+ assert.deepEqual(await importProvisioning(options),receipt);
+ assert.equal((await env.admin.query("SELECT has_column_privilege('jadera_svc','vx_provision.app_instance','tenant_id','UPDATE') AS allowed")).rows[0].allowed,false);
+ const secret='synthetic-null-c3',now=Math.floor(Date.now()/1000),send=async(workspace_id,seq,type)=>{
+  const bytes=Buffer.from(JSON.stringify({id:'nullable-'+workspace_id+'-'+seq,type,application:'jadera',workspace_id,tenant_id:tenant,occurred_at:now,seq}));
+  return receiveProvisioning({connectionString:env.serviceUrl,secrets:[secret]},bytes,'t='+now+',v1='+createHmac('sha256',secret).update(now+'.').update(bytes).digest('hex'),{id:null,type:null});
+ };
+ assert.equal((await send(revoked,1,'tenant.provisioned')).body.reason,'stale');
+ assert.equal((await send(active,2,'tenant.deprovisioned')).body.reason,'processed');
+ assert.equal((await send(active,2,'tenant.deprovisioned')).body.reason,'duplicate');
+ const after=(await env.admin.query('SELECT id,workspace_id,tenant_id,status FROM vx_provision.app_instance ORDER BY id')).rows;
+ assert(after.every(r=>r.tenant_id===null&&r.status==='deprovisioned'));
+ assert.deepEqual(after.map(r=>r.id),plan.target.app_instance.map(r=>r.id));
+ assert.equal((await env.admin.query('SELECT count(*)::int n FROM proposal.projects')).rows[0].n,0);
+ await assert.rejects(importProvisioning(options),{code:'PROVISIONING_TARGET_MODIFIED'});
+});
 test('C42 real HTTP writer route and PG rows survive unknown import response, restart and delta-preserving rollback',{timeout:120000},async t=>{
  const env=await environment(),dir=await fs.mkdtemp(path.join(os.tmpdir(),'jadera-r42-'));t.after(async()=>{await env.close();assert(path.basename(dir).startsWith('jadera-r42-'));await fs.rm(dir,{recursive:true,force:true});});
  await env.admin.query('CREATE TABLE public.r42_writer_records(id uuid PRIMARY KEY,writer text NOT NULL,body text NOT NULL)');

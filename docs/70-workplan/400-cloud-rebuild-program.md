@@ -1,3 +1,5 @@
+当前2026-12-15：用户批准的run49487237566已成功，独立候选PG／Redis／OSS／应用全部ready，服务器身份复核通过，原现网未切换。真实C3导出在隔离PG导入与重放通过，修正原空租户汇总引用和微秒时间重放误判；源ID／状态／水位／历史均保留。新工具准确CI待补。下一出口仍为新鲜停写源及生产导入、可信HTTPS正常登录／C2／C3、Office／正式成果和唯一writer切流，见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。仍5个原未关闭子批次及AC05／AC19，不新增批次。以下旧候选待创建／待审批及PR97草稿状态均为历史。
+
 当前2026-12-14：平台上游Atlas／Runos身份配置已完成，独立复核通过（旧0、新12／879；原ID／权限保持），解除等待平台#796。产品真实持票接入、独立目标／新鲜迁移／切换及R3.2／R3.5正式交付门禁仍保留，未关闭子批次仍5，不新增批次。见[当前交接](../80-liaison/10-jadera-commercial-and-protocol-cutover.md)。
 
 当前2026-12-14：独立候选准备代码已随PR97合main301e56b，主干CI49200506804全部通过、准确镜像已发布并验证。新鲜源双目标恢复3735迁移记录／51文件引用／14资料21修订通过，原件新增7且未删除、旧任务0执行。初始化[run49203109576](https://github.com/vxture/vx-agent-jadera/actions/runs/49203109576)已排队，现有production reviewer=stonesmoker待审批；尚未初始化、切流或真实持票验收。详见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。

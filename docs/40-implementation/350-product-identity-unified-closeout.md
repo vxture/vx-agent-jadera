@@ -1,6 +1,6 @@
 # Jadera 身份、默认工程与现网统一收口
 
-2026-12-15最新：用户已批准初始化run49224370307，独立三容器运行、全部DDL applied，末尾OSS技术对象探针失败。正在按[实施340](340-controlled-cloud-candidate.md)修复并补充分阶段真实回执；旧waiting描述是审批前记录，现已失效。现网尚未切流，原数据／凭据／付费结果保持。
+2026-12-15最新：用户批准的恢复run49487237566已SUCCESS，OSS读写回验和ready200通过。服务器独立身份扫描failures为空，79表FORCE RLS、目标projects／runs0，原服务ID／运行状态保持。PR104与main da9e8cb全部CI通过；准确运行时仍301e56b。后续真实源演练发现并修正C3空tenant汇总引用及微秒时间重放误拒绝，开发验收见[实施340](340-controlled-cloud-candidate.md)。新工具准确CI仍待补；历史waiting／失败／候选不存在的描述均由最新事实取代。尚未导入客户业务或切流，原数据／凭据／付费结果保持。
 
 2026-12-14（Asia/Shanghai）。Owner要求“考虑一起，彻底修正”，实施[设计280](../30-design/280-product-identity-retirement.md)，承接计划550原R4.2／R5；平台／Atlas／Runos已完成部分不重做，不增加产品批次。
 
