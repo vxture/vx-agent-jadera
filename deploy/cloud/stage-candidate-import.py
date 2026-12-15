@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import pwd
 import re
 import subprocess
 import sys
@@ -14,7 +15,7 @@ from datetime import datetime
 
 ROOT = Path('/srv/md0/jadera/candidate')
 INPUT = ROOT / 'import/input'
-ARCHIVE = Path('/home/stone/.local/share/jadera-release/candidate-input.tgz')
+ARCHIVE = None  # Tests supply an owned directory; production uses the OS service account.
 PLAN_FILE = 'plan.json'
 SOURCE_FILE = 'source.json.gz'
 C3_FILE = 'c3.json'
@@ -49,9 +50,10 @@ def private(file, data):
 
 
 def read_inputs(archive_hash, plan_hash):
-    require(ARCHIVE.is_file() and ARCHIVE.resolve() == ARCHIVE and ARCHIVE.stat().st_mode & 0o077 == 0 and ARCHIVE.parent.stat().st_mode & 0o077 == 0 and ARCHIVE.stat().st_size <= 128 * 1024 * 1024, 'CANDIDATE_IMPORT_ARCHIVE_INVALID')
-    require(digest(ARCHIVE.read_bytes()) == archive_hash, 'CANDIDATE_IMPORT_ARCHIVE_CHANGED')
-    with tarfile.open(ARCHIVE, 'r:gz') as archive:
+    archive_file = ARCHIVE if ARCHIVE is not None else Path(pwd.getpwnam('stone').pw_dir) / '.local/share/jadera-release/candidate-input.tgz'
+    require(archive_file.is_file() and archive_file.resolve() == archive_file and archive_file.stat().st_mode & 0o077 == 0 and archive_file.parent.stat().st_mode & 0o077 == 0 and archive_file.stat().st_size <= 128 * 1024 * 1024, 'CANDIDATE_IMPORT_ARCHIVE_INVALID')
+    require(digest(archive_file.read_bytes()) == archive_hash, 'CANDIDATE_IMPORT_ARCHIVE_CHANGED')
+    with tarfile.open(archive_file, 'r:gz') as archive:
         entries = archive.getmembers()
         require(len(entries) == len(NAMES) and {m.name for m in entries} == NAMES, 'CANDIDATE_IMPORT_ARCHIVE_INVALID')
         limits = {SOURCE_FILE: 128 * 1024 * 1024, C3_FILE: 2 * 1024 * 1024, PLAN_FILE: 1024 * 1024, 'scope-proof.json': 65536, 'product-proof.json': 65536}

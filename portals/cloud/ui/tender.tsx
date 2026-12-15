@@ -55,7 +55,7 @@ export function TenderWorkspace({managed=false,coordinated=false,projectId,versi
   viewRef.current=next;setView(next);onSnapshot(next);setStale(false);setError(current=>current.startsWith('进度暂未同步：')?'':current);
  }catch(e){if(g!==generation.current)return;setStale(true);setError('进度暂未同步：'+(e as Error).message);}},[root,onSnapshot]);
  useEffect(()=>{generation.current++;viewRef.current=null;setView(null);onSnapshot(null);void read();const timer=setInterval(()=>void read(),2500);return()=>{generation.current++;clearInterval(timer);};},[read,onSnapshot]);
- async function mutate(work:()=>Promise<unknown>){if(mutating.current)return false;mutating.current=true;setBusy(true);setError('');try{await work();void read();return true;}catch(e){setError((e as Error).message);void read();return false;}finally{mutating.current=false;setBusy(false);}}
+ async function mutate(work:()=>Promise<unknown>){if(mutating.current)return false;mutating.current=true;setBusy(true);setError('');try{await work();await read();return true;}catch(e){setError((e as Error).message);void read();return false;}finally{mutating.current=false;setBusy(false);}}
  async function control(operation:string){const e=viewRef.current?.execution;if(!e)return;let payload:Record<string,unknown>={runId:e.runId};if(operation==='confirm'){const q=e.requests[0];if(!q)return;operation='decide';payload={...payload,requestId:q.id,fingerprint:q.fingerprint,choice:'confirm'};}
   if(operation==='retrySelected')payload={...payload,stepIds:e.steps.filter(s=>s.state==='failed').map(s=>s.stepId)};
   await api(root+'/control',{schemaVersion:2,requestId:crypto.randomUUID(),idempotencyKey:crypto.randomUUID(),expectedRevision:e.revision,operation,payload});}

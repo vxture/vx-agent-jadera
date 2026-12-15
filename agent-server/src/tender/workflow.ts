@@ -300,7 +300,7 @@ export function createTenderWorkflow(options: {
             // Domain application and execution completion commit together, but
             // these reads can straddle that commit. Never expose completed work
             // with the old CAS revision used by its immediately visible actions.
-            if(execution&&['succeeded','needs_input','failed','cancelled','paused'].includes(String(execution.state))){
+            if(execution&&typeof execution.state==='string'&&['succeeded','needs_input','failed','cancelled','paused'].includes(execution.state)){
                 view=await service.read(s,pid,vid);
                 if(view.workflow?.run_id!==execution.runId)throw new CloudError('REVISION_CONFLICT');
             }
