@@ -38,10 +38,21 @@ async function handle(request:Request,context:Context){
     if(path.length===8&&path[6]==='downloads'&&['md','docx','pdf'].includes(path[7]!)){const f=await w.service.download(scope,pid,vid,path[5]!,path[7] as 'md'|'docx'|'pdf'),r=byteResponse(f.bytes,f.headers,{range:request.headers.get('range'),ifRange:request.headers.get('if-range'),head:request.method==='HEAD'});return new Response(r.body as BodyInit|null,{status:r.status,headers:r.headers});}
     throw new CloudError('PROJECT_NOT_FOUND');
    }
-   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='writing'&&[5,6].includes(path.length)){const workflow=await host.writing(session.credentialRef),pid=path[1]!,vid=path[3]!;if(path.length===5)return json(await workflow.read(pid,vid));if(path[5]==='candidate')return json(await workflow.service.candidate(scope,pid,vid,u.searchParams.get('candidateId')??''));if(path[5]==='history')return json(await workflow.service.history(scope,pid,vid,u.searchParams.get('chapterId')??''));if(path[5]==='handoff')return json(await workflow.service.exportHandoff(scope,pid,vid));throw new CloudError('PROJECT_NOT_FOUND');}
-   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='handoff'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.handoff(path[1]!,path[3]!));}
-   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='history'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.service.history(scope,path[1]!,path[3]!,u.searchParams.get('kind')??'',u.searchParams.get('revision')??''));}
-   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===5){const workflow=await host.tender(session.credentialRef);return json(await workflow.read(path[1]!,path[3]!));}
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='writing'&&[5,6].includes(path.length)){
+    const reader=host.writingReader,pid=path[1]!,vid=path[3]!;
+    if(path.length===5)return json(await reader.read(scope,pid,vid));
+    if(path[5]==='candidate')return json(await reader.candidate(scope,pid,vid,u.searchParams.get('candidateId')??''));
+    if(path[5]==='history')return json(await reader.history(scope,pid,vid,u.searchParams.get('chapterId')??''));
+    if(path[5]==='handoff')return json(await reader.exportHandoff(scope,pid,vid));
+    throw new CloudError('PROJECT_NOT_FOUND');
+   }
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&[5,6].includes(path.length)){
+    const reader=host.tenderReader,pid=path[1]!,vid=path[3]!;
+    if(path.length===5)return json(await reader.read(scope,pid,vid));
+    if(path[5]==='handoff')return json(await reader.handoff(scope,pid,vid));
+    if(path[5]==='history')return json(await reader.history(scope,pid,vid,u.searchParams.get('kind')??'',u.searchParams.get('revision')??''));
+    throw new CloudError('PROJECT_NOT_FOUND');
+   }
    if(path[0]==='editor-sessions'&&path.length===2){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.read(scope,path[1]!));}
    if(resource==='bootstrap')return json({profile:session.profile,members:await service.members(scope),canWrite:canWrite&&scope.allowedActions.includes('project.write'),canApprove:canWrite&&scope.allowedActions.includes('document.approve')});
    if(resource==='setup-draft')return json(await service.draft(scope,u.searchParams.get('key')??'creation'));

@@ -1,4 +1,4 @@
-import OSS from "ali-oss";
+import type OSS from "ali-oss";
 import { CloudError } from "../errors.js";
 import { assertScope, type Scope } from "../scope.js";
 import { isDatabaseUuid } from "../persistence/postgres.js";
@@ -20,13 +20,14 @@ export interface OssOptions {
 function status(error: unknown): number | undefined {
   return error && typeof error === "object" ? Object.getOwnPropertyDescriptor(error, "status")?.value as number | undefined : undefined;
 }
-export function createOssStore(options: OssOptions): PrivateObjectStore {
+/** The host supplies the Node SDK so its package stays outside frontend bundles. */
+export function createOssStore(options: OssOptions, Client: typeof OSS): PrivateObjectStore {
   if (!options || !/^oss-cn-[a-z]+-?\d*$/.test(options.region) || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(options.bucket)
     || !/^[a-z0-9][a-z0-9/_-]{0,160}\/$/.test(options.prefix) || options.prefix.includes("//")
     || !options.credentials?.accessKeyId || !options.credentials?.accessKeySecret) throw new CloudError("CONTRACT_INVALID");
   const timeout = options.timeoutMs ?? 30_000;
   if (!Number.isInteger(timeout) || timeout < 1000 || timeout > 120_000) throw new CloudError("CONTRACT_INVALID");
-  const sdk = new OSS({ region: options.region, bucket: options.bucket, secure: true, authorizationV4: true, timeout,
+  const sdk = new Client({ region: options.region, bucket: options.bucket, secure: true, authorizationV4: true, timeout,
     accessKeyId: options.credentials.accessKeyId, accessKeySecret: options.credentials.accessKeySecret,
     ...(options.credentials.stsToken ? { stsToken: options.credentials.stsToken } : {}),
   });

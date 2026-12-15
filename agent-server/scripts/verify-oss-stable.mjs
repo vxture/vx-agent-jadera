@@ -33,7 +33,7 @@ try {
   assert.equal(config.region, 'oss-cn-beijing');
   assert.equal(config.bucket, 'agent-jadera-stable');
   assert.equal(config.prefix, 'stable/files/');
-  store = createOssStore({ ...config, timeoutMs: 15000 });
+  store = createOssStore({ ...config, timeoutMs: 15000 }, OSS);
   scope = await authorizeScope({ configured: true, async authenticate() {
     return { ...binding, actor: { kind: 'service', id: 'r13-stable-acceptance' },
       mode: 'service', allowedActions: ['file.read', 'file.write', 'file.cleanup'],

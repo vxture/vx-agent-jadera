@@ -78,7 +78,7 @@ def fetch_json(endpoint):
     return json.loads(base.run(['curl', '--fail', '--silent', '--show-error', '--max-time', '8', endpoint]))
 
 
-def verify_public(plan):
+def verify_public(plan, app=APP):
     for _ in range(12):
         try:
             local = fetch_json('http://127.0.0.1:4070/api/ready')
@@ -101,7 +101,22 @@ def verify_public(plan):
       if(r.status!==503||(b.error?.code??b.reason)!=='BUSINESS_READ_ONLY')throw Error('write-mode');
     }})().catch(()=>process.exit(1));
     """
-    base.run(['docker', 'exec', APP, 'node', '-e', checks])
+    base.run(['docker', 'exec', app, 'node', '-e', checks])
+
+
+def create_readonly_app(app, plan, cloud, references):
+    reference, _ = runtime.acquire_image(references, plan['revision'])
+    args = ['docker', 'create', '--pull=never', '--name', app, '--network', base.NETWORK, '--restart', 'no',
+            '--publish', '4070:4070', '--security-opt', 'no-new-privileges:true',
+            '--label', 'vxture.jadera.route-plan=' + plan['planHash'], '--env-file', str(ROOT / 'etc/cloud.env'),
+            '--read-only', '--tmpfs', '/tmp:rw,size=64m,mode=1777', '--cap-drop', 'ALL',
+            '--pids-limit', '128', '--memory', '768m', '--cpus', '1.0', '--env', 'JADERA_CLOUD_RELEASE_MODE=read-only']
+    for key in runtime.WORKERS:
+        args += ['--env', key + '=false']
+    base.run(args + [reference])
+    current = base.inspect('container', app)
+    inspect_app(current, plan, cloud, references)
+    return current
 
 
 def rollback(original, plan, cloud, references):
@@ -141,17 +156,7 @@ def apply_route(plan, original, imported, cloud):
         inspect_app(current, plan, cloud, references)
         require(not current['State']['Running'] or not old['State']['Running'], 'ROUTE_WRITER_STATE_UNCONFIRMED')
     else:
-        reference, _ = runtime.acquire_image(references, plan['revision'])
-        args = ['docker', 'create', '--pull=never', '--name', APP, '--network', base.NETWORK, '--restart', 'no',
-                '--publish', '4070:4070', '--security-opt', 'no-new-privileges:true',
-                '--label', 'vxture.jadera.route-plan=' + plan['planHash'], '--env-file', str(ROOT / 'etc/cloud.env'),
-                '--read-only', '--tmpfs', '/tmp:rw,size=64m,mode=1777', '--cap-drop', 'ALL',
-                '--pids-limit', '128', '--memory', '768m', '--cpus', '1.0', '--env', 'JADERA_CLOUD_RELEASE_MODE=read-only']
-        for key in runtime.WORKERS:
-            args += ['--env', key + '=false']
-        base.run(args + [reference])
-        current = base.inspect('container', APP)
-        inspect_app(current, plan, cloud, references)
+        current = create_readonly_app(APP, plan, cloud, references)
     published_receipt = directory / 'receipt.json'
     if published_receipt.exists() or published_receipt.is_symlink():
         # A replay after success must never roll back an established route.

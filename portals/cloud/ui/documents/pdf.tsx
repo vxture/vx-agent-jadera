@@ -3,6 +3,16 @@ import {useEffect,useRef,useState} from 'react';
 import {Button} from '@vxture/design-system';
 import type {PDFDocumentProxy} from 'pdfjs-dist';
 const assets='/pdfjs/6.5.438/';
+function readError(error: unknown, passwordRequired: boolean) {
+ if (passwordRequired || error instanceof Error && error.name === 'PasswordException') return '此PDF需要密码，请下载原件打开。';
+ if (error instanceof Error && error.name === 'InvalidPDFException') return 'PDF无法读取，文件可能损坏，请下载原件核对。';
+ if (error instanceof Error && error.name === 'ResponseException' && 'status' in error) {
+  if ([401, 403].includes(Number(error.status))) return '当前会话无法读取PDF，请重新核验访问权限。';
+  if (error.status === 404) return 'PDF原件暂无法访问，请返回项目核对文件。';
+  if (error.status === 422) return 'PDF无法读取，文件可能损坏，请下载原件核对。';
+ }
+ return '暂时无法读取PDF，请重新打开原件后重试。';
+}
 function PdfPage({doc,page,scale,thumbnail=false}:{doc:PDFDocumentProxy;page:number;scale:number;thumbnail?:boolean}){
  const canvas=useRef<HTMLCanvasElement>(null),text=useRef<HTMLDivElement>(null),[error,setError]=useState('');
  useEffect(()=>{let stopped=false;let render:{cancel():void}|undefined,layer:{cancel():void}|undefined;
@@ -21,7 +31,7 @@ export function PdfReader({url,sha256}:{url:string;sha256:string}){
  const [doc,setDoc]=useState<PDFDocumentProxy|null>(null),[page,setPage]=useState(1),[scale,setScale]=useState(1),[error,setError]=useState(''),[search,setSearch]=useState(''),[matches,setMatches]=useState<number[]>([]),[searching,setSearching]=useState(false),[searchStatus,setSearchStatus]=useState('');
  const generation=useRef(0),searchRun=useRef(0),viewport=useRef<HTMLDivElement>(null);
  useEffect(()=>{const n=++generation.current;let task:{destroy():Promise<void>}|undefined,passwordRequired=false;setError('');setDoc(null);
-  void(async()=>{try{const api=await import('pdfjs-dist');if(n!==generation.current)return;api.GlobalWorkerOptions.workerSrc=assets+'pdf.worker.min.mjs';const t=api.getDocument({url,cMapUrl:assets+'cmaps/',cMapPacked:true,standardFontDataUrl:assets+'standard_fonts/',wasmUrl:assets+'wasm/',useSystemFonts:true});task=t;t.onPassword=()=>{passwordRequired=true;setError('此PDF已加密，请下载原件并使用密码打开。');void t.destroy();};const d=await t.promise;if(n!==generation.current){await t.destroy();return;}setDoc(d);const p=Number(new URLSearchParams(location.hash.slice(1)).get('page')??1);setPage(Math.max(1,Math.min(d.numPages,Number.isFinite(p)?p:1)));}catch(e){if(n===generation.current)setError(passwordRequired||e instanceof Error&&e.name==='PasswordException'?'此PDF需要密码，请下载原件打开。':'PDF无法读取，文件可能损坏，请下载原件核对。');}})();
+  void(async()=>{try{const api=await import('pdfjs-dist');if(n!==generation.current)return;api.GlobalWorkerOptions.workerSrc=assets+'pdf.worker.min.mjs';const t=api.getDocument({url,cMapUrl:assets+'cmaps/',cMapPacked:true,standardFontDataUrl:assets+'standard_fonts/',wasmUrl:assets+'wasm/',useSystemFonts:true});task=t;t.onPassword=()=>{passwordRequired=true;setError('此PDF已加密，请下载原件并使用密码打开。');void t.destroy();};const d=await t.promise;if(n!==generation.current){await t.destroy();return;}setDoc(d);const p=Number(new URLSearchParams(location.hash.slice(1)).get('page')??1);setPage(Math.max(1,Math.min(d.numPages,Number.isFinite(p)?p:1)));}catch(e){if(n===generation.current)setError(readError(e,passwordRequired));}})();
   return()=>{generation.current++;searchRun.current++;void task?.destroy();};
  },[url,sha256]);
  const jump=(n:number)=>{if(!doc)return;const p=Math.max(1,Math.min(doc.numPages,n));setPage(p);history.replaceState(null,'','#page='+p);viewport.current?.scrollTo(0,0);};

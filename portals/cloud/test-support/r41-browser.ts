@@ -37,8 +37,10 @@ const standalone=path.resolve('.next/standalone/portals/cloud/server.js');
 if(process.platform!=='win32'){
  assert(fs.existsSync(standalone));fs.cpSync('.next/static',path.join(path.dirname(standalone),'.next/static'),{recursive:true});fs.cpSync('public',path.join(path.dirname(standalone),'public'),{recursive:true});
 }
+const childEnv={...process.env};
+if(readOnly)for(const key of ['JADERA_CLOUD_ATLAS_ORIGIN','JADERA_CLOUD_RUNOS_ORIGIN','JADERA_CLOUD_AI_ENDPOINT','JADERA_CLOUD_AI_POLICY_REVISION','JADERA_CLOUD_AI_COST_POLICY'])delete childEnv[key];
 const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{
- cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',
+ cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...childEnv,PORT:String(port),HOSTNAME:'127.0.0.1',
  JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,
  JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_CLIENT_ID:protocolClient,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,
  JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:sessionKey.toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,JADERA_CLOUD_RELEASE_MODE:readOnly?'read-only':'active',
@@ -70,6 +72,15 @@ try{
   }
   const delivery=await context.request.post(origin+'/api/webhooks/vxture',{data:{}});assert.equal(delivery.status(),503);assert.equal(delivery.headers()['retry-after'],'60');
   assert.equal((await json('projects')).body.length,1);
+  const project=plan.projects[0],versionPath='projects/'+project.id+'/versions/'+project.versionId;
+  const tender=await json(versionPath+'/workflow');
+  assert.equal(tender.status,200);
+  assert.equal(tender.body.version.id,project.versionId);
+  assert.equal(tender.body.sources.length,1);
+  assert.equal(tender.body.execution,null);
+  await page.goto(origin+'/'+versionPath+'/analysis');
+  await expect(page.getByRole('heading',{name:'从可信依据，到可编写的规划'})).toBeVisible();
+  cases.push('C42-authenticated-workflow-query-without-ai-endpoints-or-cost-policy');
   cases.push('C42-authenticated-release-reads-with-project-office-and-provisioning-writes-fenced');
  }
  if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){await rotate();assert.equal((await json('bootstrap')).status,200);assert(auth.counts.refresh>0);auth.flags.productCode='unrelated-product';assert.equal((await json('bootstrap')).status,403);auth.flags.productCode='jadera';assert.equal((await json('bootstrap')).status,200);cases.push('C42-final-jadera-client-login-refresh-and-commercial-ticket-binding');}
