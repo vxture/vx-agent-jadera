@@ -1,5 +1,22 @@
 # 独立候选准备与真实接入推进
 
+## 2026-12-15 15:32–15:42 候选技术准备通过，真实C3迁移缺陷已验证
+
+用户批准[run49487237566](https://github.com/vxture/vx-agent-jadera/actions/runs/49487237566)后实际SUCCESS。执行脚本da9e8cb来自已通过全部检查的PR104／main CI49485556262，运行时仍301e56b、镜像f5935d05、原planhash与配置保持。OSS探针stage=verified，receipt为0600；已有DDL只verify，没有重放。此前run49224370307失败保留为历史，不再处于waiting。
+
+服务器独立只读复核`/api/ready`200，configuration／postgres／redis／objects全部ready。独立PG system_identifier与源不同；79张业务表全部FORCE RLS，projects=0／runs=0。候选三容器均运行且无公开端口，app为nextjs／只读根；完整主机身份扫描failures为空，实际运行配置、PG角色、镜像闭包均通过。sourceRetiredStillRunning仍true，源jadera-app保持原ID和旧镜像，不代表现网已切换。正常持票、共享Office、正式转换仍未验；ready同时明确office=configured_not_attested／conversion=not_configured。[永久机器回执](../30-design/assets/r42-release-2026-12-13/approved-candidate-ready-2026-12-15.json)区分这些状态。
+
+继续原迁移出口时，用真实只读C3导出复现并修复两点：
+
+| 实际问题 | 修正及验收 |
+| --- | --- |
+| 两条旧app_instance的tenant_id均为null，旧工具仅允许UUID，因此拒绝真实源 | 显式源映射允许原null并严格比对；保留已开通／已撤销工作区全部ID、状态、时间和水位，不回填、不授权、不丢记录 |
+| 首次导入后重放报PROVISIONING_TARGET_MODIFIED | 原因是驱动Date的时间表达归一化及微秒截断；改为PG原生完整字段双向集合差比较，不修改源字符串或DDL |
+
+新增2项源映射单测及5项实际PG发布／迁移测试通过。PG用例覆盖微秒时间、UTC与+08等价表达、超过JS安全整数的BIGINT水位、相差1微秒拒绝、重放、撤销状态、后续签名事件／去重和原tenant列UPDATE权限仍为false。真实原始导出在隔离PG导入与重放全部通过：app_instance2／provision_seq2／webhook_delivery6；原tenant_id保持null，业务projects／runs仍0。源文件SHA256为501cfec8e06be7b48bd9f65554495584d5e2ca2d36a02e3fc99c34a3ebea07da，内层source摘要9ac0f18b4219032b733995cd197d36ce0e863dafc3ffdfe694ec36800594d298，两种口径分别记录，源未变化。当前新增工具修复的准确CI／PR回执待补，不能将da9e8cb检查冒称验证了后续工具变更。
+
+本轮无生产业务导入、路由切换、worker启用或新增模型／技能／收费转换；运行时及DDL均不变。正式切换仍需维护窗停写后的新鲜源／delta与可信业务Scope、固定生产适配器、正常用户C1／C2／C3、候选文件／Office和唯一writer／回退证据。原5个未关闭子批次及AC05／AC19保持，不新增批次。
+
 ## 2026-12-15 审批已执行：数据库完成，对象探针恢复中
 
 用户已批准run49224370307，任务实际执行后以CANDIDATE_OPERATION_UNCONFIRMED失败。独立PG／Redis／app均已运行，无公开端口；19份DDL记录（3基础文件＋0001–0016）全部applied。源jadera-app仍原ID运行，没有切路由、导入业务或启AIworker。不能继续将该run写成waiting或说尚未创建容器。

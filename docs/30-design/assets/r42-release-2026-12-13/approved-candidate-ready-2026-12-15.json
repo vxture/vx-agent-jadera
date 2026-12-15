@@ -1,0 +1,70 @@
+{
+  "schema": "jadera-approved-candidate-ready/1",
+  "observedAt": "2026-12-15T07:37:49.848176+00:00",
+  "repository": "vxture/vx-agent-jadera",
+  "protectedRun": "https://github.com/vxture/vx-agent-jadera/actions/runs/49487237566",
+  "protectedRunConclusion": "success",
+  "controlRevision": "da9e8cb6f3399ac1516967fe67086543c06fde05",
+  "exactMainCI": "49485556262",
+  "runtimeRevision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+  "image": "ghcr.io/vxture/jadera-app@sha256:f5935d05000153e7fe6a9daf5cd001b41f5e1da790fbea69fcd8df92f000c535",
+  "candidateReady": true,
+  "dependencies": {
+    "postgres": "ready",
+    "objects": "ready",
+    "redis": "ready",
+    "configuration": "ready"
+  },
+  "hostIdentity": {
+    "forceRls": 79,
+    "candidatePublishedPorts": false,
+    "separatePostgresInstances": true,
+    "domainTables": 79,
+    "receiptHash": "2dd6ba8caffb3e683679ee4aeb95a39472a7e8aa52708103f5884be292ae8bee",
+    "readOnlyApp": true,
+    "projects": 0,
+    "runs": 0,
+    "failures": [],
+    "independentClosure": true,
+    "nonRoot": true
+  },
+  "sourceOriginalContainerUnchanged": true,
+  "sourceRetiredStillRunning": true,
+  "normalUserVerified": false,
+  "businessImportPerformed": false,
+  "publicRouteChanged": false,
+  "automaticDispatch": false,
+  "capabilities": {
+    "office": "configured_not_attested",
+    "conversion": "not_configured"
+  },
+  "realSourceC3Rehearsal": {
+    "productionImport": false,
+    "activeAndRevokedPreserved": true,
+    "passed": true,
+    "counts": {
+      "app_instance": 2,
+      "webhook_delivery": 6,
+      "provision_seq": 2
+    },
+    "environment": "local-isolated-postgresql16",
+    "sourceArchiveSha256": "501cfec8e06be7b48bd9f65554495584d5e2ca2d36a02e3fc99c34a3ebea07da",
+    "nullTenantRollupsPreserved": true,
+    "sourcePayloadHash": "9ac0f18b4219032b733995cd197d36ce0e863dafc3ffdfe694ec36800594d298",
+    "exactToolCI": "pending"
+  },
+  "modelCalls": 0,
+  "skillCalls": 0,
+  "paidConversions": 0,
+  "openSubBatches": [
+    "R3.2",
+    "R3.5",
+    "R4.2",
+    "R5.1",
+    "R5.2"
+  ],
+  "retainedAcceptance": [
+    "AC05",
+    "AC19"
+  ]
+}
