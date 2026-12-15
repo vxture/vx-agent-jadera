@@ -30,11 +30,12 @@ test('Protected import plan rejects changed authority, unknown scope and nonterm
 });
 
 test('Candidate operator imports and replays originals, canonical history and C3 through minimum service privileges',{timeout:120000},async t=>{
- const cluster=await startTestCluster(),oss=await startOssFixture();t.after(async()=>{await oss.close();await cluster.close();});
+ const cluster=await startTestCluster(),oss=await startOssFixture();let admin,persistence;
+ t.after(async()=>{try{await persistence?.close();}finally{try{await admin?.end();}finally{await oss.close();await cluster.close();}}});
  assert.equal(cluster.ownedCluster,true);const bootstrap=new pg.Client({connectionString:cluster.adminUrl});await bootstrap.connect();await bootstrap.query('CREATE DATABASE vxturebiz_jadera_prod');await bootstrap.end();
- const adminUrl=new URL(cluster.adminUrl);adminUrl.pathname='/vxturebiz_jadera_prod';const admin=new pg.Client({connectionString:adminUrl.href});await admin.connect();
+ const adminUrl=new URL(cluster.adminUrl);adminUrl.pathname='/vxturebiz_jadera_prod';admin=new pg.Client({connectionString:adminUrl.href});await admin.connect();
  for(const ddl of readDdlPlan())await admin.query(ddl.sql);
- const password=randomUUID();await admin.query("ALTER ROLE jadera_svc PASSWORD '"+password+"'");const serviceUrl=new URL(adminUrl);serviceUrl.username='jadera_svc';serviceUrl.password=password;const persistence=createPostgresPersistence({connectionString:serviceUrl.href});t.after(async()=>{await persistence.close();await admin.end();});
+ const password=randomUUID();await admin.query("ALTER ROLE jadera_svc PASSWORD '"+password+"'");const serviceUrl=new URL(adminUrl);serviceUrl.username='jadera_svc';serviceUrl.password=password;persistence=createPostgresPersistence({connectionString:serviceUrl.href});
  const input=fixture(),plan=candidateImportPlan(input),options={...input,plan,expectedPlanHash:plan.planHash,persistence,objects:oss.store,admin,expectedTarget:await provisioningTarget(admin)};let once=true;
  await assert.rejects(importCandidate({...options,boundary:async phase=>{if(phase==='project_committed'&&once){once=false;throw Error('lost-project-receipt');}}}),/lost-project-receipt/);
  const receipt=await importCandidate(options);assert.deepEqual(await importCandidate(options),receipt);
