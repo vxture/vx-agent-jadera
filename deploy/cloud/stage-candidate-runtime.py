@@ -109,9 +109,11 @@ def inspect_runtime(current, plan, cloud, reference, image_id):
     require(current['HostConfig'].get('ReadonlyRootfs') and current['Config'].get('User') == 'nextjs' and 'ALL' in (current['HostConfig'].get('CapDrop') or []) and 'no-new-privileges:true' in (current['HostConfig'].get('SecurityOpt') or []), 'RUNTIME_SANDBOX_CHANGED')
 
 
-def source_target(original, imported):
+def source_target(original, imported, *, fenced=False):
     source = base.inspect('container', 'jadera-app')
-    require(source['Id'] == original['source']['ids']['app'] and source['State']['Running'] and source['Image'] == original['source']['images']['app'], 'RUNTIME_SOURCE_CHANGED')
+    state = source['State']
+    expected_state = (state['Status'] == 'exited' and source['HostConfig']['RestartPolicy']['Name'] == 'no') if fenced else state['Running']
+    require(source['Id'] == original['source']['ids']['app'] and expected_state and source['Image'] == original['source']['images']['app'], 'RUNTIME_SOURCE_CHANGED')
     source_db = base.inspect('container', 'jadera-db')
     require(source_db['Id'] == original['source']['ids']['db'] and source_db['State']['Running'], 'RUNTIME_SOURCE_CHANGED')
     for kind in ['app', 'db', 'redis']:

@@ -54,8 +54,18 @@ try{
  const destroyed=await page.evaluate(()=>(window as unknown as {__jaderaOfficeFixtureDestroyed?:number}).__jaderaOfficeFixtureDestroyed??0),createCount=wire.counts.create;
  await page.getByRole('button',{name:'重新读取会话',exact:true}).click();await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  assert.equal(await page.evaluate(()=>(window as unknown as {__jaderaOfficeFixtureDestroyed?:number}).__jaderaOfficeFixtureDestroyed??0),destroyed,'reading status must not destroy the editor');await expect(page.getByRole('textbox',{name:'Office fixture text'})).toHaveValue('Edited in the synthetic DocsAPI fixture');assert.equal(wire.counts.create,createCount);assert.equal(wire.deliveries.length,0);
- await page.route('**/api/jadera/editor-sessions/*',route=>route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:{message:'授权已到期，需要重新核验。'}})}));await page.getByRole('button',{name:'重新读取会话',exact:true}).click();await expect(page.getByRole('alert').filter({hasText:'授权已到期'})).toBeVisible();await page.unroute('**/api/jadera/editor-sessions/*');
- const resumed=page.waitForResponse(r=>r.url().endsWith('/resume')&&r.status()===200);await page.getByRole('button',{name:'恢复本会话授权',exact:true}).click();await resumed;await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));assert.equal(await page.evaluate(()=>(window as unknown as {__jaderaOfficeFixtureDestroyed?:number}).__jaderaOfficeFixtureDestroyed??0),destroyed,'restoring authorization must preserve a mounted editor');await expect(page.getByRole('textbox',{name:'Office fixture text'})).toHaveValue('Edited in the synthetic DocsAPI fixture');assert.equal(wire.counts.create,createCount);
+ const readSession=/\/api\/jadera\/editor-sessions\/[^/?]+$/;
+ await page.route(readSession,route=>route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:{message:'授权已到期，需要重新核验。'}})}));
+ await page.getByRole('button',{name:'重新读取会话',exact:true}).click();
+ await expect(page.getByRole('alert').filter({hasText:'授权已到期'})).toBeVisible();
+ const [resumed]=await Promise.all([
+  page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/resume')&&r.request().method()==='POST'),
+  page.getByRole('button',{name:'恢复本会话授权',exact:true}).click(),
+ ]);
+ await page.unroute(readSession);
+ assert.equal(resumed.status(),200,'Office authorization recovery response: '+await resumed.text());
+ await expect(page.getByRole('alert').filter({hasText:'授权已到期'})).toHaveCount(0);
+ await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));assert.equal(await page.evaluate(()=>(window as unknown as {__jaderaOfficeFixtureDestroyed?:number}).__jaderaOfficeFixtureDestroyed??0),destroyed,'restoring authorization must preserve a mounted editor');await expect(page.getByRole('textbox',{name:'Office fixture text'})).toHaveValue('Edited in the synthetic DocsAPI fixture');assert.equal(wire.counts.create,createCount);
  await page.getByRole('button',{name:'结束编辑并保存'}).click();await page.goto(origin+'/projects/'+p.projectId);await expect.poll(async()=> (await env.admin.query("SELECT count(*)::int n FROM document.document_operations WHERE kind='office_save' AND status='succeeded'")).rows[0].n,{timeout:30000}).toBe(1);
  await expect.poll(async()=> (await redis.smembers('jadera:cloud:office-wake')).length,{timeout:20000}).toBe(0);
  const result=await env.admin.query("SELECT o.candidate_file_version_id FROM document.document_operations o WHERE o.kind='office_save' AND o.status='succeeded'");assert.equal(result.rowCount,1);const saved=result.rows[0].candidate_file_version_id;

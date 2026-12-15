@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
+import test from 'node:test';import assert from 'node:assert/strict';import {createHash,randomUUID} from 'node:crypto';
 import {r31Environment,cmd} from './r31-fixtures.mjs';
 import {createTenderWorkflow} from '../dist/tender/workflow.js';
 import {METHOD} from '../dist/tender/rules.js';
@@ -16,6 +16,37 @@ test('R33 real PG domain workflow and bounded model ledger',{timeout:180000},asy
   const workflow=createTenderWorkflow({persistence:f.persistence,files:f.files,getScope:f.getScope,services,endpointCode:'fixture',providerVersion:'fixture-1',purpose:'acceptance',worker:settings,authorizeCost:async()=>{}});return {...f,...result,workflow,services};}
  const run=async(title,fn)=>t.test(title,async()=>{await fn();cases.push(title);await env.closeFixtures();});
  await run('J33-32 0010 physical catalog preserves inherited privileges and deferred scope FKs',async()=>{const x=await inspectDatabase(env.admin);assert.equal(x.tables,79);assert.equal(x.columns,1225);});
+ await run('Binary tender within the published limit reaches the parser and retains its exact receipt',async()=>{
+  const f=await env.fixture(),config=await f.setup();
+  const bytes=Buffer.alloc(1024*1024,65),mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  config.files=[await f.upload(bytes,'Binary-fixture.docx')];
+  const {projectId,versionId}=await f.start(config),services=syntheticServices();
+  let resolved=0,invocations=0;
+  services.runos=async(name,args)=>{
+   if(name==='runos_resolve'){
+    resolved++;
+    return {structuredContent:{capability_id:args.capability_id,version:args.version,contract:{operations:[{
+     operation:'convert_to_markdown',interactionMode:'sync',riskLevel:'read',
+     inputSchema:{type:'object',required:['uri'],properties:{uri:{type:'string',description:'data:, http:, https: or file: URI of the document to convert'}},additionalProperties:false},
+     outputSchema:{type:'object'},
+    }]}}};
+   }
+   assert.equal(name,'runos_invoke');invocations++;
+   const prefix='data:'+mime+';base64,';
+   assert(args.arguments.uri.startsWith(prefix));
+   const received=Buffer.from(args.arguments.uri.slice(prefix.length),'base64');
+   assert.equal(received.length,bytes.length);
+   assert.equal(createHash('sha256').update(received).digest('hex'),createHash('sha256').update(bytes).digest('hex'));
+   return {structuredContent:{markdown:'必须提交实施方案',_meta:{vxture:{version_resolved:'1.0.0',call_id:'synthetic-parser-receipt'}}}};
+  };
+  const workflow=createTenderWorkflow({persistence:f.persistence,files:f.files,getScope:f.getScope,services,endpointCode:'fixture',providerVersion:'fixture-1',purpose:'acceptance',worker:settings,authorizeCost:async()=>{}});
+  await workflow.start(projectId,versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');
+  assert.equal(await workflow.tick('r33'),true);
+  const read=await workflow.read(projectId,versionId);
+  assert.equal(resolved,1);assert.equal(invocations,1);
+  assert.equal(read.units[0].text,'必须提交实施方案');
+  assert.equal(read.execution.calls[0].status,'succeeded');
+ });
  await run('J33-03/06/15/16/20/21 actual chain adopts exact citations, locks main and covers confirmed requirements',async()=>{
   const f=await fixture();await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');
   for(let n=0;n<4;n++)assert.equal(await f.workflow.tick('r33'),true);

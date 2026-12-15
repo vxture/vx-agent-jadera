@@ -30,6 +30,7 @@ on:
           - prepare-candidate
           - stage-candidate-import
           - stage-candidate-runtime
+          - route-candidate-readonly
       candidate_image:
         description: "Exact ghcr.io/vxture/jadera-app@sha256 digest for candidate actions"
         required: false
@@ -39,7 +40,7 @@ on:
         required: false
         type: string
       import_archive_sha256:
-        description: "Exact private operator-staged candidate input SHA256; stage import only"
+        description: "Exact private candidate input SHA256 for import or read-only routing"
         required: false
         type: string
       import_plan_hash:
@@ -47,7 +48,11 @@ on:
         required: false
         type: string
       import_receipt_sha256:
-        description: "Exact host import receipt SHA256; stage-candidate-runtime only"
+        description: "Exact host import receipt SHA256 for runtime staging or read-only routing"
+        required: false
+        type: string
+      staged_runtime_receipt_sha256:
+        description: "Exact host runtime receipt SHA256; read-only routing only"
         required: false
         type: string
       confirm:
@@ -91,6 +96,7 @@ jobs:
           IMPORT_ARCHIVE_SHA256: ${{ inputs.import_archive_sha256 }}
           IMPORT_PLAN_HASH: ${{ inputs.import_plan_hash }}
           IMPORT_RECEIPT_SHA256: ${{ inputs.import_receipt_sha256 }}
+          STAGED_RUNTIME_RECEIPT_SHA256: ${{ inputs.staged_runtime_receipt_sha256 }}
         run: |
           set -euo pipefail
           if [ "$CONFIRM" != "yes" ]; then echo "confirm must be 'yes'" >&2; exit 1; fi
@@ -98,7 +104,7 @@ jobs:
             echo "expected_sha ($EXPECTED_SHA) != run sha ($ACTUAL_SHA) - refusing" >&2
             exit 1
           fi
-          if [ "$ACTION" = prepare-candidate ] || [ "$ACTION" = stage-candidate-import ] || [ "$ACTION" = stage-candidate-runtime ]; then
+          if [ "$ACTION" = prepare-candidate ] || [ "$ACTION" = stage-candidate-import ] || [ "$ACTION" = stage-candidate-runtime ] || [ "$ACTION" = route-candidate-readonly ]; then
             [[ "$CANDIDATE_IMAGE" =~ ^ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}$ ]]
             revision="${CANDIDATE_REVISION:-$ACTUAL_SHA}"
             [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
@@ -107,8 +113,11 @@ jobs:
           if [ "$ACTION" = stage-candidate-import ]; then
             [[ "$IMPORT_ARCHIVE_SHA256" =~ ^[a-f0-9]{64}$ && "$IMPORT_PLAN_HASH" =~ ^[a-f0-9]{64}$ ]]
           fi
-          if [ "$ACTION" = stage-candidate-runtime ]; then
+          if [ "$ACTION" = stage-candidate-runtime ] || [ "$ACTION" = route-candidate-readonly ]; then
             [[ "$IMPORT_RECEIPT_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          fi
+          if [ "$ACTION" = route-candidate-readonly ]; then
+            [[ "$IMPORT_ARCHIVE_SHA256" =~ ^[a-f0-9]{64}$ && "$STAGED_RUNTIME_RECEIPT_SHA256" =~ ^[a-f0-9]{64}$ ]]
           fi
 
       - name: Checkout
@@ -118,7 +127,7 @@ jobs:
           fetch-depth: 0
 
       - name: Verify the exact candidate source passed required checks
-        if: ${{ inputs.action == 'prepare-candidate' || inputs.action == 'stage-candidate-import' || inputs.action == 'stage-candidate-runtime' }}
+        if: ${{ inputs.action == 'prepare-candidate' || inputs.action == 'stage-candidate-import' || inputs.action == 'stage-candidate-runtime' || inputs.action == 'route-candidate-readonly' }}
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_REVISION: ${{ steps.pin.outputs.revision }}
@@ -182,6 +191,7 @@ jobs:
           IMPORT_ARCHIVE_SHA256: ${{ inputs.import_archive_sha256 }}
           IMPORT_PLAN_HASH: ${{ inputs.import_plan_hash }}
           IMPORT_RECEIPT_SHA256: ${{ inputs.import_receipt_sha256 }}
+          STAGED_RUNTIME_RECEIPT_SHA256: ${{ inputs.staged_runtime_receipt_sha256 }}
         run: |
           set -euo pipefail
           port="${DEPLOY_PORT:-22}"
@@ -196,6 +206,8 @@ jobs:
               agent-server/scripts/migration/provisioning.mjs agent-server/scripts/migration/sources.mjs
           elif [ "$ACTION" = stage-candidate-runtime ]; then
             tar -czf /tmp/jadera-ddl.tgz -C deploy cloud/stage-candidate-runtime.py cloud/prepare-candidate.py
+          elif [ "$ACTION" = route-candidate-readonly ]; then
+            tar -czf /tmp/jadera-ddl.tgz -C deploy cloud/route-candidate-readonly.py cloud/prove-final-source.py cloud/stage-candidate-runtime.py cloud/prepare-candidate.py cloud/stage-candidate-import.py
           else
             tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl database/apply.sh cloud/prepare-candidate.py cloud/candidate-object-probe.cjs
           fi
@@ -206,7 +218,9 @@ jobs:
           elif [ "$ACTION" = prepare-candidate ]; then
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/prepare-candidate.py" %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION"
           elif [ "$ACTION" = stage-candidate-runtime ]; then
-            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-runtime.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/stage-candidate-runtime.py" %q %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION" "$IMPORT_RECEIPT_SHA256"
+            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-runtime.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 -B "$dir/cloud/stage-candidate-runtime.py" %q %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION" "$IMPORT_RECEIPT_SHA256"
+          elif [ "$ACTION" = route-candidate-readonly ]; then
+            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-readonly.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 -B "$dir/cloud/route-candidate-readonly.py" --apply %q %q %q %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION" "$IMPORT_RECEIPT_SHA256" "$IMPORT_ARCHIVE_SHA256" "$STAGED_RUNTIME_RECEIPT_SHA256"
           else
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; JADERA_DDL_DIR="$dir/database/ddl" JADERA_DDL_ACTION=%q JADERA_SOURCE_REVISION=%q JADERA_EXPECTED_INCREMENTS=%q bash "$dir/database/apply.sh"' "$ACTION" "$PINNED_SHA" "$count"
           fi
