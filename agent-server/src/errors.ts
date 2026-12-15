@@ -18,6 +18,7 @@ export const ERROR_DEFINITIONS = {
   REVISION_CONFLICT: { status: 409, message: "内容版本已变化，请重新读取。", retryable: false },
   LIFECYCLE_INVALID: { status: 409, message: "当前进程状态不支持此操作。", retryable: false },
   DEPENDENCY_UNAVAILABLE: { status: 503, message: "所需服务尚未配置。", retryable: false },
+  BUSINESS_READ_ONLY: { status: 503, message: "工作台正在进行上线核验，目前可浏览和下载，请在恢复后再提交修改。", retryable: true },
   NOT_READY: { status: 503, message: "云端候选骨架尚未具备业务执行条件。", retryable: false },
   INTERNAL_ERROR: { status: 500, message: "服务暂时无法完成请求。", retryable: false },
   PERSISTENCE_FAILED: { status: 503, message: "数据操作暂时无法完成，请读取当前状态后处理。", retryable: false },

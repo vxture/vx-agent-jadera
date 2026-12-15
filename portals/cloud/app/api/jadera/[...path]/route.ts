@@ -1,5 +1,6 @@
 import {NextResponse} from 'next/server';
 import {runtime,sameOrigin} from '../../../../server/runtime';
+import {businessWritesAllowed} from '../../../../server/release-mode';
 import {errorEnvelope,CloudError} from '../../../../../../agent-server/dist/errors.js';
 import {byteResponse} from '../../../../../../agent-server/dist/documents/content.js';
 import {data} from '../../../../../../agent-server/dist/execution/contracts.js';
@@ -10,6 +11,8 @@ async function handle(request:Request,context:Context){
  const requestId=crypto.randomUUID();
  try{
   if(!['GET','HEAD','POST','PUT','PATCH'].includes(request.method))throw new CloudError('CONTRACT_INVALID');
+  const canWrite = businessWritesAllowed();
+  if (!canWrite && request.method !== 'GET' && request.method !== 'HEAD') throw new CloudError('BUSINESS_READ_ONLY');
   const {path}=await context.params,u=new URL(request.url),resource=path.join('/'),host=runtime();
   if(path[0]==='document-events'&&path.length===2){
    if(request.method!=='POST'||!host.office)throw new CloudError('FORBIDDEN');const reader=request.body?.getReader();if(!reader)throw new CloudError('CONTRACT_INVALID');const chunks:Uint8Array[]=[];let size=0;
@@ -27,7 +30,7 @@ async function handle(request:Request,context:Context){
   if(['GET','HEAD'].includes(request.method)){
    if(path[0]==='history'&&path.length===1)return json(await session.history.list(scope,{...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('container')?{container:u.searchParams.get('container')!}:{}),...(u.searchParams.has('category')?{category:u.searchParams.get('category')!}:{}),...(u.searchParams.has('search')?{search:u.searchParams.get('search')!}:{}),limit:Number(u.searchParams.get('limit')??30),offset:Number(u.searchParams.get('offset')??0)}));
    if(path[0]==='history'&&path.length===2)return json(await session.history.read(scope,path[1]!));
-   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===5){if(!host.contentEnabled())return json({available:false});const workflow=await host.content(session.credentialRef),view=await workflow.read(path[1]!,path[3]!);if(view.execution&&(['queued','running','verifying','waiting_retry','reconciling'].includes(String(view.execution.state))||view.execution.state==='needs_input'&&await workflow.pending()))await host.wakeContent(session.credentialRef);return json(view);}
+   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===5){if(!host.contentEnabled())return json({available:false});const workflow=await host.content(session.credentialRef),view=await workflow.read(path[1]!,path[3]!);if(canWrite&&view.execution&&(['queued','running','verifying','waiting_retry','reconciling'].includes(String(view.execution.state))||view.execution.state==='needs_input'&&await workflow.pending()))await host.wakeContent(session.credentialRef);return json(view);}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
     const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;
     if(path.length===5)return json(await w.read(pid,vid));
@@ -40,7 +43,7 @@ async function handle(request:Request,context:Context){
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path[5]==='history'&&path.length===6){const workflow=await host.tender(session.credentialRef);return json(await workflow.service.history(scope,path[1]!,path[3]!,u.searchParams.get('kind')??'',u.searchParams.get('revision')??''));}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===5){const workflow=await host.tender(session.credentialRef);return json(await workflow.read(path[1]!,path[3]!));}
    if(path[0]==='editor-sessions'&&path.length===2){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.read(scope,path[1]!));}
-   if(resource==='bootstrap')return json({profile:session.profile,members:await service.members(scope),canWrite:scope.allowedActions.includes('project.write'),canApprove:scope.allowedActions.includes('document.approve')});
+   if(resource==='bootstrap')return json({profile:session.profile,members:await service.members(scope),canWrite:canWrite&&scope.allowedActions.includes('project.write'),canApprove:canWrite&&scope.allowedActions.includes('document.approve')});
    if(resource==='setup-draft')return json(await service.draft(scope,u.searchParams.get('key')??'creation'));
    if(resource==='projects')return json(await service.list(scope,Number(u.searchParams.get('limit')??50),Number(u.searchParams.get('offset')??0)));
    if(path[0]==='projects'&&path[2]==='overview'&&path.length===3)return json(await service.overview(scope,path[1]!));

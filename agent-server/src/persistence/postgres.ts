@@ -10,6 +10,7 @@ export interface PostgresOptions {
   readonly connectionString: string;
   readonly max?: number;
   readonly transactionTimeoutMs?: number;
+  readonly readOnly?: boolean;
   /** Server-only SQLSTATE diagnostic. Never receives statements, values or credentials. */
   readonly observeFailure?: (sqlState:string)=>void;
 }
@@ -48,11 +49,11 @@ export function createPostgresPersistence(options: PostgresOptions) {
   const pool = new pg.Pool({ connectionString: url.href, max, connectionTimeoutMillis: 5000, idleTimeoutMillis: 10_000, application_name: "jadera-agent-server" });
   // An idle socket error discards the connection in pg-pool. Do not crash or log credentials.
   pool.on("error", () => {});
-  return createPersistenceWithPool(pool, timeout, options.observeFailure);
+  return createPersistenceWithPool(pool, timeout, options.observeFailure, options.readOnly);
 }
 
 /** Trusted backend injection for deterministic transport failure tests, never a wire parameter. */
-export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, timeout: number, observeFailure?: (sqlState:string)=>void) {
+export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, timeout: number, observeFailure?: (sqlState:string)=>void, readOnly = false) {
   const current = new AsyncLocalStorage<TransactionContext>();
   let closed = false;
   const port: PersistencePort = Object.freeze({
@@ -69,7 +70,7 @@ export function createPersistenceWithPool(pool: Pick<Pool, "connect" | "end">, t
         validateScope(scope, action);
         const identity = (await client.query("SELECT current_user AS name, rolsuper, rolbypassrls FROM pg_catalog.pg_roles WHERE rolname=current_user")).rows[0] as {name:string;rolsuper:boolean;rolbypassrls:boolean} | undefined;
         if (!identity || identity.name !== "jadera_svc" || identity.rolsuper || identity.rolbypassrls) throw new CloudError("FORBIDDEN");
-        await client.query("BEGIN"); began = true;
+        await client.query(readOnly ? "BEGIN READ ONLY" : "BEGIN"); began = true;
         await client.query("SELECT set_config('jadera.tenant_id',$1,true),set_config('jadera.workspace_id',$2,true),set_config('jadera.product_id',$3,true),set_config('search_path','pg_catalog',true),set_config('row_security','on',true),set_config('statement_timeout',$4,true),set_config('lock_timeout',$4,true),set_config('idle_in_transaction_session_timeout',$4,true)", [scope.tenantId, scope.workspaceId, scope.productId, String(timeout)]);
         await client.query("SELECT set_config('jadera.actor_kind',$1,true),set_config('jadera.actor_ref',$2,true)",[scope.actor.kind,scope.actor.id]);
         issueTransaction(context, client, action);

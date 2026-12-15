@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 from types import SimpleNamespace
 import tempfile
 import unittest
@@ -14,6 +15,7 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 IMAGE = 'ghcr.io/vxture/jadera-app@sha256:' + 'a' * 64
 REVISION = 'b' * 40
+IMAGE_ID = 'sha256:' + '7' * 64
 
 
 class RuntimeStage(unittest.TestCase):
@@ -47,7 +49,7 @@ class RuntimeStage(unittest.TestCase):
         file.chmod(0o600)
 
     def current(self):
-        return {'Config': {'Image': IMAGE, 'User': 'nextjs', 'Labels': {'vxture.jadera.runtime-plan': self.plan['planHash'], 'vxture.jadera.import': self.receipt_hash}, 'Env': [k + '=' + v for k, v in {**self.cloud, **dict.fromkeys(module.WORKERS, 'false'), 'GIT_SHA': REVISION}.items()]}, 'HostConfig': {'ReadonlyRootfs': True, 'CapDrop': ['ALL'], 'SecurityOpt': ['no-new-privileges:true']}, 'NetworkSettings': {'Networks': {module.base.NETWORK: {}}}, 'Mounts': [], 'State': {'Running': True}}
+        return {'Image': IMAGE_ID, 'Config': {'Image': IMAGE, 'User': 'nextjs', 'Labels': {'vxture.jadera.runtime-plan': self.plan['planHash'], 'vxture.jadera.import': self.receipt_hash}, 'Env': [k + '=' + v for k, v in {**self.cloud, **dict.fromkeys(module.WORKERS, 'false'), 'GIT_SHA': REVISION}.items()]}, 'HostConfig': {'ReadonlyRootfs': True, 'CapDrop': ['ALL'], 'SecurityOpt': ['no-new-privileges:true']}, 'NetworkSettings': {'Networks': {module.base.NETWORK: {}}}, 'Mounts': [], 'State': {'Running': True}}
 
     def test_arguments_never_accept_floating_or_injected_process_values(self):
         self.assertEqual(module.arguments(IMAGE, REVISION, self.receipt_hash), (IMAGE, REVISION, self.receipt_hash))
@@ -82,13 +84,29 @@ class RuntimeStage(unittest.TestCase):
 
     def test_existing_container_drift_cannot_be_adopted(self):
         good = self.current()
-        module.inspect_runtime(good, self.plan, self.cloud)
+        module.inspect_runtime(good, self.plan, self.cloud, IMAGE, IMAGE_ID)
         changes = [lambda v: v['Config'].update(User='root'), lambda v: v['HostConfig'].update(PortBindings={'4070/tcp': [{}]}), lambda v: v['HostConfig'].update(ReadonlyRootfs=False), lambda v: v['Config'].update(Image='old-image'), lambda v: v['Config']['Env'].append(module.WORKERS[0] + '=true'), lambda v: v['Mounts'].append({'Type': 'bind'}), lambda v: v['NetworkSettings'].update(Networks={'source-net': {}})]
         for mutate in changes:
             changed = deepcopy(good)
             mutate(changed)
             with self.assertRaises(ValueError):
-                module.inspect_runtime(changed, self.plan, self.cloud)
+                module.inspect_runtime(changed, self.plan, self.cloud, IMAGE, IMAGE_ID)
+
+    def test_exact_mirror_id_and_primary_recovery_after_timeout(self):
+        refs = module.image_references(IMAGE)
+        self.assertEqual(refs, [module.MIRROR_REPOSITORY + '@' + IMAGE.split('@')[1], IMAGE])
+        with self.assertRaisesRegex(ValueError, 'RUNTIME_EXACT_IMAGE_REQUIRED'):
+            module.image_references(IMAGE.replace('/jadera-app', '/other'))
+        with patch.object(module.base, 'inspect', side_effect=[None, None, {'Id': IMAGE_ID, 'RepoDigests': [IMAGE], 'Config': {'User': 'nextjs', 'Env': ['GIT_SHA=' + REVISION]}}]), patch.object(module.subprocess, 'run', side_effect=[subprocess.TimeoutExpired('docker', 300), SimpleNamespace(returncode=0)]) as run:
+            self.assertEqual(module.acquire_image(refs, REVISION), (IMAGE, IMAGE_ID))
+            self.assertEqual(run.call_args_list[0].args[0][:5], ['runuser', '--user', 'stone', '--', 'docker'])
+            self.assertEqual(run.call_args_list[1].args[0], ['docker', 'pull', IMAGE])
+        with patch.object(module.base, 'inspect', return_value=None), patch.object(module.subprocess, 'run', side_effect=subprocess.TimeoutExpired('docker', 300)):
+            with self.assertRaisesRegex(ValueError, 'RUNTIME_IMAGE_PULL_TIMEOUT'):
+                module.acquire_image(refs, REVISION)
+        with patch.object(module.base, 'inspect', return_value={'Id': IMAGE_ID, 'RepoDigests': [IMAGE], 'Config': {'User': 'nextjs', 'Env': ['GIT_SHA=' + REVISION]}}):
+            with self.assertRaisesRegex(ValueError, 'RUNTIME_IMAGE_REVISION_CHANGED'):
+                module.acquire_image(refs, REVISION)
 
     def test_unknown_create_effect_is_observed_before_replay_without_source_writes(self):
         current = None
@@ -97,7 +115,9 @@ class RuntimeStage(unittest.TestCase):
 
         def inspect(kind, name, optional=False):
             if kind == 'image':
-                return {'Config': {'User': 'nextjs', 'Env': ['GIT_SHA=' + REVISION]}}
+                if name.startswith(module.MIRROR_REPOSITORY):
+                    return None
+                return {'Id': IMAGE_ID, 'RepoDigests': [IMAGE], 'Config': {'User': 'nextjs', 'Env': ['GIT_SHA=' + REVISION]}}
             if name == module.NAME:
                 return current
             if name == 'jadera-app':
@@ -122,7 +142,7 @@ class RuntimeStage(unittest.TestCase):
                 return json.dumps({'projects': 2, 'runs': 0, 'instances': 2})
             return json.dumps([{'status': 200, 'body': {'revision': REVISION}}, {'status': 200, 'body': {'revision': REVISION, 'status': 'ready'}}])
 
-        with patch.object(module.base, 'inspect', inspect), patch.object(module.base, 'run', run), patch.object(module.subprocess, 'run', return_value=SimpleNamespace(returncode=0)):
+        with patch.object(module.base, 'inspect', inspect), patch.object(module.base, 'run', run), patch.object(module.subprocess, 'run', return_value=SimpleNamespace(returncode=1)):
             with self.assertRaisesRegex(ValueError, 'SIMULATED_REPLY_LOST'):
                 module.stage(IMAGE, REVISION, self.receipt_hash)
             module.stage(IMAGE, REVISION, self.receipt_hash)
