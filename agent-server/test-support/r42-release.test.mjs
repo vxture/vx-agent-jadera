@@ -66,7 +66,9 @@ test('C42 real HTTP writer route and PG rows survive unknown import response, re
  await assert.rejects(controller().advance(plan,plan.planHash),{code:'RELEASE_NORMAL_IDENTITY_UNVERIFIED'});
  assert.equal((await fetch(url)).status,503);
  assert.equal(await (await fetch(url+'/acceptance')).text(),'authenticated read');normalIdentity=true;
- for(let i=0;i<2;i++)await controller().advance(plan,plan.planHash);assert.equal((await controller().advance(plan,plan.planHash)).complete,true);assert.equal(await (await fetch(url)).text(),'candidate');
+ await controller().advance(plan,plan.planHash);
+ overrides={currentWriterCount:2};await assert.rejects(controller().advance(plan,plan.planHash),{code:'RELEASE_ACTIVE_WRITER_CHANGED'});overrides={};
+ await controller().advance(plan,plan.planHash);assert.equal((await controller().advance(plan,plan.planHash)).complete,true);assert.equal(await (await fetch(url)).text(),'candidate');
  oldStopped=true;candidateStopped=true;const rows=(await env.admin.query('SELECT writer,body FROM public.r42_writer_records ORDER BY writer')).rows;assert(rows.some(r=>r.writer==='old'));assert(rows.some(r=>r.writer==='candidate'));const newWrites=rows.filter(r=>r.writer==='candidate').length,base={...await observe(),newWrites};assert.equal(rollbackPlan(plan,base).ready,false);const delta=rollbackPlan(plan,{...base,deltaHash:releaseDigest(rows),deltaVerified:true});assert.equal(delta.ready,true);assert.equal(delta.enableOldWriter,false);assert.equal(delta.restoreOverNewData,false);assert.equal((await fetch(url)).status,503);
 });
 

@@ -69,6 +69,7 @@ export function createReleaseController({journal,observe,perform,now=Date.now}){
    if(step==='route'&&(before.releaseMode!=='read-only'||before.currentWriterCount!==0))fail('RELEASE_ROUTE_NOT_READ_ONLY');
    if(step==='enable'&&!matches('route',before,plan))fail('RELEASE_ROUTE_CHANGED');
    if(step==='enable'&&before.normalIdentityVerified!==true)fail('RELEASE_NORMAL_IDENTITY_UNVERIFIED');
+   if(step==='verify'&&!matches('enable',before,plan))fail('RELEASE_ACTIVE_WRITER_CHANGED');
    const record={step,status:'pending',beforeHash:releaseDigest(before)};state.records.push(record);await journal.write(state);
    try{await perform(step,plan);const after=await observe();fresh(after,now());if(!matches(step,after,plan))fail('RELEASE_EFFECT_UNCONFIRMED');record.status='succeeded';record.afterHash=releaseDigest(after);await journal.write(state);return {step,status:'succeeded',complete:state.records.length===steps.length};}
    catch(error){record.status='unknown';await journal.write(state);throw error;}
