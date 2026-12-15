@@ -121,6 +121,9 @@ jobs:
       - name: Exact post-import runtime boundary
         run: python3 -B deploy/cloud/stage-candidate-runtime.test.py
 
+      - name: Read-only production route boundary
+        run: python3 -B deploy/cloud/route-candidate-readonly.test.py
+
       - name: Regular deployment requires the migrated cloud target
         run: python3 -B deploy/cloud/check-deploy-environment.test.py
 
