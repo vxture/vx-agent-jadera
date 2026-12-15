@@ -25,8 +25,7 @@ export function contentBudget(raw:unknown):ContentBudget{
 }
 export function createContentWorkflow(options:{persistence:PersistencePort;files:ReturnType<typeof createFileService>;getScope:()=>Promise<Scope>;services:CapabilityServices;endpointCode:string;providerVersion:string;purpose:'business'|'acceptance';budget:ContentBudget;writingBudget?:WritingBudget;authorizeCost:()=>Promise<void>;worker?:WorkerOptions;boundary?:(phase:string,attemptId:string)=>Promise<void>}){
  const {persistence,files,getScope}=options,budget=contentBudget(options.budget),store=createExecutionArtifactStore(files);
- const boundedServices:CapabilityServices={...options.services,runos:async(...args)=>{if(args[0]==='runos_invoke')await options.authorizeCost();return options.services.runos(...args);}};
- const stages=(parentRunId?:string)=>{const parent=parentRunId?{parentRunId}:{};return {tender:createTenderWorkflow({...options,services:boundedServices,...parent}),writing:createWritingWorkflow({...options,...parent,budget:options.writingBudget??writingBudget}),delivery:createDeliveryWorkflow({persistence,files,getScope,...parent,...(options.worker?{worker:options.worker}:{})})};};
+ const stages=(parentRunId?:string)=>{const parent=parentRunId?{parentRunId}:{};return {tender:createTenderWorkflow({...options,...parent}),writing:createWritingWorkflow({...options,...parent,budget:options.writingBudget??writingBudget}),delivery:createDeliveryWorkflow({persistence,files,getScope,...parent,...(options.worker?{worker:options.worker}:{})})};};
  const command=(payload:Data,expectedRevision='0',key=digest(payload))=>({schemaVersion:1,requestId:key,idempotencyKey:key,expectedRevision,payload});
  const registry=createExecutionRepository(persistence,contentRegistry,{accepted:async(t,r)=>{
   const goal=(await first<Goal>(t,'exGoal',[r.goal_id]))!,grant=(await first(t,'exReadGrant',[goal.authorization_id]))!;

@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createHash,randomUUID} from 'node:crypto';
 import {r31Environment,cmd} from './r31-fixtures.mjs';
 import {createTenderWorkflow} from '../dist/tender/workflow.js';
+import {CloudError} from '../dist/errors.js';
 import {METHOD} from '../dist/tender/rules.js';
 import {settings} from './r21-fixtures.mjs';
 import {inspectDatabase} from '../scripts/check-database.mjs';
@@ -46,6 +47,25 @@ test('R33 real PG domain workflow and bounded model ledger',{timeout:180000},asy
   assert.equal(resolved,1);assert.equal(invocations,1);
   assert.equal(read.units[0].text,'必须提交实施方案');
   assert.equal(read.execution.calls[0].status,'succeeded');
+ });
+ await run('Missing parser cost policy is recorded as not sent before any Runos request',async()=>{
+  const f=await env.fixture(),config=await f.setup();
+  config.files=[await f.upload(Buffer.from('%PDF-1.7 synthetic parser input'),'Parser-cost-fixture.pdf')];
+  const {projectId,versionId}=await f.start(config),services=syntheticServices();
+  let checks=0,calls=0,tokens=0;
+  services.token=async()=>{tokens++;throw Error('unpriced parser requested a token');};
+  services.runos=async()=>{calls++;throw Error('unpriced parser reached Runos');};
+  const workflow=createTenderWorkflow({persistence:f.persistence,files:f.files,getScope:f.getScope,services,
+   endpointCode:'fixture',providerVersion:'fixture-1',purpose:'acceptance',worker:settings,authorizeCost:async provider=>{
+    assert.equal(provider,'runos');checks++;throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+   }});
+  await workflow.start(projectId,versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');
+  assert.equal(await workflow.tick('r33'),true);
+  const view=await workflow.read(projectId,versionId);
+  assert.equal(checks,1);assert.equal(tokens,0);assert.equal(calls,0);
+  assert.equal(view.execution.calls.length,1);
+  assert.equal(view.execution.calls[0].status,'not_sent');
+  assert.equal(view.execution.steps[0].attempt.errorCode,'EXECUTION_BUDGET_EXHAUSTED');
  });
  await run('J33-03/06/15/16/20/21 actual chain adopts exact citations, locks main and covers confirmed requirements',async()=>{
   const f=await fixture();await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');

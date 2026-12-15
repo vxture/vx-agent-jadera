@@ -25,13 +25,14 @@ import {createTokenExchange} from '../../../agent-server/dist/platform/identity.
 import {createProposalService} from '../../../agent-server/dist/proposals/service.js';
 import {createDeliveryWorkflow} from '../../../agent-server/dist/delivery/workflow.js';
 import {createWritingReader,createWritingWorkflow,writingPolicy} from '../../../agent-server/dist/writing/workflow.js';
-import {createTenderReader,createTenderWorkflow} from '../../../agent-server/dist/tender/workflow.js';
+import {createTenderReader,createTenderWorkflow,tenderBudget} from '../../../agent-server/dist/tender/workflow.js';
 import {createContentWorkflow,contentBudget} from '../../../agent-server/dist/content/workflow.js';
 import {createAtlas} from '../../../agent-server/dist/capabilities/atlas.js';
 import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
 import {createVault} from './vault';
 import {receiveLogout} from './backchannel-logout';
 import {businessWritesAllowed} from './release-mode';
+import {authorizeAiBudget,readAiPolicy} from './ai-policy';
 
 const productCode='jadera';
 const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control','capability.invoke'];
@@ -134,34 +135,34 @@ function createRuntime(){
  const sharedClient=officeOrigin?createSharedOfficeClient(platformHttp,createHttpPort(officeOrigin,{loopbackTest:loopback(officeOrigin)&&loopback(appOrigin())}),{documentOrigin:officeOrigin,...(loopback(officeOrigin)&&loopback(appOrigin())?{engineOrigin:officeOrigin}:{})}):null;
  const office=sharedClient&&officeOrigin?createSharedOfficeWorkspace({persistence,files,origin:fetchBase.replace(/\/$/,''),channel:'stable',office:sharedClient,grants:createDocumentResourceGrants(configured('JADERA_CLOUD_SESSION_KEY')),events:createDocumentEventVerifier({issuer:officeOrigin,product:productCode,publicKeys:sharedClient.publicKeys}),authority:async ref=>{const resolved=await api.resolveReference(ref);return {scope:resolved.scope,token:resolved.officeToken};}}):null;
  const tenderWakeKey=identityConfig.vaultNamespace+'tender-wake';
- const workflowOptions=async(reference:string,writing=false)=>{
+ const workflowOptions=(reference:string,policy:ReturnType<typeof readAiPolicy>)=>{
   const atlasConfig=capabilityConfiguration('atlas',process.env),runosConfig=capabilityConfiguration('runos',process.env);
   const atlas=createAtlas(createHttpPort(atlasConfig.origin,atlasConfig)),runos=createRunos(createHttpPort(runosConfig.origin,runosConfig));
-  const protectedPolicy=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as {writingBudget?:unknown};const budget=writing?writingPolicy(protectedPolicy.writingBudget):undefined;
-  return {persistence,files,...(budget?{budget}:{}),getScope:async()=> (await api.resolveReference(reference)).scope,
+  return {persistence,files,getScope:async()=> (await api.resolveReference(reference)).scope,
    services:{atlas,runos,token:async(audience:'atlas'|'runos')=>(await api.resolveReference(reference)).capabilityToken(audience)},
-   endpointCode:configured('JADERA_CLOUD_AI_ENDPOINT'),providerVersion:configured('JADERA_CLOUD_AI_POLICY_REVISION'),purpose:'business' as const,
-   authorizeCost:async()=>{
-    const p=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as {revision:string;validUntil:string;inputPerMillion:number;outputPerMillion:number;maxTotalCny:number};
-    const bound=((budget?budget.input+budget.calls*1024:65536)*p.inputPerMillion+(budget?budget.output:8192)*p.outputPerMillion)/1000000;
-    if(p.revision!==configured('JADERA_CLOUD_AI_POLICY_REVISION')||![p.inputPerMillion,p.outputPerMillion,p.maxTotalCny].every(n=>Number.isFinite(n)&&n>=0)||!Number.isFinite(bound)||bound>p.maxTotalCny||!Number.isFinite(Date.parse(p.validUntil))||Date.parse(p.validUntil)<=Date.now())throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
-   }};
+   endpointCode:policy.endpoint,providerVersion:policy.revision,purpose:'business' as const};
  };
- const tender=async(reference:string)=>createTenderWorkflow(await workflowOptions(reference));
- const writing=async(reference:string)=>createWritingWorkflow(await workflowOptions(reference,true));
+ const tender=(reference:string)=>{
+  const policy=readAiPolicy(process.env);
+  return createTenderWorkflow({...workflowOptions(reference,policy),
+   authorizeCost:async provider=>authorizeAiBudget(policy,tenderBudget,provider==='runos'?tenderBudget.providers.runos:0)});
+ };
+ const writing=(reference:string)=>{
+  const policy=readAiPolicy(process.env),budget=writingPolicy(policy.writingBudget);
+  return createWritingWorkflow({...workflowOptions(reference,policy),budget,
+   authorizeCost:async()=>authorizeAiBudget(policy,budget,0)});
+ };
  const delivery=async(reference:string)=>createDeliveryWorkflow({persistence,files,getScope:async()=> (await api.resolveReference(reference)).scope});
- const content=async(reference:string)=>{
-  const base=await workflowOptions(reference,true),policy=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as {contentBudget?:unknown;inputPerMillion:number;outputPerMillion:number;maxTotalCny:number;runosMaxUnitCny?:number};
-  const budget=contentBudget(policy.contentBudget);
-  return createContentWorkflow({...base,budget,...(base.budget?{writingBudget:base.budget}:{}),authorizeCost:async()=>{
-   await base.authorizeCost();const p=JSON.parse(configured('JADERA_CLOUD_AI_COST_POLICY')) as typeof policy;
-   if(budget.providers.runos>0&&(!Number.isFinite(p.runosMaxUnitCny)||Number(p.runosMaxUnitCny)<0))throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
-   const upper=((budget.input+budget.calls*1024)*p.inputPerMillion+budget.output*p.outputPerMillion)/1000000+budget.providers.runos*Number(p.runosMaxUnitCny??0);
-   if(!Number.isFinite(upper)||upper>p.maxTotalCny)throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
-  }});
+ const content=(reference:string)=>{
+  const policy=readAiPolicy(process.env),budget=contentBudget(policy.contentBudget),writingBudget=writingPolicy(policy.writingBudget);
+  return createContentWorkflow({...workflowOptions(reference,policy),budget,writingBudget,
+   authorizeCost:async()=>{
+    authorizeAiBudget(policy,writingBudget,0);
+    authorizeAiBudget(policy,budget,budget.providers.runos);
+   }});
  };
  const contentWakeKey=identityConfig.vaultNamespace+'content-wake';
- const contentEnabled=()=>{try{const policy=JSON.parse(process.env.JADERA_CLOUD_AI_COST_POLICY??'{}') as {contentBudget?:unknown};contentBudget(policy.contentBudget);return !!process.env.JADERA_CLOUD_ATLAS_ORIGIN&&!!process.env.JADERA_CLOUD_RUNOS_ORIGIN;}catch{return false;}};
+ const contentEnabled=()=>{try{contentBudget(readAiPolicy(process.env).contentBudget);return !!process.env.JADERA_CLOUD_ATLAS_ORIGIN&&!!process.env.JADERA_CLOUD_RUNOS_ORIGIN;}catch{return false;}};
  const wakeContent=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('content-wake',key,{reference},9*3600);await redis.sadd(contentWakeKey,key);};
  const wakeTender=async(reference:string)=>{const key=createHash('sha256').update(reference).digest('hex');await vault.put('tender-wake',key,{reference},9*3600);await redis.sadd(tenderWakeKey,key);};
  const deliveryWakeKey=identityConfig.vaultNamespace+'delivery-wake';
