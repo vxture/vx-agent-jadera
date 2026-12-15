@@ -14,6 +14,17 @@ test('Shared document resource grants preserve actor, fixed scope and expiry wit
  const view=grants.open(grants.issue(identity,{...input,mode:'view'}));assert(!(await grants.scope(view)).allowedActions.includes('file.write'));const storage=await grants.scope(view,'configuration');assert(storage.allowedActions.includes('file.write'));assert(!storage.allowedActions.includes('document.edit'));assert.equal(storage.actor.id,identity.actor.id);
  assert.throws(()=>grants.open(token.slice(0,-6)+'AAABBB'),{code:'FORBIDDEN'});assert.throws(()=>createDocumentResourceGrants(randomBytes(32).toString('hex')).open(token),{code:'FORBIDDEN'});now+=10001;assert.throws(()=>grants.open(token),{code:'AUTH_EXPIRED'});
 });
+test('Office grants use the same issuance instant when the clock advances during creation',async()=>{
+ const identity=await scope({tenantId:randomUUID(),workspaceId:randomUUID(),productId:randomUUID()},{allowedActions:['document.view']});
+ let clock=Date.now();
+ const grants=createDocumentResourceGrants(randomBytes(32).toString('hex'),{now:()=>clock++});
+ const grant=grants.open(grants.issue(identity,{
+  sessionId:randomUUID(),fileId:randomUUID(),hash:'a'.repeat(64),acl:'b'.repeat(64),
+  context:{projectId:randomUUID()},mode:'view',channel:'stable',
+ }));
+ assert.equal(grant.expiresAt-grant.issuedAt,9*3600000);
+ assert.equal((await grants.scope(grant)).actor.id,identity.actor.id);
+});
 test('Document configuration ciphertext is bound to session and purpose',()=>{
  const grants=createDocumentResourceGrants(randomBytes(32).toString('hex')),sid=randomUUID(),bytes=grants.sealConfiguration(sid,{safe:'configuration'});assert.equal(grants.openConfiguration(sid,bytes).safe,'configuration');assert.throws(()=>grants.openConfiguration(randomUUID(),bytes),{code:'FORBIDDEN'});assert.throws(()=>grants.open('dg1.'+bytes.toString()),{code:'FORBIDDEN'});
 });
