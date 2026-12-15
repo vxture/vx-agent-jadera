@@ -1,5 +1,11 @@
 # 独立云端候选目标与受控初始化
 
+## 2026-12-15 导入后运行时升级
+
+隔离预置已由 production 门禁后的49514216891完成，独立回读为2正常／5历史容器、3735记录／51引用／33保全对象，C3为2／2／6，runs0。原301e56b候选与原计划保留；后续最新修复必须进入独立运行时，不能把新控制脚本合并误报成旧容器已升级。
+
+db-init 增加 `stage-candidate-runtime` 固定动作，以准确源码检查、原导入计划hash及服务器实际导入回执SHA256绑定新镜像和运行修订。只创建固定隔离容器 `jadera-candidate-release-app`，沿用既有候选PG／Redis／OSS与只读0600配置，不改原候选或源端、不改DDL、不开放端口、不启worker。操作前核对源容器ID、原导入回执、候选DB标签／挂载和真实计数；先写0700目录内0600意图，再拉取精确镜像／核对GIT_SHA并创建。重试只接受相同意图与同容器配置；漂移或未知效果拒绝，不删除重建。最终实际health／ready200后才写阶段回执，单列AI配置缺项，`normalUserVerified=false`、`publicRouteChanged=false`、`productionReady=false`。此步骤不替代后续最终停写源复核、正式配置、登录、单一writer和切流执行器。
+
 ## 2026-12-15 本轮 Markdown 上线范围
 
 承接用户“全流程构建和验证，文档可以先用md”的现有授权，本轮发布范围显式为 `markdown-mvp`，不再把 Office 与 DOCX／PDF 正式交付当作 Markdown 版本的先决条件。范围必须写入受控切换证据并使用固定策略修订 `2026-12-15-markdown-mvp`；缺省仍按完整正式交付验收，未知范围或策略拒绝。Markdown 范围必须有同一候选修订、实际下载和回读摘要、非空文件及业务流程验收回执，不能只凭页面显示可下载。评估结果明确 `formalDeliveryReady=false` 与 Office／正式交付待验，不暗示其已通过。

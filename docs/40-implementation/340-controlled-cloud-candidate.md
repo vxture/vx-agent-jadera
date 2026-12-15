@@ -1,5 +1,15 @@
 # 独立候选准备与真实接入推进
 
+## 2026-12-15 实际预置完成与修复运行时升级包
+
+主干82684f5的CI49512105160全部SUCCESS。production审批后的[导入49514216891](https://github.com/vxture/vx-agent-jadera/actions/runs/49514216891)实际成功；18:07（Asia/Shanghai）独立宿主回读为3735迁移记录／51文件引用／33保全对象、14资料、2正常＋5历史容器、6逻辑组，C3为2实例／2水位／6投递，execution.runs仍0；原源容器ID及运行保持。实际导入回执SHA256为6b50b1f41168d4e2906aabe63077a40605ec918d86a77eb9044dfe441d343362。仍明确finalFencedSnapshot=false、normalUserVerified=false、publicRouteChanged=false，不能把预置报成上线。
+
+[镜像构建49514269428](https://github.com/vxture/vx-agent-jadera/actions/runs/49514269428)已发布修复运行时82684f553c64fca69eae0f2dd77b3c2a8ed6d5d9，digest为f6d19100f4249403274caec9141ae37fa873a6789128d68c41136675cb6abe4b；真实宿主匿名manifest回读摘要一致。受保护stage-candidate-runtime动作只创建独立无端口的新app，保留301e56b原候选、原计划及导入数据，worker全部false；原数据／源应用不修改，无DDL。私有意图先于Docker效果，复试先核对实际配置／效果，不盲重建。新容器实际health与ready及GIT_SHA通过后才落盘阶段回执；缺失AI配置仍单列，不冒称生产就绪。
+
+5项纯Python测试在远端临时目录、模拟Docker／网络下通过，包含丢创建回包后只观察实际效果、总共创建一次，以及改回执／配置重复键／worker启用／浮动镜像／容器挂载和安全参数漂移拒绝。实际宿主执行同一代码的只读input_plan与source_target，确认独立PG系统ID、计数、原资源和0600配置符合，生成计划hash b4e16c218c5014857aae892dade6a9ac2bae3d6d654692844e71628038f9922d；未运行stage、未拉宿主镜像或创建容器。准确新CI与该production动作执行仍待完成。
+
+剩余明确为AI endpoint／成本策略及worker正式配置、最终停写后源／C3全量与增量、生产执行适配、正常用户C1／C2／C3与文件／MD验收、唯一writer切流及恢复基线。不能仅发普通tag覆盖旧配置，也不能以当前ready200宣称AI业务可用。Office／正式格式按下节显式保留待验；0新真实模型／解析／收费转换调用，原5子批次及AC05／AC19保持。
+
 ## 2026-12-15 Markdown 发布范围对齐
 
 受控切换离线评估现增加显式 `markdown-mvp` 范围，固定策略修订、禁用正式格式标记、准确候选修订、真实用户／业务流程验收与同 Scope 实际下载 hash 均须满足；缺省继续完整 Office 与 DOCX／PDF 门禁。输出单列 Office／正式交付待验及 `formalDeliveryReady`，范围错误或下载证明缺失时无可执行动作。保留所有原数据、身份、准确 CI、停写、唯一 writer 和回退保护。164 后端单测通过，包含 5 项发布门禁测试及字段变更的拒绝断言；测试数据各自深拷贝 Scope，避免交叉污染。

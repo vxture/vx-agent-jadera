@@ -118,6 +118,9 @@ jobs:
       - name: Isolated candidate business import boundary
         run: python3 -B deploy/cloud/stage-candidate-import.test.py
 
+      - name: Exact post-import runtime boundary
+        run: python3 -B deploy/cloud/stage-candidate-runtime.test.py
+
       - name: Regular deployment requires the migrated cloud target
         run: python3 -B deploy/cloud/check-deploy-environment.test.py
 
