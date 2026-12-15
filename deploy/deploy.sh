@@ -75,15 +75,18 @@ compose() {
 cmd_environment() {
   test -f "$ENV_FILE" || { log "missing $ENV_FILE"; exit 1; }
   test -f "$COMPOSE_FILE" || { log "missing $COMPOSE_FILE"; exit 1; }
+  python3 "$DEPLOY_DIR/cloud/check-deploy-environment.py" "$ENV_FILE"
   log "environment OK ($ROOT; container :${APP_CONTAINER_PORT}, published :${APP_PUBLISHED_PORT})"
 }
 
 cmd_directories() {
+  cmd_environment
   mkdir -p "$DATA_DIR/redis" "$DATA_DIR/db"
   log "directories ready ($DATA_DIR)"
 }
 
 cmd_start() {
+  cmd_environment
   local reg="${IMAGE_REGISTRY:-ghcr.io}" ns="${IMAGE_NAMESPACE:-vxture}" tag="${IMAGE_TAG:-latest}"
   local primary="${reg}/${ns}/${IMAGE_NAME}:${tag}"
   log "pulling ${primary}"
@@ -93,7 +96,7 @@ cmd_start() {
     timeout --kill-after=10s 600 docker pull "$fb"
     docker tag "$fb" "$primary"
   fi
-  # Data-array box: full-stack recreate is fine.
+  # Only an already-migrated cloud target may reach Compose.
   timeout --kill-after=10s 120 env \
     PRODUCT_CODE="$PRODUCT_CODE" PRODUCT_CODE_SNAKE="$PRODUCT_CODE_SNAKE" \
     PROJECT_NAME="$PROJECT_NAME" DATA_DIR="$DATA_DIR" APP_ENV_FILE="$ENV_FILE" \

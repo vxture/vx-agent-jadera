@@ -91,7 +91,7 @@
     "R5.2"
   ],
   "recovery": {
-    "state": "remote-ci-failed-business-continuation",
+    "state": "merged-exact-ci-passed-protected-retry-waiting",
     "pythonBoundaryTests": 16,
     "originalRuntimeRetained": true,
     "originalPlanAndCredentialsRetained": true,
@@ -106,6 +106,15 @@
     "localConcurrentPgPassed": true,
     "localContentBrowserCases": 14,
     "ciContinuationFailureResolved": false,
-    "executionChainDiagnosticsAdded": true
-  }
+    "executionChainDiagnosticsAdded": true,
+    "controlRevision": "ed6b88f841821c1432e117c31ecb06ee9e7427cd",
+    "pr": 102,
+    "prCi": 49213414595,
+    "mainCi": 49215482026,
+    "exactChecksPassed": true,
+    "retryRun": 49224370307,
+    "retryState": "waiting",
+    "retryExecuted": false
+  },
+  "liveIdentityAudit": "live-identity-audit-2026-12-14.json"
 }

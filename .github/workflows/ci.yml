@@ -103,11 +103,20 @@ jobs:
       - name: Independent Jadera product and cloud boundary
         run: node scripts/guardrails/check-product-boundary.mjs && node scripts/guardrails/check-active-identity.mjs
 
+      - name: Default cloud entrypoints and frozen recovery separation
+        run: node scripts/guardrails/check-cloud-entrypoints.mjs
+
       - name: Product deployment readiness gate
         run: bash deploy/verify.test.sh
 
       - name: Isolated candidate preparation boundary
         run: python3 -B deploy/cloud/prepare-candidate.test.py
+
+      - name: Actual host identity proof boundary
+        run: python3 -B deploy/cloud/check-host-identity.test.py
+
+      - name: Regular deployment requires the migrated cloud target
+        run: python3 -B deploy/cloud/check-deploy-environment.test.py
 
       - name: Docs numbering guardrail (strict)
         run: node scripts/guardrails/check-docs-numbering.mjs --strict
@@ -155,7 +164,7 @@ jobs:
         run: node scripts/guardrails/check-port-consistency.mjs --strict
 
       # main-ruleset.json is applied verbatim to every repo bootstrapped from
-      # bidproposal, so a weakened protection here is inherited, not contained (#37).
+      # the organization template, so a weakened protection here is inherited, not contained (#37).
       - name: Ruleset guardrail (no bypass, five checks still required)
         run: node scripts/guardrails/check-ruleset.mjs --strict
 
@@ -201,11 +210,10 @@ jobs:
           # "all" - every org repo's Actions can read it).
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
-      - name: Type-check (shared)
-        run: pnpm type-check:all
-
-      - name: Build and verify the independent unsigned desktop artifact
-        run: pnpm --filter @bidproposal/desktop verify
+      - name: Install independent cloud packages and type-check
+        run: pnpm install:cloud && pnpm type-check:all
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
       - name: Build app (Next.js standalone)
         run: pnpm build
@@ -218,19 +226,15 @@ jobs:
       - name: Smoke the standalone product API artifact
         run: node scripts/guardrails/check-product-release.mjs
 
-      - name: Build independent cloud data candidate
-        working-directory: agent-server
-        run: pnpm install --frozen-lockfile && pnpm type-check && pnpm build
-
+  # Product browser acceptance uses only the independent cloud artifact.
   browser-delivery:
     name: browser-delivery
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     services:
       redis:
         image: redis:7.4-alpine
-        ports:
-          - 6379/tcp
+        ports: ["6379/tcp"]
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 3s --health-retries 10
@@ -240,38 +244,49 @@ jobs:
         with:
           node-version: 22
       - run: corepack enable
-      - run: pnpm install --frozen-lockfile
+      - name: Install cloud packages
+        run: pnpm install:cloud
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
-      - name: Install actual document engines and browser
+      - name: Install owned PostgreSQL16 cluster binaries
         run: |
+          set -euo pipefail
           sudo python3 scripts/ci/configure-ubuntu-mirror.py
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml python3-venv poppler-utils fonts-noto-cjk fonts-crosextra-carlito
-          python3 -m venv /tmp/q3-reader
-          /tmp/q3-reader/bin/pip install --require-hashes -r portals/app/node_modules/@vxture/ruyin-node-runtime/dist/requirements.lock
-          pnpm --filter @bidproposal/app exec playwright install --with-deps chromium
-          node portals/app/workbench/build.mjs
-          pnpm --filter @bidproposal/app prisma:generate
-          /tmp/q3-reader/bin/python portals/app/test-support/browser/template.py /tmp/q3-template.docx
-      - name: Build preserved legacy application for recovery regression
-        run: pnpm --filter @bidproposal/app build
-      - name: Actual application interactions and browser downloads
-        run: pnpm --filter @bidproposal/app test:browser
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends postgresql-16
+          test -x /usr/lib/postgresql/16/bin/initdb
+          echo 'R12_PG_BIN=/usr/lib/postgresql/16/bin' >> "$GITHUB_ENV"
+      - name: Build independent cloud
+        run: pnpm build
         env:
-          Q3_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
-          Q3_READER_PYTHON: /tmp/q3-reader/bin/python
-          Q3_TEMPLATE_PATH: /tmp/q3-template.docx
-      - name: Verify downloaded DOCX and PDF
-        working-directory: portals/app
-        run: /usr/bin/python3 -B test-support/browser/check-delivery.py
-      - name: Retain isolated browser and delivery evidence
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+          GIT_SHA: ${{ github.sha }}
+      - name: Actual cloud interactions and Markdown downloads
+        working-directory: portals/cloud
+        env:
+          R31_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:workflow
+          pnpm test:writing
+          pnpm test:delivery
+          pnpm test:markdown
+          pnpm test:content
+          pnpm test:business
+      - name: Retain cloud browser and delivery evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-delivery-acceptance
-          path: portals/app/test-results/q3
-          retention-days: 7
+          name: cloud-browser-delivery-acceptance
+          path: |
+            out/r33-evidence/browser
+            out/r34-evidence/browser
+            out/r35-evidence/browser
+            out/content-evidence/browser
+            out/markdown-evidence/browser
+            out/business-ux-660
+          retention-days: 14
+
 
   # -- Test coverage (required check): run the app unit tests (node:test + tsx).
   test-coverage:
@@ -305,9 +320,6 @@ jobs:
           # "all" - every org repo's Actions can read it).
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
-      - name: Run tests
-        run: pnpm --filter @bidproposal/app test
-
       - name: Install owned PostgreSQL16 cluster binaries
         shell: bash
         run: |
@@ -337,12 +349,6 @@ jobs:
           pnpm test:browser
           pnpm test:documents
           pnpm test:office
-          pnpm test:workflow
-          pnpm test:writing
-          pnpm test:delivery
-          pnpm test:markdown
-          pnpm test:content
-          pnpm test:business
           pnpm test:migration
           pnpm test:release
 
@@ -369,39 +375,4 @@ jobs:
             out/r33-closeout/domain-results.json
             out/r4-evidence/*identity*.json
             out/r4-evidence/*rename*.log
-          retention-days: 7
-
-      - name: Record synthetic AI planning baseline
-        working-directory: portals/app
-        run: node --import tsx test-support/q2-ai-baseline.ts --write-report
-
-      - name: Retain AI reliability baseline
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ai-reliability-baseline
-          path: portals/app/test-results/q2
-          retention-days: 7
-
-      - name: Install isolated original-preview regression dependencies
-        run: |
-          sudo python3 scripts/ci/configure-ubuntu-mirror.py
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends libreoffice-writer python3-uno python3-lxml poppler-utils fonts-noto-cjk fonts-crosextra-carlito
-
-      - name: Verify real read-only original conversion
-        run: /usr/bin/python3 -B portals/app/document-engine/source_preview_test.py
-
-      - name: Verify automatic production and real Writer downloads
-        working-directory: portals/app
-        run: |
-          node --import tsx test-support/production-writer.ts
-          /usr/bin/python3 -B test-support/production-writer-check.py
-
-      - name: Retain actual document acceptance artifacts
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: production-writer-acceptance
-          path: portals/app/test-results/production
           retention-days: 7

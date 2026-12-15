@@ -20,8 +20,11 @@ portals and desktop code are recovery inputs, not the cloud deployment entry.
 ## Current cloud entry
 
 The cloud backend is agent-server; the Web application is portals/cloud.
+Run pnpm install:cloud to install these two independent package roots.
 Use pnpm build, pnpm dev, and pnpm start for the independent cloud entry.
 Dependencies for the two isolated package roots use frozen pnpm lockfiles.
+The root workspace and default CI exclude the preserved legacy portals.
+The manual frozen-recovery workflow checks their exact ed6b88f baseline only.
 
 pnpm lint:product-boundary -- --local verifies the repository boundary.
 pnpm --dir agent-server verify runs backend type/build/unit checks.
@@ -44,6 +47,7 @@ Production publish and database changes retain the required reviewer gates.
 - [Active identity migration](docs/70-workplan/570-jadera-active-identity-migration.md)
 - [Current migration implementation](docs/40-implementation/210-cloud-migration-release-r4-r5.md)
 - [Architecture and product boundaries](docs/30-design/120-product-repository-boundaries.md)
+- [Unified product identity closeout](docs/30-design/280-product-identity-retirement.md)
 - [Document index](docs/00-meta/00-index.md)
 
 Historical architecture, immutable DDL and paid-result evidence remain exact.
