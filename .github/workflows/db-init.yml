@@ -28,12 +28,21 @@ on:
           - apply
           - verify
           - prepare-candidate
+          - stage-candidate-import
       candidate_image:
         description: "Exact ghcr.io/vxture/jadera-app@sha256 digest; prepare-candidate only"
         required: false
         type: string
       candidate_revision:
         description: "Runtime SHA; defaults to expected_sha. Replay requires ancestor + identical DDL"
+        required: false
+        type: string
+      import_archive_sha256:
+        description: "Exact private operator-staged candidate input SHA256; stage import only"
+        required: false
+        type: string
+      import_plan_hash:
+        description: "Exact reviewed candidate import plan hash; stage import only"
         required: false
         type: string
       confirm:
@@ -74,6 +83,8 @@ jobs:
           ACTION: ${{ inputs.action }}
           CANDIDATE_IMAGE: ${{ inputs.candidate_image }}
           CANDIDATE_REVISION: ${{ inputs.candidate_revision }}
+          IMPORT_ARCHIVE_SHA256: ${{ inputs.import_archive_sha256 }}
+          IMPORT_PLAN_HASH: ${{ inputs.import_plan_hash }}
         run: |
           set -euo pipefail
           if [ "$CONFIRM" != "yes" ]; then echo "confirm must be 'yes'" >&2; exit 1; fi
@@ -81,11 +92,14 @@ jobs:
             echo "expected_sha ($EXPECTED_SHA) != run sha ($ACTUAL_SHA) - refusing" >&2
             exit 1
           fi
-          if [ "$ACTION" = prepare-candidate ]; then
+          if [ "$ACTION" = prepare-candidate ] || [ "$ACTION" = stage-candidate-import ]; then
             [[ "$CANDIDATE_IMAGE" =~ ^ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}$ ]]
             revision="${CANDIDATE_REVISION:-$ACTUAL_SHA}"
             [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
             printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$ACTION" = stage-candidate-import ]; then
+            [[ "$IMPORT_ARCHIVE_SHA256" =~ ^[a-f0-9]{64}$ && "$IMPORT_PLAN_HASH" =~ ^[a-f0-9]{64}$ ]]
           fi
 
       - name: Checkout
@@ -95,13 +109,28 @@ jobs:
           fetch-depth: 0
 
       - name: Verify the exact candidate source passed required checks
-        if: ${{ inputs.action == 'prepare-candidate' }}
+        if: ${{ inputs.action == 'prepare-candidate' || inputs.action == 'stage-candidate-import' }}
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_REVISION: ${{ steps.pin.outputs.revision }}
         run: |
           set -euo pipefail
           bash deploy/cloud/verify-candidate-source.sh
+
+      - name: Prepare exact offline import operator without server installation
+        if: ${{ inputs.action == 'stage-candidate-import' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install and compile independent operator dependencies
+        if: ${{ inputs.action == 'stage-candidate-import' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          corepack enable
+          pnpm --dir agent-server install --frozen-lockfile
+          pnpm --dir agent-server build
 
       - name: Validate secrets
         shell: bash
@@ -141,14 +170,28 @@ jobs:
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           CANDIDATE_IMAGE: ${{ inputs.candidate_image }}
           CANDIDATE_REVISION: ${{ steps.pin.outputs.revision }}
+          IMPORT_ARCHIVE_SHA256: ${{ inputs.import_archive_sha256 }}
+          IMPORT_PLAN_HASH: ${{ inputs.import_plan_hash }}
         run: |
           set -euo pipefail
           port="${DEPLOY_PORT:-22}"
           count="$(find deploy/database/ddl/incr -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')"
-          tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl database/apply.sh cloud/prepare-candidate.py cloud/candidate-object-probe.cjs
+          if [ "$ACTION" = stage-candidate-import ]; then
+            tar -czf /tmp/jadera-ddl.tgz \
+              deploy/cloud/stage-candidate-import.py \
+              agent-server/package.json agent-server/dist agent-server/node_modules \
+              agent-server/scripts/migration/candidate.mjs agent-server/scripts/migration/candidate-cli.mjs \
+              agent-server/scripts/migration/canonical.mjs agent-server/scripts/migration/file.mjs \
+              agent-server/scripts/migration/manifest.mjs agent-server/scripts/migration/preserve.mjs \
+              agent-server/scripts/migration/provisioning.mjs agent-server/scripts/migration/sources.mjs
+          else
+            tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl database/apply.sh cloud/prepare-candidate.py cloud/candidate-object-probe.cjs
+          fi
           opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
           scp -i ~/.ssh/deploy_key -P "$port" /tmp/jadera-ddl.tgz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/jadera-ddl.tgz"
-          if [ "$ACTION" = prepare-candidate ]; then
+          if [ "$ACTION" = stage-candidate-import ]; then
+            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-import.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/deploy/cloud/stage-candidate-import.py" %q %q' "$IMPORT_ARCHIVE_SHA256" "$IMPORT_PLAN_HASH"
+          elif [ "$ACTION" = prepare-candidate ]; then
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/prepare-candidate.py" %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION"
           else
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; JADERA_DDL_DIR="$dir/database/ddl" JADERA_DDL_ACTION=%q JADERA_SOURCE_REVISION=%q JADERA_EXPECTED_INCREMENTS=%q bash "$dir/database/apply.sh"' "$ACTION" "$PINNED_SHA" "$count"

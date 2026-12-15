@@ -115,6 +115,9 @@ jobs:
       - name: Actual host identity proof boundary
         run: python3 -B deploy/cloud/check-host-identity.test.py
 
+      - name: Isolated candidate business import boundary
+        run: python3 -B deploy/cloud/stage-candidate-import.test.py
+
       - name: Regular deployment requires the migrated cloud target
         run: python3 -B deploy/cloud/check-deploy-environment.test.py
 
