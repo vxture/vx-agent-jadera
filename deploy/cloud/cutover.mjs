@@ -16,10 +16,22 @@ export function assessCutover(v,now=Date.now()){
  need(identity.clientId==='jadera'&&identity.retiredActiveIdentifiers===0&&hash.test(identity.activeInventoryHash),'RETIRED_IDENTITY_REMAINS');
  need(backup.decryptionAndHashesVerified===true&&backup.sourceFingerprint===source.fingerprint&&hash.test(backup.archiveSha256)&&backup.independentCopyVerified===true,'RESTORE_NOT_VERIFIED');
  need(migration.sourceFingerprint===source.fingerprint&&migration.canonicalMaterialized===true&&migration.allReferencesVerified===true&&migration.unresolved===0&&migration.automaticDispatch===false&&hash.test(migration.planHash),'MIGRATION_NOT_RECONCILED');
- need(caps.office?.view===true&&caps.office?.edit===true&&caps.office?.save===true&&caps.office?.transport==='push'&&caps.office?.resume===true&&caps.office?.signedFinalSave===true&&caps.office?.revision===target.revision,'OFFICE_NOT_ATTESTED');
- need(caps.conversion?.formal===true&&caps.conversion?.watermark===false&&caps.conversion?.licensed===true&&caps.conversion?.revision===target.revision&&['docxSha256','pdfSha256'].every(k=>hash.test(caps.conversion[k])),'FORMAL_DELIVERY_NOT_ATTESTED');
+ const officeReady=caps.office?.view===true&&caps.office?.edit===true&&caps.office?.save===true&&caps.office?.transport==='push'&&caps.office?.resume===true&&caps.office?.signedFinalSave===true&&caps.office?.revision===target.revision;
+ const conversionReady=caps.conversion?.formal===true&&caps.conversion?.watermark===false&&caps.conversion?.licensed===true&&caps.conversion?.revision===target.revision&&['docxSha256','pdfSha256'].every(k=>hash.test(caps.conversion[k]));
+ // Missing profile retains the original full-delivery gate. Only this explicit
+ // owner-authorized scope can defer Office/formal output; unknown input fails.
+ const profile=v?.releaseScope,markdown=profile?.mode==='markdown-mvp';
+ const scopeValid=profile===undefined||profile?.mode==='formal'||markdown&&profile.policyRevision==='2026-12-15-markdown-mvp'&&profile.formalOutputsEnabled===false;
+ need(scopeValid&&(!profile||Object.keys(profile).every(k=>(markdown?['mode','policyRevision','formalOutputsEnabled']:['mode']).includes(k))),'RELEASE_SCOPE_INVALID');
+ if(markdown){
+  const md=caps.markdown;
+  need(md?.revision===target.revision&&md?.normalUserVerified===true&&md?.businessWorkflowVerified===true&&md?.downloadVerified===true&&Number.isSafeInteger(md?.size)&&md.size>0&&hash.test(md?.storedSha256??'')&&md.downloadSha256===md.storedSha256&&hash.test(md?.acceptanceReceiptHash??'')&&scopeKeys.every(k=>md?.scope?.[k]===identity.scope?.[k])&&md?.scope?.orgId===identity.scope?.orgId,'MARKDOWN_DELIVERY_NOT_ATTESTED');
+ }else{
+  need(officeReady,'OFFICE_NOT_ATTESTED');need(conversionReady,'FORMAL_DELIVERY_NOT_ATTESTED');
+ }
  need(writer.oldWritesStopped===true&&writer.newWritesStopped===true&&writer.inFlight===0&&writer.unknownCalls===0&&writer.sourceFingerprint===source.fingerprint&&Number.isFinite(Date.parse(writer.checkedAt))&&now-Date.parse(writer.checkedAt)>=0&&now-Date.parse(writer.checkedAt)<=120000,'UNIQUE_WRITER_NOT_FENCED');
- const body={schema:'jadera-cutover-assessment/1',ready:failures.length===0,failures,sourceRevision:source.revision??null,candidateRevision:target.revision??null,evidenceHash:sha(v),reviewerRequired:true,automaticDispatch:false,actions:failures.length?[]:['verify-production-reviewer','recheck-frozen-source-and-target','apply-reviewed-db-init-and-import-receipt','select-candidate-route-while-writes-stopped','verify-normal-user-identity-and-scope','enable-only-candidate-writer','run-online-acceptance-and-record-delta-baseline']};return {...body,assessmentHash:sha(body)};
+ const pendingCapabilities=[...(!officeReady?['OFFICE_NOT_ATTESTED']:[]),...(!conversionReady?['FORMAL_DELIVERY_NOT_ATTESTED']:[])];
+ const body={schema:'jadera-cutover-assessment/1',ready:failures.length===0,failures,releaseProfile:markdown?'markdown-mvp':'formal',formalDeliveryReady:officeReady&&conversionReady,pendingCapabilities,sourceRevision:source.revision??null,candidateRevision:target.revision??null,evidenceHash:sha(v),reviewerRequired:true,automaticDispatch:false,actions:failures.length?[]:['verify-production-reviewer','recheck-frozen-source-and-target','apply-reviewed-db-init-and-import-receipt','select-candidate-route-while-writes-stopped','verify-normal-user-identity-and-scope','enable-only-candidate-writer','run-online-acceptance-and-record-delta-baseline']};return {...body,assessmentHash:sha(body)};
 }
 export function assessRollback({candidateStopped,oldStopped,newWrites,deltaVerified,deltaSha256,routeRevision,expectedRevision,rollbackIdentityVerified}){
  const failures=[];if(candidateStopped!==true||oldStopped!==true)failures.push('WRITERS_NOT_FENCED');if(routeRevision!==expectedRevision||!revision.test(expectedRevision??''))failures.push('ROUTE_CHANGED');if(!Number.isSafeInteger(newWrites)||newWrites<0)failures.push('DELTA_UNKNOWN');if(newWrites>0&&(deltaVerified!==true||!hash.test(deltaSha256??'')))failures.push('NEW_WRITES_NOT_PRESERVED');
