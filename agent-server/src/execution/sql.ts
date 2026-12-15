@@ -26,8 +26,10 @@ const inserts = Object.fromEntries(Object.entries(definitions).map(([key,[table,
 export const executionSql: Readonly<Record<string,string>> = Object.freeze({
   ...providerSql,
   ...inserts,
-  exVersion:"SELECT id FROM proposal.compilation_versions WHERE project_id=$1 AND id=$2 FOR UPDATE",
-  exLockProject:"SELECT id FROM proposal.projects WHERE id=$1 FOR UPDATE",
+  // IDs/isolation keys are immutable. Serialize controls without blocking the
+  // deferred KEY SHARE checks of facts/checkpoints being committed by a worker.
+  exVersion:"SELECT id FROM proposal.compilation_versions WHERE project_id=$1 AND id=$2 FOR NO KEY UPDATE",
+  exLockProject:"SELECT id FROM proposal.projects WHERE id=$1 FOR NO KEY UPDATE",
   exReadRun:"SELECT *,revision::text AS rev FROM execution.runs WHERE id=$1 FOR SHARE",
   exReadRunUnlocked:"SELECT *,revision::text AS rev FROM execution.runs WHERE id=$1",
   exLockRun:"SELECT *,revision::text AS rev FROM execution.runs WHERE id=$1 FOR UPDATE",
