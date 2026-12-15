@@ -21,7 +21,7 @@
     "test:capabilities": "node --test --test-concurrency=1 test-support/r22-capabilities.test.mjs",
     "test:projects": "node --test --test-concurrency=1 test-support/r31-projects.test.mjs",
     "test:documents": "node --test --test-concurrency=1 test-support/r32-documents.test.mjs test-support/r32-office.test.mjs test-support/shared-office.test.mjs",
-    "test:tender": "node --test --test-concurrency=1 test-support/r33-tender.test.mjs test-support/r33-closeout.test.mjs",
+    "test:tender": "node --test --test-concurrency=1 test-support/r33-tender.test.mjs test-support/r33-closeout.test.mjs test-support/tender-read.test.mjs",
     "test:writing": "node --test --test-concurrency=1 test-support/r34-writing.test.mjs test-support/r34-continuity.test.mjs",
     "test:delivery": "node --test --test-concurrency=1 test-support/r35-delivery.test.mjs test-support/r35-acceptance.test.mjs test-support/r35-inputs.test.mjs test-support/markdown-workflow.test.mjs",
     "test:migration": "node --test --test-concurrency=1 test-support/r4-migration.test.mjs test-support/r41-canonical.test.mjs test-support/candidate-import.test.mjs",

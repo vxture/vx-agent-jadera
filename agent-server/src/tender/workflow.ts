@@ -295,9 +295,17 @@ export function createTenderWorkflow(options: {
             return result;
         },
         async read(pid: string, vid: string) {
-            const s = await getScope(), view = await service.read(s, pid, vid);
+            const s = await getScope();let view = await service.read(s, pid, vid);
+            const execution=view.workflow?.run_id?await repository.read(s,String(view.workflow.run_id)):null;
+            // Domain application and execution completion commit together, but
+            // these reads can straddle that commit. Never expose completed work
+            // with the old CAS revision used by its immediately visible actions.
+            if(execution&&['succeeded','needs_input','failed','cancelled','paused'].includes(String(execution.state))){
+                view=await service.read(s,pid,vid);
+                if(view.workflow?.run_id!==execution.runId)throw new CloudError('REVISION_CONFLICT');
+            }
             const handoff=view.nodes.length?writingHandoff(s,view):null;
-            return { ...view, readiness:handoff?{preflight:handoff.preflight,feasibility:handoff.payload.feasibility,coverage:handoff.payload.coverage}:null, execution: view.workflow?.run_id ? await repository.read(s, String(view.workflow.run_id)) : null };
+            return { ...view, readiness:handoff?{preflight:handoff.preflight,feasibility:handoff.payload.feasibility,coverage:handoff.payload.coverage}:null, execution };
         },
         async handoff(pid:string,vid:string){const s=await getScope();return writingHandoff(s,await service.read(s,pid,vid));},
         async control(pid: string, vid: string, raw: unknown) {
