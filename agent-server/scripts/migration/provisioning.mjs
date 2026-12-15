@@ -38,7 +38,10 @@ export async function importProvisioning({client,source,plan,expectedPlanHash,ex
    // truncate microseconds and falsely reject an unchanged real-source replay.
    const relation='vx_provision.'+table,columns=fields.join(',');
    const current=(await client.query('WITH current_records AS (SELECT '+columns+' FROM '+relation+'), expected_records AS (SELECT '+columns+' FROM jsonb_populate_recordset(NULL::'+relation+',$1::jsonb)) SELECT (SELECT count(*)::int FROM current_records) AS count,EXISTS((SELECT * FROM current_records EXCEPT SELECT * FROM expected_records) UNION ALL (SELECT * FROM expected_records EXCEPT SELECT * FROM current_records)) AS modified',[JSON.stringify(expected)])).rows[0];
-   if(current.count){if(current.modified)fail('PROVISIONING_TARGET_MODIFIED');continue;}
+   if(current.count){
+    if(current.modified){fail('PROVISIONING_TARGET_MODIFIED');}
+    continue;
+   }
    for(const row of expected)await client.query('INSERT INTO vx_provision.'+table+'('+fields.join(',')+') VALUES('+fields.map((_,i)=>'$'+(i+1)).join(',')+')',fields.map(k=>row[k]));
   }
   await client.query('COMMIT');
