@@ -33,3 +33,9 @@
 本文件记录本地开发验收；准确远程CI、PR与独立备份将追加实际回执。当前不能将上述代码交付标作现网切换完成，productionIdentityMigrated仍false；剩余5个原子批次出口不变。
 
 默认环境示例同时移除旧Web专用SHARED_SERVICES／事件key配置与未读取的Office callback变量，仅保留云端真实使用项。首次Sonar虽放行仍报告8项复杂度／可维护性问题，已拆分主机观察与检查函数、修正测试和正则风格，不添加抑制。13项Python边界与mock Bash回归再次通过；准确最终CI以新提交为准。
+
+## 2026-12-15 最终PR与合并回执
+
+准确运行源码27b414b1e7739a97a407f979d82a73dc97158e14，PR CI49229668082及全部11项检查SUCCESS；独立镜像、Sonar、审计、密钥扫描、真实PG隔离／迁移与云端浏览器／MD下载均通过。PR103已正常squash合并main012bb996838679b9434a180ddae4ecc344b7ec9e，源码树b0a44ee07670fc02b0f2958051d452ff1bd1c302与PR完全相同。主干自身CI49480306313刚触发，当前尚未完成，不能混作PR回执。
+
+本日重新只读核对：现网仍旧bidproposal-app／client=bidproposal，候选app／db／redis均不存在、无初始化receipt；run49224370307仍waiting，pending deployment明确production reviewer=stonesmoker。代码合并不部署，尚未实际切流。当前阻塞为该准确执行的原GitHub人工审核。新文档收据晚于受测树，只作为状态记录，不宣称经过原CI。
