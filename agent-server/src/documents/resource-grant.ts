@@ -24,7 +24,8 @@ export function createDocumentResourceGrants(masterKey:string,options:{now?:()=>
  return Object.freeze({
   issue(scope:Scope,input:{sessionId:string;fileId:string;hash:string;acl:string;context:FileContext;mode:'view'|'edit';channel:'stable'|'beta'|'canary'}){
    assertScope(scope,input.mode==='edit'?'document.edit':'document.view');if(scope.mode!=='obo'||scope.actor.kind!=='user')throw new CloudError('FORBIDDEN');
-   const value=data({schemaVersion:1,purpose:'documents.session',...input,tenantId:scope.tenantId,workspaceId:scope.workspaceId,productId:scope.productId,orgId:scope.orgId??null,userId:scope.actor.id,authzRevision:scope.authzRevision,issuedAt:now(),expiresAt:now()+lifetime});validate(value);const token='dg1.'+encrypt('resource',value);if(token.length>1700)throw new CloudError('CONTRACT_INVALID');return token;
+   const issuedAt=now();
+   const value=data({schemaVersion:1,purpose:'documents.session',...input,tenantId:scope.tenantId,workspaceId:scope.workspaceId,productId:scope.productId,orgId:scope.orgId??null,userId:scope.actor.id,authzRevision:scope.authzRevision,issuedAt,expiresAt:issuedAt+lifetime});validate(value);const token='dg1.'+encrypt('resource',value);if(token.length>1700)throw new CloudError('CONTRACT_INVALID');return token;
   },
   open(token:string){if(!token.startsWith('dg1.')||token.length>1700)throw new CloudError('FORBIDDEN');return validate(decrypt('resource',token.slice(4)));},
   async scope(grant:DocumentResourceGrant,purpose:'resource'|'configuration'='resource'):Promise<Scope>{
