@@ -17,6 +17,7 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 ROOT = Path('/srv/md0/jadera/candidate')
 NAME = 'jadera-candidate-release-app'
+MIRROR_REPOSITORY = 'crpi-xhjfv6mu59629oau.cn-beijing.personal.cr.aliyuncs.com/vx-agentstudio/jadera-app'
 WORKERS = ['JADERA_CLOUD_TENDER_WORKER_ENABLED', 'JADERA_CLOUD_DELIVERY_WORKER_ENABLED', 'JADERA_CLOUD_OFFICE_WORKER_ENABLED']
 
 
@@ -62,11 +63,10 @@ def input_plan(image, revision, receipt_hash):
     return {**plan, 'planHash': base.fingerprint(plan)}, original, imported, cloud
 
 
-def image_references(image, mirror_repository):
-    require(not mirror_repository or re.fullmatch(r'crpi-[a-z0-9]+\.[a-z0-9-]+\.personal\.cr\.aliyuncs\.com/[a-z0-9][a-z0-9_-]*/jadera-app', mirror_repository), 'RUNTIME_MIRROR_INVALID')
-    if not mirror_repository:
-        return [image]
-    return [mirror_repository + '@' + image.split('@', 1)[1], image]
+def image_references(image):
+    require(re.fullmatch(r'ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}', image), 'RUNTIME_EXACT_IMAGE_REQUIRED')
+    suffix = '@sha256:' + bytes.fromhex(image.rsplit(':', 1)[1]).hex()
+    return [MIRROR_REPOSITORY + suffix, 'ghcr.io/vxture/jadera-app' + suffix]
 
 
 def verified_image(reference, revision):
@@ -81,12 +81,14 @@ def acquire_image(references, revision):
     for reference in references:
         if base.inspect('image', reference, True):
             return reference, verified_image(reference, revision)
-        docker = ['docker']
-        if not reference.startswith('ghcr.io/'):
+        short_digest = bytes.fromhex(reference.rsplit(':', 1)[1]).hex()
+        if reference.startswith('ghcr.io/'):
+            command = ['docker', 'pull', 'ghcr.io/vxture/jadera-app@sha256:' + short_digest]
+        else:
             # Use the existing deployment account's registry authentication.
-            docker = ['runuser', '--user', 'stone', '--', 'docker', '--host', 'unix:///var/run/docker.sock']
+            command = ['runuser', '--user', 'stone', '--', 'docker', '--host', 'unix:///var/run/docker.sock', 'pull', MIRROR_REPOSITORY + '@sha256:' + short_digest]
         try:
-            result = subprocess.run(docker + ['pull', reference], capture_output=True, text=True, timeout=300)
+            result = subprocess.run(command, capture_output=True, text=True, timeout=300)
         except subprocess.TimeoutExpired:
             failures.append('timeout')
             continue
@@ -127,9 +129,9 @@ def source_target(original, imported):
     require(value['runs'] == 0 and value['projects'] == imported['canonical']['canonicalProjects'] and value['instances'] > 0, 'RUNTIME_TARGET_MODIFIED')
 
 
-def stage(image, revision, receipt_hash, mirror_repository=''):
+def stage(image, revision, receipt_hash):
     image, revision, receipt_hash = arguments(image, revision, receipt_hash)
-    references = image_references(image, mirror_repository)
+    references = image_references(image)
     require(ROOT.resolve() == ROOT and ROOT.is_dir() and not ROOT.stat().st_mode & 0o077, 'RUNTIME_ROOT_NOT_PRIVATE')
     lock_file = ROOT / 'prepare.lock'
     require(not lock_file.is_symlink(), 'RUNTIME_LOCK_INVALID')
@@ -144,8 +146,8 @@ def stage(image, revision, receipt_hash, mirror_repository=''):
         same_file(directory / 'plan.json', plan)
         current = base.inspect('container', NAME, True)
         if current:
-            reference = current['Config']['Image']
-            require(reference in references, 'RUNTIME_CONTAINER_CHANGED')
+            reference = next((value for value in references if value == current['Config']['Image']), None)
+            require(reference, 'RUNTIME_CONTAINER_CHANGED')
             inspect_runtime(current, plan, cloud, reference, verified_image(reference, revision))
             require(current['State']['Running'], 'RUNTIME_EXISTING_STOPPED')
         else:
@@ -176,7 +178,7 @@ def stage(image, revision, receipt_hash, mirror_repository=''):
 
 if __name__ == '__main__':
     try:
-        require(len(sys.argv) in (4, 5), 'RUNTIME_FIXED_ARGUMENTS_REQUIRED')
+        require(len(sys.argv) == 4, 'RUNTIME_FIXED_ARGUMENTS_REQUIRED')
         stage(*sys.argv[1:])
     except Exception as error:
         code = str(error) if isinstance(error, ValueError) and re.fullmatch(r'RUNTIME_[A-Z_]+', str(error)) else 'RUNTIME_OPERATION_UNCONFIRMED'

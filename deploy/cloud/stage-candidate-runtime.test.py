@@ -16,7 +16,6 @@ spec.loader.exec_module(module)
 IMAGE = 'ghcr.io/vxture/jadera-app@sha256:' + 'a' * 64
 REVISION = 'b' * 40
 IMAGE_ID = 'sha256:' + '7' * 64
-MIRROR = 'crpi-fixture.cn-beijing.personal.cr.aliyuncs.com/isolated/jadera-app'
 
 
 class RuntimeStage(unittest.TestCase):
@@ -94,10 +93,10 @@ class RuntimeStage(unittest.TestCase):
                 module.inspect_runtime(changed, self.plan, self.cloud, IMAGE, IMAGE_ID)
 
     def test_exact_mirror_id_and_primary_recovery_after_timeout(self):
-        refs = module.image_references(IMAGE, MIRROR)
-        self.assertEqual(refs, [MIRROR + '@' + IMAGE.split('@')[1], IMAGE])
-        with self.assertRaisesRegex(ValueError, 'RUNTIME_MIRROR_INVALID'):
-            module.image_references(IMAGE, MIRROR.replace('/jadera-app', '/other'))
+        refs = module.image_references(IMAGE)
+        self.assertEqual(refs, [module.MIRROR_REPOSITORY + '@' + IMAGE.split('@')[1], IMAGE])
+        with self.assertRaisesRegex(ValueError, 'RUNTIME_EXACT_IMAGE_REQUIRED'):
+            module.image_references(IMAGE.replace('/jadera-app', '/other'))
         with patch.object(module.base, 'inspect', side_effect=[None, None, {'Id': IMAGE_ID, 'RepoDigests': [IMAGE], 'Config': {'User': 'nextjs', 'Env': ['GIT_SHA=' + REVISION]}}]), patch.object(module.subprocess, 'run', side_effect=[subprocess.TimeoutExpired('docker', 300), SimpleNamespace(returncode=0)]) as run:
             self.assertEqual(module.acquire_image(refs, REVISION), (IMAGE, IMAGE_ID))
             self.assertEqual(run.call_args_list[0].args[0][:5], ['runuser', '--user', 'stone', '--', 'docker'])
@@ -116,6 +115,8 @@ class RuntimeStage(unittest.TestCase):
 
         def inspect(kind, name, optional=False):
             if kind == 'image':
+                if name.startswith(module.MIRROR_REPOSITORY):
+                    return None
                 return {'Id': IMAGE_ID, 'RepoDigests': [IMAGE], 'Config': {'User': 'nextjs', 'Env': ['GIT_SHA=' + REVISION]}}
             if name == module.NAME:
                 return current
@@ -141,7 +142,7 @@ class RuntimeStage(unittest.TestCase):
                 return json.dumps({'projects': 2, 'runs': 0, 'instances': 2})
             return json.dumps([{'status': 200, 'body': {'revision': REVISION}}, {'status': 200, 'body': {'revision': REVISION, 'status': 'ready'}}])
 
-        with patch.object(module.base, 'inspect', inspect), patch.object(module.base, 'run', run), patch.object(module.subprocess, 'run', return_value=SimpleNamespace(returncode=0)):
+        with patch.object(module.base, 'inspect', inspect), patch.object(module.base, 'run', run), patch.object(module.subprocess, 'run', return_value=SimpleNamespace(returncode=1)):
             with self.assertRaisesRegex(ValueError, 'SIMULATED_REPLY_LOST'):
                 module.stage(IMAGE, REVISION, self.receipt_hash)
             module.stage(IMAGE, REVISION, self.receipt_hash)
