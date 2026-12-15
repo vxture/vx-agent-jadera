@@ -42,7 +42,10 @@ export async function importCandidate({plan,expectedPlanHash,source,c3,scopeProo
  if(unsafe.runs!==0||unsafe.foreign_projects!==0)fail('CANDIDATE_IMPORT_TARGET_NOT_ISOLATED');
  const sourcePlan=planMigration(source,[plan.mapping]),canonical=canonicalPlan(source,sourcePlan,{actors:plan.actors});
  const provisioning=planProvisioning(c3,{productId:plan.scope.productId,sourceProductCode:'bidproposal',targetProductCode:'jadera',authorityHash:candidateImportDigest({authority:plan.mapping.authority,source:provisioningDigest(c3)}),workspaces:c3.rows.app_instance.map(r=>({workspaceId:r.workspace_id,tenantId:r.tenant_id}))});
- const scope=await authorizeScope({configured:true,async authenticate(credential){if(credential.value!==plan.planHash)fail('CANDIDATE_IMPORT_AUTHORITY_CHANGED');return {...plan.scope,actor:{kind:'service',id:'jadera_migration_operator'},mode:'service',allowedActions:actions,authzRevision:1,expiresAtMs:Date.now()+3600000};}},{value:expectedPlanHash},{workspaceId:plan.scope.workspaceId,productId:plan.scope.productId,action:'migration.write'});
+ const scope=await authorizeScope({configured:true,async authenticate(credential){
+  if(credential.value!==plan.planHash){fail('CANDIDATE_IMPORT_AUTHORITY_CHANGED');}
+  return {...plan.scope,actor:{kind:'service',id:'jadera_migration_operator'},mode:'service',allowedActions:actions,authzRevision:1,expiresAtMs:Date.now()+3600000};
+ }},{value:expectedPlanHash},{workspaceId:plan.scope.workspaceId,productId:plan.scope.productId,action:'migration.write'});
  const files=createFileService(persistence,objects);
  const preservation=await preserveMigration({value:source,plan:sourcePlan,expectedPlanHash:plan.sourcePlanHash,scope,files,boundary});
  await verifyPreservation({receipt:preservation,scope,files});
@@ -52,7 +55,15 @@ export async function importCandidate({plan,expectedPlanHash,source,c3,scopeProo
  const projects=await createProposalService(persistence,files,async()=>[]).list(scope);
  if(projects.length!==receipt.canonicalProjects)fail('CANDIDATE_IMPORT_PROJECTS_CHANGED');
  const history=createMigrationHistory(persistence,files);let fileReferences=0;
- for(let offset=0;;offset+=100){const page=await history.list(scope,{limit:100,offset});for(const item of page.filter(r=>r.category==='file')){const file=await history.file(scope,item.id,item.file_version_id),original=source.containers.find(c=>c.container===item.container_key)?.rows.files.find(f=>'files:'+f.id===item.source_key);if(!original||file.sha256!==original.hash||file.size!==original.bytes)fail('CANDIDATE_IMPORT_REFERENCE_CHANGED');fileReferences++;}if(page.length<100)break;}
+ for(let offset=0;;offset+=100){
+  const page=await history.list(scope,{limit:100,offset});
+  for(const item of page.filter(r=>r.category==='file')){
+   const file=await history.file(scope,item.id,item.file_version_id),original=source.containers.find(c=>c.container===item.container_key)?.rows.files.find(f=>'files:'+f.id===item.source_key);
+   if(!original||file.sha256!==original.hash||file.size!==original.bytes){fail('CANDIDATE_IMPORT_REFERENCE_CHANGED');}
+   fileReferences++;
+  }
+  if(page.length<100){break;}
+ }
  if(fileReferences!==source.containers.reduce((n,c)=>n+c.rows.files.length,0))fail('CANDIDATE_IMPORT_REFERENCE_CHANGED');
  if((await admin.query('SELECT count(*)::int n FROM execution.runs')).rows[0].n!==0)fail('CANDIDATE_IMPORT_EXECUTION_CREATED');
  return {schema:'jadera-candidate-import-receipt/1',planHash:plan.planHash,sourceFingerprint:plan.sourceFingerprint,canonical:receipt,provisioning:c3Receipt,preservedObjects:preservation.preserved.length,verifiedFileReferences:fileReferences,automaticDispatch:false,publicRouteChanged:false,finalFencedSnapshot:false,normalUserVerified:false};

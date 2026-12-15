@@ -38,7 +38,7 @@ on:
         required: false
         type: string
       import_archive_sha256:
-        description: "Exact private /tmp/jadera-candidate-input.tgz SHA256; stage import only"
+        description: "Exact private operator-staged candidate input SHA256; stage import only"
         required: false
         type: string
       import_plan_hash:

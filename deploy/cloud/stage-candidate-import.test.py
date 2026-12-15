@@ -40,6 +40,7 @@ class Boundaries(unittest.TestCase):
             module.ARCHIVE = Path(root) / 'input.tgz'
             self.addCleanup(setattr, module, 'ARCHIVE', saved)
             module.ARCHIVE.write_bytes(b'wrong')
+            module.ARCHIVE.chmod(0o600)
             with self.assertRaisesRegex(ValueError, 'CANDIDATE_IMPORT_ARCHIVE_CHANGED'):
                 module.read_inputs('a' * 64, 'b' * 64)
             for name in ['../source.json.gz', 'plan.json']:
@@ -48,8 +49,9 @@ class Boundaries(unittest.TestCase):
                         entry = tarfile.TarInfo(name)
                         entry.size = 2
                         archive.addfile(entry, io.BytesIO(b'{}'))
+                archive_hash = module.digest(module.ARCHIVE.read_bytes())
                 with self.assertRaisesRegex(ValueError, 'CANDIDATE_IMPORT_ARCHIVE_INVALID'):
-                    module.read_inputs(module.digest(module.ARCHIVE.read_bytes()), 'b' * 64)
+                    module.read_inputs(archive_hash, 'b' * 64)
 
 
 if __name__ == '__main__':

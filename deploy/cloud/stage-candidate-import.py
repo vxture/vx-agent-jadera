@@ -14,8 +14,11 @@ from datetime import datetime
 
 ROOT = Path('/srv/md0/jadera/candidate')
 INPUT = ROOT / 'import/input'
-ARCHIVE = Path('/tmp/jadera-candidate-input.tgz')
-NAMES = {'plan.json', 'source.json.gz', 'c3.json', 'scope-proof.json', 'product-proof.json'}
+ARCHIVE = Path('/home/stone/.local/share/jadera-release/candidate-input.tgz')
+PLAN_FILE = 'plan.json'
+SOURCE_FILE = 'source.json.gz'
+C3_FILE = 'c3.json'
+NAMES = {PLAN_FILE, SOURCE_FILE, C3_FILE, 'scope-proof.json', 'product-proof.json'}
 
 
 def require(ok, code):
@@ -46,17 +49,17 @@ def private(file, data):
 
 
 def read_inputs(archive_hash, plan_hash):
-    require(ARCHIVE.is_file() and not ARCHIVE.is_symlink() and ARCHIVE.stat().st_size <= 128 * 1024 * 1024, 'CANDIDATE_IMPORT_ARCHIVE_INVALID')
+    require(ARCHIVE.is_file() and ARCHIVE.resolve() == ARCHIVE and ARCHIVE.stat().st_mode & 0o077 == 0 and ARCHIVE.parent.stat().st_mode & 0o077 == 0 and ARCHIVE.stat().st_size <= 128 * 1024 * 1024, 'CANDIDATE_IMPORT_ARCHIVE_INVALID')
     require(digest(ARCHIVE.read_bytes()) == archive_hash, 'CANDIDATE_IMPORT_ARCHIVE_CHANGED')
     with tarfile.open(ARCHIVE, 'r:gz') as archive:
         entries = archive.getmembers()
         require(len(entries) == len(NAMES) and {m.name for m in entries} == NAMES, 'CANDIDATE_IMPORT_ARCHIVE_INVALID')
-        limits = {'source.json.gz': 128 * 1024 * 1024, 'c3.json': 2 * 1024 * 1024, 'plan.json': 1024 * 1024, 'scope-proof.json': 65536, 'product-proof.json': 65536}
+        limits = {SOURCE_FILE: 128 * 1024 * 1024, C3_FILE: 2 * 1024 * 1024, PLAN_FILE: 1024 * 1024, 'scope-proof.json': 65536, 'product-proof.json': 65536}
         require(all(m.isfile() and m.size <= limits[m.name] for m in entries), 'CANDIDATE_IMPORT_ARCHIVE_INVALID')
         values = {m.name: archive.extractfile(m).read() for m in entries}
-    plan = json.loads(values['plan.json'])
+    plan = json.loads(values[PLAN_FILE])
     require(plan.get('schema') == 'jadera-candidate-import-plan/1' and plan.get('planHash') == plan_hash and plan.get('automaticDispatch') is False and plan.get('finalFencedSnapshot') is False, 'CANDIDATE_IMPORT_PLAN_CHANGED')
-    with gzip.GzipFile(fileobj=io.BytesIO(values['source.json.gz'])) as zipped:
+    with gzip.GzipFile(fileobj=io.BytesIO(values[SOURCE_FILE])) as zipped:
         raw = zipped.read(256 * 1024 * 1024 + 1)
     require(len(raw) <= 256 * 1024 * 1024, 'CANDIDATE_IMPORT_ARCHIVE_INVALID')
     source = json.loads(raw)
@@ -82,7 +85,7 @@ def compare_c3(expected, actual):
 
 def observe_source(plan, source, c3):
     old = json.loads(call(['docker', 'inspect', 'jadera-app']))[0]
-    original = json.loads((ROOT / 'plan.json').read_text())
+    original = json.loads((ROOT / PLAN_FILE).read_text())
     require(old['Id'] == original['source']['ids']['app'] and old['State']['Running'], 'CANDIDATE_IMPORT_SOURCE_CHANGED')
     expected = {f['path']: f for f in source['sourceFiles']}
     base = Path('/srv/md0/jadera/data/workbench')
@@ -116,10 +119,10 @@ def stage(archive_hash, plan_hash):
     app = json.loads(call(['docker', 'inspect', 'jadera-candidate-app']))[0]
     require(app['State']['Running'] and not app['HostConfig'].get('PortBindings') and app['Config']['Image'] == plan['image'], 'CANDIDATE_IMPORT_TARGET_CHANGED')
     require(not any(x.startswith('JADERA_CLOUD_TENDER_WORKER_ENABLED=true') for x in app['Config']['Env']), 'CANDIDATE_IMPORT_WORKER_RUNNING')
-    c3 = json.loads(values['c3.json'])
+    c3 = json.loads(values[C3_FILE])
     source_id = observe_source(plan, source, c3)
     target_db = json.loads(call(['docker', 'inspect', 'jadera-candidate-db']))[0]
-    original = json.loads((ROOT / 'plan.json').read_text())
+    original = json.loads((ROOT / PLAN_FILE).read_text())
     labels = target_db['Config'].get('Labels') or {}
     require(target_db['State']['Running'] and labels.get('vxture.jadera.plan') == ready['planHash'] and labels.get('vxture.jadera.source-db') == original['source']['ids']['db'] and target_db['Id'] != original['source']['ids']['db'], 'CANDIDATE_IMPORT_TARGET_CHANGED')
     source_system = call(['docker', 'exec', 'jadera-db', 'psql', '-X', '-U', 'postgres', '-d', 'postgres', '-Atc', 'SELECT system_identifier FROM pg_control_system()']).strip()

@@ -10,10 +10,10 @@ import {provisioningTarget} from './provisioning.mjs';
 
 let persistence,admin;
 try{
- const expected=process.argv[2];if(process.argv.length!==3||!/^[a-f0-9]{64}$/.test(expected))throw Error('CANDIDATE_IMPORT_PLAN_REQUIRED');
+ const expected=process.argv[2];if(process.argv.length!==3||!/^[a-f0-9]{64}$/.test(expected))throw new Error('CANDIDATE_IMPORT_PLAN_REQUIRED');
  const input='/input/',plan=JSON.parse(fs.readFileSync(input+'plan.json')),source=loadLegacyExport(input+'source.json.gz'),c3=JSON.parse(fs.readFileSync(input+'c3.json'));
  const service=new URL(process.env.JADERA_CLOUD_DATABASE_URL??'');
- if(service.protocol!=='postgresql:'&&service.protocol!=='postgres:'||service.hostname!=='jadera-candidate-db'||service.port!=='5432'||service.username!=='jadera_svc'||service.pathname!=='/vxturebiz_jadera_prod'||service.search||!service.password||!process.env.POSTGRES_PASSWORD)throw Error('CANDIDATE_IMPORT_CONFIGURATION_INVALID');
+ if(service.protocol!=='postgresql:'&&service.protocol!=='postgres:'||service.hostname!=='jadera-candidate-db'||service.port!=='5432'||service.username!=='jadera_svc'||service.pathname!=='/vxturebiz_jadera_prod'||service.search||!service.password||!process.env.POSTGRES_PASSWORD)throw new Error('CANDIDATE_IMPORT_CONFIGURATION_INVALID');
  const adminUrl=new URL(service);adminUrl.username='postgres';adminUrl.password=process.env.POSTGRES_PASSWORD;
  persistence=createPostgresPersistence({connectionString:service.href});admin=new pg.Client({connectionString:adminUrl.href});await admin.connect();
  const result=await importCandidate({plan,expectedPlanHash:expected,source,c3,scopeProof:fs.readFileSync(input+'scope-proof.json'),productProof:fs.readFileSync(input+'product-proof.json'),persistence,objects:createOssStore(JSON.parse(process.env.JADERA_CLOUD_OBJECT_CONFIG??'')),admin,expectedTarget:await provisioningTarget(admin)});
