@@ -85,10 +85,10 @@ def compare_c3(expected, actual):
     require(all(normalize(expected['rows'][key]) == normalize(actual[key]) for key in expected['rows']), 'CANDIDATE_IMPORT_C3_CHANGED')
 
 
-def observe_source(plan, source, c3):
+def observe_source(plan, source, c3, *, fenced=False):
     old = json.loads(call(['docker', 'inspect', 'jadera-app']))[0]
     original = json.loads((ROOT / PLAN_FILE).read_text())
-    require(old['Id'] == original['source']['ids']['app'] and old['State']['Running'], 'CANDIDATE_IMPORT_SOURCE_CHANGED')
+    verify_source_app(old, original, fenced=fenced)
     expected = {f['path']: f for f in source['sourceFiles']}
     base = Path('/srv/md0/jadera/data/workbench')
     observed = set()
@@ -107,7 +107,19 @@ def observe_source(plan, source, c3):
         query = 'SELECT coalesce(json_agg(row_to_json(t)),\'[]\'::json) FROM (SELECT * FROM vx_provision.' + table + ' ORDER BY id) t'
         rows[table] = json.loads(call(['docker', 'exec', 'jadera-db', 'psql', '-X', '-U', 'postgres', '-d', 'vxturebiz_bidproposal_prod', '-Atc', query]))
     compare_c3(c3, rows)
+    latest = json.loads(call(['docker', 'inspect', 'jadera-app']))[0]
+    verify_source_app(latest, original, fenced=fenced)
+    require(latest['State']['StartedAt'] == old['State']['StartedAt'] and latest['State']['FinishedAt'] == old['State']['FinishedAt'], 'CANDIDATE_IMPORT_SOURCE_CHANGED')
     return old['Id']
+
+
+def verify_source_app(container, original, *, fenced):
+    require(container['Id'] == original['source']['ids']['app'], 'CANDIDATE_IMPORT_SOURCE_CHANGED')
+    state = container['State']
+    if fenced:
+        require(state['Status'] == 'exited' and not state['Running'] and not state['Restarting'] and container['HostConfig']['RestartPolicy']['Name'] == 'no', 'CANDIDATE_IMPORT_SOURCE_NOT_FENCED')
+    else:
+        require(state['Running'], 'CANDIDATE_IMPORT_SOURCE_CHANGED')
 
 
 def stage(archive_hash, plan_hash):

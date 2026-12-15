@@ -13,6 +13,19 @@ spec.loader.exec_module(module)
 
 
 class Boundaries(unittest.TestCase):
+    def test_final_proof_requires_original_stopped_source_and_no_restart(self):
+        original = {'source': {'ids': {'app': 'source'}}}
+        stopped = {'Id': 'source', 'State': {'Status': 'exited', 'Running': False, 'Restarting': False},
+                   'HostConfig': {'RestartPolicy': {'Name': 'no'}}}
+        module.verify_source_app(stopped, original, fenced=True)
+        for state in ['running', 'created', 'restarting']:
+            with self.assertRaisesRegex(ValueError, 'CANDIDATE_IMPORT_SOURCE_NOT_FENCED'):
+                module.verify_source_app({**stopped, 'State': {**stopped['State'], 'Status': state}}, original, fenced=True)
+        with self.assertRaisesRegex(ValueError, 'CANDIDATE_IMPORT_SOURCE_NOT_FENCED'):
+            module.verify_source_app({**stopped, 'HostConfig': {'RestartPolicy': {'Name': 'unless-stopped'}}}, original, fenced=True)
+        with self.assertRaisesRegex(ValueError, 'CANDIDATE_IMPORT_SOURCE_CHANGED'):
+            module.verify_source_app({**stopped, 'Id': 'other'}, original, fenced=True)
+
     def test_c3_native_timestamps_and_bigints_preserve_history(self):
         row = {'id': 'fixed', 'tenant_id': None, 'created_at': '2026-12-15T00:00:00.123456Z', 'last_seq': '9007199254740993', 'status': 'deprovisioned'}
         expected = {'schema': 'jadera-provisioning-export/1', 'rows': {'app_instance': [row], 'provision_seq': [], 'webhook_delivery': []}}
