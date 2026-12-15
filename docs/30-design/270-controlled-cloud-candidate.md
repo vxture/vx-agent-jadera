@@ -1,5 +1,13 @@
 # 独立云端候选目标与受控初始化
 
+## 2026-12-15 审批后执行与对象探针恢复
+
+run49224370307已审批并执行：独立PG／Redis／app创建成功，全部19个DDL文件（baseline／服务角色／列锁及0001–0016）均applied；旧writer继续运行。末尾对象探针返回通用CANDIDATE_OPERATION_UNCONFIRMED。只读实查PG／Redis／配置ready，OSS SDK加载和HEAD可达，技术key不存在（404），因此不能标记整个候选ready或已上线。
+
+探针应复用FileService已真实验收的OSS协议：x-oss-forbid-overwrite=true、x-oss-object-acl=private，替换未验证的If-None-Match写入条件。原HEAD缺失时才写，存在或并发409均回读并严格核对尺寸／SHA256，不覆盖不一致对象。新增独立可测试探针及分阶段安全回执，仅报告stage／HTTP状态／受限provider code，不包含异常正文、地址、请求头或配置。此为对象写请求协议修正；当前未取得旧写失败的provider code，不能把推测冒称已确认根因。
+
+恢复保持原计划／301e56b镜像／配置／对象key；已有app只verify全部DDL，禁止重放schema或删除候选资源。执行仍走修复源码通过准确CI后的production保护初始化流程，不从SSH手工写探针。新旧回执保留；原数据、路由、付费预算不变。
+
 ## 2026-12-14 已批准执行失败后的原计划恢复
 
 恢复CI另发现一次多材料事实确认后的自动承接停滞；本地隔离PG并发复现与14场景浏览器均通过，当前不能将其归因为单纯超时或宣称解决。浏览器失败回执补充合成项目的父子Runs／Steps／Attempts／调用状态与Redis唤醒计数，不收集令牌或正文；不放宽原断言／超时。该问题保留在原R4.2真实候选验收出口，初始化修复不等于全流程业务通过。

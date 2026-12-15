@@ -131,6 +131,37 @@ class CandidateBoundary(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '^CANDIDATE_OPERATION_UNCONFIRMED$'):
                 candidate.run(['docker', 'inspect', 'jadera-candidate-app'])
 
+    def test_object_probe_returns_safe_stage_and_code_without_process_details(self):
+        value = {'objectReady': False, 'stage': 'put', 'http': 403, 'providerCode': 'AccessDenied'}
+        result = subprocess.CompletedProcess([], 1, json.dumps(value), 'secret=synthetic-private')
+        with patch.object(candidate.subprocess, 'run', return_value=result), patch('builtins.print') as output:
+            with self.assertRaisesRegex(ValueError, '^CANDIDATE_OBJECT_PROBE_UNCONFIRMED$'):
+                candidate.object_probe(self.plan)
+        output.assert_called_once_with(json.dumps({'objectProbe': value}))
+
+    def test_malformed_probe_outputs_are_rejected_without_forwarding_them(self):
+        values = [{'objectReady': 'synthetic-private', 'stage': 'put'},
+                  {'objectReady': False, 'stage': 'put', 'providerCode': 'https://private/secret'},
+                  {'objectReady': False, 'stage': 'put', 'http': 900},
+                  {'objectReady': False, 'stage': 'put', 'unexpected': 'synthetic-private'}, 'private raw body']
+        for value in values:
+            result = subprocess.CompletedProcess([], 1, json.dumps(value), 'synthetic-private')
+            with patch.object(candidate.subprocess, 'run', return_value=result), patch('builtins.print') as output:
+                with self.assertRaisesRegex(ValueError, '^CANDIDATE_OBJECT_PROBE_UNCONFIRMED$'):
+                    candidate.object_probe(self.plan)
+                output.assert_not_called()
+
+    def test_only_verified_successful_object_probe_is_accepted(self):
+        value = {'objectReady': True, 'stage': 'verified', 'bytes': 100, 'sha256': 'a' * 64}
+        with patch.object(candidate.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, json.dumps(value), '')) as docker, patch('builtins.print'):
+            candidate.object_probe(self.plan)
+        self.assertEqual(docker.call_args.args[0], ['docker', 'exec', '-i', 'jadera-candidate-app', 'node', '-', self.plan['planHash']])
+        self.assertIn('x-oss-forbid-overwrite', docker.call_args.kwargs['input'])
+        with patch.object(candidate.subprocess, 'run', side_effect=subprocess.TimeoutExpired('synthetic-private', 60)), patch('builtins.print') as output:
+            with self.assertRaisesRegex(ValueError, '^CANDIDATE_OBJECT_PROBE_UNCONFIRMED$'):
+                candidate.object_probe(self.plan)
+            output.assert_not_called()
+
     def test_exact_missing_container_network_and_image_are_optional(self):
         cases = [('container', 'jadera-candidate-app', 'No such container: jadera-candidate-app'),
                  ('network', 'jadera-candidate-net', 'network jadera-candidate-net not found'),
