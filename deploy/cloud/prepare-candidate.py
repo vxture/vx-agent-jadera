@@ -208,7 +208,11 @@ def ensure_container(plan, kind):
 def object_probe(plan):
     script = Path(__file__).with_name('candidate-object-probe.cjs').read_text()
     try:
-        result = subprocess.run(['docker', 'exec', 'jadera-candidate-app', 'node', '-e', script, plan['planHash']], capture_output=True, text=True, timeout=60)
+        raw_hash = plan['planHash']
+        if not isinstance(raw_hash, str) or not re.fullmatch(r'[a-f0-9]{64}', raw_hash):
+            raise ValueError()
+        plan_hash = bytes.fromhex(raw_hash).hex()
+        result = subprocess.run(['docker', 'exec', '-i', 'jadera-candidate-app', 'node', '-', plan_hash], input=script, capture_output=True, text=True, timeout=60)
         value = json.loads(result.stdout)
         # Never forward an arbitrary process body or exception, even if a
         # future SDK changes its errors. These are the only public fields.
@@ -216,7 +220,7 @@ def object_probe(plan):
         if not isinstance(value, dict) or set(value) - allowed or type(value.get('objectReady')) is not bool or value.get('stage') not in ['head', 'put', 'get', 'integrity', 'configuration', 'verified']:
             raise ValueError()
         code = value.get('providerCode')
-        if code is not None and (not isinstance(code, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,63}', code)):
+        if code is not None and (not isinstance(code, str) or not re.fullmatch(r'[A-Za-z]\w{0,63}', code, re.ASCII)):
             raise ValueError()
         status = value.get('http')
         if status is not None and (type(status) is not int or status < 100 or status > 599):

@@ -153,8 +153,10 @@ class CandidateBoundary(unittest.TestCase):
 
     def test_only_verified_successful_object_probe_is_accepted(self):
         value = {'objectReady': True, 'stage': 'verified', 'bytes': 100, 'sha256': 'a' * 64}
-        with patch.object(candidate.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, json.dumps(value), '')), patch('builtins.print'):
+        with patch.object(candidate.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, json.dumps(value), '')) as docker, patch('builtins.print'):
             candidate.object_probe(self.plan)
+        self.assertEqual(docker.call_args.args[0], ['docker', 'exec', '-i', 'jadera-candidate-app', 'node', '-', self.plan['planHash']])
+        self.assertIn('x-oss-forbid-overwrite', docker.call_args.kwargs['input'])
         with patch.object(candidate.subprocess, 'run', side_effect=subprocess.TimeoutExpired('synthetic-private', 60)), patch('builtins.print') as output:
             with self.assertRaisesRegex(ValueError, '^CANDIDATE_OBJECT_PROBE_UNCONFIRMED$'):
                 candidate.object_probe(self.plan)
