@@ -4,7 +4,7 @@
 
 Owner要求“考虑一起，彻底修正”。按[统一收口设计280](../30-design/280-product-identity-retirement.md)执行默认工程／CI脱离旧恢复代码、服务器真实身份检查、原候选初始化、同产品数据／登录／文件迁移与唯一writer切换，最后归档活动旧入口。沿原R4.2／R5推进，不增加新批次，不重新登记产品或修改已完成的平台配置。旧运行字节／桌面恢复与历史DDL保留，新增付费调用0。现有初始化run49224370307包保持准确ed6b88f脚本／301e56b镜像，后续工程工具不改它的已锁定来源。
 
-当前2026-12-14：PR102已合main ed6b88f，准确PR／主干CI全部成功。恢复run49224370307已提交，当前等待GitHub production必需审核人stonesmoker，保留原301e56b运行时镜像／计划／配置。现网旧镜像、OIDC_CLIENT_ID、数据库／角色及RUYIN-node-runtime依赖仍实际存在，公网旧client授权400；新目标源码／候选变量已jadera但尚未启动切流。本次只读实查和持续出口见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。旧run49203109576已审批且失败，不能说仍待审批。
+当前2026-12-15：run49224370307已审批并执行，候选三容器运行、全部19份DDL applied；末尾OSS技术对象探针失败，整体尚未ready。已只读定位配置／PG／Redis正常、技术key不存在，按实施340修复OSS写协议与分阶段回执，4Node／19Python测试通过。待准确CI及受保护恢复执行；不是仍在等待旧审批。原业务／路由未切换、原计划与数据保留。详见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。
 
 
 ## 2026-12-14 连续执行：独立候选真实接入准备（原R4.2／C65-D–H）

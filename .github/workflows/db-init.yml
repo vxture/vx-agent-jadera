@@ -145,7 +145,7 @@ jobs:
           set -euo pipefail
           port="${DEPLOY_PORT:-22}"
           count="$(find deploy/database/ddl/incr -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')"
-          tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl database/apply.sh cloud/prepare-candidate.py
+          tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl database/apply.sh cloud/prepare-candidate.py cloud/candidate-object-probe.cjs
           opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
           scp -i ~/.ssh/deploy_key -P "$port" /tmp/jadera-ddl.tgz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/jadera-ddl.tgz"
           if [ "$ACTION" = prepare-candidate ]; then

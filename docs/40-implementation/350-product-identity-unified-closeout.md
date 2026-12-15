@@ -1,5 +1,7 @@
 # Jadera 身份、默认工程与现网统一收口
 
+2026-12-15最新：用户已批准初始化run49224370307，独立三容器运行、全部DDL applied，末尾OSS技术对象探针失败。正在按[实施340](340-controlled-cloud-candidate.md)修复并补充分阶段真实回执；旧waiting描述是审批前记录，现已失效。现网尚未切流，原数据／凭据／付费结果保持。
+
 2026-12-14（Asia/Shanghai）。Owner要求“考虑一起，彻底修正”，实施[设计280](../30-design/280-product-identity-retirement.md)，承接计划550原R4.2／R5；平台／Atlas／Runos已完成部分不重做，不增加产品批次。
 
 ## 本轮代码交付

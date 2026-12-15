@@ -91,8 +91,8 @@
     "R5.2"
   ],
   "recovery": {
-    "state": "merged-exact-ci-passed-protected-retry-waiting",
-    "pythonBoundaryTests": 16,
+    "state": "approved-retry-executed-object-probe-failed",
+    "pythonBoundaryTests": 19,
     "originalRuntimeRetained": true,
     "originalPlanAndCredentialsRetained": true,
     "productionRetryExecuted": false,
@@ -113,8 +113,20 @@
     "mainCi": 49215482026,
     "exactChecksPassed": true,
     "retryRun": 49224370307,
-    "retryState": "waiting",
-    "retryExecuted": false
+    "retryState": "completed",
+    "retryExecuted": true,
+    "retryConclusion": "failure",
+    "ddlAppliedFiles": 19,
+    "candidateContainersRunning": 3,
+    "readonlyDependencyStatus": {
+      "configuration": "ready",
+      "postgres": "ready",
+      "redis": "ready",
+      "objects": "unavailable"
+    },
+    "technicalObjectExists": false,
+    "nodeProbeTests": 4,
+    "productionCutover": false
   },
   "liveIdentityAudit": "live-identity-audit-2026-12-14.json"
 }

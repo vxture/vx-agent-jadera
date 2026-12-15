@@ -1,5 +1,13 @@
 # 独立候选准备与真实接入推进
 
+## 2026-12-15 审批已执行：数据库完成，对象探针恢复中
+
+用户已批准run49224370307，任务实际执行后以CANDIDATE_OPERATION_UNCONFIRMED失败。独立PG／Redis／app均已运行，无公开端口；19份DDL记录（3基础文件＋0001–0016）全部applied。源jadera-app仍原ID运行，没有切路由、导入业务或启AIworker。不能继续将该run写成waiting或说尚未创建容器。
+
+分项只读检查：candidate配置／PG／Redis均ready；OSS SDK可加载，技术key HEAD返回404 NoSuchKey，整体/api/ready为503、objects unavailable。旧探针吞掉SDK细节，当前证据只能定位到对象阶段，不能确认具体写失败provider code。修复采用现有FileService已实测的OSS私有禁止覆盖头，替换未验证的If-None-Match写条件，新增单独探针与安全stage／HTTP／code回执。
+
+4项Node探针回归与19项Python恢复边界通过，无真实OSS写入或Docker效果。覆盖存在对象不写／并发409回读／内容hash不符／HEAD、PUT、GET分别失败和安全回执／原计划key与bytes绑定。19项恢复测试继续验证原配置重放、权限错误、准确源码双SHA和DDL相同。正式恢复仍须从通过准确CI的修复源码提交production门禁，不从SSH补写对象；已有app仅做DDL verify，保留现有资源与原计划。
+
 ## 2026-12-14 14:04-14:09 现网旧标识复核
 
 平台已统一jadera，但本产品现网切换尚未完成。不能用新源码的旧标识零命中代替服务器验收。[机器回执](../30-design/assets/r42-release-2026-12-13/live-identity-audit-2026-12-14.json)与私有执行证据保存本次只读检查。

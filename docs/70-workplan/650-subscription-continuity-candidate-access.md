@@ -1,6 +1,6 @@
 # 下一批：原订阅连续修正与独立候选接入
 
-当前2026-12-14：PR102已合main ed6b88f，准确PR／主干CI全部成功。恢复run49224370307已提交，当前等待GitHub production必需审核人stonesmoker，保留原301e56b运行时镜像／计划／配置。现网旧镜像、OIDC_CLIENT_ID、数据库／角色及RUYIN-node-runtime依赖仍实际存在，公网旧client授权400；新目标源码／候选变量已jadera但尚未启动切流。本次只读实查和持续出口见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。旧run49203109576已审批且失败，不能说仍待审批。
+当前2026-12-15：run49224370307已审批并执行，候选三容器运行、全部19份DDL applied；末尾OSS技术对象探针失败，整体尚未ready。已只读定位配置／PG／Redis正常、技术key不存在，按实施340修复OSS写协议与分阶段回执，4Node／19Python测试通过。待准确CI及受保护恢复执行；不是仍在等待旧审批。原业务／路由未切换、原计划与数据保留。详见[实施340](../40-implementation/340-controlled-cloud-candidate.md)。
 
 
 > 2026-12-14恢复执行：业务体验660及R4.1开发已完成，平台／Atlas／Runos身份配置已真实通过。Owner要求持续推进；当前承接原D/F/G–H，不重做平台A–C或新建产品。独立目标与受控执行见[设计270](../30-design/270-controlled-cloud-candidate.md)、[实施340](../40-implementation/340-controlled-cloud-candidate.md)和计划550；下文“已延后／invalid_client／UUID未确定”均为历史，不能作为当前阻断。

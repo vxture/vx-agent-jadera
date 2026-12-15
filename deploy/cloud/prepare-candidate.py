@@ -205,6 +205,30 @@ def ensure_container(plan, kind):
     run(args + [image])
 
 
+def object_probe(plan):
+    script = Path(__file__).with_name('candidate-object-probe.cjs').read_text()
+    try:
+        result = subprocess.run(['docker', 'exec', 'jadera-candidate-app', 'node', '-e', script, plan['planHash']], capture_output=True, text=True, timeout=60)
+        value = json.loads(result.stdout)
+        # Never forward an arbitrary process body or exception, even if a
+        # future SDK changes its errors. These are the only public fields.
+        allowed = {'objectReady', 'stage', 'http', 'providerCode', 'bytes', 'sha256'}
+        if not isinstance(value, dict) or set(value) - allowed or type(value.get('objectReady')) is not bool or value.get('stage') not in ['head', 'put', 'get', 'integrity', 'configuration', 'verified']:
+            raise ValueError()
+        code = value.get('providerCode')
+        if code is not None and (not isinstance(code, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,63}', code)):
+            raise ValueError()
+        status = value.get('http')
+        if status is not None and (type(status) is not int or status < 100 or status > 599):
+            raise ValueError()
+        public = {k: value[k] for k in ['objectReady', 'stage', 'http', 'providerCode'] if k in value}
+        print(json.dumps({'objectProbe': public}))
+    except Exception:
+        fail('CANDIDATE_OBJECT_PROBE_UNCONFIRMED')
+    if result.returncode or value.get('objectReady') is not True or value.get('stage') != 'verified':
+        fail('CANDIDATE_OBJECT_PROBE_UNCONFIRMED')
+
+
 def prepare(image, revision):
     ddl = Path(__file__).resolve().parents[1] / 'database'
     ensure_directories()
@@ -249,8 +273,7 @@ def prepare(image, revision):
         fail('CANDIDATE_DDL_UNCONFIRMED')
     ensure_container(plan, 'app')
     # Technical private-object probe only. No tenant grant or business data is created.
-    script = """const req=require('node:module').createRequire('/app/portals/cloud/server.js');const OSS=req('ali-oss'),crypto=require('node:crypto');(async()=>{const c=JSON.parse(process.env.JADERA_CLOUD_OBJECT_CONFIG),p=JSON.parse(process.env.JADERA_CLOUD_READINESS_OBJECT);const bytes=Buffer.from('Jadera isolated candidate readiness '+process.argv[1]);const store=new OSS({region:c.region,bucket:c.bucket,secure:true,authorizationV4:true,...c.credentials});try{await store.head(p.key);}catch(e){if(e.status!==404)throw Error();await store.put(p.key,bytes,{headers:{'If-None-Match':'*'}});}const got=await store.get(p.key);if(got.content.length!==p.size||crypto.createHash('sha256').update(got.content).digest('hex')!==p.sha256)throw Error();console.log(JSON.stringify({objectReady:true}));})().catch(()=>{console.error('CANDIDATE_OBJECT_PROBE_UNCONFIRMED');process.exitCode=1;});"""
-    run(['docker', 'exec', 'jadera-candidate-app', 'node', '-e', script, plan['planHash']])
+    object_probe(plan)
     ready = json.loads(run(['docker', 'exec', 'jadera-candidate-app', 'node', '-e', "fetch('http://127.0.0.1:4070/api/ready',{signal:AbortSignal.timeout(10000)}).then(async r=>{console.log(JSON.stringify({status:r.status,body:await r.json()}));}).catch(()=>process.exit(1));"]))
     if ready['status'] != 200 or ready['body'].get('status') != 'ready':
         fail('CANDIDATE_NOT_READY')
