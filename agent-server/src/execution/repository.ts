@@ -149,7 +149,7 @@ async function grant(tx:Tx,r:Run,maxUnits:number):Promise<void>{
     actions:{execute:true},resources:{...previous?.resources,maxUnits},policy_revision:tx.scope.authzRevision,expires_at:new Date(tx.scope.expiresAtMs).toISOString()});
   await rows(tx,"exSetAuthorization",[r.goal_id,auth.id]);
 }
-export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{parentRunId?:string|undefined;accepted?(tx:Tx,run:Run):Promise<void>}={}){
+export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{parentRunId?:string|undefined;accepted?(tx:Tx,run:Run):Promise<void>;beforeRetry?(tx:Tx,run:Run,command:ExecutionCommand):Promise<void>}={}){
   const control=async(scope:Scope,value:unknown):Promise<Data>=>{
     assertScope(scope,"execution.control");const command=parseExecutionCommand(value);
     return persistence.transaction(scope,"execution.control",async tx=>{
@@ -185,6 +185,7 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
           await grant(tx,r,plan!.maxUnits);await makePlan(tx,r,plan!);
         }
       }else{
+        if(command.operation==='retrySelected')await hooks.beforeRetry?.(tx,r!,command);
         await mutate(tx,r!,command,receipt.id,registry);
       }
       await hooks.accepted?.(tx,r!);

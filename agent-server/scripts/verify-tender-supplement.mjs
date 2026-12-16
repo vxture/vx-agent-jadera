@@ -122,7 +122,7 @@ try {
             return response;
         } };
     let restoredPaid = false;
-    workflow = createTenderWorkflow({ persistence: f.persistence, files, getScope, services, endpointCode: 'chat/default', providerVersion: 'r33-supplement-verified', purpose: 'acceptance', authorizeCost: async () => {
+    workflow = createTenderWorkflow({ persistence: f.persistence, files, getScope, services, endpointCode: 'chat/default', providerVersion: 'r33-supplement-verified', purpose: 'acceptance', legacyBudgetForAcceptance: true, authorizeCost: async () => {
             assert(result.priceBound.upstreamMaxCny < 0.10);
         }, boundary: async (phase, attemptId) => {
             if (!config.resumePaidReview && !config.resumeCompletedPlanning || restoredPaid || phase !== 'dispatch_intent') {

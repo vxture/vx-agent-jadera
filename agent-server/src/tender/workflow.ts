@@ -3,7 +3,7 @@ import type { Scope } from '../scope.js';
 import type { PersistencePort } from '../ports.js';
 import { CloudError, errorEnvelope } from '../errors.js';
 import { data, digest, parseExecutionCommand, type Data, type Provider, type ProviderRequest, type Progress, type ProviderResult } from '../execution/contracts.js';
-import { createExecutionRepository, rows, first, insert, type Run, type Goal } from '../execution/repository.js';
+import { createExecutionRepository, rows, first, insert, type Run, type Goal, type Step, type Attempt } from '../execution/repository.js';
 import { createExecutionWorker, type WorkerOptions, type ExecutionHooks } from '../execution/worker.js';
 import { createCallLedger } from '../execution/calls.js';
 import { createExecutionArtifactStore } from '../execution/artifacts.js';
@@ -17,7 +17,9 @@ import { legacyReviewPrompt, legacyPlanPrompt } from './legacy-prompts.js';
 import { writingHandoff } from './handoff.js';
 import { qualityPlan } from './plan-quality.js';
 import { extractionGroups, mergeExtraction, decodePlanning, decodeRequirementReview } from './batching.js';
-export const tenderBudget = Object.freeze({ calls: 5, input: 65536, output: 8192, providers: { atlas: 4, runos: 1 } });
+const legacyTenderBudget = Object.freeze({ calls: 5, input: 65536, output: 8192, providers: { atlas: 4, runos: 1 } });
+const atlasMaxTokens = 8192;
+export const tenderBudget = Object.freeze({ calls: 7, input: 131072, output: atlasMaxTokens * 6, providers: { atlas: 6, runos: 1 } });
 const maxBinarySourceBytes = 1024 * 1024;
 const maxBinaryParserArgumentsBytes = Math.ceil(maxBinarySourceBytes / 3) * 4 + 512;
 const tool = Object.freeze({ id: 'markitdown.document-to-markdown', version: '1.0.0', operation: 'convert_to_markdown', inputSchema: { type: 'object', required: ['uri'], properties: { uri: { type: 'string', description: 'data:, http:, https: or file: URI of the document to convert' } }, additionalProperties: false }, outputSchema: { type: 'object' } });
@@ -59,9 +61,38 @@ export function createTenderWorkflow(options: {
     purpose: 'acceptance' | 'business';
     worker?: WorkerOptions;
     boundary?: ExecutionHooks['boundary'];
+    legacyBudgetForAcceptance?: true;
     authorizeCost: (provider: 'atlas' | 'runos') => Promise<void>;
 }) {
-    const { persistence, files, getScope, services } = options, service = createTenderService(persistence), repository = createExecutionRepository(persistence, tenderRegistry, { parentRunId: options.parentRunId, accepted: async (t, run) => {
+    const { persistence, files, getScope, services } = options, service = createTenderService(persistence);
+    if (options.legacyBudgetForAcceptance && options.purpose !== 'acceptance') throw new CloudError('CONTRACT_INVALID');
+    const repository = createExecutionRepository(persistence, tenderRegistry, {
+        parentRunId: options.parentRunId,
+        beforeRetry: async (t, run, command) => {
+            const goal = (await first<Goal>(t, 'exGoal', [run.goal_id]))!;
+            const grant = (await first(t, 'exReadGrant', [goal.authorization_id]))!;
+            if (grant.revoked_at || grant.subject_kind !== t.scope.actor.kind || grant.subject_ref !== t.scope.actor.id ||
+                Number(grant.policy_revision) > t.scope.authzRevision) throw new CloudError('FORBIDDEN');
+            const selected = command.payload.stepIds;
+            if (!Array.isArray(selected) || selected.length !== 1) return;
+            const step = (await rows<Step>(t, 'exSteps', [run.id])).find(s =>
+                s.id === selected[0] && s.plan_revision_id === run.current_plan_revision_id && s.status === 'failed');
+            const last = step && (await rows<Attempt>(t, 'exAttempts', [run.id])).find(a => a.id === step.current_attempt_id);
+            if (last?.error_code !== 'CAPABILITY_OUTPUT_LIMIT') return;
+            if (options.legacyBudgetForAcceptance) throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+            await options.authorizeCost('atlas');
+            const grantBudget = digest(grant.resources.callBudget);
+            const legacy = grantBudget === digest(legacyTenderBudget);
+            if (!legacy && grantBudget !== digest(tenderBudget)) throw new CloudError('REVISION_CONFLICT');
+            if (!legacy) throw new CloudError('CAPABILITY_OUTPUT_LIMIT');
+            const next = await insert(t, 'authorization', run.project_id, { goal_id: goal.id,
+                subject_kind: grant.subject_kind, subject_ref: grant.subject_ref, requested_by_kind: grant.requested_by_kind,
+                requested_by_ref: grant.requested_by_ref, actions: grant.actions,
+                resources: { ...grant.resources, callBudget: tenderBudget, legacyTenderCalls: true },
+                policy_revision: t.scope.authzRevision, expires_at: new Date(t.scope.expiresAtMs).toISOString() });
+            await rows(t, 'exSetAuthorization', [goal.id, next.id]);
+        },
+        accepted: async (t, run) => {
             const goal = (await first<Goal>(t, 'exGoal', [run.goal_id]))!, steps = await rows(t, 'exSteps', [run.id]);
             const original = steps.find(s => s.kind === 'tender_read');
             if (!original) {
@@ -71,30 +102,60 @@ export function createTenderWorkflow(options: {
             await tdRows(t, 'tdWorkflowSet', [run.project_id, goal.compilation_version_id, run.id]);
             const grant = (await first(t, 'exReadGrant', [goal.authorization_id]))!;
             if (grant.resources.callBudget !== undefined) {
-                if (digest(grant.resources.callBudget) !== digest(tenderBudget)) {
+                if (![digest(tenderBudget), digest(legacyTenderBudget)].includes(digest(grant.resources.callBudget))) {
                     throw new CloudError('REVISION_CONFLICT');
                 }
                 return;
             }
-            const next = await insert(t, 'authorization', run.project_id, { goal_id: goal.id, subject_kind: grant.subject_kind, subject_ref: grant.subject_ref, requested_by_kind: grant.requested_by_kind, requested_by_ref: grant.requested_by_ref, actions: grant.actions, resources: { ...grant.resources, callBudget: tenderBudget }, policy_revision: t.scope.authzRevision, expires_at: new Date(grant.expires_at).toISOString() });
+            const next = await insert(t, 'authorization', run.project_id, { goal_id: goal.id, subject_kind: grant.subject_kind, subject_ref: grant.subject_ref, requested_by_kind: grant.requested_by_kind, requested_by_ref: grant.requested_by_ref, actions: grant.actions, resources: { ...grant.resources, callBudget: options.legacyBudgetForAcceptance ? legacyTenderBudget : tenderBudget }, policy_revision: t.scope.authzRevision, expires_at: new Date(grant.expires_at).toISOString() });
             await rows(t, 'exSetAuthorization', [goal.id, next.id]);
-        } }), artifacts = createExecutionArtifactStore(files), ledger = createCallLedger(persistence, getScope, artifacts, tenderBudget, {boundary:async stage=>{await options.boundary?.(stage,'call');}});
+        } });
+    const artifacts = createExecutionArtifactStore(files);
+    const ledgerFor = (budget: Parameters<typeof createCallLedger>[3]) => createCallLedger(persistence, getScope, artifacts, budget,
+        { boundary: async stage => { await options.boundary?.(stage, 'call'); } });
+    const currentLedger = ledgerFor(tenderBudget), legacyLedger = ledgerFor(legacyTenderBudget);
+    async function callPolicy(request: ProviderRequest) {
+        const scope = await getScope();
+        return persistence.transaction(scope, 'execution.read', async t => {
+            const run = await first<Run>(t, 'exReadRunUnlocked', [request.execution!.runId]);
+            const goal = run && await first<Goal>(t, 'exGoal', [run.goal_id]);
+            const grant = goal && await first(t, 'exReadGrant', [goal.authorization_id]);
+            const fingerprint = grant && digest(grant.resources.callBudget);
+            if (fingerprint === digest(legacyTenderBudget)) return { ledger: legacyLedger, cap: 2048, reuseLegacy: false };
+            if (fingerprint === digest(tenderBudget)) return { ledger: currentLedger, cap: atlasMaxTokens, reuseLegacy: grant?.resources.legacyTenderCalls === true };
+            throw new CloudError('REVISION_CONFLICT');
+        });
+    }
     async function context(request: ProviderRequest) {
         return persistence.transaction(await getScope(), 'project.read', t => workflowContext(t, String(request.spec.input.projectId), String(request.spec.input.versionId), String(request.spec.input.analysisId)));
     }
     async function model(request: ProviderRequest, initialMessages: Data[], progress: (p: Progress) => Promise<void>, signal: AbortSignal, validate: (value: Data) => void, slot = 'model') {
+        const { ledger, cap, reuseLegacy } = await callPolicy(request);
         let messages = initialMessages, receivedText = 0, receivedReasoning = 0;
         for (let round = 0; round < 2; round++) {
-            const input = data({ messages, endpointCode: options.endpointCode, thinking: 'off', maxTokens: 2048, purpose: options.purpose });
+            let maxTokens = cap;
+            if (reuseLegacy) {
+                const legacyInput = data({ messages, endpointCode: options.endpointCode, thinking: 'off', maxTokens: 2048, purpose: options.purpose });
+                const requestHash = digest({ input: legacyInput, provider: 'atlas', operation: 'chat', version: options.providerVersion,
+                    inputLimit: Buffer.byteLength(JSON.stringify(legacyInput)), outputLimit: 2048 });
+                const cached = await persistence.transaction(await getScope(), 'execution.work',
+                    t => first(t, 'exKnownCall', [request.execution!.runId, request.stepId, requestHash]));
+                if (cached) {
+                    const result = await artifacts.load(await getScope(), String(cached.file_version_id), String(cached.result_hash));
+                    if (digest(result) !== cached.result_hash) throw new CloudError('CAPABILITY_PROTOCOL');
+                    if (result.finishReason !== 'length') maxTokens = 2048;
+                }
+            }
+            const input = data({ messages, endpointCode: options.endpointCode, thinking: 'off', maxTokens, purpose: options.purpose });
             const bytes = Buffer.byteLength(JSON.stringify(input));
             if (bytes > 65536) {
                 throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
             }
             let token = '';
             const preflight = async () => { await options.authorizeCost('atlas'); token = await services.token('atlas', await getScope(), signal); signal.throwIfAborted(); };
-            const result = await ledger.call(request, { slot: round ? slot + '-repair' : slot, provider: 'atlas', operation: 'chat', version: options.providerVersion, input, inputLimit: bytes, outputLimit: 2048, reuseKnown: true, preflight }, async (requestId) => {
+            const result = await ledger.call(request, { slot: round ? slot + '-repair' : slot, provider: 'atlas', operation: 'chat', version: options.providerVersion, input, inputLimit: bytes, outputLimit: maxTokens, reuseKnown: true, preflight }, async (requestId) => {
                 let last = -Infinity;
-                const response = await services.atlas({ token, tenantId: (await getScope()).tenantId, taskId: request.stepId, requestId, messages, endpointCode: options.endpointCode, maxTokens: 2048, thinking: 'off', purpose: options.purpose }, async (p) => {
+                const response = await services.atlas({ token, tenantId: (await getScope()).tenantId, taskId: request.stepId, requestId, messages, endpointCode: options.endpointCode, maxTokens, thinking: 'off', purpose: options.purpose }, async (p) => {
                     if (Date.now() - last < 500) {
                         return;
                     }
@@ -164,6 +225,7 @@ export function createTenderWorkflow(options: {
                             const op=Array.isArray(ops)?ops.map(x=>data(x)).find(x=>x.operation===tool.operation):undefined;
                             if(contract.capability_id!==tool.id||contract.version!==tool.version||!op||op.interactionMode!=='sync'||op.riskLevel!=='read'||digest(op.inputSchema)!==digest(tool.inputSchema)||digest(op.outputSchema)!==digest(tool.outputSchema))throw new CloudError('CAPABILITY_UNAVAILABLE');
                         };
+                        const { ledger } = await callPolicy(request);
                         const output = await ledger.call(request, { slot: 'parse-' + sources.length, provider: 'runos', operation: tool.operation, version: tool.version, input: data({ sourceVersionId: source.source_version_id, sha256: file.sha256, capabilityId: tool.id }), inputLimit: 0, outputLimit: 0, reuseKnown:true, preflight }, async (requestId) => {
                             const response = await services.runos('runos_invoke', { capability_id: tool.id, version: tool.version, operation: tool.operation, arguments: args }, { token: ticket, taskId: request.stepId, requestId }, signal);
                             if (response.status === 'not_sent' || response.status === 'known_failed') {
@@ -339,6 +401,16 @@ export function createTenderWorkflow(options: {
         },
         async tick(owner: string, signal?: AbortSignal) {
             return worker.tick(await getScope(), owner, signal);
+        },
+        async canIncreaseOutput(runId: string) {
+            const scope = await getScope();
+            return persistence.transaction(scope, 'execution.read', async t => {
+                const run = await first<Run>(t, 'exReadRunUnlocked', [runId]);
+                const goal = run && await first<Goal>(t, 'exGoal', [run.goal_id]);
+                const grant = goal && await first(t, 'exReadGrant', [goal.authorization_id]);
+                return !!grant && !grant.revoked_at && grant.subject_kind === scope.actor.kind &&
+                    grant.subject_ref === scope.actor.id && digest(grant.resources.callBudget) === digest(legacyTenderBudget);
+            });
         },
         async pending() {
             return persistence.transaction(await getScope(), 'project.read', async (t) => (await tdRows(t, 'tdPending')).length > 0);

@@ -29,7 +29,7 @@ if(process.platform!=='win32'){
  assert(fs.existsSync(standalone));fs.cpSync('.next/static',path.join(path.dirname(standalone),'.next/static'),{recursive:true});fs.cpSync('public',path.join(path.dirname(standalone),'public'),{recursive:true});
 }
 let releaseModel!:()=>void;const held=new Promise<void>(r=>{releaseModel=r;});let hold=true;
-const serviceFlags:{duplicates?:boolean}={};const services=syntheticServices(serviceFlags),capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(const c of req)raw+=c;const body=JSON.parse(raw);assert.equal(req.url,'/v1/chat');assert.equal(body.tenantId,fixture.binding.tenantId);assert.equal(body.maxTokens,2048);assert.equal(body.thinking,'off');assert.equal(body.usageType,'normal');assert(req.headers.authorization?.startsWith('Bearer '));
+const serviceFlags:{duplicates?:boolean}={};const services=syntheticServices(serviceFlags),capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(const c of req)raw+=c;const body=JSON.parse(raw);assert.equal(req.url,'/v1/chat');assert.equal(body.tenantId,fixture.binding.tenantId);assert.equal(body.maxTokens,8192);assert.equal(body.thinking,'off');assert.equal(body.usageType,'normal');assert(req.headers.authorization?.startsWith('Bearer '));
 res.writeHead(200,{'content-type':'text/event-stream'});const event=(v:unknown)=>res.write('data: '+JSON.stringify(v)+'\n\n');
 const answer=await services.atlas(body,async()=>{event({type:'reasoning',delta:'仅计数的测试输出'});},new AbortController().signal);
 event({type:'text',delta:answer.message.content});if(hold){hold=false;await held;}

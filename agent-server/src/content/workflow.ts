@@ -59,21 +59,29 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   for(const request of result){const existing=grouped.get(request.key);if(!existing){grouped.set(request.key,{...request,requirements:[...request.requirements],units:[...request.units]});continue;}existing.requirements=[...new Set([...existing.requirements,...request.requirements])];existing.units=[...new Set([...existing.units,...request.units])];}
   return [...grouped.values()];
  };
- async function continueAfterChoices(s:Scope,root:Run&{compilation_version_id:string}){
-  if(root.desired_state!=='running'||root.observed_state!=='needs_input')return false;
+ async function analysisContinuation(s:Scope,root:Run&{compilation_version_id:string}){
+  if(root.desired_state!=='running'||root.observed_state!=='needs_input')return null;
   const e=await registry.read(s,root.id),steps=Array.isArray(e.steps)?e.steps.map(v=>data(v)):[],requests=Array.isArray(e.requests)?e.requests.map(v=>data(v)):[];
-  const parentRequest=requests.find(q=>steps.some(step=>step.stepId===q.stepId&&step.key==='content_analysis'));if(!parentRequest)return false;
+  const parentRequest=requests.find(q=>steps.some(step=>step.stepId===q.stepId&&step.key==='content_analysis'));if(!parentRequest)return null;
   const w=stages(root.id),view=await w.tender.read(root.project_id,root.compilation_version_id),child=view.execution;
-  if(view.stale||!view.workflow?.policy.autoConfirm||!view.workflow.policy.autoPlan||!view.issues.some(i=>i.resolution_kind==='selection')||view.issues.some(i=>!i.decision_id)||!child||!['needs_input','queued','running','verifying','waiting_retry','succeeded'].includes(String(child.state)))return false;
+  if(view.stale||!view.workflow?.policy.autoConfirm||!view.workflow.policy.autoPlan||view.issues.some(i=>!i.decision_id)||!child||!['needs_input','queued','running','verifying','waiting_retry','succeeded'].includes(String(child.state)))return null;
+  // An explicitly retried child can complete without creating a business choice.
+  if(child.state!=='succeeded'&&!view.issues.some(i=>i.resolution_kind==='selection'))return null;
   const calls=Array.isArray(child.calls)?child.calls.map(v=>data(v)):[],childSteps=Array.isArray(child.steps)?child.steps.map(v=>data(v)):[],childRequests=Array.isArray(child.requests)?child.requests.map(v=>data(v)):[];
-  if(calls.some(c=>c.status!=='succeeded')||childSteps.some(step=>['failed','unknown_outcome','authorization_required','reconciling'].includes(String(step.state))))return false;
-  const q=childRequests.find(q=>childSteps.some(step=>step.stepId===q.stepId&&step.key==='tender_confirm'&&step.state==='needs_input'));if(child.state==='needs_input'&&(!q||!Array.isArray(q.choices)||!q.choices.includes('confirm')))return false;
-  const linked=await persistence.transaction(s,'execution.read',t=>first<Run>(t,'exReadRunUnlocked',[String(child.runId)]));if(linked?.content_parent_run_id!==root.id||linked.desired_state!=='running')return false;
+  if(calls.some(c=>c.status!=='succeeded')||childSteps.some(step=>['failed','unknown_outcome','authorization_required','reconciling'].includes(String(step.state))))return null;
+  const q=childRequests.find(q=>childSteps.some(step=>step.stepId===q.stepId&&step.key==='tender_confirm'&&step.state==='needs_input'));if(child.state==='needs_input'&&(!q||!Array.isArray(q.choices)||!q.choices.includes('confirm')))return null;
+  const linked=await persistence.transaction(s,'execution.read',t=>first<Run>(t,'exReadRunUnlocked',[String(child.runId)]));if(linked?.content_parent_run_id!==root.id||linked.desired_state!=='running')return null;
+  return {q, e, child, w, parentRequest, view};
+ }
+ async function continueAfterChoices(s:Scope,root:Run&{compilation_version_id:string}){
+  const ready=await analysisContinuation(s,root);
+  if(!ready)return false;
+  const {q,e,child,w,parentRequest,view}=ready;
   await persistence.transaction(s,'execution.control',async t=>{
    const run=(await first<Run>(t,'exReadRun',[root.id]))!,plan=(await first(t,'exPlan',[run.current_plan_revision_id]))!,specs=data(plan.configuration).steps;
    if(!Array.isArray(specs)||digest(view.binding)!==data(data(specs[0]).input).bindingHash)throw new CloudError('INPUT_STALE');await renew(t,root.id);
   });
-  const key='content-choice-'+digest({parent:root.id,request:parentRequest.id,revision:view.workflow.rev});
+  const key='content-choice-'+digest({parent:root.id,request:parentRequest.id,revision:view.workflow!.rev});
   if(q)await w.tender.control(root.project_id,root.compilation_version_id,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:child.revision,operation:'decide',payload:{runId:child.runId,requestId:q.id,fingerprint:q.fingerprint,choice:'confirm'}});
   await registry.control(s,parseExecutionCommand({schemaVersion:2,requestId:key+'-parent',idempotencyKey:key+'-parent',expectedRevision:e.revision,operation:'decide',payload:{runId:root.id,requestId:parentRequest.id,fingerprint:parentRequest.fingerprint,choice:'continue'}}));return true;
  }
@@ -170,12 +178,15 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    const s=await getScope(),w=stages(),t=await w.tender.read(pid,vid),root=await latest(s,pid,vid),execution=root?await registry.read(s,root.id):null;
    const writing=await w.writing.read(pid,vid),delivery=await w.delivery.read(pid,vid),children=root?await persistence.transaction(s,'execution.read',tx=>rows(tx,'exContentChildren',[root.id])):[];
    const grantedBudget=root?await persistence.transaction(s,'execution.read',async tx=>{const goal=(await first<Goal>(tx,'exGoal',[root.goal_id]))!,a=(await first(tx,'exReadGrant',[goal.authorization_id]))!;return contentBudget(a.resources.contentBudget);}):budget;
-   const active=children.filter(r=>r.active_slot).at(-1),child=active?await registry.read(s,String(active.id)):null;
+   const active=children.filter(r=>r.active_slot).at(-1)??(execution?.state==='needs_input'?children.filter(r=>r.observed_state==='failed').at(-1):undefined);
+   const child=active?await registry.read(s,String(active.id)):null;
+   const tenderOutputCanRetry=child?.state==='failed'&&active?.target_name==='tender-planning'
+    ?await w.tender.canIncreaseOutput(String(active.id)):false;
    const md=delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')),freshMd=md.some(d=>(d as unknown as Data).status!=='stale');
    const fact=(available:boolean,detail:string,stale=false)=>({state:stale?'stale':available?'available':'pending',detail});
    const stageFacts={analysis:fact(t.requirements.length>0,t.stale?'依据已变化，原解读需核对':t.requirements.length+' 项已提取要求',t.stale),requirements:fact(!!t.baseline,t.baseline?'已有需求基线；实质事项单独确认':'需求确认尚未完成',t.stale),planning:fact(t.nodes.length>0,t.nodes.length+' 个已规划章节',t.stale),writing:fact(writing.chapters.some(c=>c.current_revision_id),writing.chapters.filter(c=>c.current_revision_id).length+' / '+writing.chapters.length+' 章已有正文；核验状态以正文为准',writing.handoff.payload.stale===true),layout:fact(false,'沿用本版成果格式；MD不依赖正式排版服务'),export:fact(freshMd,freshMd?'已有内容稿可浏览下载，正式提交需另行确认':md.length?'旧成果保留为历史，需按当前内容重新核对':'尚无可下载内容稿',md.length>0&&!freshMd)};
 
-   return {schemaVersion:1,stageFacts,fingerprint:digest(t.binding),execution,childExecution:child,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
+   return {schemaVersion:1,stageFacts,fingerprint:digest(t.binding),execution,childExecution:child,tenderOutputCanRetry,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
   },
   async control(pid:string,vid:string,raw:unknown){
    const s=await getScope(),cmd=parseExecutionCommand(raw),root=await latest(s,pid,vid);if(!root||cmd.payload.runId!==root.id||!['pause','cancel','resume','decide','retrySelected'].includes(cmd.operation))throw new CloudError('FORBIDDEN');
@@ -196,7 +207,7 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    if(!root.active_slot||root.desired_state!=='running')continue;if(active.includes(root.observed_state))return true;
    const children=await persistence.transaction(s,'execution.read',t=>rows<Run>(t,'exContentChildren',[root.id]));
    if(children.some(child=>child.active_slot&&child.desired_state==='running'&&active.includes(child.observed_state)))return true;
-   if(root.observed_state==='needs_input'&&await evidenceContinuation(s,root))return true;
+   if(root.observed_state==='needs_input'&&(await analysisContinuation(s,root)||await evidenceContinuation(s,root)))return true;
   }return false;},
  };return Object.freeze(api);
 }

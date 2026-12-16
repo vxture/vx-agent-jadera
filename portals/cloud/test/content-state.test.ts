@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeContentView,contentSummary} from '../ui/content-state';
+import {mergeContentView,contentSummary,truncatedTenderStep} from '../ui/content-state';
 import type {ContentView} from '../ui/content';
 const view=(sequence:string,childSequence:string)=>({execution:{runId:'parent',sourceSequence:sequence},childExecution:{runId:'child',sourceSequence:childSequence}} as ContentView);
 test('content projection retains parent and live output when stale or missing snapshots arrive',()=>{
@@ -16,6 +16,15 @@ test('parent pause and terminal states cannot present an old child as currently 
  }
  const stale={execution:{state:'succeeded',label:'已完成'},deliveries:[{status:'stale'}]} as ContentView;
  assert.match(contentSummary(stale).title,/重新核对/);assert.match(contentSummary(stale).note,/历史/);
+});
+
+test('a truncated tender response exposes a technical retry rather than a business decision',()=>{
+ const step={state:'failed',attempt:{errorCode:'CAPABILITY_OUTPUT_LIMIT'}};
+ const value={execution:{state:'needs_input'},childExecution:{state:'failed',steps:[step]},stage:'tender-planning'} as unknown as ContentView;
+ assert.equal(truncatedTenderStep(value),step);
+ assert.equal(contentSummary(value).title,'解读输出达到上限');
+ assert.equal(contentSummary(value).live,false);
+ assert.equal(truncatedTenderStep({...value,stage:'writing-review'}),undefined);
 });
 
 test('independent child work remains visible while only dependent content waits for human input',()=>{const v={execution:{state:'needs_input',label:'需要资料'},childExecution:{steps:[{leaseLive:true}]},deliveries:[]} as unknown as ContentView;assert.equal(contentSummary(v).live,true);assert.match(contentSummary(v).note,/已具备条件/);});

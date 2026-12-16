@@ -121,7 +121,7 @@ async function handle(request:Request,context:Context){
    else if(path[5]==='planning')result=await workflow.service.editPlanning(scope,pid,vid,raw);
    else if(path[5]==='control')result=await workflow.control(pid,vid,raw);
    else throw new CloudError('CONTRACT_INVALID');
-   await host.wakeTender(session.credentialRef);if(path[5]==='decision'&&host.contentEnabled())await host.wakeContent(session.credentialRef);return json(result);
+   await host.wakeTender(session.credentialRef);if((path[5]==='decision'||path[5]==='control'&&raw.operation==='retrySelected')&&host.contentEnabled())await host.wakeContent(session.credentialRef);return json(result);
   }
   if(path[0]==='files'&&path[2]==='editor-sessions'&&path.length===3){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');if(typeof raw.idempotencyKey!=='string')throw new CloudError('CONTRACT_INVALID');return json(await host.office.create(scope,session.credentialRef,path[1]!,fileContext,String(raw.mode) as 'view'|'edit',raw.idempotencyKey));}
   if(path[0]==='editor-sessions'&&path.length===3){
