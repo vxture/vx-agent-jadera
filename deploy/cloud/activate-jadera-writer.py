@@ -73,7 +73,7 @@ def approved_budget(budget, policy, *, writing):
             and atlas + runos == calls and atlas > 0 and (runos == 0 if writing else runos > 0),
             'ACTIVATION_POLICY_INVALID')
     estimate = ((input_limit + atlas * 1024) * policy['inputPerMillion']
-                + output_limit * policy['outputPerMillion']) / 1000000 + runos * policy['runosMaxUnitCny']
+                + output_limit * policy['outputPerMillion']) / 1000000
     require(math.isfinite(estimate) and estimate <= policy['maxTotalCny'], 'ACTIVATION_POLICY_LIMIT_EXCEEDED')
 
 
@@ -83,12 +83,13 @@ def active_environment(cloud, policy, atlas, parser, now):
             and isinstance(atlas.get('model'), str) and atlas['model'] and atlas.get('fallback') is None
             and atlas.get('requestPriceCny') == 0
             and parser.get('capability') == 'markitdown.document-to-markdown'
-            and parser.get('version') == '1.0.0' and parser.get('currency') == 'CNY'
+            and parser.get('version') == '1.0.0' and parser.get('registryState') == 'stable'
+            and all(type(parser.get(key)) is int and parser[key] > 0
+                    for key in ('activeProdEndpoints', 'activeJaderaGrants'))
             and all(HEX.fullmatch(str(evidence.get('evidenceSha256', ''))) for evidence in (atlas, parser)),
             'ACTIVATION_PROVIDER_EVIDENCE_REQUIRED')
-    for policy_key, verified in [('inputPerMillion', atlas.get('inputPerMillion')),
-                                 ('outputPerMillion', atlas.get('outputPerMillion')),
-                                 ('runosMaxUnitCny', parser.get('maxUnitCny'))]:
+    for policy_key in ('inputPerMillion', 'outputPerMillion'):
+        verified = atlas.get(policy_key)
         require(finite_price(verified) and policy.get(policy_key) == verified and finite_price(policy.get(policy_key)),
                 'ACTIVATION_PROVIDER_COST_MISMATCH')
     revision = policy.get('revision')
@@ -104,7 +105,7 @@ def active_environment(cloud, policy, atlas, parser, now):
     approved_budget(policy.get('writingBudget'), policy, writing=True)
     approved_budget({'calls': 5, 'input': 65536, 'output': 8192, 'providers': {'atlas': 4, 'runos': 1}},
                     policy, writing=False)
-    allowed = {'revision', 'validUntil', 'inputPerMillion', 'outputPerMillion', 'runosMaxUnitCny',
+    allowed = {'revision', 'validUntil', 'inputPerMillion', 'outputPerMillion',
                'maxTotalCny', 'contentBudget', 'writingBudget'}
     require(policy.keys() <= allowed, 'ACTIVATION_POLICY_INVALID')
     return {**cloud, **WORKERS, 'JADERA_CLOUD_RELEASE_MODE': 'active',

@@ -32,7 +32,7 @@ import {createRunos} from '../../../agent-server/dist/capabilities/runos.js';
 import {createVault} from './vault';
 import {receiveLogout} from './backchannel-logout';
 import {businessWritesAllowed} from './release-mode';
-import {authorizeAiBudget,readAiPolicy} from './ai-policy';
+import {authorizeAtlasBudget,readAiPolicy} from './ai-policy';
 
 const productCode='jadera';
 const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control','capability.invoke'];
@@ -145,20 +145,20 @@ function createRuntime(){
  const tender=(reference:string)=>{
   const policy=readAiPolicy(process.env);
   return createTenderWorkflow({...workflowOptions(reference,policy),
-   authorizeCost:async provider=>authorizeAiBudget(policy,tenderBudget,provider==='runos'?tenderBudget.providers.runos:0)});
+   authorizeCost:async provider=>{if(provider==='atlas')authorizeAtlasBudget(policy,tenderBudget);}});
  };
  const writing=(reference:string)=>{
   const policy=readAiPolicy(process.env),budget=writingPolicy(policy.writingBudget);
   return createWritingWorkflow({...workflowOptions(reference,policy),budget,
-   authorizeCost:async()=>authorizeAiBudget(policy,budget,0)});
+   authorizeCost:async()=>authorizeAtlasBudget(policy,budget)});
  };
  const delivery=async(reference:string)=>createDeliveryWorkflow({persistence,files,getScope:async()=> (await api.resolveReference(reference)).scope});
  const content=(reference:string)=>{
   const policy=readAiPolicy(process.env),budget=contentBudget(policy.contentBudget),writingBudget=writingPolicy(policy.writingBudget);
   return createContentWorkflow({...workflowOptions(reference,policy),budget,writingBudget,
    authorizeCost:async()=>{
-    authorizeAiBudget(policy,writingBudget,0);
-    authorizeAiBudget(policy,budget,budget.providers.runos);
+    authorizeAtlasBudget(policy,writingBudget);
+    authorizeAtlasBudget(policy,budget);
    }});
  };
  const contentWakeKey=identityConfig.vaultNamespace+'content-wake';

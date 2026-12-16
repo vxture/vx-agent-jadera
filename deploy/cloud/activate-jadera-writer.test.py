@@ -157,21 +157,24 @@ class ActivationTest(unittest.TestCase):
             self.apply()
         self.assertEqual(self.calls, [])
 
-    def test_requires_priced_providers_and_bounded_content_and_writing(self):
+    def test_requires_atlas_budget_and_jadera_parser_admission(self):
         now = datetime.now(timezone.utc)
         policy = {'revision': 'fixture', 'validUntil': (now + timedelta(hours=1)).isoformat(),
-                  'inputPerMillion': 2, 'outputPerMillion': 8, 'runosMaxUnitCny': 0.1, 'maxTotalCny': 1,
+                  'inputPerMillion': 2, 'outputPerMillion': 8, 'maxTotalCny': 1,
                   'contentBudget': {'calls': 5, 'input': 65536, 'output': 8192, 'providers': {'atlas': 4, 'runos': 1}},
                   'writingBudget': {'calls': 3, 'input': 16384, 'output': 8192, 'providers': {'atlas': 3, 'runos': 0}}}
         atlas = {'route': 'chat/default', 'currency': 'CNY', 'model': 'fixture-model', 'requestPriceCny': 0,
                  'inputPerMillion': 2, 'outputPerMillion': 8, 'evidenceSha256': HASH, 'fallback': None}
-        parser = {'capability': 'markitdown.document-to-markdown', 'version': '1.0.0', 'currency': 'CNY',
-                  'maxUnitCny': 0.1, 'evidenceSha256': HASH}
+        parser = {'capability': 'markitdown.document-to-markdown', 'version': '1.0.0', 'registryState': 'stable',
+                  'activeProdEndpoints': 1, 'activeJaderaGrants': 1, 'evidenceSha256': HASH}
         env = activate.active_environment({}, policy, atlas, parser, now)
         self.assertEqual(env['JADERA_CLOUD_DELIVERY_PROFILE'], 'markdown-mvp')
         self.assertEqual(env['JADERA_CLOUD_OFFICE_WORKER_ENABLED'], 'false')
+        for missing in ('activeProdEndpoints', 'activeJaderaGrants'):
+            with self.assertRaisesRegex(ValueError, 'ACTIVATION_PROVIDER_EVIDENCE_REQUIRED'):
+                activate.active_environment({}, policy, atlas, {**parser, missing: 0}, now)
         with self.assertRaisesRegex(ValueError, 'ACTIVATION_PROVIDER_COST_MISMATCH'):
-            activate.active_environment({}, policy, atlas, {**parser, 'maxUnitCny': None}, now)
+            activate.active_environment({}, policy, {**atlas, 'inputPerMillion': 3}, parser, now)
         with self.assertRaisesRegex(ValueError, 'ACTIVATION_POLICY_LIMIT_EXCEEDED'):
             activate.active_environment({}, {**policy, 'maxTotalCny': 0.01}, atlas, parser, now)
         with self.assertRaisesRegex(ValueError, 'ACTIVATION_POLICY_EXPIRED'):
