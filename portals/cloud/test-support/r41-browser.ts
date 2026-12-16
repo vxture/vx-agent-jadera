@@ -53,7 +53,7 @@ const json=async(resource:string,method='GET',body?:unknown,ctx=context,extra:Re
  const response=await ctx.request.fetch(origin+'/api/jadera/'+resource,{method,headers:{origin,...extra},...(body===undefined?{}:{data:body})});return {status:response.status(),body:await response.json()};
 };
 async function login(ctx:BrowserContext=context,target:Page=page){await target.goto(origin+'/projects');await target.getByRole('link',{name:'登录工作空间',exact:true}).click();await expect(target.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();}
-async function rotate(){const sid=(await context.cookies()).find(c=>c.name==='jadera_cloud_session')!.value;const saved=await vault.read<Record<string,unknown>>('session',sid);await vault.put('session',sid,{...saved,authorityChecked:0},3600);}
+async function rotate(){const sid=(await context.cookies()).find(c=>c.name==='jadera_cloud_session')!.value;const saved=await vault.read<Record<string,unknown>>('session',sid);await vault.put('session',sid,{...saved,expires:Date.now()+15000},3600);}
 async function screenshot(name:string){await page.screenshot({path:path.join(evidence,name+'.png'),fullPage:true,animations:'disabled'});}
 try{
  await expect.poll(async()=>{try{return (await fetch(origin+'/projects')).status;}catch{return 0;}},{timeout:60000}).toBe(200);
@@ -82,6 +82,21 @@ try{
   await expect(page.getByRole('heading',{name:'从可信依据，到可编写的规划'})).toBeVisible();
   cases.push('C42-authenticated-workflow-query-without-ai-endpoints-or-cost-policy');
   cases.push('C42-authenticated-release-reads-with-project-office-and-provisioning-writes-fenced');
+ }
+ if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){
+  const sessionId=(await context.cookies()).find(c=>c.name==='jadera_cloud_session')!.value;
+  const session=await vault.read<Record<string,unknown>>('session',sessionId);
+  assert(session);
+  await vault.put('session',sessionId,{...session,authorityChecked:Date.now()-31000},3600);
+  const attempts=auth.counts.refreshAttempts;
+  auth.flags.refreshStatus=400;
+  try{
+   assert.equal((await json('bootstrap')).status,200);
+   auth.flags.valid=false;
+   assert.equal((await json('bootstrap')).status,403);
+   assert.equal(auth.counts.refreshAttempts,attempts);
+  }finally{auth.flags.valid=true;auth.flags.refreshStatus=200;}
+  cases.push('C42-valid-access-token-survives-an-unavailable-refresh-and-still-honors-revocation');
  }
  if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){await rotate();assert.equal((await json('bootstrap')).status,200);assert(auth.counts.refresh>0);auth.flags.productCode='unrelated-product';assert.equal((await json('bootstrap')).status,403);auth.flags.productCode='jadera';assert.equal((await json('bootstrap')).status,200);cases.push('C42-final-jadera-client-login-refresh-and-commercial-ticket-binding');}
  if(process.env.JADERA_TEST_FINAL_IDENTITY==='true'){

@@ -37,7 +37,7 @@ import {authorizeAtlasBudget,readAiPolicy} from './ai-policy';
 const productCode='jadera';
 const actions=['project.read','project.write','file.read','file.write','document.view','document.edit','document.convert','document.renew','execution.read','execution.work','execution.control','capability.invoke'];
 export const sessionCookie='jadera_cloud_session',stateCookie='jadera_cloud_login';
-type Session={accessToken:string;refreshToken?:string;platformSid:string;subject:string;name:string;expires:number;authorityChecked:number};
+type Session={accessToken:string;refreshToken?:string;platformSid:string;subject:string;name:string;expires:number};
 type AuthState={verifier:string;nonce:string;returnTo:string};
 function configured(name:string){const value=process.env[name];if(!value)throw new CloudError('DEPENDENCY_UNAVAILABLE');return value;}
 function loopback(value:string){const u=new URL(value);return u.protocol==='http:'&&['127.0.0.1','[::1]'].includes(u.hostname);}
@@ -83,7 +83,7 @@ function createRuntime(){
    if(typeof tokens.id_token!=='string'||typeof tokens.access_token!=='string')throw new CloudError('SCOPE_INVALID');
    const identity=await verify(tokens.id_token,clientId),access=await verify(tokens.access_token,clientId);
    if(identity.nonce!==saved.nonce||identity.sub!==access.sub||typeof access.sub!=='string'||typeof access.sid!=='string'||!access.sid||access.sid.length>256||(identity.sid!==undefined&&identity.sid!==access.sid))throw new CloudError('SCOPE_INVALID');
-   const sid=randomBytes(32).toString('base64url');if(!await vault.putSession(sid,access.sid,{accessToken:tokens.access_token,...(typeof tokens.refresh_token==='string'?{refreshToken:tokens.refresh_token}:{}),platformSid:access.sid,subject:access.sub,name:typeof identity.name==='string'?identity.name:'当前用户',expires:Number(access.exp)*1000,authorityChecked:Date.now()}))throw new CloudError('AUTH_EXPIRED');
+   const sid=randomBytes(32).toString('base64url');if(!await vault.putSession(sid,access.sid,{accessToken:tokens.access_token,...(typeof tokens.refresh_token==='string'?{refreshToken:tokens.refresh_token}:{}),platformSid:access.sid,subject:access.sub,name:typeof identity.name==='string'?identity.name:'当前用户',expires:Number(access.exp)*1000}))throw new CloudError('AUTH_EXPIRED');
    return {sid,returnTo:saved.returnTo};
   },
   async resolve(request:Request){
@@ -92,16 +92,18 @@ function createRuntime(){
   },
   async resolveReference(sid:string,request:Request=new Request(appOrigin())){
    let session=await vault.read<Session>('session',sid);if(!session||!session.platformSid||await vault.sessionRevoked(session.platformSid))throw new CloudError('AUTH_EXPIRED');
-   if(session.expires<Date.now()+30000||session.authorityChecked<Date.now()-30000){
+   // Session status and entitlement are independently checked in getScope.
+   // Rotate the refresh token only as the access token approaches expiry.
+   if(session.expires<=Date.now()+30000){
     session=await vault.locked(sid,async()=>{
      const snapshot=await vault.snapshot<Session>('session',sid);if(!snapshot)throw new CloudError('AUTH_EXPIRED');const current=snapshot.value;
-     if(current.expires>Date.now()+30000&&current.authorityChecked>Date.now()-30000)return current;
+     if(current.expires>Date.now()+30000)return current;
      if(!current.refreshToken)throw new CloudError('AUTH_EXPIRED');
      const next=await token(new URLSearchParams({grant_type:'refresh_token',refresh_token:current.refreshToken}));
      if(typeof next.access_token!=='string'||typeof next.refresh_token!=='string')throw new CloudError('SCOPE_INVALID');
      const claims=await verify(next.access_token,clientId);if(claims.sub!==current.subject||claims.sid!==current.platformSid)throw new CloudError('SCOPE_MISMATCH');
      // A removed RP session must never be recreated by a rotating request.
-     const value={...current,accessToken:next.access_token,refreshToken:next.refresh_token,expires:Number(claims.exp)*1000,authorityChecked:Date.now()};if(!await vault.replaceSession(sid,current.platformSid,snapshot.raw,value))throw new CloudError('AUTH_EXPIRED');return value;
+     const value={...current,accessToken:next.access_token,refreshToken:next.refresh_token,expires:Number(claims.exp)*1000};if(!await vault.replaceSession(sid,current.platformSid,snapshot.raw,value))throw new CloudError('AUTH_EXPIRED');return value;
     },30000);
    }
    const currentSession=session;
