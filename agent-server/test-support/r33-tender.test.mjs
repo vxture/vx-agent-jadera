@@ -167,6 +167,29 @@ test('R33 real PG domain workflow and bounded model ledger',{timeout:180000},asy
  await run('J33-10/12 evidence-backed review appends exact corrections without selecting a business option; planning uses new revisions',async()=>{
   const f=await fixture({warning:true,repair:true});await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');for(let n=0;n<4;n++)await f.workflow.tick('r33_review');const v=await f.workflow.read(f.projectId,f.versionId);assert.equal(v.execution.state,'succeeded');assert.equal(f.services.calls.model,3);assert(v.requirements[0].response_scope.reviewedFrom);assert.equal(v.requirements[0].text_content,'必须提交详细实施方案');assert.equal(v.links[0].requirement_revision_id,v.requirements[0].id);assert.equal(v.issues[0].resolution_kind,'source_warning');assert.equal(v.issues[0].choice,null);assert.equal(v.issues[0].actor_kind,'assistant');assert(v.issues[0].evidence.citations.length);assert.equal(v.nodes.length,1);
  });
+ await run('An unsupported optional repair keeps the original requirement and applies the evidence-backed review',async()=>{
+  const f=await fixture({warning:true,repair:true}),atlas=f.services.atlas;
+  f.services.atlas=async(input,...args)=>{
+   const response=await atlas(input,...args),context=JSON.parse(input.messages[1].content);
+   if(!context.sourceEvidence)return response;
+   const review=JSON.parse(response.message.content);
+   review.repairs[0].text+='，工期不超过7天';
+   return {...response,message:{...response.message,content:JSON.stringify(review)}};
+  };
+  await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');
+  await f.workflow.tick('r33_review');
+  await f.workflow.tick('r33_review');
+  const before=await f.workflow.read(f.projectId,f.versionId);
+  await f.workflow.tick('r33_review');
+  await f.workflow.tick('r33_review');
+  const after=await f.workflow.read(f.projectId,f.versionId);
+  assert.equal(after.execution.state,'succeeded');
+  assert.equal(after.requirements[0].id,before.requirements[0].id);
+  assert.equal(after.requirements[0].text_content,'必须提交实施方案');
+  assert.equal(after.links[0].requirement_revision_id,before.requirements[0].id);
+  assert.equal(after.issues[0].resolution_kind,'source_warning');
+  assert.equal(f.services.calls.model,3);
+ });
  await run('J33-13 material review remains unresolved and exact persisted review is not charged again',async()=>{
   const f=await fixture({warning:true,needsInput:true});await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');for(let n=0;n<3;n++)await f.workflow.tick('r33_review');let v=await f.workflow.read(f.projectId,f.versionId);assert.equal(v.execution.state,'needs_input');assert.equal(v.baseline,null);assert.equal(v.issues[0].decision_id,null);const q=v.execution.requests[0];await f.workflow.control(f.projectId,f.versionId,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),expectedRevision:v.execution.revision,operation:'decide',payload:{runId:v.execution.runId,requestId:q.id,fingerprint:q.fingerprint,choice:'confirm'}});await f.workflow.tick('r33_review');v=await f.workflow.read(f.projectId,f.versionId);assert.equal(v.execution.state,'needs_input');assert.equal(f.services.calls.model,2);assert.equal(v.issues[0].decision_id,null);
  });
