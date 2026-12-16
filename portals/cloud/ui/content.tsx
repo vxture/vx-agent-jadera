@@ -4,13 +4,13 @@ import {Button,Icon,DropdownMenu,DropdownMenuTrigger,DropdownMenuContent,Dropdow
 import {requestDestination,progressTime,type ContentRequest} from './content-requests';
 import {writingApi} from './writing';
 import type {Execution} from './tender';
-import {mergeContentView,contentSummary,truncatedTenderStep} from './content-state';
+import {mergeContentView,contentSummary,truncatedTenderStep,failedTenderReviewStep,tenderChildInProgress} from './content-state';
 import {ERROR_DEFINITIONS} from '../../../agent-server/dist/errors.js';
 
 export type ContentView={available?:boolean;budget:{calls:number};fingerprint:string;execution:Execution|null;childExecution:Execution|null;tenderOutputCanRetry?:boolean;stage:string;evidenceRequests:ContentRequest[];waiting:{key:string;reasons:string[]}[];progress:{completed:number;total:number};deliveries:{id:string;status:string;entries:{name:string;bytes:string;hash:string}[]}[];observedAt:string;stageFacts?:Record<string,{state:string;detail:string}>};
 export type ContentSnapshot={projectId:string;versionId:string;view:ContentView|null;stale:boolean;error:string};
 export function ContentProgress({snapshot,detailed=false}:{snapshot:ContentSnapshot;detailed?:boolean}){
- const v=snapshot.view,e=v?.execution,c=v?.childExecution,active=c?.steps.filter(s=>s.leaseLive).at(-1)??c?.steps.find(s=>s.state==='running'||s.state==='verifying')??c?.steps.find(s=>s.attempt?.errorCode),attempt=active?.attempt;
+ const v=snapshot.view,e=v?.execution,c=v?.childExecution,active=c?.steps.filter(s=>s.leaseLive).at(-1)??c?.steps.find(s=>s.state==='running'||s.state==='verifying')??c?.steps.find(s=>s.state==='failed'&&s.attempt?.errorCode),attempt=active?.attempt;
  const summary=contentSummary(v);
  return <div className={'content-progress'+(detailed?' detailed':' compact')} aria-label="整版编制进展">
   <div className="content-progress-title"><span className="cloud-ai-dot"/><strong>{summary.title}</strong><span className="content-stage-count">{e?`${v?.progress.completed??0} / ${v?.progress.total??3} 个阶段已完成`:'小瑜贯通解读、编写与内容交付'}</span>{snapshot.stale&&<span className="cloud-tag" role="status">连接待恢复 · 保留上次进展</span>}</div>
@@ -35,8 +35,9 @@ export function ContentController({visible=true,projectId,versionId,profileKey,c
   if(!location||!snapshot?.view||busy)return;setBusy(true);onOpenAssistant();const base=`projects/${location.projectId}/versions/${location.versionId}/content`;
   try{const e=snapshot.view.execution,key=crypto.randomUUID();if(operation==='start')await writingApi(base+'/start',{schemaVersion:1,requestId:key,idempotencyKey:key,expectedRevision:'0',payload:{fingerprint:snapshot.view.fingerprint}});
    else if(operation==='retryTender'){
-    const child=snapshot.view.childExecution,step=truncatedTenderStep(snapshot.view);
-    if(!child||!step||!snapshot.view.tenderOutputCanRetry)return;
+    const view=snapshot.view,child=view.childExecution;
+    const step=(view.tenderOutputCanRetry?truncatedTenderStep(view):undefined)??failedTenderReviewStep(view);
+    if(!child||!step)return;
     await writingApi(`projects/${location.projectId}/versions/${location.versionId}/workflow/control`,{
      schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:child.revision,operation:'retrySelected',
      payload:{runId:child.runId,stepIds:[step.stepId]},
@@ -47,6 +48,6 @@ export function ContentController({visible=true,projectId,versionId,profileKey,c
  }
  if(!visible||snapshot?.view?.available===false)return null;
  if(!snapshot||!projectId||!versionId||snapshot.projectId!==projectId||snapshot.versionId!==versionId)return null;
- const e=snapshot.view?.execution,tenderRetry=truncatedTenderStep(snapshot.view);
- return <section className="content-controller"><ContentProgress snapshot={snapshot}/><div className="content-target-actions">{!e?<Button disabled={!canWrite||busy||!snapshot.view} onClick={()=>void action('start')}><Icon name="list"/>交给小瑜 · 完成内容稿</Button>:<>{canWrite&&e.stateActions.includes('pause')&&<Button variant="outline" disabled={busy} onClick={()=>void action('pause')}>暂停整版任务</Button>}{canWrite&&e.stateActions.includes('retrySelected')&&<Button disabled={busy} onClick={()=>void action('retrySelected')}>重试失败步骤</Button>}{canWrite&&tenderRetry&&snapshot.view?.tenderOutputCanRetry&&<Button disabled={busy||snapshot.stale} onClick={()=>void action('retryTender')}>重试招标解读</Button>}{canWrite&&!tenderRetry&&(e.state==='paused'||e.state==='authorization_required'||e.requests.length>0)&&(e.requests.length>0&&!!snapshot.view?.evidenceRequests.length?<Button onClick={onOpenAssistant}>处理待参与事项</Button>:<Button disabled={busy} onClick={()=>void action(e.requests.length?'continue':'resume')}>继续整版任务</Button>)}</>}<Button variant="ghost" onClick={onOpenAssistant}>查看详细进展{snapshot.view?.evidenceRequests.length?` · ${snapshot.view.evidenceRequests.length}项待参与`:''}</Button>{e&&<DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon-md" aria-label="整版任务更多操作"><Icon name="list"/></Button></DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem disabled={busy} onSelect={()=>void sync()}>刷新进展</DropdownMenuItem>{canWrite&&e.stateActions.includes('cancel')&&<DropdownMenuItem disabled={busy} onSelect={()=>void action('cancel')}>取消整版任务</DropdownMenuItem>}</DropdownMenuContent></DropdownMenu>}</div></section>;
+ const e=snapshot.view?.execution,outputRetry=truncatedTenderStep(snapshot.view),reviewRetry=failedTenderReviewStep(snapshot.view);
+ return <section className="content-controller"><ContentProgress snapshot={snapshot}/><div className="content-target-actions">{!e?<Button disabled={!canWrite||busy||!snapshot.view} onClick={()=>void action('start')}><Icon name="list"/>交给小瑜 · 完成内容稿</Button>:<>{canWrite&&e.stateActions.includes('pause')&&<Button variant="outline" disabled={busy} onClick={()=>void action('pause')}>暂停整版任务</Button>}{canWrite&&e.stateActions.includes('retrySelected')&&<Button disabled={busy} onClick={()=>void action('retrySelected')}>重试失败步骤</Button>}{canWrite&&((outputRetry&&snapshot.view?.tenderOutputCanRetry)||reviewRetry)&&<Button disabled={busy||snapshot.stale} onClick={()=>void action('retryTender')}>{reviewRetry?'重试需求核验':'重试招标解读'}</Button>}{canWrite&&!outputRetry&&!reviewRetry&&!tenderChildInProgress(snapshot.view)&&(e.state==='paused'||e.state==='authorization_required'||e.requests.length>0)&&(e.requests.length>0&&!!snapshot.view?.evidenceRequests.length?<Button onClick={onOpenAssistant}>处理待参与事项</Button>:<Button disabled={busy} onClick={()=>void action(e.requests.length?'continue':'resume')}>继续整版任务</Button>)}</>}<Button variant="ghost" onClick={onOpenAssistant}>查看详细进展{snapshot.view?.evidenceRequests.length?` · ${snapshot.view.evidenceRequests.length}项待参与`:''}</Button>{e&&<DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon-md" aria-label="整版任务更多操作"><Icon name="list"/></Button></DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem disabled={busy} onSelect={()=>void sync()}>刷新进展</DropdownMenuItem>{canWrite&&e.stateActions.includes('cancel')&&<DropdownMenuItem disabled={busy} onSelect={()=>void action('cancel')}>取消整版任务</DropdownMenuItem>}</DropdownMenuContent></DropdownMenu>}</div></section>;
 }

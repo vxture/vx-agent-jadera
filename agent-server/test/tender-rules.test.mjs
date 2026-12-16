@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {derivedUnits,extraction,planning,textHash,reviewedRequirements,reconcilePlanningBudget} from '../dist/tender/rules.js';
+import {cite,derivedUnits,extraction,planning,textHash,reviewedRequirements,reconcilePlanningBudget} from '../dist/tender/rules.js';
 import {extractionGroups,mergeExtraction,decodePlanning} from '../dist/tender/batching.js';
 import {tenderCommand} from '../dist/tender/service.js';
 import {readAtlas} from '../dist/capabilities/atlas.js';
@@ -9,6 +9,23 @@ test('R33 exact citations reject fabricated, changed-source, empty and invalid c
  assert.equal(extraction({requirements:[item],issues:[]},[unit]).requirements[0].citations[0].start,0);
  for(const r of [{...item,citations:[]},{...item,citations:[{unitId:unit.id,quote:'不存在'}]},{...item,category:'system'}])assert.throws(()=>extraction({requirements:[r],issues:[]},[unit]));
  assert.throws(()=>extraction({requirements:[item],issues:[]},[{...unit,hash:'a'.repeat(64)}]));
+});
+test('parsed Markdown citations restore escaped formula punctuation to the exact stored span',()=>{
+ const source=String.raw`| Formula | Rates |
+| --- | --- |
+| deviation=(bid-base)/base\*100% | A\|B | `;
+ const [derived]=derivedUnits('source',source);
+ const parsed={...derived,id:'formula'};
+ const quote='deviation=(bid-base)/base*100% | A|B';
+ const original=String.raw`deviation=(bid-base)/base\*100% | A\|B`;
+ const cited=cite({unitId:parsed.id,quote},[parsed]);
+ assert.equal(cited.quote,original);
+ assert.equal(parsed.text.slice(cited.start,cited.end),original);
+ assert.equal(cited.hash,textHash(original));
+ assert.throws(()=>cite({unitId:parsed.id,quote:quote.replace('100%','110%')},[parsed]));
+ assert.throws(()=>cite({unitId:parsed.id,quote},[{...parsed,anchor:{kind:'original-page'}}]));
+ const repeated=source+'\n'+source;
+ assert.throws(()=>cite({unitId:parsed.id,quote},[{...parsed,text:repeated,hash:textHash(repeated)}]));
 });
 test('R33 root grouping retains different duties and requires uncertain decisions',()=>{
  const r={...item,key:'r2',scope:'uncertain'};assert.throws(()=>extraction({requirements:[r],issues:[]},[unit]));
