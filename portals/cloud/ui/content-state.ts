@@ -27,6 +27,9 @@ export function contentSummary(view:ContentView|null){
  if(cappedTenderPlanStep(view))return {title:'编制规划输出达到上限',note:'需求基线已保存，可以根据已确认的条款生成目录草案。',live:false};
  if(truncatedTenderStep(view))return {title:'解读输出达到上限',note:view?.tenderOutputCanRetry?'原件解析已保留。重试会从失败的解读步骤继续。':'原件解析已保留。请调整处理范围后再继续。',live:false};
  if(failedTenderReviewStep(view))return {title:'需求核验未通过',note:'已提取的要求和模型回执已保留，可从核验步骤继续。',live:false};
+ if(execution.state==='needs_input'&&view?.stage==='writing-review'&&view.childExecution?.state==='unknown_outcome'){
+  return {title:'正文调用结果待核对',note:'已保留调用记录。结果确认前，相关单元停止自动重试。',live:false};
+ }
  if(tenderChildInProgress(view))return {title:'解读与规划进行中',note:'小瑜正在接续本阶段，已完成的步骤保留。',live:true};
  const stopped=Object.hasOwn(notes,execution.state),independent=execution.state==='needs_input'&&!!view?.childExecution?.steps?.some(s=>s.leaseLive);
  const staleResult=execution.state==='succeeded'&&!!view?.deliveries.length&&view.deliveries.every(d=>d.status==='stale');

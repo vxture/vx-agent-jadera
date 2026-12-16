@@ -24,7 +24,7 @@ export async function readAtlas(response:WireResponse,progress:(value:Progress)=
       if(!event.delta)return;
       bytes+=Buffer.byteLength(event.delta);if(bytes>1048576)throw new CloudError("CAPABILITY_PROTOCOL");
       if(event.type==="text"){text+=event.delta;textChars+=Array.from(event.delta).length;}else reasoningChars+=Array.from(event.delta).length;
-      await progress({textChars,reasoningChars,hasData:true,providerRequestId:requestId});
+      await progress({textChars,reasoningChars,hasData:true,providerRequestId:requestId,...(tools.length?{toolCalls:tools.length}:{})});
     }else if(event.type==="tool_call"){
       const call=object(event.toolCall);
       if(typeof call.id!=="string"||!call.id||typeof call.name!=="string"||!call.name||tools.length>=8||tools.some(t=>t.id===call.id))throw new CloudError("CAPABILITY_PROTOCOL");
@@ -58,6 +58,30 @@ export function createAtlas(http:HttpPort){
     const body={tenantId:input.tenantId,taskId:input.taskId,requestId:input.requestId,messages:input.messages,endpointCode:input.endpointCode,maxTokens:input.maxTokens,
       ...(input.tools?{tools:input.tools}:{}),...(input.thinking?{thinking:input.thinking}:{}),stream:true,usageType:"normal"};
     const response=await http.send("/v1/chat",{method:"POST",headers:{authorization:"Bearer "+input.token,"content-type":"application/json",accept:"text/event-stream"},body:JSON.stringify(body),signal});
-    return readAtlas(response,progress,input.requestId,signal);
+    // Keep reading the response while a progress update waits for the worker's
+    // authorization and transaction. The latest cumulative counts replace older ones.
+    let pending:Promise<void>|undefined,latest:Progress|undefined,failure:{error:unknown}|undefined;
+    const flush=()=>{
+      if(!latest||failure||signal.aborted)return;
+      const update=latest;
+      latest=undefined;
+      pending=Promise.resolve().then(()=>progress(update)).catch(error=>{failure={error};}).finally(()=>{
+        pending=undefined;
+        flush();
+      });
+    };
+    try{
+      const result=await readAtlas(response,async value=>{
+        if(failure)throw failure.error;
+        latest=value;
+        if(!pending)flush();
+      },input.requestId,signal);
+      while(pending)await pending;
+      if(failure)throw failure.error;
+      signal.throwIfAborted();
+      return result;
+    }finally{
+      latest=undefined;
+    }
   };
 }

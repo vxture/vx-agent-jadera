@@ -45,4 +45,9 @@ test('capped planning offers a baseline draft action independent of the extracti
  assert.equal(contentSummary(value).title,'编制规划输出达到上限');
  assert.equal(contentSummary(value).live,false);
 });
+test('an uncertain writing receipt has a technical waiting state',()=>{
+ const value={execution:{state:'needs_input'},childExecution:{state:'unknown_outcome'},stage:'writing-review'} as unknown as ContentView;
+ assert.equal(contentSummary(value).title,'正文调用结果待核对');
+ assert.equal(contentSummary(value).live,false);
+});
 test('independent child work remains visible while only dependent content waits for human input',()=>{const v={execution:{state:'needs_input',label:'需要资料'},childExecution:{steps:[{leaseLive:true}]},deliveries:[]} as unknown as ContentView;assert.equal(contentSummary(v).live,true);assert.match(contentSummary(v).note,/已具备条件/);});

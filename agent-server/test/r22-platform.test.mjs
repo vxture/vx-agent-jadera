@@ -66,6 +66,30 @@ test('AC11/15 actual Atlas stream delivers unicode counts and preserves unknown 
  const result=await call({token:'synthetic',tenantId:binding.tenantId,taskId:randomUUID(),requestId:randomUUID(),messages:[{role:'user',content:'synthetic'}],endpointCode:'chat/default',maxTokens:64,tools:[],purpose:'acceptance'},async p=>{progress.push(p);},new AbortController().signal);
  assert.equal(result.usage,null);assert.equal(result.counts.reasoningChars,5);assert(result.message.reasoning.signature);assert.equal(progress.at(-1).textChars,Array.from(result.message.content).length);
 });
+test('Atlas completes reading a burst while the first progress write is blocked',{timeout:3000},async()=>{
+ const frames=Array.from({length:150},()=> 'data: {"type":"text","delta":"字"}\n\n').join('');
+ const flush='data: {"type":"done","modelCode":"fixture","finishReason":"stop"}\n\ndata: [DONE]\n\n';
+ let release,readEnd;
+ const gate=new Promise(resolve=>{release=resolve;}),drained=new Promise(resolve=>{readEnd=resolve;}),updates=[];
+ const reply={status:200,headers:{'content-type':'text/event-stream'},body:(async function*(){
+  yield Buffer.from(frames);
+  readEnd();
+  yield Buffer.from(flush);
+ })()};
+ const call=createAtlas({send:async()=>reply}),requestId=randomUUID();
+ const running=call({token:'synthetic',tenantId:binding.tenantId,taskId:randomUUID(),requestId,messages:[],endpointCode:'chat/default',maxTokens:200,purpose:'acceptance'},async p=>{
+  updates.push(p);
+  if(updates.length===1)await gate;
+ },new AbortController().signal);
+ await drained;
+ assert.equal(updates.length,1);
+ release();
+ const result=await running;
+ assert.equal(result.counts.textChars,150);
+ assert.equal(updates.at(-1).textChars,150);
+ assert.equal(updates.at(-1).providerRequestId,requestId);
+ assert.equal(updates.length,2);
+});
 test('AC13/14 Atlas incomplete/malformed/invalid UTF8 never yields an accepted result',async t=>{
  const f=await fixture(t),call=createAtlas(f.http),input={token:'synthetic',tenantId:binding.tenantId,taskId:randomUUID(),requestId:randomUUID(),messages:[],endpointCode:'chat/default',maxTokens:64,tools:[],purpose:'acceptance'};
  f.flags.incomplete=true;await assert.rejects(call(input,async()=>{},new AbortController().signal));f.flags.incomplete=false;
