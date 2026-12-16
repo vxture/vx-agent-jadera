@@ -31,6 +31,16 @@ export function createDeliveryService(persistence:PersistencePort,files:ReturnTy
    const cfg=s.tender.config,project=s.tender.version.project_snapshot??s.tender.project.configuration,diagnostics:Diagnostic[]=[];
    if(!h.ready)diagnostics.push({code:'MANUSCRIPT_NOT_READY',message:'全稿尚未完成当前依据下的正文与独立核验，仅可生成草稿',blocking:true});
    for(const issue of s.tender.issues.filter(i=>!i.decision_id||i.resolution_kind==='deferred'))diagnostics.push({code:'PENDING_SOURCE_DECISION',message:'来源事项待核对：'+String(issue.title),blocking:true});
+   if(format==='md'){
+    for(const issue of s.tender.issues){
+     if(!issue.decision_id||s.tender.stale||issue.resolution_kind!=='selection')continue;
+     const choice=issue.options[issue.choice];
+     if(typeof choice==='string')diagnostics.push({code:'SOURCE_DECISION',message:'已确认处理口径：'+issue.title+' · '+choice+(issue.note?' · '+issue.note:''),blocking:false});
+    }
+    for(const relation of s.fullHandoff.payload.relations as Data[]){
+     if(relation.applicable&&relation.kind==='conflict')diagnostics.push({code:'SOURCE_CONFLICT',message:'原文冲突：'+String(relation.reason),blocking:false});
+    }
+   }
    for(const request of s.allEvidenceRequests)diagnostics.push({code:'MISSING_BIDDER_EVIDENCE',message:request.title+'：'+request.reason,blocking:true});
    if(s.handoff.payload.stale)diagnostics.push({code:'INPUT_STALE',message:'编写依据已变化，请先处理陈旧内容',blocking:true});
    for(const gap of h.releaseGaps){const g=data(gap),prerequisite=g.classification==='implementation_prerequisite';diagnostics.push({code:prerequisite?'IMPLEMENTATION_PREREQUISITE':'RELEASE_GAP',message:(prerequisite?'实施启动时需核对：':'')+String(g.detail??'交付资料尚待补齐'),blocking:!(format==='md'&&prerequisite)});}
