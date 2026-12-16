@@ -455,7 +455,11 @@ async function applyRequirementReview(t: Tx, c: Awaited<ReturnType<typeof workfl
     const common = own(c.project.id, c.version.id), reviewed = reviewedRequirements(raw, issues.filter(i => !i.decision_id), units, req.filter(r => r.response_scope.scope !== 'excluded'), new Map());
     for (const repair of reviewed.repairs) {
         const previous = required(req.find(r => r.id === repair.requirementId));
-        if(omittedConstraints(repair.text,[String(previous.text_content)]).length || hardConstraints(repair.text).some(x=>!new Set([...hardConstraints(String(previous.text_content)),...repair.citations.flatMap(q=>hardConstraints(q.quote))]).has(x)))throw new CloudError('CAPABILITY_PROTOCOL');
+        // Optional model suggestions cannot remove an existing obligation or add an unsupported one.
+        // The durable review keeps the rejected suggestion available for audit.
+        const previousText = String(previous.text_content);
+        const supported = new Set([...hardConstraints(previousText), ...repair.citations.flatMap(q => hardConstraints(q.quote))]);
+        if (omittedConstraints(repair.text, [previousText]).length || hardConstraints(repair.text).some(x => !supported.has(x))) continue;
         const next = await insert(t, 'requirementRevision', { ...common, requirement_id: previous.requirement_id, basis_revision_id: c.workflow.basis_revision_id, text_content: repair.text, category: previous.category, response_scope: { ...previous.response_scope, reviewedBy: METHOD, reviewedFrom: previous.id }, input_fingerprint: c.fingerprint });
         const refs = [...citations.filter(q => q.requirement_revision_id === previous.id).map(q => ({ unitId: q.source_unit_id, quote: q.quote, start: q.span.start, end: q.span.end, hash: q.quote_hash })), ...repair.citations], seen = new Set<string>();
         for (const q of refs) {
