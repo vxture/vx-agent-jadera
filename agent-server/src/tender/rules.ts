@@ -100,16 +100,33 @@ export function derivedUnits(sourceVersionId: string, markdown: string): Omit<Un
     }
     return out;
 }
+/** Map a rendered Markdown quote back to an unambiguous span in the stored text. */
+function markdownQuoteSpan(source: string, quote: string) {
+    const escapes: number[] = [];
+    const rendered = source.replace(/\\([\\*_|])/g, (_escape, character: string, offset: number) => {
+        escapes.push(offset - escapes.length);
+        return character;
+    });
+    const start = rendered.indexOf(quote);
+    if (start < 0 || rendered.indexOf(quote, start + 1) >= 0) return null;
+    const end = start + quote.length;
+    return {
+        start: start + escapes.filter(offset => offset < start).length,
+        end: end + escapes.filter(offset => offset < end).length,
+    };
+}
+
 export function cite(raw: unknown, units: readonly Unit[]): Citation {
     const c = fields(raw, ['unitId', 'quote']), unit = units.find(u => u.id === c.unitId), quote = text(c.quote, 800);
     if (!unit || unit.hash !== textHash(unit.text)) {
         return fail();
     }
     const start = unit.text.indexOf(quote);
-    if (start < 0) {
-        return fail();
-    }
-    return { unitId: unit.id, quote, start, end: start + quote.length, hash: textHash(quote) };
+    const span = start >= 0 ? { start, end: start + quote.length }
+        : unit.anchor.kind === 'derived-markdown-lines' ? markdownQuoteSpan(unit.text, quote) : null;
+    if (!span) return fail();
+    const exactQuote = text(unit.text.slice(span.start, span.end), 800);
+    return { unitId: unit.id, quote: exactQuote, ...span, hash: textHash(exactQuote) };
 }
 /** A semantic claim is never enough: every retained requirement has an exact quote. */
 export function extraction(raw: unknown, units: readonly Unit[]): Extraction {

@@ -78,17 +78,22 @@ export function createTenderWorkflow(options: {
             const step = (await rows<Step>(t, 'exSteps', [run.id])).find(s =>
                 s.id === selected[0] && s.plan_revision_id === run.current_plan_revision_id && s.status === 'failed');
             const last = step && (await rows<Attempt>(t, 'exAttempts', [run.id])).find(a => a.id === step.current_attempt_id);
-            if (last?.error_code !== 'CAPABILITY_OUTPUT_LIMIT') return;
-            if (options.legacyBudgetForAcceptance) throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
-            await options.authorizeCost('atlas');
-            const grantBudget = digest(grant.resources.callBudget);
-            const legacy = grantBudget === digest(legacyTenderBudget);
-            if (!legacy && grantBudget !== digest(tenderBudget)) throw new CloudError('REVISION_CONFLICT');
-            if (!legacy) throw new CloudError('CAPABILITY_OUTPUT_LIMIT');
+            let resources = grant.resources;
+            if (last?.error_code === 'CAPABILITY_OUTPUT_LIMIT') {
+                if (options.legacyBudgetForAcceptance) throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+                await options.authorizeCost('atlas');
+                const grantBudget = digest(grant.resources.callBudget);
+                if (grantBudget === digest(tenderBudget)) throw new CloudError('CAPABILITY_OUTPUT_LIMIT');
+                if (grantBudget !== digest(legacyTenderBudget)) throw new CloudError('REVISION_CONFLICT');
+                resources = { ...grant.resources, callBudget: tenderBudget, legacyTenderCalls: true };
+            } else {
+                if (step?.kind !== 'tender_confirm' || last?.error_code !== 'CAPABILITY_PROTOCOL' || grant.live) return;
+                const calls = await rows(t, 'exCalls', [run.id]);
+                if (!calls.some(c => c.step_id === step.id && c.provider === 'atlas' && c.status === 'succeeded' && c.file_version_id && c.result_hash)) return;
+            }
             const next = await insert(t, 'authorization', run.project_id, { goal_id: goal.id,
                 subject_kind: grant.subject_kind, subject_ref: grant.subject_ref, requested_by_kind: grant.requested_by_kind,
-                requested_by_ref: grant.requested_by_ref, actions: grant.actions,
-                resources: { ...grant.resources, callBudget: tenderBudget, legacyTenderCalls: true },
+                requested_by_ref: grant.requested_by_ref, actions: grant.actions, resources,
                 policy_revision: t.scope.authzRevision, expires_at: new Date(t.scope.expiresAtMs).toISOString() });
             await rows(t, 'exSetAuthorization', [goal.id, next.id]);
         },
