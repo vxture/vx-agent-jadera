@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {inspectReadiness,liveness} from '../server/readiness';
-import {aiReadiness,authorizeAiBudget,readAiPolicy} from '../server/ai-policy';
+import {aiReadiness,authorizeAtlasBudget,readAiPolicy} from '../server/ai-policy';
 import {tenderBudget} from '../../../agent-server/dist/tender/workflow.js';
 const env={JADERA_CLOUD_ORIGIN:'https://jadera.ruyin.work',JADERA_CLOUD_ISSUER:'https://accounts.vxture.com',JADERA_CLOUD_PLATFORM_ORIGIN:'https://platform.example.invalid',JADERA_CLOUD_CLIENT_SECRET:'private-value',JADERA_CLOUD_PRODUCT_ID:'0b08ade1-a81b-4a82-b70f-99ca90df077f',JADERA_CLOUD_DATABASE_URL:'private-value',JADERA_CLOUD_REDIS_URL:'private-value',JADERA_CLOUD_SESSION_KEY:'a'.repeat(64),JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({prefix:'r4-test/',credentials:{accessKeyId:'private-value',accessKeySecret:'private-value'}}),JADERA_CLOUD_READINESS_OBJECT:'private-value'};
 Object.assign(env,{JADERA_CLOUD_PROVISION_WEBHOOK_SECRET:'synthetic-provision-secret'});
@@ -22,23 +22,23 @@ test('Read-only cutover retains readiness, but unknown deployment mode fails clo
  assert.equal(invalid.dependencies.configuration,'invalid');
 });
 
-test('AI readiness preserves technical health and exposes absent parser costs', async()=>{
+test('AI readiness requires service configuration and Atlas budget without local Runos pricing', async()=>{
  const probes={postgres:async()=>{},redis:async()=>{},objects:async()=>{}};
  const policy={revision:'pricing-1',validUntil:new Date(Date.now()+3_600_000).toISOString(),inputPerMillion:2,outputPerMillion:8,maxTotalCny:1};
  const active={...env,JADERA_CLOUD_TENDER_WORKER_ENABLED:'true',JADERA_CLOUD_ATLAS_ORIGIN:'https://atlas.example.invalid',JADERA_CLOUD_RUNOS_ORIGIN:'https://runos.example.invalid',
   JADERA_CLOUD_AI_ENDPOINT:'chat/default',JADERA_CLOUD_AI_POLICY_REVISION:policy.revision,JADERA_CLOUD_AI_COST_POLICY:JSON.stringify(policy)};
  const parsed=readAiPolicy(active);
- assert.doesNotThrow(()=>authorizeAiBudget(parsed,tenderBudget,0));
- assert.throws(()=>authorizeAiBudget(parsed,tenderBudget,1),{code:'EXECUTION_BUDGET_EXHAUSTED'});
- assert.equal(aiReadiness(active),'atlas_only');
+ assert.doesNotThrow(()=>authorizeAtlasBudget(parsed,tenderBudget));
+ assert.equal(aiReadiness(active),'direct_stages_only');
  const fullBudget={calls:5,input:65536,output:8192,providers:{atlas:4,runos:1}};
- const withParser={...active,JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({...policy,contentBudget:fullBudget,runosMaxUnitCny:0.1})};
+ const withParser={...active,JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({...policy,contentBudget:fullBudget})};
  assert.equal(aiReadiness(withParser),'configured_not_attested');
- const refused={...active,JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({...policy,runosMaxUnitCny:1})};
+ assert.equal(aiReadiness({...withParser,JADERA_CLOUD_RUNOS_ORIGIN:undefined}),'invalid');
+ const refused={...active,JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({...policy,maxTotalCny:0.01})};
  assert.equal(aiReadiness(refused),'invalid');
  assert.equal((await inspectReadiness(refused,probes)).status,'ready');
  assert.equal((await inspectReadiness({...refused,JADERA_CLOUD_RELEASE_MODE:'read-only'},probes)).capabilities.ai,'disabled');
- for(const change of [{revision:'wrong'},{validUntil:new Date(Date.now()-1).toISOString()},{runosMaxUnitCny:null},{runosMaxUnitCny:'0'}]) {
+ for(const change of [{revision:'wrong'},{validUntil:new Date(Date.now()-1).toISOString()},{inputPerMillion:null},{maxTotalCny:'0'}]) {
   assert.equal(aiReadiness({...active,JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({...policy,...change})}),'invalid');
  }
 });

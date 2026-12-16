@@ -16,13 +16,33 @@ import {collaborationSources,collaborationResponse} from '../../../agent-server/
 import {writingServices} from '../../../agent-server/test-support/r34-fixtures.mjs';
 
 const evidence=path.resolve('../../out/content-evidence/browser');fs.mkdirSync(evidence,{recursive:true});
-const env=await r31Environment(),fixture=await env.fixture(),setup=await fixture.setup();setup.version.requirements.targetPages=4;setup.files=[{...await fixture.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。','Content-browser.md'),purpose:'main'}];const project=await fixture.start(setup);
+const env=await r31Environment(),fixture=await env.fixture(),setup=await fixture.setup();setup.version.requirements.targetPages=4;setup.files=[{...await fixture.upload('synthetic binary tender','Content-browser.docx'),purpose:'main'}];const project=await fixture.start(setup);
 if(env.cluster.ownedCluster){await env.admin.query("ALTER SYSTEM SET log_error_verbosity='verbose'");await env.admin.query('SELECT pg_reload_conf()');}
 const postgresFailureCodes=async()=>{if(!env.cluster.ownedCluster)return [];const data=(await env.admin.query('SHOW data_directory')).rows[0].data_directory,log=fs.readFileSync(path.join(data,'../postgres.log'),'utf8');return log.split('\n').filter(line=>/(?:ERROR|FATAL):/.test(line)).map(line=>line.match(/(?:ERROR|FATAL):\s+([A-Z0-9]{5}):/)?.[1]??'unclassified');};
 const auth=await oidcFixture(fixture.binding),resp=process.env.R31_REDIS_URL?null:await localResp(),redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl);
 const port=await new Promise<number>(r=>{const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const port=(server.address() as net.AddressInfo).port;server.close(()=>r(port));});}),origin='http://127.0.0.1:'+port;
-const tender=syntheticServices(),writing=writingServices({evidence:true}),requests=new Set<string>();let release!:()=>void,held=false;const gate=new Promise<void>(r=>{release=r;});
-const capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(const chunk of req)raw+=chunk;const body=JSON.parse(raw);assert.equal(req.url,'/v1/chat');assert.equal(body.tenantId,fixture.binding.tenantId);assert(!requests.has(body.requestId),'No duplicate model transport');requests.add(body.requestId);
+const tender=syntheticServices(),writing=writingServices({evidence:true}),requests=new Set<string>();const parserCalls:string[]=[];let release!:()=>void,held=false;const gate=new Promise<void>(r=>{release=r;});
+const capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(const chunk of req)raw+=chunk;const body=JSON.parse(raw);
+ if(req.url==='/v1/mcp'){
+  const claims=JSON.parse(Buffer.from(req.headers.authorization!.split('.')[1]!,'base64url').toString());
+  assert.equal(claims.aud,'runos');assert.equal(claims.act.sub,'jadera');assert.equal(claims.workspace_id,fixture.binding.workspaceId);
+  const {name,arguments:args}=body.params;
+  assert.equal(args.capability_id,'markitdown.document-to-markdown');assert.equal(args.version,'1.0.0');parserCalls.push(name);
+  let structuredContent;
+  if(name==='runos_resolve'){
+   structuredContent={capability_id:args.capability_id,version:args.version,contract:{operations:[{
+    operation:'convert_to_markdown',interactionMode:'sync',riskLevel:'read',
+    inputSchema:{type:'object',required:['uri'],properties:{uri:{type:'string',description:'data:, http:, https: or file: URI of the document to convert'}},additionalProperties:false},
+    outputSchema:{type:'object'},
+   }]}};
+  }else{
+   assert.equal(name,'runos_invoke');assert.equal(args.operation,'convert_to_markdown');
+   assert.equal(args.arguments.uri,'data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,'+Buffer.from('synthetic binary tender').toString('base64'));
+   structuredContent={markdown:'必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。',_meta:{vxture:{version_resolved:'1.0.0',call_id:'synthetic-runos-receipt'}}};
+  }
+  res.writeHead(200,{'content-type':'application/json'});return res.end(JSON.stringify({jsonrpc:'2.0',id:body.id,result:{structuredContent}}));
+ }
+ assert.equal(req.url,'/v1/chat');assert.equal(body.tenantId,fixture.binding.tenantId);assert(!requests.has(body.requestId),'No duplicate model transport');requests.add(body.requestId);
  const input=JSON.parse(body.messages[1].content),service=input.content||Array.isArray(input.evidence)?writing:tender;
  res.writeHead(200,{'content-type':'text/event-stream'});const event=(v:unknown)=>res.write('data: '+JSON.stringify(v)+'\n\n');
  let answer=await service.atlas(body,async()=>{event({type:'reasoning',delta:'仅用于计数的合成验证输出'});},new AbortController().signal);
@@ -35,7 +55,7 @@ const capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(c
 await new Promise<void>(r=>capabilities.listen(0,'127.0.0.1',r));const capabilityOrigin='http://127.0.0.1:'+(capabilities.address() as net.AddressInfo).port;
 const standalone=path.resolve('.next/standalone/portals/cloud/server.js');if(process.platform!=='win32'){fs.cpSync('.next/static',path.join(path.dirname(standalone),'.next/static'),{recursive:true});fs.cpSync('public',path.join(path.dirname(standalone),'public'),{recursive:true});}
 const logs=fs.createWriteStream(path.join(evidence,'web-server.log'));
-const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',JADERA_CLOUD_TENDER_WORKER_ENABLED:'true',JADERA_CLOUD_ATLAS_ORIGIN:capabilityOrigin,JADERA_CLOUD_RUNOS_ORIGIN:capabilityOrigin,JADERA_CLOUD_AI_ENDPOINT:'fixture',JADERA_CLOUD_AI_POLICY_REVISION:'fixture-1',JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({revision:'fixture-1',validUntil:new Date(Date.now()+3600000).toISOString(),inputPerMillion:0,outputPerMillion:0,maxTotalCny:0,runosMaxUnitCny:0,contentBudget:{calls:40,input:1000000,output:100000,providers:{atlas:39,runos:1}},writingBudget:{calls:20,input:1000000,output:32000,providers:{atlas:20,runos:0}}}),JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:randomBytes(32).toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
+const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',JADERA_CLOUD_TENDER_WORKER_ENABLED:'true',JADERA_CLOUD_ATLAS_ORIGIN:capabilityOrigin,JADERA_CLOUD_RUNOS_ORIGIN:capabilityOrigin,JADERA_CLOUD_AI_ENDPOINT:'fixture',JADERA_CLOUD_AI_POLICY_REVISION:'fixture-1',JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({revision:'fixture-1',validUntil:new Date(Date.now()+3600000).toISOString(),inputPerMillion:0,outputPerMillion:0,maxTotalCny:0,contentBudget:{calls:40,input:1000000,output:100000,providers:{atlas:39,runos:1}},writingBudget:{calls:20,input:1000000,output:32000,providers:{atlas:20,runos:0}}}),JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:randomBytes(32).toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
 child.stdout.pipe(logs);child.stderr.pipe(logs);
 const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'}:{})}),context=await browser.newContext({viewport:{width:1655,height:881}}),errors:string[]=[],cases:string[]=[];let page=await context.newPage();context.setDefaultTimeout(20000);context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));page.on('pageerror',e=>errors.push(e.message));
 const base='projects/'+project.projectId+'/versions/'+project.versionId,analysis='/'+base+'/analysis';
@@ -72,6 +92,8 @@ try{
  await page.screenshot({path:path.join(evidence,'content-running-wide.png'),fullPage:true});cases.push('One action starts the durable goal and opens Xiaoyu with real stream counters');
  await page.locator('.cloud-brand').click();await expect(page.locator('.cloud-assistant .content-progress')).toBeVisible();await page.close();release();
  await expect.poll(async()=> (await read()).execution?.state,{timeout:120000,intervals:[1000]}).toBe('succeeded');assert.equal(requests.size,5);cases.push('Leaving and closing the execution page does not stop the server workflow or duplicate calls');
+ assert.deepEqual(parserCalls,['runos_resolve','runos_invoke']);
+ cases.push('A Jadera subscription parses the binary tender through Runos without a local pricing field');
  page=await context.newPage();await page.goto(origin+'/'+base+'/export');await expect(page.locator('.content-controller')).toContainText('3 / 3');await expect(page.getByRole('link',{name:'下载MD',exact:true})).toBeVisible();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'下载MD',exact:true}).click()]);const saved=path.join(evidence,'browser-output.md');await download.saveAs(saved);const bytes=fs.readFileSync(saved),view=await read();assert.equal(createHash('sha256').update(bytes).digest('hex'),view.deliveries[0].entries[0].hash);assert(bytes.toString('utf8').includes('引用依据'));cases.push('Reload displays the same goal and the downloaded MD hash matches its immutable manifest');
  await page.getByRole('link',{name:'浏览MD',exact:true}).click();await expect(page.getByRole('link',{name:'返回编制环节',exact:true})).toHaveAttribute('href','/'+base+'/export');await page.getByRole('link',{name:'返回编制环节',exact:true}).click();await expect(page.locator('.content-controller')).toContainText('3 / 3');cases.push('Reading the generated file returns to its originating version stage');

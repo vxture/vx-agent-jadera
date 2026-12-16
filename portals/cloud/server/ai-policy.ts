@@ -25,24 +25,20 @@ export function readAiPolicy(env: Environment) {
  }
  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
  const policy = value as Record<string, unknown>;
- const {inputPerMillion, outputPerMillion, maxTotalCny, runosMaxUnitCny} = policy;
+ const {inputPerMillion, outputPerMillion, maxTotalCny} = policy;
  const validUntil = typeof policy.validUntil === 'string' ? Date.parse(policy.validUntil) : NaN;
  if (policy.revision !== revision || !Number.isFinite(validUntil) || !nonNegative(inputPerMillion) ||
-     !nonNegative(outputPerMillion) || !nonNegative(maxTotalCny) ||
-     (runosMaxUnitCny !== undefined && !nonNegative(runosMaxUnitCny))) {
+     !nonNegative(outputPerMillion) || !nonNegative(maxTotalCny)) {
   throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
  }
- return {revision, endpoint, validUntil, inputPerMillion, outputPerMillion, maxTotalCny, runosMaxUnitCny,
+ return {revision, endpoint, validUntil, inputPerMillion, outputPerMillion, maxTotalCny,
   writingBudget:policy.writingBudget, contentBudget:policy.contentBudget};
 }
 
-export function authorizeAiBudget(policy: ReturnType<typeof readAiPolicy>, budget: Budget, runosCalls: number, now = Date.now()) {
- if (policy.validUntil <= now || (runosCalls > 0 && policy.runosMaxUnitCny === undefined)) {
-  throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
- }
- const atlasBound = ((budget.input + budget.providers.atlas * 1024) * policy.inputPerMillion +
-                     budget.output * policy.outputPerMillion) / 1_000_000;
- const bound = atlasBound + runosCalls * (policy.runosMaxUnitCny ?? 0);
+export function authorizeAtlasBudget(policy: ReturnType<typeof readAiPolicy>, budget: Budget, now = Date.now()) {
+ if (policy.validUntil <= now) throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+ const bound = ((budget.input + budget.providers.atlas * 1024) * policy.inputPerMillion +
+                budget.output * policy.outputPerMillion) / 1_000_000;
  if (!Number.isFinite(bound) || bound > policy.maxTotalCny) throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
 }
 
@@ -52,12 +48,11 @@ export function aiReadiness(env: Environment) {
   const p = readAiPolicy(env);
   capabilityConfiguration('atlas', env);
   capabilityConfiguration('runos', env);
-  authorizeAiBudget(p, writingPolicy(p.writingBudget), 0);
-  authorizeAiBudget(p, tenderBudget, 0);
-  if (p.runosMaxUnitCny !== undefined) authorizeAiBudget(p, tenderBudget, tenderBudget.providers.runos);
-  if (p.contentBudget === undefined) return p.runosMaxUnitCny === undefined ? 'atlas_only' : 'direct_stages_only';
+  authorizeAtlasBudget(p, writingPolicy(p.writingBudget));
+  authorizeAtlasBudget(p, tenderBudget);
+  if (p.contentBudget === undefined) return 'direct_stages_only';
   const budget = contentBudget(p.contentBudget);
-  authorizeAiBudget(p, budget, budget.providers.runos);
+  authorizeAtlasBudget(p, budget);
   if (!budget.providers.atlas) return 'invalid';
   return budget.providers.runos === 0 ? 'markdown_sources_only' : 'configured_not_attested';
  } catch {
