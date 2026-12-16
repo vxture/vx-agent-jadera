@@ -9,7 +9,7 @@ on:
         description: "Enable the verified writer or restore read-only mode on the same data"
         required: true
         type: choice
-        options: [activate, restore-readonly]
+        options: [activate, upgrade-active, restore-readonly]
       expected_sha:
         description: "Exact reviewed main commit"
         required: true
@@ -58,7 +58,7 @@ jobs:
           runtime="${RUNTIME_SHA:-$GITHUB_SHA}"
           [[ "$runtime" =~ ^[a-f0-9]{40}$ ]]
           case "$ACTION" in
-            activate) [[ "$runtime" == "$GITHUB_SHA" ]] ;;
+            activate|upgrade-active) [[ "$runtime" == "$GITHUB_SHA" ]] ;;
             restore-readonly) [[ -n "$RUNTIME_SHA" ]] ;;
             *) exit 1 ;;
           esac
@@ -99,6 +99,7 @@ jobs:
           set -euo pipefail
           case "$ACTION" in
             activate) operation=--apply ;;
+            upgrade-active) operation=--upgrade ;;
             restore-readonly) operation=--rollback ;;
             *) exit 1 ;;
           esac
