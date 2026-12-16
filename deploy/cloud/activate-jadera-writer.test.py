@@ -14,6 +14,7 @@ spec.loader.exec_module(activate)
 
 HASH = 'a' * 64
 PLAN = {'planHash': HASH, 'revision': 'b' * 40, 'image': 'exact-image',
+        'inputSha256': HASH, 'configurationHash': HASH,
         'databaseSystemId': '1234', 'databaseFingerprint': 'c' * 64}
 
 
@@ -43,6 +44,7 @@ class ActivationTest(unittest.TestCase):
         self.calls = []
         self.rows = ['imported']
         self.fail_active = False
+        self.fail_upgrade = False
         self.interrupt_stop = None
         self.apps = {name: self.container(name, running=name not in ('source', activate.route.APP))
                      for name in ('source', activate.route.APP, activate.READONLY_APP, *activate.STAGING_APPS)}
@@ -69,24 +71,25 @@ class ActivationTest(unittest.TestCase):
             if self.interrupt_stop == name:
                 raise KeyboardInterrupt
         if command == 'start':
-            self.inventory({}, set() if name == activate.WRITER else
+            self.inventory({}, set() if name in (activate.WRITER, activate.NEXT_WRITER) else
                            {item for item in activate.STAGING_APPS if self.apps[item]['State']['Running']})
             self.apps[name]['State'] = {'Running': True, 'Status': 'running'}
             if name == activate.WRITER:
                 self.assertTrue((activate.ACTIVATION / 'start.json').is_file())
                 self.rows.append('new business data')
 
-    def create(self, plan, options):
-        self.assertTrue((activate.ACTIVATION / 'plan.json').is_file())
-        self.apps[activate.WRITER] = self.container(activate.WRITER, False)
+    def create(self, plan, options, name=activate.WRITER):
+        directory = activate.ACTIVATION / 'upgrade' if name == activate.NEXT_WRITER else activate.ACTIVATION
+        self.assertTrue((directory / 'plan.json').is_file())
+        self.apps[name] = self.container(name, False)
 
-    def verify_active(self, plan, original, active):
-        if self.fail_active:
+    def verify_active(self, plan, original, active, name=activate.WRITER):
+        if self.fail_active or name == activate.NEXT_WRITER and self.fail_upgrade:
             raise ValueError('ACTIVATION_PUBLIC_READINESS_UNCONFIRMED')
-        if not self.apps[activate.WRITER]['State']['Running']:
+        if not self.apps[name]['State']['Running']:
             raise ValueError('ACTIVATION_WRITER_STATE_UNCONFIRMED')
-        self.inventory(original, {activate.WRITER})
-        return activate.WRITER
+        self.inventory(original, {name})
+        return name
 
     def apply(self):
         until = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
@@ -156,6 +159,42 @@ class ActivationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ACTIVATION_WRITER_UNJOURNALED'):
             self.apply()
         self.assertEqual(self.calls, [])
+
+    def upgrade(self, **changes):
+        upgrade = {**PLAN, 'revision': 'd' * 40, 'image': 'new-image', 'planHash': 'e' * 64, **changes}
+        return activate.upgrade(upgrade, {}, {})
+
+    def test_upgrade_preserves_data_and_only_starts_replacement_after_previous_is_fenced(self):
+        self.apply()
+        receipt = self.upgrade()
+        self.assertTrue(receipt['sameDatabaseReused'])
+        self.assertFalse(self.apps[activate.WRITER]['State']['Running'])
+        self.assertLess(self.calls.index(['stop', activate.WRITER]), self.calls.index(['start', activate.NEXT_WRITER]))
+        self.assertEqual(self.rows, ['imported', 'new business data'])
+        commands = self.calls[:]
+        self.assertEqual(self.upgrade(), receipt)
+        self.assertEqual(self.calls, commands)
+
+    def test_upgrade_failure_restores_previous_writer_on_same_data(self):
+        self.apply()
+        self.fail_upgrade = True
+        with self.assertRaisesRegex(ValueError, 'ACTIVATION_PUBLIC_READINESS_UNCONFIRMED'):
+            self.upgrade()
+        self.assertTrue(self.apps[activate.WRITER]['State']['Running'])
+        self.assertFalse(self.apps[activate.NEXT_WRITER]['State']['Running'])
+
+    def test_upgrade_refuses_changed_database_and_recovers_interrupted_switch(self):
+        self.apply()
+        with self.assertRaisesRegex(ValueError, 'ACTIVATION_UPGRADE_BASE_REQUIRED'):
+            self.upgrade(databaseSystemId='4321')
+        self.interrupt_stop = activate.WRITER
+        with self.assertRaises(KeyboardInterrupt):
+            self.upgrade()
+        self.interrupt_stop = None
+        with self.assertRaisesRegex(ValueError, 'ACTIVATION_INTERRUPTED_UPGRADE_RESTORED'):
+            self.upgrade()
+        self.assertTrue(self.apps[activate.WRITER]['State']['Running'])
+        self.assertNotIn(['start', activate.NEXT_WRITER], self.calls)
 
     def test_requires_atlas_budget_and_jadera_parser_admission(self):
         now = datetime.now(timezone.utc)

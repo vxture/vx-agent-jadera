@@ -18,6 +18,7 @@ route, runtime, base, require = baseline.route, baseline.runtime, baseline.base,
 ROOT = runtime.ROOT
 READONLY_APP = baseline.refresh.APP
 WRITER = 'jadera-cloud-app'
+NEXT_WRITER = 'jadera-cloud-app-next'
 PRIVATE_INPUT = ROOT / 'etc' / 'activation.json'
 STAGING_APPS = (runtime.NAME, 'jadera-candidate-app')
 DATA_SERVICES = {'jadera-candidate-db', 'jadera-candidate-redis'}
@@ -234,7 +235,7 @@ def inspect_writer(container, plan, active):
             'ACTIVATION_WRITER_ISOLATION_CHANGED')
 
 
-def create_writer(plan, active):
+def create_writer(plan, active, app=WRITER):
     reference, _ = runtime.acquire_image(runtime.image_references(plan['image']), plan['revision'])
     env = ACTIVATION / 'cloud.env'
     require(all('\n' not in value and '\r' not in value for value in active.values()), 'ACTIVATION_ENVIRONMENT_INVALID')
@@ -243,12 +244,12 @@ def create_writer(plan, active):
         require(runtime.private(env).decode() == content, 'ACTIVATION_ENVIRONMENT_CHANGED')
     else:
         base.secure_file(env, content)
-    base.run(['docker', 'create', '--pull=never', '--name', WRITER, '--network', base.NETWORK, '--restart', 'no',
+    base.run(['docker', 'create', '--pull=never', '--name', app, '--network', base.NETWORK, '--restart', 'no',
               '--publish', '4070:4070', '--security-opt', 'no-new-privileges:true',
               '--label', 'vxture.jadera.activation-plan=' + plan['planHash'], '--env-file', str(env),
               '--read-only', '--tmpfs', '/tmp:rw,size=64m,mode=1777', '--cap-drop', 'ALL',
               '--pids-limit', '128', '--memory', '768m', '--cpus', '1.0', reference])
-    inspect_writer(base.inspect('container', WRITER), plan, active)
+    inspect_writer(base.inspect('container', app), plan, active)
 
 
 def stop(app):
@@ -265,13 +266,13 @@ def verify_database(plan):
     require(identifier == plan['databaseSystemId'], 'ACTIVATION_DATABASE_INSTANCE_CHANGED')
 
 
-def verify_active(plan, original, active):
-    app = base.inspect('container', WRITER)
+def verify_active(plan, original, active, name=WRITER):
+    app = base.inspect('container', name)
     inspect_writer(app, plan, active)
     require(app['State']['Running'] and fenced(base.inspect('container', READONLY_APP)),
             'ACTIVATION_WRITER_STATE_UNCONFIRMED')
     require(not staging_apps(original), 'ACTIVATION_STAGING_APP_RUNNING')
-    inventory(original, {WRITER})
+    inventory(original, {name})
     verify_database(plan)
     for _ in range(10):
         try:
@@ -369,14 +370,99 @@ def apply(plan, previous, original, imported, cloud, active, expected_data):
     return result
 
 
+def upgraded_writer_plan(directory):
+    return json.loads(runtime.private(directory / 'plan.json'))
+
+
+def verify_upgrade_base(plan, active):
+    prior = json.loads(runtime.private(ACTIVATION / 'plan.json'))
+    receipt = json.loads(runtime.private(ACTIVATION / 'receipt.json'))
+    old_writer = base.inspect('container', WRITER)
+    inspect_writer(old_writer, prior, active)
+    require(receipt['planHash'] == prior['planHash'] and receipt['appId'] == old_writer['Id']
+            and plan['inputSha256'] == prior['inputSha256']
+            and plan['configurationHash'] == prior['configurationHash']
+            and plan['databaseSystemId'] == prior['databaseSystemId']
+            and plan['revision'] != prior['revision'], 'ACTIVATION_UPGRADE_BASE_REQUIRED')
+    return prior, old_writer
+
+
+def upgrade(plan, original, active):
+    prior, old_writer = verify_upgrade_base(plan, active)
+    verify_database(prior)
+    directory = ACTIVATION / 'upgrade'
+    directory.mkdir(mode=0o700, exist_ok=True)
+    require(not directory.is_symlink() and directory.stat().st_mode & 0o077 == 0, 'ACTIVATION_PRIVATE_DIRECTORY_REQUIRED')
+    require(not (directory / 'reverted.json').exists(), 'ACTIVATION_UPGRADE_ALREADY_REVERTED')
+    replacement = base.inspect('container', NEXT_WRITER, True)
+    if replacement:
+        require(upgraded_writer_plan(directory) == plan, 'ACTIVATION_PLAN_CHANGED')
+        inspect_writer(replacement, plan, active)
+        if replacement['State']['Running']:
+            require((directory / 'switch.json').is_file() and fenced(old_writer),
+                    'ACTIVATION_WRITER_STATE_UNCONFIRMED')
+            app_id = verify_active(plan, original, active, NEXT_WRITER)
+            if replacement['HostConfig']['RestartPolicy']['Name'] == 'no':
+                base.run(['docker', 'update', '--restart=unless-stopped', NEXT_WRITER])
+            write_intent(directory / 'receipt.json', {'planHash': plan['planHash'], 'appId': app_id})
+            return upgrade_receipt(plan, app_id)
+        require(fenced(replacement), 'ACTIVATION_WRITER_STATE_UNCONFIRMED')
+    if (directory / 'switch.json').exists():
+        require(replacement, 'ACTIVATION_WRITER_STATE_UNCONFIRMED')
+        restore_previous_writer(plan, prior, original, active, directory)
+        raise ValueError('ACTIVATION_INTERRUPTED_UPGRADE_RESTORED')
+    verify_active(prior, original, active)
+    write_intent(directory / 'plan.json', plan)
+    if not replacement:
+        create_writer(plan, active, NEXT_WRITER)
+    write_intent(directory / 'switch.json', {'planHash': plan['planHash']})
+    try:
+        stop(WRITER)
+        inventory(original, set())
+        base.run(['docker', 'start', NEXT_WRITER])
+        app_id = verify_active(plan, original, active, NEXT_WRITER)
+    except Exception:
+        restore_previous_writer(plan, prior, original, active, directory)
+        raise
+    base.run(['docker', 'update', '--restart=unless-stopped', NEXT_WRITER])
+    write_intent(directory / 'receipt.json', {'planHash': plan['planHash'], 'appId': app_id})
+    return upgrade_receipt(plan, app_id)
+
+
+def restore_previous_writer(plan, prior, original, active, directory):
+    stop(NEXT_WRITER)
+    previous = base.inspect('container', WRITER)
+    inspect_writer(previous, prior, active)
+    inventory(original, {WRITER} if previous['State']['Running'] else set())
+    verify_database(prior)
+    if not previous['State']['Running']:
+        require(fenced(previous), 'ACTIVATION_WRITER_STATE_UNCONFIRMED')
+        base.run(['docker', 'start', WRITER])
+    base.run(['docker', 'update', '--restart=unless-stopped', WRITER])
+    verify_active(prior, original, active)
+    write_intent(directory / 'reverted.json', {'planHash': plan['planHash'], 'revision': prior['revision']})
+
+
+def upgrade_receipt(plan, app_id):
+    return {'schema': 'jadera-writer-upgrade-receipt/1', 'revision': plan['revision'], 'image': plan['image'],
+            'appId': app_id, 'currentWriterCount': 1, 'sameDatabaseReused': True, 'onlineBusinessVerified': False}
+
+
 def main():
-    require(len(sys.argv) == 5 and sys.argv[1] in ('--preview', '--apply', '--rollback'), 'ACTIVATION_FIXED_ARGUMENTS_REQUIRED')
+    require(len(sys.argv) == 5 and sys.argv[1] in ('--preview', '--apply', '--rollback', '--upgrade', '--preview-upgrade'),
+            'ACTIVATION_FIXED_ARGUMENTS_REQUIRED')
     action, image, revision, input_sha = sys.argv[1:]
     if action == '--preview':
         values = load_plan(image, revision, input_sha, rollback=False)
         plan, previous, original, imported, cloud, _, expected_data = values
         observation = verify_initial_data(plan, previous, original, imported, cloud, expected_data)
         return {'plan': plan, 'sourceFenced': observation['sourceFenced'], 'publicMode': observation['publicMode']}
+    if action == '--preview-upgrade':
+        plan, _, original, _, _, active, _ = load_plan(image, revision, input_sha, rollback=False)
+        prior, _ = verify_upgrade_base(plan, active)
+        verify_active(prior, original, active)
+        require(base.inspect('container', NEXT_WRITER, True) is None, 'ACTIVATION_WRITER_UNJOURNALED')
+        return {'plan': plan, 'priorRevision': prior['revision'], 'sameDatabaseReused': True, 'publicMode': 'active'}
     lock = ROOT / 'prepare.lock'
     require(lock.is_file() and not lock.is_symlink(), 'ACTIVATION_LOCK_INVALID')
     with lock.open('r') as held:
@@ -385,8 +471,18 @@ def main():
         if action == '--apply':
             return apply(*values)
         plan, previous, original, _, cloud, active, _ = values
-        require(json.loads(runtime.private(ACTIVATION / 'plan.json')) == plan, 'ACTIVATION_PLAN_CHANGED')
-        result = recover(plan, previous, original, cloud, active)
+        if action == '--upgrade':
+            return upgrade(plan, original, active)
+        prior = json.loads(runtime.private(ACTIVATION / 'plan.json'))
+        replacement = base.inspect('container', NEXT_WRITER, True)
+        if replacement and not fenced(replacement):
+            require(upgraded_writer_plan(ACTIVATION / 'upgrade') == plan, 'ACTIVATION_PLAN_CHANGED')
+            inspect_writer(replacement, plan, active)
+            stop(NEXT_WRITER)
+        else:
+            require(prior == plan or upgraded_writer_plan(ACTIVATION / 'upgrade') == plan,
+                    'ACTIVATION_PLAN_CHANGED')
+        result = recover(prior, previous, original, cloud, active)
         write_intent(ACTIVATION / 'recovery.json', result)
         return result
 
