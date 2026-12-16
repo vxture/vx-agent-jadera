@@ -2,6 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {cite,derivedUnits,extraction,planning,textHash,reviewedRequirements,reconcilePlanningBudget} from '../dist/tender/rules.js';
 import {extractionGroups,mergeExtraction,decodePlanning} from '../dist/tender/batching.js';
 import {tenderCommand} from '../dist/tender/service.js';
+import {baselinePlanning} from '../dist/tender/baseline-plan.js';
+import {coverageQuality,qualityPlan,pageFeasibility} from '../dist/tender/plan-quality.js';
 import {readAtlas} from '../dist/capabilities/atlas.js';
 const unit={id:'unit-1',sourceVersionId:'source',text:'应提交实施方案。商务20、技术50、价格30。',anchor:{},hash:textHash('应提交实施方案。商务20、技术50、价格30。')};
 const item={key:'implementation',text:'提交实施方案',category:'technical',scope:'included',citations:[{unitId:unit.id,quote:'应提交实施方案。'}]};
@@ -26,6 +28,25 @@ test('parsed Markdown citations restore escaped formula punctuation to the exact
  assert.throws(()=>cite({unitId:parsed.id,quote},[{...parsed,anchor:{kind:'original-page'}}]));
  const repeated=source+'\n'+source;
  assert.throws(()=>cite({unitId:parsed.id,quote},[{...parsed,text:repeated,hash:textHash(repeated)}]));
+});
+test('Capped planning preserves all adopted requirements and separates factual response types',()=>{
+ const requirements=[
+  {id:'r1',category:'technical',text:'实施接口联调'},
+  {id:'r2',category:'qualification',text:'需营业执照'},
+  {id:'r3',category:'business',text:'需细化报价'},
+  {id:'r4',category:'delivery',text:'按采购人要求验收'},
+  {id:'r5',category:'scoring',text:'业绩证明'},
+ ];
+ const result=baselinePlanning(requirements,10),nodes=qualityPlan(result,requirements,10);
+ assert.deepEqual(nodes.flatMap(n=>n.requirements).sort(),requirements.map(r=>r.id));
+ assert.equal(nodes.find(n=>n.key==='price').responses[0].kind,'price');
+ assert.equal(nodes.find(n=>n.key==='qualification').responses[0].kind,'proof');
+ assert.deepEqual(coverageQuality(nodes,requirements),[]);
+ assert.equal(pageFeasibility(nodes,10).feasible,true);
+ const compact=qualityPlan(baselinePlanning(requirements,4),requirements,4);
+ assert.equal(pageFeasibility(compact,4).feasible,true);
+ assert.deepEqual(compact.find(n=>n.key==='technical-delivery').requirements,['r1','r4']);
+ assert.equal(pageFeasibility(qualityPlan(baselinePlanning(requirements,2),requirements,2),2).feasible,false);
 });
 test('R33 root grouping retains different duties and requires uncertain decisions',()=>{
  const r={...item,key:'r2',scope:'uncertain'};assert.throws(()=>extraction({requirements:[r],issues:[]},[unit]));

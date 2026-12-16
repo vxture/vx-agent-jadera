@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeContentView,contentSummary,truncatedTenderStep,failedTenderReviewStep,tenderChildInProgress} from '../ui/content-state';
+import {mergeContentView,contentSummary,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress} from '../ui/content-state';
 import type {ContentView} from '../ui/content';
 const view=(sequence:string,childSequence:string)=>({execution:{runId:'parent',sourceSequence:sequence},childExecution:{runId:'child',sourceSequence:childSequence}} as ContentView);
 test('content projection retains parent and live output when stale or missing snapshots arrive',()=>{
@@ -37,5 +37,12 @@ test('failed review with a retained Atlas receipt has its own recovery state',()
  const retry={...value,childExecution:{...value.childExecution!,state:'queued'}};
  assert.equal(tenderChildInProgress(retry),true);
  assert.equal(contentSummary(retry).title,'解读与规划进行中');
+});
+test('capped planning offers a baseline draft action independent of the extraction budget',()=>{
+ const step={key:'tender_plan',state:'failed',attempt:{errorCode:'CAPABILITY_OUTPUT_LIMIT'}};
+ const value={execution:{state:'needs_input'},childExecution:{state:'failed',steps:[step]},stage:'tender-planning',tenderOutputCanRetry:false} as unknown as ContentView;
+ assert.equal(cappedTenderPlanStep(value),step);
+ assert.equal(contentSummary(value).title,'编制规划输出达到上限');
+ assert.equal(contentSummary(value).live,false);
 });
 test('independent child work remains visible while only dependent content waits for human input',()=>{const v={execution:{state:'needs_input',label:'需要资料'},childExecution:{steps:[{leaseLive:true}]},deliveries:[]} as unknown as ContentView;assert.equal(contentSummary(v).live,true);assert.match(contentSummary(v).note,/已具备条件/);});
