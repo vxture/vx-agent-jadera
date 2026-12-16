@@ -33,7 +33,7 @@ async function handle(request:Request,context:Context){
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===5){if(!host.contentEnabled())return json({available:false});const workflow=await host.content(session.credentialRef),view=await workflow.read(path[1]!,path[3]!);if(canWrite&&view.execution&&(['queued','running','verifying','waiting_retry','reconciling'].includes(String(view.execution.state))||view.execution.state==='needs_input'&&await workflow.pending()))await host.wakeContent(session.credentialRef);return json(view);}
    if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
     const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;
-    if(path.length===5)return json(await w.read(pid,vid));
+    if(path.length===5)return json({...await w.read(pid,vid),markdownOnly:process.env.JADERA_CLOUD_DELIVERY_PROFILE==='markdown-mvp'});
     if(path[5]==='preview'&&path.length===6)return json(await w.service.preview(scope,pid,vid,(u.searchParams.get('mode')??'draft') as 'draft'|'candidate',(u.searchParams.get('format')??'docx') as 'md'|'docx'));
     if(path.length===8&&path[6]==='downloads'&&['md','docx','pdf'].includes(path[7]!)){const f=await w.service.download(scope,pid,vid,path[5]!,path[7] as 'md'|'docx'|'pdf'),r=byteResponse(f.bytes,f.headers,{range:request.headers.get('range'),ifRange:request.headers.get('if-range'),head:request.method==='HEAD'});return new Response(r.body as BodyInit|null,{status:r.status,headers:r.headers});}
     throw new CloudError('PROJECT_NOT_FOUND');
@@ -87,7 +87,12 @@ async function handle(request:Request,context:Context){
   }
   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){
    const w=await host.delivery(session.credentialRef),pid=path[1]!,vid=path[3]!;let result;
-   if(path.length===6&&path[5]==='start')result=await w.start(pid,vid,raw);
+   if(path.length===6&&path[5]==='start'){
+    const formats=data(raw.payload).formats;
+    if(process.env.JADERA_CLOUD_DELIVERY_PROFILE==='markdown-mvp'&&
+       (!Array.isArray(formats)||formats.length!==1||formats[0]!=='md'))throw new CloudError('DELIVERY_NOT_READY');
+    result=await w.start(pid,vid,raw);
+   }
    else if(path.length===6&&path[5]==='control')result=await w.control(pid,vid,raw);
    else if(path.length===7&&path[6]==='approve')return json(await w.service.approve(scope,pid,vid,path[5]!,raw));
    else throw new CloudError('CONTRACT_INVALID');await host.wakeDelivery(session.credentialRef);return json(result);

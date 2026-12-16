@@ -33,7 +33,7 @@ if(process.platform!=='win32'){
 }
 const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{
  cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',
- JADERA_CLOUD_DELIVERY_WORKER_ENABLED:'true',
+ JADERA_CLOUD_DELIVERY_WORKER_ENABLED:'true',JADERA_CLOUD_DELIVERY_PROFILE:'markdown-mvp',
  JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,
  JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,
  JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:sessionKey.toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,
@@ -48,6 +48,14 @@ try{
  await page.goto(origin+'/projects');await page.getByRole('link',{name:'登录工作空间',exact:true}).click();await expect(page.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();
  const base='projects/'+fixture.projectId+'/versions/'+fixture.versionId+'/delivery',url='/projects/'+fixture.projectId+'/versions/'+fixture.versionId+'/export';
  await page.goto(origin+url);await expect(page.getByRole('combobox',{name:'成果格式',exact:true})).toHaveValue('md');await expect(page.locator('.delivery-content')).toContainText('不依赖 Office');
+ assert.equal((await json(base)).markdownOnly,true);
+ await expect(page.getByRole('combobox',{name:'成果格式',exact:true}).locator('option')).toHaveCount(1);
+ const rejected=await context.request.post(origin+'/api/jadera/'+base+'/start',{headers:{origin},data:{
+  schemaVersion:1,requestId:randomUUID(),idempotencyKey:randomUUID(),expectedRevision:'0',
+  payload:{fingerprint:'0'.repeat(64),mode:'candidate',formats:['docx','pdf']}}});
+ assert.equal((await rejected.json()).error?.code,'DELIVERY_NOT_READY');
+ assert.equal((await json(base)).deliveries.length,0);
+ cases.push('MD06-production-profile-blocks-new-DOCX-and-PDF');
  await page.getByRole('button',{name:'交给小瑜生成成果',exact:true}).click();await expect(page.getByRole('button',{name:'收起小瑜',exact:true})).toBeVisible();
  await expect.poll(async()=>(await json(base)).deliveries[0]?.execution.state,{timeout:30000}).toBe('succeeded');await expect(page.locator('.delivery-output')).toHaveCount(1);await expect(page.locator('.delivery-output')).toContainText('内容字节与结构已校核');cases.push('MD01-default-Markdown-real-durable-task-without-Office');
  const d=(await json(base)).deliveries[0],entry=d.entries[0];assert.equal(entry.format,'md');assert.equal(d.execution.calls.length,0);
