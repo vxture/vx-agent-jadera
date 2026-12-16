@@ -1,0 +1,114 @@
+name: activate-writer
+
+# This operation switches application containers only. The protected db-init
+# workflow still owns all schema operations.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Enable the verified writer or restore read-only mode on the same data"
+        required: true
+        type: choice
+        options: [activate, restore-readonly]
+      expected_sha:
+        description: "Exact reviewed main commit"
+        required: true
+        type: string
+      image:
+        description: "Immutable Jadera image reference"
+        required: true
+        type: string
+      runtime_sha:
+        description: "Exact runtime commit, required when restoring a previous release"
+        required: false
+        type: string
+      activation_input_sha256:
+        description: "SHA-256 of the protected activation input on the host"
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: read
+
+jobs:
+  activate-writer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Pin the approved operation
+        id: pin
+        shell: bash
+        env:
+          REQUESTED: ${{ inputs.expected_sha }}
+          RUNTIME_SHA: ${{ inputs.runtime_sha }}
+          ACTION: ${{ inputs.action }}
+          IMAGE: ${{ inputs.image }}
+          INPUT_SHA: ${{ inputs.activation_input_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main && "$REQUESTED" == "$GITHUB_SHA" ]]
+          [[ "$IMAGE" =~ ^ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}$ ]]
+          [[ "$INPUT_SHA" =~ ^[a-f0-9]{64}$ ]]
+          runtime="${RUNTIME_SHA:-$GITHUB_SHA}"
+          [[ "$runtime" =~ ^[a-f0-9]{40}$ ]]
+          case "$ACTION" in
+            activate) [[ "$runtime" == "$GITHUB_SHA" ]] ;;
+            restore-readonly) [[ -n "$RUNTIME_SHA" ]] ;;
+            *) exit 1 ;;
+          esac
+          printf 'runtime=%s\n' "$runtime" >> "$GITHUB_OUTPUT"
+      - name: Checkout the approved revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Verify the exact activation source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_REVISION: ${{ steps.pin.outputs.runtime }}
+        run: bash deploy/cloud/verify-candidate-source.sh
+      - name: Join tailnet and prepare SSH
+        uses: ./.github/actions/tailnet-ssh-connect
+        with:
+          tailscale-oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          tailscale-oauth-secret: ${{ secrets.TAILSCALE_OAUTH_CLIENT_SECRET }}
+          tailscale-tag: ${{ vars.TAILSCALE_OAUTH_CLIENT_TAG }}
+          deploy-host: ${{ secrets.DEPLOY_HOST }}
+          deploy-port: ${{ secrets.DEPLOY_PORT }}
+          deploy-ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
+          deploy-ssh-passphrase: ${{ secrets.DEPLOY_SSH_KEY_PASSPHRASE }}
+          deploy-known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: Run the pinned Jadera writer operation
+        shell: bash
+        env:
+          ACTION: ${{ inputs.action }}
+          IMAGE: ${{ inputs.image }}
+          INPUT_SHA: ${{ inputs.activation_input_sha256 }}
+          RUNTIME_SHA: ${{ steps.pin.outputs.runtime }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          set -euo pipefail
+          case "$ACTION" in
+            activate) operation=--apply ;;
+            restore-readonly) operation=--rollback ;;
+            *) exit 1 ;;
+          esac
+          archive="jadera-writer-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tgz"
+          tar -czf "$RUNNER_TEMP/$archive" -C deploy/cloud activate-jadera-writer.py active-recovery-baseline.py refresh-candidate-readonly.py route-candidate-readonly.py prove-final-source.py stage-candidate-runtime.py prepare-candidate.py stage-candidate-import.py
+          port="${DEPLOY_PORT:-22}"
+          host="$DEPLOY_USER@$DEPLOY_HOST"
+          remote="~/.local/share/jadera-release/$archive"
+          opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
+          ssh "${opts[@]}" "$host" 'set -eu; test -d ~/.local/share/jadera-release; test -O ~/.local/share/jadera-release; test ! -L ~/.local/share/jadera-release; test "$(stat -c %a ~/.local/share/jadera-release)" = 700'
+          scp -i ~/.ssh/deploy_key -P "$port" "$RUNNER_TEMP/$archive" "$host:$remote"
+          printf -v command 'set -euo pipefail; archive="$HOME/.local/share/jadera-release/%s"; dir=$(mktemp -d /tmp/jadera-writer.XXXXXXXX); trap '\''rm -rf -- "$dir" "$archive"'\'' EXIT; tar -xzf "$archive" -C "$dir"; sudo -n python3 -B "$dir/activate-jadera-writer.py" %q %q %q %q' "$archive" "$operation" "$IMAGE" "$RUNTIME_SHA" "$INPUT_SHA"
+          printf '%s\n' "$command" | ssh "${opts[@]}" "$host" bash -s
