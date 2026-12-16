@@ -104,7 +104,7 @@ def active_environment(cloud, policy, atlas, parser, now):
         raise ValueError('ACTIVATION_POLICY_EXPIRED') from None
     approved_budget(policy.get('contentBudget'), policy, writing=False)
     approved_budget(policy.get('writingBudget'), policy, writing=True)
-    approved_budget({'calls': 7, 'input': 131072, 'output': 49152, 'providers': {'atlas': 6, 'runos': 1}},
+    approved_budget({'calls': 7, 'input': 131072, 'output': 24576, 'providers': {'atlas': 6, 'runos': 1}},
                     policy, writing=False)
     allowed = {'revision', 'validUntil', 'inputPerMillion', 'outputPerMillion',
                'maxTotalCny', 'contentBudget', 'writingBudget'}

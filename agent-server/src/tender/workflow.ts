@@ -8,6 +8,7 @@ import { createExecutionWorker, type WorkerOptions, type ExecutionHooks } from '
 import { createCallLedger } from '../execution/calls.js';
 import { createExecutionArtifactStore } from '../execution/artifacts.js';
 import type { CapabilityServices } from '../capabilities/provider.js';
+import { atlasMaxOutputTokens } from '../capabilities/atlas.js';
 import { conforms } from '../capabilities/schema.js';
 import type { createFileService } from '../files/service.js';
 import { assertProposalInput } from '../proposals/service.js';
@@ -18,8 +19,7 @@ import { writingHandoff } from './handoff.js';
 import { qualityPlan } from './plan-quality.js';
 import { extractionGroups, mergeExtraction, decodePlanning, decodeRequirementReview } from './batching.js';
 const legacyTenderBudget = Object.freeze({ calls: 5, input: 65536, output: 8192, providers: { atlas: 4, runos: 1 } });
-const atlasMaxTokens = 8192;
-export const tenderBudget = Object.freeze({ calls: 7, input: 131072, output: atlasMaxTokens * 6, providers: { atlas: 6, runos: 1 } });
+export const tenderBudget = Object.freeze({ calls: 7, input: 131072, output: atlasMaxOutputTokens * 6, providers: { atlas: 6, runos: 1 } });
 const maxBinarySourceBytes = 1024 * 1024;
 const maxBinaryParserArgumentsBytes = Math.ceil(maxBinarySourceBytes / 3) * 4 + 512;
 const tool = Object.freeze({ id: 'markitdown.document-to-markdown', version: '1.0.0', operation: 'convert_to_markdown', inputSchema: { type: 'object', required: ['uri'], properties: { uri: { type: 'string', description: 'data:, http:, https: or file: URI of the document to convert' } }, additionalProperties: false }, outputSchema: { type: 'object' } });
@@ -122,7 +122,7 @@ export function createTenderWorkflow(options: {
             const grant = goal && await first(t, 'exReadGrant', [goal.authorization_id]);
             const fingerprint = grant && digest(grant.resources.callBudget);
             if (fingerprint === digest(legacyTenderBudget)) return { ledger: legacyLedger, cap: 2048, reuseLegacy: false };
-            if (fingerprint === digest(tenderBudget)) return { ledger: currentLedger, cap: atlasMaxTokens, reuseLegacy: grant?.resources.legacyTenderCalls === true };
+            if (fingerprint === digest(tenderBudget)) return { ledger: currentLedger, cap: atlasMaxOutputTokens, reuseLegacy: grant?.resources.legacyTenderCalls === true };
             throw new CloudError('REVISION_CONFLICT');
         });
     }

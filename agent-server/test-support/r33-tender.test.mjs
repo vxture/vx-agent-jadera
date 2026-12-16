@@ -135,7 +135,7 @@ test('R33 real PG domain workflow and bounded model ledger',{timeout:180000},asy
   const finished=(await f.workflow.read(f.projectId,f.versionId)).execution;
   assert.equal(finished.runId,stopped.runId);
   assert.equal(finished.state,'succeeded');
-  assert.deepEqual(limits,[2048,8192,8192]);
+  assert.deepEqual(limits,[2048,4096,4096]);
   assert(finished.calls.some(call=>call.id===stopped.calls[0].id&&call.receipt===stopped.calls[0].receipt));
   assert.equal(finished.steps[0].attempt.id,stopped.steps[0].attempt.id);
  });
