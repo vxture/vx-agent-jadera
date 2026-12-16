@@ -149,7 +149,7 @@ async function grant(tx:Tx,r:Run,maxUnits:number):Promise<void>{
     actions:{execute:true},resources:{...previous?.resources,maxUnits},policy_revision:tx.scope.authzRevision,expires_at:new Date(tx.scope.expiresAtMs).toISOString()});
   await rows(tx,"exSetAuthorization",[r.goal_id,auth.id]);
 }
-export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{parentRunId?:string|undefined;accepted?(tx:Tx,run:Run):Promise<void>;beforeRetry?(tx:Tx,run:Run,command:ExecutionCommand):Promise<void>}={}){
+export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{parentRunId?:string|undefined;accepted?(tx:Tx,run:Run):Promise<void>;beforeRetry?(tx:Tx,run:Run,command:ExecutionCommand):Promise<readonly string[]|void>}={}){
   const control=async(scope:Scope,value:unknown):Promise<Data>=>{
     assertScope(scope,"execution.control");const command=parseExecutionCommand(value);
     return persistence.transaction(scope,"execution.control",async tx=>{
@@ -185,8 +185,8 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
           await grant(tx,r,plan!.maxUnits);await makePlan(tx,r,plan!);
         }
       }else{
-        if(command.operation==='retrySelected')await hooks.beforeRetry?.(tx,r!,command);
-        await mutate(tx,r!,command,receipt.id,registry);
+        const missingResults=command.operation==='retrySelected'?await hooks.beforeRetry?.(tx,r!,command):undefined;
+        await mutate(tx,r!,command,receipt.id,registry,missingResults??[]);
       }
       await hooks.accepted?.(tx,r!);
       await derive(tx,r!);
@@ -223,7 +223,7 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
     },
   });
 }
-async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:Registry):Promise<void>{
+async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:Registry,missingResults:readonly string[]):Promise<void>{
   const p=c.payload,scope=tx.scope,goal=(await first<Goal>(tx,"exGoal",[r.goal_id]))!;
   const auth=await first<Authorization>(tx,"exReadGrant",[goal.authorization_id]);
   if(!auth||auth.subject_kind!==scope.actor.kind||auth.subject_ref!==scope.actor.id)throw new CloudError("FORBIDDEN");
@@ -251,10 +251,16 @@ async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:R
     const selected=p.stepIds;if(!Array.isArray(selected)||!selected.length||selected.length>32||new Set(selected).size!==selected.length)throw new CloudError("CONTRACT_INVALID");
     if(r.desired_state!=="running"||!auth.live){throw new CloudError("EXECUTION_STATE_INVALID");}await reacquire();
     for(const id of selected){
-      const s=current.find(x=>x.id===uuid(id));if(!s||s.status!=="failed")throw new CloudError("EXECUTION_STATE_INVALID");
+      const s=current.find(x=>x.id===uuid(id));
+      const regenerate=s?.status==="unknown_outcome"&&missingResults.includes(s.id);
+      if(!s||s.status!=="failed"&&!regenerate)throw new CloudError("EXECUTION_STATE_INVALID");
       const attempts=(await rows<Attempt>(tx,"exAttempts",[r.id])).filter(a=>a.step_id===s.id);
       if(attempts.filter(a=>a.error_kind==="verification").length>=3)throw new CloudError("EXECUTION_STATE_INVALID");
-      await stepState(tx,s,"queued");await rows(tx,"exDispatch",[s.id,"ready",null]);
+      await stepState(tx,s,"queued",regenerate?null:s.current_attempt_id);
+      await rows(tx,"exDispatch",[s.id,"ready",null]);
+    }
+    if(missingResults.length){
+      r.control_reason="writing_regenerate";r.control_actor_ref=scope.actor.id;
     }
   }else if(c.operation==="restart"){
     if(r.observed_state!=="cancelled"||!auth.live)throw new CloudError("EXECUTION_STATE_INVALID");

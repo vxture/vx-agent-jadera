@@ -4,7 +4,7 @@ import {Button,Icon,DropdownMenu,DropdownMenuTrigger,DropdownMenuContent,Dropdow
 import {requestDestination,progressTime,type ContentRequest} from './content-requests';
 import {writingApi} from './writing';
 import type {Execution} from './tender';
-import {mergeContentView,contentSummary,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress} from './content-state';
+import {mergeContentView,contentSummary,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress,missingWritingGenerations} from './content-state';
 import {ERROR_DEFINITIONS} from '../../../agent-server/dist/errors.js';
 
 export type ContentView={available?:boolean;budget:{calls:number};fingerprint:string;execution:Execution|null;childExecution:Execution|null;tenderOutputCanRetry?:boolean;stage:string;evidenceRequests:ContentRequest[];waiting:{key:string;reasons:string[]}[];progress:{completed:number;total:number};deliveries:{id:string;status:string;entries:{name:string;bytes:string;hash:string}[]}[];observedAt:string;stageFacts?:Record<string,{state:string;detail:string}>};
@@ -31,7 +31,7 @@ export function ContentController({visible=true,projectId,versionId,profileKey,c
   catch(e){if(n!==generation.current)return;const next={...location,view:current.current?.view??null,stale:true,error:e instanceof Error?e.message:'暂时无法同步，保留上次进展。'};current.current=next;setSnapshot(next);onSnapshot(next);}
  },[location,onSnapshot]);
  useEffect(()=>{void sync();const timer=setInterval(()=>void sync(),2000);return()=>clearInterval(timer);},[sync]);
- async function action(operation:'start'|'pause'|'resume'|'cancel'|'continue'|'retrySelected'|'retryTender'){
+ async function action(operation:'start'|'pause'|'resume'|'cancel'|'continue'|'retrySelected'|'retryTender'|'regenerateWriting'){
   if(!location||!snapshot?.view||busy)return;setBusy(true);onOpenAssistant();const base=`projects/${location.projectId}/versions/${location.versionId}/content`;
   try{const e=snapshot.view.execution,key=crypto.randomUUID();if(operation==='start')await writingApi(base+'/start',{schemaVersion:1,requestId:key,idempotencyKey:key,expectedRevision:'0',payload:{fingerprint:snapshot.view.fingerprint}});
    else if(operation==='retryTender'){
@@ -43,11 +43,19 @@ export function ContentController({visible=true,projectId,versionId,profileKey,c
      payload:{runId:child.runId,stepIds:[step.stepId]},
     });
    }
+   else if(operation==='regenerateWriting'){
+    const child=snapshot.view.childExecution,steps=missingWritingGenerations(snapshot.view);
+    if(!child||!steps.length)return;
+    await writingApi(`projects/${location.projectId}/versions/${location.versionId}/writing/control`,{
+     schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:child.revision,operation:'retrySelected',
+     payload:{runId:child.runId,stepIds:steps.map(step=>step.stepId)},
+    });
+   }
    else{if(!e)return;const q=e.requests[0],decide=operation==='continue'&&q;await writingApi(base+'/control',{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:e.revision,operation:decide?'decide':operation==='continue'?'resume':operation,payload:{runId:e.runId,...(operation==='retrySelected'?{stepIds:e.steps.filter(s=>s.state==='failed').map(s=>s.stepId)}:{}),...(decide?{requestId:q.id,fingerprint:q.fingerprint,choice:'continue'}:{})}});}await sync();
   }catch(e){const next={...snapshot,error:e instanceof Error?e.message:'操作未完成，请刷新后重试。'};setSnapshot(next);onSnapshot(next);}finally{setBusy(false);}
  }
  if(!visible||snapshot?.view?.available===false)return null;
  if(!snapshot||!projectId||!versionId||snapshot.projectId!==projectId||snapshot.versionId!==versionId)return null;
- const e=snapshot.view?.execution,outputRetry=truncatedTenderStep(snapshot.view),reviewRetry=failedTenderReviewStep(snapshot.view),planRetry=cappedTenderPlanStep(snapshot.view);
- return <section className="content-controller"><ContentProgress snapshot={snapshot}/><div className="content-target-actions">{!e?<Button disabled={!canWrite||busy||!snapshot.view} onClick={()=>void action('start')}><Icon name="list"/>交给小瑜 · 完成内容稿</Button>:<>{canWrite&&e.stateActions.includes('pause')&&<Button variant="outline" disabled={busy} onClick={()=>void action('pause')}>暂停整版任务</Button>}{canWrite&&e.stateActions.includes('retrySelected')&&<Button disabled={busy} onClick={()=>void action('retrySelected')}>重试失败步骤</Button>}{canWrite&&((outputRetry&&snapshot.view?.tenderOutputCanRetry)||reviewRetry||planRetry)&&<Button disabled={busy||snapshot.stale} onClick={()=>void action('retryTender')}>{planRetry?'根据需求生成目录':reviewRetry?'重试需求核验':'重试招标解读'}</Button>}{canWrite&&!outputRetry&&!reviewRetry&&!tenderChildInProgress(snapshot.view)&&(e.state==='paused'||e.state==='authorization_required'||e.requests.length>0)&&(e.requests.length>0&&!!snapshot.view?.evidenceRequests.length?<Button onClick={onOpenAssistant}>处理待参与事项</Button>:<Button disabled={busy} onClick={()=>void action(e.requests.length?'continue':'resume')}>继续整版任务</Button>)}</>}<Button variant="ghost" onClick={onOpenAssistant}>查看详细进展{snapshot.view?.evidenceRequests.length?` · ${snapshot.view.evidenceRequests.length}项待参与`:''}</Button>{e&&<DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon-md" aria-label="整版任务更多操作"><Icon name="list"/></Button></DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem disabled={busy} onSelect={()=>void sync()}>刷新进展</DropdownMenuItem>{canWrite&&e.stateActions.includes('cancel')&&<DropdownMenuItem disabled={busy} onSelect={()=>void action('cancel')}>取消整版任务</DropdownMenuItem>}</DropdownMenuContent></DropdownMenu>}</div></section>;
+ const e=snapshot.view?.execution,outputRetry=truncatedTenderStep(snapshot.view),reviewRetry=failedTenderReviewStep(snapshot.view),planRetry=cappedTenderPlanStep(snapshot.view),writingRecovery=missingWritingGenerations(snapshot.view);
+ return <section className="content-controller"><ContentProgress snapshot={snapshot}/><div className="content-target-actions">{!e?<Button disabled={!canWrite||busy||!snapshot.view} onClick={()=>void action('start')}><Icon name="list"/>交给小瑜 · 完成内容稿</Button>:<>{canWrite&&e.stateActions.includes('pause')&&<Button variant="outline" disabled={busy} onClick={()=>void action('pause')}>暂停整版任务</Button>}{canWrite&&e.stateActions.includes('retrySelected')&&<Button disabled={busy} onClick={()=>void action('retrySelected')}>重试失败步骤</Button>}{canWrite&&((outputRetry&&snapshot.view?.tenderOutputCanRetry)||reviewRetry||planRetry)&&<Button disabled={busy||snapshot.stale} onClick={()=>void action('retryTender')}>{planRetry?'根据需求生成目录':reviewRetry?'重试需求核验':'重试招标解读'}</Button>}{canWrite&&writingRecovery.length>0&&<Button disabled={busy||snapshot.stale} onClick={()=>{if(window.confirm('重新生成 '+writingRecovery.length+' 个中断的正文单元？新调用计入本任务额度。'))void action('regenerateWriting');}}>重新生成中断单元</Button>}{canWrite&&!outputRetry&&!reviewRetry&&!tenderChildInProgress(snapshot.view)&&(e.state==='paused'||e.state==='authorization_required'||e.requests.length>0)&&(e.requests.length>0&&!!snapshot.view?.evidenceRequests.length?<Button onClick={onOpenAssistant}>处理待参与事项</Button>:<Button disabled={busy} onClick={()=>void action(e.requests.length?'continue':'resume')}>继续整版任务</Button>)}</>}<Button variant="ghost" onClick={onOpenAssistant}>查看详细进展{snapshot.view?.evidenceRequests.length?` · ${snapshot.view.evidenceRequests.length}项待参与`:''}</Button>{e&&<DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon-md" aria-label="整版任务更多操作"><Icon name="list"/></Button></DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem disabled={busy} onSelect={()=>void sync()}>刷新进展</DropdownMenuItem>{canWrite&&e.stateActions.includes('cancel')&&<DropdownMenuItem disabled={busy} onSelect={()=>void action('cancel')}>取消整版任务</DropdownMenuItem>}</DropdownMenuContent></DropdownMenu>}</div></section>;
 }

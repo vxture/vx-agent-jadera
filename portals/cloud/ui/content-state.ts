@@ -20,6 +20,17 @@ export function tenderChildInProgress(view:ContentView|null){
   &&['queued','running','verifying','waiting_retry','reconciling'].includes(view.childExecution?.state??'');
 }
 
+export function missingWritingGenerations(view:ContentView|null){
+ const child=view?.childExecution;
+ if(view?.execution?.state!=='needs_input'||view.execution.desiredState!=='running'||
+   view.stage!=='writing-review'||child?.state!=='unknown_outcome'||child.desiredState!=='running'||
+   child.steps.some(step=>step.leaseLive))return [];
+ return child.steps.filter(step=>{
+  if(step.state!=='unknown_outcome'||!/^w\d+u\d+s0$/.test(step.key))return false;
+  const calls=child.calls.filter(call=>call.stepId===step.stepId&&call.status!=='not_sent');
+  return calls.length===1&&calls[0]?.provider==='atlas'&&['sent','unknown'].includes(calls[0].status);
+ });
+}
 export function contentSummary(view:ContentView|null){
  const execution=view?.execution;
  if(!execution)return {title:'准备编制',note:'小瑜贯通解读、编写与内容交付。',live:false};
@@ -28,7 +39,12 @@ export function contentSummary(view:ContentView|null){
  if(truncatedTenderStep(view))return {title:'解读输出达到上限',note:view?.tenderOutputCanRetry?'原件解析已保留。重试会从失败的解读步骤继续。':'原件解析已保留。请调整处理范围后再继续。',live:false};
  if(failedTenderReviewStep(view))return {title:'需求核验未通过',note:'已提取的要求和模型回执已保留，可从核验步骤继续。',live:false};
  if(execution.state==='needs_input'&&view?.stage==='writing-review'&&view.childExecution?.state==='unknown_outcome'){
-  return {title:'正文调用结果待核对',note:'已保留调用记录。结果确认前，相关单元停止自动重试。',live:false};
+  return {title:'正文调用结果待核对',note:missingWritingGenerations(view).length?'可以重新生成中断单元。新调用计入本任务额度，已有结果和调用记录继续保留。':'已保留调用记录。结果确认前，相关单元停止自动重试。',live:false};
+ }
+ if(execution.state==='needs_input'&&execution.desiredState==='running'&&view?.stage==='writing-review'&&
+   view.childExecution?.desiredState==='running'&&view.childExecution.reason==='writing_regenerate'&&
+   ['queued','running','verifying','waiting_retry','reconciling'].includes(view.childExecution.state)){
+  return {title:'小瑜正在补写中断单元',note:'新的正文输出进入原任务核验。已完成内容继续保留。',live:true};
  }
  if(tenderChildInProgress(view))return {title:'解读与规划进行中',note:'小瑜正在接续本阶段，已完成的步骤保留。',live:true};
  const stopped=Object.hasOwn(notes,execution.state),independent=execution.state==='needs_input'&&!!view?.childExecution?.steps?.some(s=>s.leaseLive);

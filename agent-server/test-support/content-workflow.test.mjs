@@ -260,3 +260,79 @@ test('Plan640 configuration commit locks its Runs before the project, matching b
  }finally{await env.admin.query('ROLLBACK');await probe.end();if(saving)await saving;}
  assert.equal(f.calls.length,0,'Configuration synchronization does not invoke a model');
 });
+
+test('Explicit recovery replaces only a missing generation and resumes the original goal to Markdown', {timeout:120000}, async t=>{
+ const env=await r31Environment();
+ t.after(()=>env.close());
+ const f=await contentFixture(env);
+ const atlas=f.options.services.atlas;
+ let dropped=false;
+ f.options.services.atlas=async(input,...args)=>{
+  const response=await atlas(input,...args);
+  const context=JSON.parse(input.messages[1].content);
+  if(!dropped&&context.evidence&&!context.content){
+   dropped=true;
+   throw Error('Stream ended before the result was committed');
+  }
+  return response;
+ };
+ const initial=await f.workflow().read(f.projectId,f.versionId);
+ const start=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));
+ const held=await tickUntil(f,v=>v.execution?.state==='needs_input'&&v.childExecution?.state==='unknown_outcome');
+ const step=held.childExecution.steps.find(s=>s.key==='w0u0s0');
+ const original=held.childExecution.calls.find(c=>c.stepId===step.stepId);
+ assert.equal(original.status,'unknown');
+ const before=f.calls.length;
+ assert.equal(await f.workflow().pending(),false);
+ assert.equal(await f.workflow().tick('no-automatic-generation'),false);
+ assert.equal(f.calls.length,before);
+
+ const writing=()=>createWritingWorkflow({...f.options,budget:f.options.writingBudget,parentRunId:start.runId});
+ const retry={schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),
+  expectedRevision:held.childExecution.revision,operation:'retrySelected',
+  payload:{runId:held.childExecution.runId,stepIds:[step.stepId]}};
+ const wrong={...retry,payload:{...retry.payload,stepIds:[held.childExecution.steps.find(s=>s.key==='w0u0s1').stepId]}};
+ await assert.rejects(writing().control(f.projectId,f.versionId,wrong),{code:'EXECUTION_STATE_INVALID'});
+ const accepted=await writing().control(f.projectId,f.versionId,retry);
+ assert.deepEqual(await writing().control(f.projectId,f.versionId,retry),accepted);
+ assert.equal(accepted.runId,held.childExecution.runId);
+ assert.equal(f.calls.length,before);
+ const complete=await tickUntil(f,v=>v.execution?.state==='succeeded');
+ assert.equal(complete.execution.runId,start.runId);
+ assert.equal(complete.deliveries.length,1);
+ assert.equal(complete.stageFacts.writing.state,'available');
+ const rows=(await env.admin.query('SELECT request_ref,status,file_version_id FROM execution.provider_calls WHERE step_id=$1 ORDER BY created_at',[step.stepId])).rows;
+ assert.equal(rows.length,2);
+ assert.equal(rows[0].request_ref,original.requestId);
+ assert.equal(rows[0].status,'unknown');
+ assert.equal(rows[0].file_version_id,null);
+ assert.equal(rows[1].status,'succeeded');
+ assert.ok(rows[1].file_version_id);
+ assert.notEqual(rows[0].request_ref,rows[1].request_ref);
+ assert.equal(new Set(f.calls.map(call=>call.requestId)).size,f.calls.length);
+});
+
+test('Recovery refuses a fresh dispatch when the original writing allowance is exhausted', {timeout:90000}, async t=>{
+ const env=await r31Environment();
+ t.after(()=>env.close());
+ const f=await contentFixture(env,{writingBudget:{calls:1,input:65536,output:10240,providers:{atlas:1,runos:0}}});
+ const atlas=f.options.services.atlas;
+ f.options.services.atlas=async(input,...args)=>{
+  const response=await atlas(input,...args);
+  if(Array.isArray(JSON.parse(input.messages[1].content).evidence))throw Error('Result unavailable');
+  return response;
+ };
+ const initial=await f.workflow().read(f.projectId,f.versionId);
+ const start=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));
+ const held=await tickUntil(f,v=>v.execution?.state==='needs_input'&&v.childExecution?.state==='unknown_outcome');
+ const step=held.childExecution.steps.find(s=>s.state==='unknown_outcome');
+ const writing=createWritingWorkflow({...f.options,budget:f.options.writingBudget,parentRunId:start.runId});
+ const before=f.calls.length;
+ await assert.rejects(writing.control(f.projectId,f.versionId,{
+  schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),expectedRevision:held.childExecution.revision,
+  operation:'retrySelected',payload:{runId:held.childExecution.runId,stepIds:[step.stepId]},
+ }),{code:'EXECUTION_BUDGET_EXHAUSTED'});
+ assert.equal(await f.workflow().pending(),false);
+ assert.equal(f.calls.length,before);
+ assert.equal((await writing.read(f.projectId,f.versionId)).execution.state,'unknown_outcome');
+});

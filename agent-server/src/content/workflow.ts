@@ -91,8 +91,14 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   if(root.desired_state!=='running'||root.observed_state!=='needs_input')return null;
   const e=await registry.read(s,root.id),steps=Array.isArray(e.steps)?e.steps.map(v=>data(v)):[],requests=Array.isArray(e.requests)?e.requests.map(v=>data(v)):[],q=requests.find(r=>steps.some(step=>step.stepId===r.stepId&&step.key==='content_writing'));
   if(!q)return null;
-  const view=await stages(root.id).writing.read(root.project_id,root.compilation_version_id);
-  if(!view.workflow||view.workflow.status!=='ready'||view.workflow.handoff_hash===view.handoff.hash||view.tender.stale)return null;
+  const writing=stages(root.id).writing,view=await writing.read(root.project_id,root.compilation_version_id);
+  if(!view.workflow||view.tender.stale)return null;
+  if(view.workflow.status==='completed'&&view.execution?.state==='succeeded'&&inputRequests(view).length===0){
+   const child=await persistence.transaction(s,'execution.read',t=>first<Run>(t,'exReadRunUnlocked',[String(view.execution!.runId)]));
+   if(child?.content_parent_run_id===root.id&&child.desired_state==='running'&&
+      (await writing.service.exportHandoff(s,root.project_id,root.compilation_version_id)).ready)return {e,q,view};
+  }
+  if(view.workflow.status!=='ready'||view.workflow.handoff_hash===view.handoff.hash)return null;
   const pending=view.allUnits.some(u=>view.fullHandoff.preflight.some(p=>p.key===u.logicalKey&&p.state==='writable')&&!view.adoptions.some(a=>a.unit_key===u.key&&a.input_fingerprint===u.fingerprint));
   if(!pending)return null;
   const children=await persistence.transaction(s,'execution.read',t=>rows<Run&{target_name:string}>(t,'exContentChildren',[root.id]));
