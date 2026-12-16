@@ -85,6 +85,31 @@ test('A capped legacy child resumes the original content goal and exports Markdo
  assert.equal(new Set(f.calls.map(call=>call.requestId)).size,f.calls.length);
 });
 
+test('A capped Atlas plan uses adopted requirements and reaches Markdown without a second plan call',{timeout:90000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env),initial=await f.workflow().read(f.projectId,f.versionId);
+ const atlas=f.options.services.atlas;
+ let plans=0;
+ f.options.services.atlas=async(input,...args)=>{
+  const context=JSON.parse(input.messages[1].content),response=await atlas(input,...args);
+  if(!context.targetPages||context.content||context.evidence)return response;
+  plans++;
+  return {...response,finishReason:'length',message:{role:'assistant',content:'{"nodes":['}};
+ };
+ const root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));
+ const finished=await tickUntil(f,v=>v.execution?.state==='succeeded');
+ assert.equal(finished.execution.runId,root.runId);
+ assert.equal(plans,1);
+ assert.equal(finished.stageFacts.planning.state,'available');
+ assert.equal(finished.deliveries.length,1);
+ assert(finished.deliveries[0].entries[0].bytes>0);
+ const original=await createTenderWorkflow(f.options).read(f.projectId,f.versionId);
+ assert.equal(original.nodes[0].section_spec.logicalKey,'technical');
+ assert.equal(original.history.outlines[0].coverage_summary.budgetReconciliation.kind,'baseline_after_output_limit');
+ assert.equal(original.links[0].requirement_revision_id,original.requirements[0].id);
+ assert.equal(original.nodes[0].section_spec.gaps.length,0);
+});
+
 test('Plan620 missing qualification stops only dependent units and exposes grouped input',{timeout:180000},async t=>{
  const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env,{mixed:true}),v=await f.workflow().read(f.projectId,f.versionId);await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));
  const end=await tickUntil(f,s=>s.execution?.state==='needs_input');
