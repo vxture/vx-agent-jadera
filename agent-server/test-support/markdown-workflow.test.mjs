@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';import {fork} from 'node:child_process';import {once} from 'node:events';
 import {r31Environment,cmd,actions} from './r31-fixtures.mjs';
-import {syntheticServices} from './r33-fixtures.mjs';import {writingServices} from './r34-fixtures.mjs';
+import {syntheticServices} from './r33-fixtures.mjs';import {writingFixture,writingServices} from './r34-fixtures.mjs';
 import {scope} from './database-fixtures.mjs';import {settings,command} from './r21-fixtures.mjs';
 import {createTenderWorkflow} from '../dist/tender/workflow.js';import {METHOD} from '../dist/tender/rules.js';
 import {createWritingWorkflow} from '../dist/writing/workflow.js';import {createDeliveryWorkflow} from '../dist/delivery/workflow.js';
@@ -41,4 +41,35 @@ test('Markdown-only workers recover after actual process termination',{timeout:1
  for(const [stepKind,stopAt] of [['delivery_assemble','markdown_assembled'],['delivery_assemble','markdown_confirmed'],['delivery_assemble','result_durable'],['delivery_register','applied']])await t.test(stopAt,async()=>{
   const f=await wholeFlow(env),run=await start(f),child=fork(new URL('./r35-process.mjs',import.meta.url),[],{windowsHide:true,stdio:['ignore','ignore','ignore','ipc'],execArgv:[]});t.after(()=>{if(child.exitCode===null)child.kill();});const message=once(child,'message');child.send({url:f.serviceUrl,binding:f.binding,oss:f.oss.origin,runId:run.runId,stepKind,stopAt});const [m]=await message;assert.equal(m.kind,'boundary',JSON.stringify(m));const exit=once(child,'exit');child.kill('SIGKILL');await exit;await new Promise(r=>setTimeout(r,2200));const v=await finish(f);assert.equal(v.deliveries.length,1);assert.equal(v.deliveries[0].entries.length,1);assert.equal(v.deliveries[0].entries[0].format,'md');assert.equal((await env.admin.query('SELECT count(*)::int n FROM execution.provider_calls WHERE run_id=$1',[run.runId])).rows[0].n,0);await env.closeFixtures();
  });
+});
+
+test('Markdown keeps a current source conflict and its handling note, then preserves it only in old snapshots after undo', {timeout:60000}, async t=>{
+ const env=await r31Environment();
+ t.after(()=>env.close());
+ const f=await writingFixture(env,{chapters:1,requirementCount:2});
+ const tender=await f.tender.read(f.projectId,f.versionId);
+ const [first,second]=tender.requirements;
+ const reason='评分口径冲突。测试稿暂按详细评分表，保留原文差异。';
+ const relation=await f.tender.service.relate(f.scope,f.projectId,f.versionId,cmd({
+  expectedRevision:tender.workflow.rev,relation:{from:first.id,to:second.id,kind:'conflict',reason}
+ },tender.workflow.rev));
+ const delivery=createDeliveryWorkflow({persistence:f.persistence,files:f.files,getScope:f.getScope,worker:settings});
+ const target={...f,delivery};
+ const preview=await delivery.service.preview(f.scope,f.projectId,f.versionId,'draft','md');
+ assert.equal(preview.snapshot.chapters.length,0);
+ assert(preview.snapshot.diagnostics.some(d=>d.code==='SOURCE_CONFLICT'&&!d.blocking&&d.message.includes(reason)));
+ await start(target);
+ const output=(await finish(target)).deliveries[0];
+ const download=()=>delivery.service.download(f.scope,f.projectId,f.versionId,output.id,'md');
+ assert((await download()).bytes.toString('utf8').includes(reason));
+ assert.equal(output.execution.calls.length,0);
+
+ const current=await f.tender.read(f.projectId,f.versionId);
+ await f.tender.service.relate(f.scope,f.projectId,f.versionId,cmd({
+  expectedRevision:current.workflow.rev,undo:relation.relationId
+ },current.workflow.rev));
+ const updated=await delivery.service.preview(f.scope,f.projectId,f.versionId,'draft','md');
+ assert(!updated.snapshot.diagnostics.some(d=>d.code==='SOURCE_CONFLICT'));
+ assert.equal((await delivery.read(f.projectId,f.versionId)).deliveries[0].status,'stale');
+ assert((await download()).bytes.toString('utf8').includes(reason));
 });
