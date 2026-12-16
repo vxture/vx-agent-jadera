@@ -51,9 +51,10 @@ export async function readAtlas(response:WireResponse,progress:(value:Progress)=
     return {message,modelCode:done.modelCode,usage,finishReason:String(done.finishReason),counts:{textChars,reasoningChars}};
   }catch(error){if(error instanceof ProviderWireError){throw error;}throw new CloudError("CAPABILITY_PROTOCOL");}
 }
+export const atlasMaxOutputTokens=4096;
 export function createAtlas(http:HttpPort){
   return async(input:{token:string;tenantId:string;taskId:string;requestId:string;messages:readonly Data[];endpointCode:string;maxTokens:number;tools?:readonly Data[];thinking?:"off"|"on";purpose:"business"|"acceptance"},progress:(p:Progress)=>Promise<void>,signal:AbortSignal):Promise<AtlasResult>=>{
-    if(!Number.isInteger(input.maxTokens)||input.maxTokens<1||input.maxTokens>4096)throw new CloudError("CONTRACT_INVALID");
+    if(!Number.isInteger(input.maxTokens)||input.maxTokens<1||input.maxTokens>atlasMaxOutputTokens)throw new CloudError("CONTRACT_INVALID");
     const body={tenantId:input.tenantId,taskId:input.taskId,requestId:input.requestId,messages:input.messages,endpointCode:input.endpointCode,maxTokens:input.maxTokens,
       ...(input.tools?{tools:input.tools}:{}),...(input.thinking?{thinking:input.thinking}:{}),stream:true,usageType:"normal"};
     const response=await http.send("/v1/chat",{method:"POST",headers:{authorization:"Bearer "+input.token,"content-type":"application/json",accept:"text/event-stream"},body:JSON.stringify(body),signal});

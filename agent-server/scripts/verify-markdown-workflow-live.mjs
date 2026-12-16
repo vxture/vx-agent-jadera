@@ -44,7 +44,7 @@ try{
   catch(e){row.status='unknown-or-failed';row.errorCode=e.code??'TRANSPORT_FAILED';write('authorized-calls.json',calls);throw e;}
  }};
  const common={persistence,files,getScope,services,endpointCode:'chat/default',providerVersion:'md-plan610-1',purpose:'acceptance',authorizeCost:async()=>{if(calls.length>=7)throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');},worker:{leaseMs:15000,heartbeatMs:1000,pollMs:100,idleMs:30000,firstDataMs:30000,maxConcurrentPerScope:2,retryBaseMs:100}};
- const pid=project.projectId,vid=project.versionId,tender=createTenderWorkflow(common),writing=createWritingWorkflow(common);result.phase='analysis-and-planning';write('results.json',result);
+ const pid=project.projectId,vid=project.versionId,tender=createTenderWorkflow({...common,legacyBudgetForAcceptance:true}),writing=createWritingWorkflow(common);result.phase='analysis-and-planning';write('results.json',result);
  if(!checkpoint)await tender.start(pid,vid,{method:METHOD,autoConfirm:true,autoPlan:true},'0');let tenderView=checkpoint?await tender.read(pid,vid):null;
  for(let i=0;!checkpoint&&i<24;i++){await tender.tick('md-live-tender');tenderView=await tender.read(pid,vid);write('private-tender-view.json',tenderView);if(tenderView.baseline&&tenderView.nodes.length)break;if(tenderView.execution&&['failed','unknown_outcome','waiting_user','authorization_required'].includes(tenderView.execution.state))break;}
  assert(tenderView.baseline&&tenderView.nodes.length,'Analysis/planning did not finish; preserve exact paid output before any retry');assert.equal(tenderView.nodes.filter(n=>n.section_spec.role==='content').length,1,'One-page scoped acceptance must remain one short content chapter');

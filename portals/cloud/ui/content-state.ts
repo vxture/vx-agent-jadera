@@ -1,8 +1,14 @@
 import type {ContentView} from './content';
+export function truncatedTenderStep(view:ContentView|null){
+ const child=view?.childExecution;
+ if(view?.execution?.state!=='needs_input'||view.stage!=='tender-planning'||child?.state!=='failed')return undefined;
+ return child.steps.find(step=>step.state==='failed'&&step.attempt?.errorCode==='CAPABILITY_OUTPUT_LIMIT');
+}
 export function contentSummary(view:ContentView|null){
  const execution=view?.execution;
  if(!execution)return {title:'准备编制',note:'小瑜贯通解读、编写与内容交付。',live:false};
  const notes:Record<string,string>={paused:'任务已暂停，已有成果保留。由你明确继续后再推进。',cancelled:'任务已停止，已有成果仍可查看。',failed:'处理未完成，请查看失败原因并重试可恢复的步骤。',authorization_required:'需要恢复原任务的有效授权，已有结果保留。',unknown_outcome:'正在核对原调用结果；确认前不会重复发起。',needs_input:'处理下列资料或实质选择后，小瑜继续原目标；独立内容仍可推进。',stale:'依据或配置已变化，请核对受影响内容后继续。'};
+ if(truncatedTenderStep(view))return {title:'解读输出达到上限',note:view?.tenderOutputCanRetry?'原件解析已保留。重试会从失败的解读步骤继续。':'原件解析已保留。请调整处理范围后再继续。',live:false};
  const stopped=Object.hasOwn(notes,execution.state),independent=execution.state==='needs_input'&&!!view?.childExecution?.steps?.some(s=>s.leaseLive);
  const staleResult=execution.state==='succeeded'&&!!view?.deliveries.length&&view.deliveries.every(d=>d.status==='stale');
  const labels:Record<string,string>={'tender-planning':'解读与规划','writing-review':'正文编写与核验',complete:'内容稿已完成',waiting_retry:'正在承接下一阶段',queued:'准备开始'};

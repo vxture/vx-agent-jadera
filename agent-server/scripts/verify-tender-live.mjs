@@ -107,7 +107,7 @@ try {
             }
             return runos(name, ...args);
         } };
-    workflow = createTenderWorkflow({ persistence: f.persistence, files, getScope, services, endpointCode: 'chat/default', providerVersion: 'r33-live-verified', purpose: 'acceptance', authorizeCost: async () => {
+    workflow = createTenderWorkflow({ persistence: f.persistence, files, getScope, services, endpointCode: 'chat/default', providerVersion: 'r33-live-verified', purpose: 'acceptance', legacyBudgetForAcceptance: true, authorizeCost: async () => {
             assert(result.priceBound.upstreamMaxCny < 0.20);
         } });
     const pid = String(project.projectId), vid = String(project.versionId);

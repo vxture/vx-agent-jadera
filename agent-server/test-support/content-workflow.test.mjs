@@ -16,6 +16,7 @@ import {fork} from 'node:child_process';
 import {once} from 'node:events';
 import {collaborationSources,collaborationResponse} from './collaboration-fixtures.mjs';
 import {createPostgresPersistence} from '../dist/persistence/postgres.js';
+import {first,insert,rows} from '../dist/execution/repository.js';
 
 export async function contentFixture(env,overrides={}){
  const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
@@ -47,6 +48,41 @@ test('Plan620 source to MD uses durable parent and original stage workflows',{ti
  assert(f.calls.length>0);assert.equal(new Set(f.calls.map(c=>c.requestId)).size,f.calls.length);
  await t.test('same target progress is protected by tenant, workspace and product',async()=>{for(const key of ['tenantId','workspaceId','productId']){const other=await scope({...f.binding,[key]:randomUUID()},{allowedActions:f.scope.allowedActions});const wrong=createContentWorkflow({...f.options,getScope:async()=>other});await assert.rejects(wrong.read(f.projectId,f.versionId));}});
  await t.test('restart by recreating service closures does not duplicate child runs or model calls',async()=>{const before=f.calls.length;await Promise.all([f.workflow().tick('content-a'),f.workflow().tick('content-b')]);const view=await f.workflow().read(f.projectId,f.versionId);assert.equal(view.execution.runId,start.runId);assert.equal(view.deliveries.length,1);assert.equal(f.calls.length,before);});
+});
+
+test('A capped legacy child resumes the original content goal and exports Markdown after explicit retry',{timeout:90000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env),v=await f.workflow().read(f.projectId,f.versionId);
+ const {atlas}=f.options.services;
+ f.options.services.atlas=async(input,...args)=>{
+  const output=await atlas(input,...args);
+  return input.maxTokens===2048&&JSON.parse(input.messages[1].content).units?{...output,finishReason:'length'}:output;
+ };
+ const root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));
+ const child=await tickUntil(f,s=>!!s.childExecution?.runId);
+ await f.persistence.transaction(await f.getScope(),'execution.control',async tx=>{
+  const run=await first(tx,'exReadRun',[child.childExecution.runId]),goal=await first(tx,'exGoal',[run.goal_id]);
+  const prior=await first(tx,'exReadGrant',[goal.authorization_id]);
+  const legacy={calls:5,input:65536,output:8192,providers:{atlas:4,runos:1}};
+  const grant=await insert(tx,'authorization',run.project_id,{goal_id:goal.id,subject_kind:prior.subject_kind,
+   subject_ref:prior.subject_ref,requested_by_kind:prior.requested_by_kind,requested_by_ref:prior.requested_by_ref,
+   actions:prior.actions,resources:{...prior.resources,callBudget:legacy},policy_revision:prior.policy_revision,
+   expires_at:prior.expires_at.toISOString()});
+  await rows(tx,'exSetAuthorization',[goal.id,grant.id]);
+ });
+ const blocked=await tickUntil(f,s=>s.execution?.state==='needs_input'&&s.childExecution?.state==='failed');
+ assert.equal(blocked.tenderOutputCanRetry,true);
+ assert.equal(blocked.evidenceRequests.length,0);
+ const failed=blocked.childExecution.steps.find(step=>step.state==='failed');
+ const key=randomUUID(),tender=createTenderWorkflow(f.options);
+ await tender.control(f.projectId,f.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,
+  expectedRevision:blocked.childExecution.revision,operation:'retrySelected',
+  payload:{runId:blocked.childExecution.runId,stepIds:[failed.stepId]}});
+ const result=await tickUntil(f,s=>s.execution?.state==='succeeded');
+ assert.equal(result.execution.runId,root.runId);
+ assert.equal(result.deliveries.length,1);
+ assert(result.deliveries[0].entries[0].bytes>0);
+ assert.equal(new Set(f.calls.map(call=>call.requestId)).size,f.calls.length);
 });
 
 test('Plan620 missing qualification stops only dependent units and exposes grouped input',{timeout:180000},async t=>{

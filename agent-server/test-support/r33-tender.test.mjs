@@ -2,6 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {cre
 import {r31Environment,cmd} from './r31-fixtures.mjs';
 import {createTenderWorkflow} from '../dist/tender/workflow.js';
 import {CloudError} from '../dist/errors.js';
+import {first,insert,rows} from '../dist/execution/repository.js';
 import {METHOD} from '../dist/tender/rules.js';
 import {settings} from './r21-fixtures.mjs';
 import {inspectDatabase} from '../scripts/check-database.mjs';
@@ -103,6 +104,41 @@ test('R33 real PG domain workflow and bounded model ledger',{timeout:180000},asy
  });
  await run('J33-08 nonexistent quote retains paid result without effective requirements',async()=>{const f=await fixture({badQuote:true});await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');await f.workflow.tick('r33');await f.workflow.tick('r33');const v=await f.workflow.read(f.projectId,f.versionId);assert.equal(v.execution.state,'failed');assert.equal(v.requirements.length,0);assert.equal(v.execution.calls[0].status,'succeeded');assert.equal(f.services.calls.model,2);});
  await run('J33-25 unknown paid call cannot be blindly resent on recovery',async()=>{const f=await fixture({unknown:true});await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');await f.workflow.tick('r33');await f.workflow.tick('r33');const v=await f.workflow.read(f.projectId,f.versionId);assert.equal(v.execution.state,'unknown_outcome');assert.equal(f.services.calls.model,1);assert.equal(await f.workflow.tick('r33'),false);});
+ await run('An explicit retry raises the legacy output cap within the existing run and retains the original result',async()=>{
+  const f=await fixture();
+  const atlas=f.services.atlas,limits=[];
+  f.services.atlas=async(input,...rest)=>{
+   limits.push(input.maxTokens);
+   const value=await atlas(input,...rest);
+   return input.maxTokens===2048?{...value,finishReason:'length'}:value;
+  };
+  const started=await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');
+  await f.persistence.transaction(await f.getScope(),'execution.control',async tx=>{
+   const run=await first(tx,'exReadRun',[started.runId]),goal=await first(tx,'exGoal',[run.goal_id]);
+   const prior=await first(tx,'exReadGrant',[goal.authorization_id]);
+   const legacy={calls:5,input:65536,output:8192,providers:{atlas:4,runos:1}};
+   const grant=await insert(tx,'authorization',run.project_id,{goal_id:goal.id,subject_kind:prior.subject_kind,
+    subject_ref:prior.subject_ref,requested_by_kind:prior.requested_by_kind,requested_by_ref:prior.requested_by_ref,
+    actions:prior.actions,resources:{...prior.resources,callBudget:legacy},policy_revision:prior.policy_revision,
+    expires_at:prior.expires_at.toISOString()});
+   await rows(tx,'exSetAuthorization',[goal.id,grant.id]);
+  });
+  await f.workflow.tick('legacy-capped');
+  await f.workflow.tick('legacy-capped');
+  const stopped=(await f.workflow.read(f.projectId,f.versionId)).execution;
+  const failed=stopped.steps.find(step=>step.state==='failed');
+  assert.equal(failed.attempt.errorCode,'CAPABILITY_OUTPUT_LIMIT');
+  assert.deepEqual(limits,[2048]);
+  await f.workflow.control(f.projectId,f.versionId,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),
+   expectedRevision:stopped.revision,operation:'retrySelected',payload:{runId:stopped.runId,stepIds:[failed.stepId]}});
+  for(let i=0;i<3;i++)await f.workflow.tick('recovered');
+  const finished=(await f.workflow.read(f.projectId,f.versionId)).execution;
+  assert.equal(finished.runId,stopped.runId);
+  assert.equal(finished.state,'succeeded');
+  assert.deepEqual(limits,[2048,4096,4096]);
+  assert(finished.calls.some(call=>call.id===stopped.calls[0].id&&call.receipt===stopped.calls[0].receipt));
+  assert.equal(finished.steps[0].attempt.id,stopped.steps[0].attempt.id);
+ });
  await run('J33-08/35 completed output limit is known failure, retained receipt and no hidden retry',async()=>{const f=await fixture({length:true});await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');await f.workflow.tick('r33');await f.workflow.tick('r33');const v=await f.workflow.read(f.projectId,f.versionId);assert.equal(v.execution.state,'failed');assert.equal(v.execution.calls[0].status,'succeeded');assert.equal(v.execution.steps[1].attempt.errorCode,'CAPABILITY_OUTPUT_LIMIT');assert.equal(f.services.calls.model,1);assert.equal(v.requirements.length,0);});
  await run('J33-12/13/14 unresolved business issue blocks automatic confirmation',async()=>{const f=await fixture({uncertain:true});await f.workflow.start(f.projectId,f.versionId,{method:METHOD,autoConfirm:true,autoPlan:true},'0');for(let n=0;n<3;n++)await f.workflow.tick('r33');let v=await f.workflow.read(f.projectId,f.versionId);assert.equal(v.execution.state,'needs_input');assert.equal(v.baseline,null);assert.equal(v.issues.length,1);
   const decision=cmd({issueId:v.issues[0].id,choice:0,note:'fixture choice',effects:{implementation:'included'}},v.workflow.rev);
