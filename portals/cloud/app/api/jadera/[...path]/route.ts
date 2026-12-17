@@ -109,7 +109,7 @@ async function handle(request:Request,context:Context){
    else if(action==='disposition')result=await workflow.service.disposition(scope,pid,vid,raw);
    else throw new CloudError('CONTRACT_INVALID');
    if(['start','control','adopt'].includes(action!))await host.wakeTender(session.credentialRef);
-   if(action==='fact'&&host.contentEnabled())await host.wakeContent(session.credentialRef);return json(result);
+   if((action==='fact'||action==='control'&&raw.operation==='retrySelected')&&host.contentEnabled())await host.wakeContent(session.credentialRef);return json(result);
   }
   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='workflow'&&path.length===6){
    const workflow=await host.tender(session.credentialRef),pid=path[1]!,vid=path[3]!;

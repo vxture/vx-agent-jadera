@@ -3,10 +3,11 @@ import type { PersistencePort } from '../ports.js';
 import type { createFileService } from '../files/service.js';
 import { CloudError, errorEnvelope } from '../errors.js';
 import { data, digest, parsePlan, parseExecutionCommand, type Data, type Registry, type Provider, type ProviderRequest, type ProviderResult, type Progress } from '../execution/contracts.js';
-import { createExecutionRepository, first, rows, insert, type Run, type Goal } from '../execution/repository.js';
+import { createExecutionRepository, first, rows, insert, type Run, type Goal, type Step, type Lease, type Attempt } from '../execution/repository.js';
 import { createExecutionWorker, type WorkerOptions, type ExecutionHooks } from '../execution/worker.js';
 import { createExecutionArtifactStore } from '../execution/artifacts.js';
 import { createCallLedger } from '../execution/calls.js';
+import { contentParent } from '../execution/parent.js';
 import type { CapabilityServices } from '../capabilities/provider.js';
 import { createWritingService, wrRows, required } from './service.js';
 import { tenderCommand } from '../tender/service.js';
@@ -61,7 +62,55 @@ export function createWritingWorkflow(options: {
     boundary?: ExecutionHooks['boundary'];
 }) {
     const { persistence, files, getScope, services } = options, budget = writingPolicy(options.budget), store = createExecutionArtifactStore(files), service = createWritingService(persistence, store, files);
-    const repository = createExecutionRepository(persistence, writingRegistry, { parentRunId: options.parentRunId, accepted: async (t, run) => {
+    const repository = createExecutionRepository(persistence, writingRegistry, {
+        parentRunId: options.parentRunId,
+        beforeRetry: async (t, run, command) => {
+            const steps = (await rows<Step>(t, 'exSteps', [run.id])).filter(step => step.plan_revision_id === run.current_plan_revision_id);
+            const ids = command.payload.stepIds;
+            if (!Array.isArray(ids)) throw new CloudError('CONTRACT_INVALID');
+            const selected = steps.filter(step => ids.includes(step.id));
+            if (!selected.some(step => step.status === 'unknown_outcome')) return;
+            if (t.scope.actor.kind !== 'user' || run.desired_state !== 'running' || run.observed_state !== 'unknown_outcome' ||
+                selected.length !== ids.length || selected.some(step => step.status !== 'unknown_outcome' || step.artifact_contract.kind !== 'writing_generate'))
+                throw new CloudError('EXECUTION_STATE_INVALID');
+            const leases = await rows<Lease>(t, 'exLeases', [run.id]);
+            if (leases.some(lease => lease.live)) throw new CloudError('EXECUTION_STATE_INVALID');
+            const attempts = await rows<Attempt>(t, 'exAttempts', [run.id]);
+            const calls = await rows(t, 'exCalls', [run.id]);
+            let input = 0, output = 0;
+            for (const step of selected) {
+                const originalAttempts = attempts.filter(attempt => attempt.step_id === step.id && !attempt.resumed_from_attempt_id);
+                const charged = calls.filter(call => call.step_id === step.id && call.status !== 'not_sent');
+                const original = charged[0];
+                // No replay of a saved result, and one explicit replacement per dispatched generation.
+                if (originalAttempts.length !== 1 || originalAttempts.length >= step.artifact_contract.maxAttempts ||
+                    attempts.some(attempt => attempt.step_id === step.id && attempt.result_artifact_id) ||
+                    charged.length !== 1 || !original || original.attempt_id !== originalAttempts[0]?.id ||
+                    original.provider !== 'atlas' || original.operation !== 'chat' || original.binding_version !== options.providerVersion ||
+                    !['sent', 'unknown'].includes(original.status) || original.file_version_id || original.result_hash)
+                    throw new CloudError('EXECUTION_STATE_INVALID');
+                await service.validate(t, step.artifact_contract.input);
+                input += Number(original.input_limit);
+                output += Number(original.output_limit);
+            }
+            const parent = await contentParent(t, run, true);
+            if (parent && (parent.run.desired_state !== 'running' || parent.grant.resources.contentPolicyRevision !== options.providerVersion))
+                throw new CloudError('EXECUTION_STATE_INVALID');
+            const checkCapacity = (cap: Data, used: Data, atlas: number) => {
+                if (Number(used.calls) + selected.length > Number(cap.calls) ||
+                    Number(used.input) + input > Number(cap.input) || Number(used.output) + output > Number(cap.output) ||
+                    atlas + selected.length > Number(data(cap.providers).atlas))
+                    throw new CloudError('EXECUTION_BUDGET_EXHAUSTED');
+            };
+            checkCapacity(data(budget), data(await first(t, 'exCallBudget', [run.goal_id])),
+                Number((await first(t, 'exCallProviderCount', [run.goal_id, 'atlas']))?.count));
+            if (parent)
+                checkCapacity(parent.budget, data(await first(t, 'exContentCallBudget', [parent.run.id])),
+                    Number((await first(t, 'exContentProviderCount', [parent.run.id, 'atlas']))?.count));
+            await options.authorizeCost();
+            return selected.map(step => step.id);
+        },
+        accepted: async (t, run) => {
             const goal = (await first<Goal>(t, 'exGoal', [run.goal_id]))!, steps = (await rows(t, 'exSteps', [run.id])).filter(s => s.plan_revision_id === run.current_plan_revision_id);
             const spec = data(steps[0]?.artifact_contract).input as Data;
             if (run.desired_state === 'running')

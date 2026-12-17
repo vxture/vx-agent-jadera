@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeContentView,contentSummary,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress} from '../ui/content-state';
+import {mergeContentView,contentSummary,missingWritingGenerations,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress} from '../ui/content-state';
 import type {ContentView} from '../ui/content';
 const view=(sequence:string,childSequence:string)=>({execution:{runId:'parent',sourceSequence:sequence},childExecution:{runId:'child',sourceSequence:childSequence}} as ContentView);
 test('content projection retains parent and live output when stale or missing snapshots arrive',()=>{
@@ -51,3 +51,19 @@ test('an uncertain writing receipt has a technical waiting state',()=>{
  assert.equal(contentSummary(value).live,false);
 });
 test('independent child work remains visible while only dependent content waits for human input',()=>{const v={execution:{state:'needs_input',label:'需要资料'},childExecution:{steps:[{leaseLive:true}]},deliveries:[]} as unknown as ContentView;assert.equal(contentSummary(v).live,true);assert.match(contentSummary(v).note,/已具备条件/);});
+
+test('only an unresolved writing generation with a single dispatched call offers regeneration',()=>{
+ const step={stepId:'generate',key:'w0u1s0',state:'unknown_outcome',leaseLive:false};
+ const call={provider:'atlas',stepId:step.stepId,status:'sent'};
+ const value={execution:{state:'needs_input',desiredState:'running'},stage:'writing-review',
+  childExecution:{state:'unknown_outcome',desiredState:'running',steps:[step],calls:[call]}} as unknown as ContentView;
+ assert.equal(missingWritingGenerations(value).length,1);
+ const progressing={...value,childExecution:{...value.childExecution!,state:'queued',reason:'writing_regenerate'}};
+ assert.equal(contentSummary(progressing).title,'小瑜正在补写中断单元');
+ assert.equal(contentSummary(progressing).live,true);
+ assert.equal(missingWritingGenerations({...value,childExecution:{...value.childExecution!,
+  steps:[{...value.childExecution!.steps[0]!,key:'w0u1s1'}]}}).length,0);
+ assert.equal(missingWritingGenerations({...value,childExecution:{...value.childExecution!,
+  calls:[...value.childExecution!.calls,...value.childExecution!.calls]}}).length,0);
+ assert.equal(missingWritingGenerations({...value,childExecution:{...value.childExecution!,desiredState:'paused'}}).length,0);
+});
