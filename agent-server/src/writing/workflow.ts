@@ -415,9 +415,11 @@ export function createWritingWorkflow(options: {
                 view.workflow.handoff_hash !== view.handoff.hash || view.execution?.state !== 'needs_input' ||
                 view.execution.desiredState !== 'running') return null;
             const scope = await getScope(), execution = view.execution;
+            const runId = execution.runId;
+            if (typeof runId !== 'string') return null;
             const current = await persistence.transaction(scope, 'execution.read', async t => {
-                const run = await first<Run>(t, 'exReadRunUnlocked', [execution.runId]);
-                if (!run || run.project_id !== pid || run.content_parent_run_id !== options.parentRunId ||
+                const run = await first<Run>(t, 'exReadRunUnlocked', [runId]);
+                if (run?.project_id !== pid || run.content_parent_run_id !== options.parentRunId ||
                     run.observed_state !== 'needs_input' || run.desired_state !== 'running' || run.rev !== execution.revision) return null;
                 const goal = await first<Goal>(t, 'exGoal', [run.goal_id]);
                 if (goal?.compilation_version_id !== vid) return null;
@@ -445,10 +447,10 @@ export function createWritingWorkflow(options: {
             const plan = { ...current.plan, steps: current.plan.steps.map(step => patch.has(step.key)
                 ? { ...step, input: { ...step.input, sourceClaimRules: SOURCE_CLAIM_RULES, resumedSourceClaimRepair: true } } : step) };
             return async () => {
-                await persistence.transaction(scope, 'execution.control', t => renew(t, String(execution.runId)));
-                const key = 'writing-claims-' + digest({ run: execution.runId, revision: execution.revision, plan });
+                await persistence.transaction(scope, 'execution.control', t => renew(t, runId));
+                const key = 'writing-claims-' + digest({ run: runId, revision: execution.revision, plan });
                 await repository.control(scope, parseExecutionCommand({ schemaVersion: 2, requestId: key, idempotencyKey: key, expectedRevision: execution.revision,
-                    operation: 'replan', payload: { runId: execution.runId, plan } }));
+                    operation: 'replan', payload: { runId, plan } }));
             };
         },
         async read(pid: string, vid: string) {
