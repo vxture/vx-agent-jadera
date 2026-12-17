@@ -8,31 +8,48 @@ import {mergeContentView,contentSummary,truncatedTenderStep,failedTenderReviewSt
 import {ERROR_DEFINITIONS} from '../../../agent-server/dist/errors.js';
 
 export type ContentView={available?:boolean;budget:{calls:number};fingerprint:string;execution:Execution|null;childExecution:Execution|null;tenderOutputCanRetry?:boolean;backgroundWork?:'active'|'analysis'|'writing'|'draft'|null;stage:string;evidenceRequests:ContentRequest[];waiting:{key:string;reasons:string[]}[];progress:{completed:number;total:number};deliveries:{id:string;status:string;entries:{name:string;bytes:string;hash:string}[]}[];observedAt:string;stageFacts?:Record<string,{state:string;detail:string}>};
-export type ContentSnapshot={projectId:string;versionId:string;view:ContentView|null;stale:boolean;error:string};
+export type ContentSnapshot={projectId:string;versionId:string;view:ContentView|null;stale:boolean;error:string;loginHref?:string};
 export function ContentProgress({snapshot,detailed=false}:{snapshot:ContentSnapshot;detailed?:boolean}){
  const v=snapshot.view,e=v?.execution,c=v?.childExecution,active=c?.steps.filter(s=>s.leaseLive).at(-1)??c?.steps.find(s=>s.state==='running'||s.state==='verifying')??c?.steps.find(s=>s.state==='failed'&&s.attempt?.errorCode),attempt=active?.attempt;
  const summary=contentSummary(v);
  return <div className={'content-progress'+(detailed?' detailed':' compact')} aria-label="整版编制进展">
-  <div className="content-progress-title"><span className="cloud-ai-dot"/><strong>{summary.title}</strong><span className="content-stage-count">{e?`${v?.progress.completed??0} / ${v?.progress.total??3} 个阶段已完成`:'小瑜贯通解读、编写与内容交付'}</span>{snapshot.stale&&<span className="cloud-tag" role="status">连接待恢复 · 保留上次进展</span>}</div>
+  <div className="content-progress-title"><span className="cloud-ai-dot"/><strong>{summary.title}</strong><span className="content-stage-count">{e?`${v?.progress.completed??0} / ${v?.progress.total??3} 个阶段已完成`:'小瑜贯通解读、编写与内容交付'}</span>{snapshot.stale&&<span className="cloud-tag" role="status">{snapshot.loginHref?'登录已失效':'连接待恢复'}{e?' · 保留上次进展':''}</span>}</div>
   {detailed&&<><p className="content-note">{summary.note}</p><ol className="content-phase-list">{['解读与规划','正文编写与核验','组装内容稿'].map((label,i)=><li key={label} className={(v?.progress.completed??0)>i?'done':(v?.progress.completed??0)===i?'current':''}><span>{(v?.progress.completed??0)>i?'✓':i+1}</span>{label}</li>)}</ol></>}
-  {attempt&&summary.live&&<div className="content-live-counts"><span>正文 <b>{Number(attempt.textChars).toLocaleString('zh-CN')}</b> 字</span><span>思考 <b>{Number(attempt.reasoningChars).toLocaleString('zh-CN')}</b> 字</span><small>{attempt.lastDataAt?'最近收到：'+progressTime(attempt.lastDataAt):'等待当前调用返回数据'}</small></div>}
+  {attempt&&summary.live&&!snapshot.loginHref&&<div className="content-live-counts"><span>正文 <b>{Number(attempt.textChars).toLocaleString('zh-CN')}</b> 字</span><span>思考 <b>{Number(attempt.reasoningChars).toLocaleString('zh-CN')}</b> 字</span><small>{attempt.lastDataAt?'最近收到：'+progressTime(attempt.lastDataAt):'等待当前调用返回数据'}</small></div>}
   {snapshot.error&&<p className="content-sync-feedback" role="status">{snapshot.error}</p>}
+  {snapshot.loginHref&&<Button asChild size="sm" variant="outline"><a href={snapshot.loginHref}>重新登录并返回编制</a></Button>}
   {attempt?.errorCode&&Object.hasOwn(ERROR_DEFINITIONS,attempt.errorCode)&&<p>{ERROR_DEFINITIONS[attempt.errorCode as keyof typeof ERROR_DEFINITIONS].message}</p>}
   {detailed&&<><p className="content-note">六个业务环节对应以下三段自动处理；页面位置不代表处理已完成。</p><div className="content-request-list">{v?.evidenceRequests.map(r=>{const action=requestDestination(snapshot.projectId,snapshot.versionId,r);return <article key={r.key}><strong>{r.title}</strong><p>{r.reason}</p><small>影响 {r.requirements.length} 项要求 · {r.units.length} 个编写单元</small><a className="cloud-link-button" href={action.href}>{action.label}<Icon name="arrow-right"/></a><small>{action.hint}</small>{['qualification','performance','price','commitment'].includes(r.kind??'')&&<a href={`/projects/${snapshot.projectId}/versions/${snapshot.versionId}/edit?focus=materials&unit=${encodeURIComponent(r.units[0]??'')}`}>添加本版资料</a>}</article>;})}</div>{!!v?.waiting.length&&!v.evidenceRequests.length&&<p>核对当前编制条件后继续，已有成果保持可查看。</p>}<p className="content-note">缺资料时仅暂停相关内容；原件只读，人工稿始终保留。</p>{!!v?.deliveries.length&&<a className="cloud-link-button" href={`/projects/${snapshot.projectId}/versions/${snapshot.versionId}/export`}>查看内容成果<Icon name="arrow-right"/></a>}</>}
  </div>;
 }
 export function ContentController({visible=true,projectId,versionId,profileKey,canWrite,onSnapshot,onOpenAssistant}:{visible?:boolean;projectId:string|null;versionId:string|null;profileKey:string;canWrite:boolean;onSnapshot:(s:ContentSnapshot|null)=>void;onOpenAssistant:()=>void}){
  const [location,setLocation]=useState<{projectId:string;versionId:string}|null>(null),[snapshot,setSnapshot]=useState<ContentSnapshot|null>(null),[busy,setBusy]=useState(false);const generation=useRef(0),current=useRef<ContentSnapshot|null>(null);
- const locationKey=useRef('');
- useEffect(()=>{let next:{projectId:string;versionId:string}|null=null;if(profileKey){if(projectId&&versionId){next={projectId,versionId};sessionStorage.setItem('jadera-content-location:'+profileKey,JSON.stringify(next));}else try{const v=JSON.parse(sessionStorage.getItem('jadera-content-location:'+profileKey)??'null'),uuid=/^[a-f0-9-]{36}$/i;if(v&&uuid.test(v.projectId)&&uuid.test(v.versionId))next=v;}catch{/* Saved location has no authority. */}}const key=next?profileKey+':'+next.projectId+':'+next.versionId:'';if(key===locationKey.current)return;locationKey.current=key;generation.current++;current.current=null;setSnapshot(null);onSnapshot(null);setLocation(next);},[projectId,versionId,profileKey,onSnapshot]);
- const sync=useCallback(async()=>{
-  if(!location)return;const n=generation.current,base=`projects/${location.projectId}/versions/${location.versionId}/content`;
-  try{const incoming=await writingApi<ContentView>(base);if(n!==generation.current)return;const view=mergeContentView(current.current?.view??null,incoming),next={...location,view,stale:false,error:''};current.current=next;setSnapshot(next);onSnapshot(next);}
-  catch(e){if(n!==generation.current)return;const next={...location,view:current.current?.view??null,stale:true,error:e instanceof Error?e.message:'暂时无法同步，保留上次进展。'};current.current=next;setSnapshot(next);onSnapshot(next);}
+ const locationKey=useRef(''),polling=useRef<number|null>(null);
+ useEffect(()=>{let next:{projectId:string;versionId:string}|null=null;if(profileKey){if(projectId&&versionId){next={projectId,versionId};sessionStorage.setItem('jadera-content-location:'+profileKey,JSON.stringify(next));}else try{const v=JSON.parse(sessionStorage.getItem('jadera-content-location:'+profileKey)??'null'),uuid=/^[a-f0-9-]{36}$/i;if(v&&uuid.test(v.projectId)&&uuid.test(v.versionId))next=v;}catch{/* Saved location has no authority. */}}const key=next?profileKey+':'+next.projectId+':'+next.versionId:'';if(key===locationKey.current)return;locationKey.current=key;generation.current++;current.current=null;setSnapshot(null);setBusy(false);onSnapshot(null);setLocation(next);},[projectId,versionId,profileKey,onSnapshot]);
+ const publishFailure=useCallback((error:unknown,n:number,action=false)=>{
+  if(!location||n!==generation.current)return;
+  const expired=error instanceof Error&&'status' in error&&error.status===401;
+  const previous=current.current;
+  if(previous?.loginHref&&!expired)return;
+  const root=`/projects/${location.projectId}/versions/${location.versionId}/`;
+  const returnTo=window.location.pathname.startsWith(root)?window.location.pathname+window.location.search:root+'export';
+  const next={...location,view:previous?.view??null,stale:!action||expired||!!previous?.stale,
+   error:expired?'重新登录后返回此版本，继续查看原任务和已保存成果。':error instanceof Error?error.message:'暂时无法同步，请重试。',
+   ...(expired?{loginHref:'/auth/login?returnTo='+encodeURIComponent(returnTo)}:{})};
+  current.current=next;setSnapshot(next);onSnapshot(next);
  },[location,onSnapshot]);
- useEffect(()=>{void sync();const timer=setInterval(()=>void sync(),2000);return()=>clearInterval(timer);},[sync]);
+ const sync=useCallback(async()=>{
+  const n=generation.current;
+  if(!location||polling.current===n)return;
+  const base=`projects/${location.projectId}/versions/${location.versionId}/content`;
+  polling.current=n;
+  try{const incoming=await writingApi<ContentView>(base);if(n!==generation.current)return;const view=mergeContentView(current.current?.view??null,incoming),next={...location,view,stale:false,error:''};current.current=next;setSnapshot(next);onSnapshot(next);}
+  catch(e){publishFailure(e,n);}
+  finally{if(polling.current===n)polling.current=null;}
+ },[location,onSnapshot,publishFailure]);
+ useEffect(()=>{void sync();const timer=setInterval(()=>{if(!current.current?.loginHref)void sync();},2000);window.addEventListener('focus',sync);return()=>{clearInterval(timer);window.removeEventListener('focus',sync);};},[sync]);
  async function action(operation:'start'|'pause'|'resume'|'cancel'|'continue'|'retrySelected'|'retryTender'|'regenerateWriting'){
-  if(!location||!snapshot?.view||busy)return;setBusy(true);onOpenAssistant();const base=`projects/${location.projectId}/versions/${location.versionId}/content`;
+  if(!location||!snapshot?.view||snapshot.loginHref||busy)return;setBusy(true);onOpenAssistant();const n=generation.current,base=`projects/${location.projectId}/versions/${location.versionId}/content`;
   try{const e=snapshot.view.execution,key=crypto.randomUUID();if(operation==='start')await writingApi(base+'/start',{schemaVersion:1,requestId:key,idempotencyKey:key,expectedRevision:'0',payload:{fingerprint:snapshot.view.fingerprint}});
    else if(operation==='retryTender'){
     const view=snapshot.view,child=view.childExecution;
@@ -52,10 +69,11 @@ export function ContentController({visible=true,projectId,versionId,profileKey,c
     });
    }
    else{if(!e)return;const q=e.requests[0],decide=operation==='continue'&&q;await writingApi(base+'/control',{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:e.revision,operation:decide?'decide':operation==='continue'?'resume':operation,payload:{runId:e.runId,...(operation==='retrySelected'?{stepIds:e.steps.filter(s=>s.state==='failed').map(s=>s.stepId)}:{}),...(decide?{requestId:q.id,fingerprint:q.fingerprint,choice:'continue'}:{})}});}await sync();
-  }catch(e){const next={...snapshot,error:e instanceof Error?e.message:'操作未完成，请刷新后重试。'};setSnapshot(next);onSnapshot(next);}finally{setBusy(false);}
+  }catch(e){publishFailure(e,n,true);}finally{if(n===generation.current)setBusy(false);}
  }
  if(!visible||snapshot?.view?.available===false)return null;
  if(!snapshot||!projectId||!versionId||snapshot.projectId!==projectId||snapshot.versionId!==versionId)return null;
+ if(snapshot.loginHref)return <section className="content-controller"><ContentProgress snapshot={snapshot}/></section>;
  const e=snapshot.view?.execution,outputRetry=truncatedTenderStep(snapshot.view),reviewRetry=failedTenderReviewStep(snapshot.view),planRetry=cappedTenderPlanStep(snapshot.view),writingRecovery=missingWritingGenerations(snapshot.view);
  const hasBusinessInput=!!e?.requests.length&&!!snapshot.view?.evidenceRequests.length;
  const canContinue=canWrite&&e&&!outputRetry&&!reviewRetry&&!tenderChildInProgress(snapshot.view)&&
