@@ -252,7 +252,7 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
     const s=await getScope();let worked=false;
     for(const root of await roots(s)){
      if(signal?.aborted)break;
-     const progressed=await continueAfterChoices(s,root)||await queuePartialMarkdown(s,root)||await continueAfterEvidence(s,root);
+     const progressed=await continueAfterChoices(s,root)||await continueAfterEvidence(s,root)||await queuePartialMarkdown(s,root);
      worked=progressed||worked;
     }
     worked=await worker.tick(s,owner,signal)||worked;
