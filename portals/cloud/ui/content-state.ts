@@ -25,6 +25,11 @@ export function automaticContinuation(view:ContentView|null){
  return view.backgroundWork==='analysis'||view.backgroundWork==='writing'?view.backgroundWork:null;
 }
 
+export function executionAuthorizationRequired(view:ContentView|null){
+ return view?.execution?.desiredState==='running'&&
+  (view.execution.state==='authorization_required'||view.requiresExecutionAuthorization===true);
+}
+
 export function missingWritingGenerations(view:ContentView|null){
  const child=view?.childExecution;
  if(view?.execution?.state!=='needs_input'||view.execution.desiredState!=='running'||
@@ -39,6 +44,7 @@ export function missingWritingGenerations(view:ContentView|null){
 export function contentSummary(view:ContentView|null){
  const execution=view?.execution;
  if(!execution)return {title:'准备编制',note:'小瑜贯通解读、编写与内容交付。',live:false};
+ if(executionAuthorizationRequired(view))return {title:'等待恢复执行授权',note:'恢复授权后，小瑜从原任务接续，已保存的结果保留。',live:false};
  const notes:Record<string,string>={paused:'任务已暂停，已有成果保留。由你明确继续后再推进。',cancelled:'任务已停止，已有成果仍可查看。',failed:'处理未完成，请查看失败原因并重试可恢复的步骤。',authorization_required:'需要恢复原任务的有效授权，已有结果保留。',unknown_outcome:'正在核对原调用结果；确认前不会重复发起。',needs_input:'处理下列资料或实质选择后，小瑜继续原目标；独立内容仍可推进。',stale:'依据或配置已变化，请核对受影响内容后继续。'};
  if(cappedTenderPlanStep(view))return {title:'编制规划输出达到上限',note:'需求基线已保存，可以根据已确认的条款生成目录草案。',live:false};
  if(truncatedTenderStep(view))return {title:'解读输出达到上限',note:view?.tenderOutputCanRetry?'原件解析已保留。重试会从失败的解读步骤继续。':'原件解析已保留。请调整处理范围后再继续。',live:false};
