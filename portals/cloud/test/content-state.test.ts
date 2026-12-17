@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeContentView,contentSummary,missingWritingGenerations,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress,automaticContinuation} from '../ui/content-state';
+import {mergeContentView,contentSummary,missingWritingGenerations,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress,automaticContinuation,executionAuthorizationRequired} from '../ui/content-state';
 import type {ContentView} from '../ui/content';
 const view=(sequence:string,childSequence:string)=>({execution:{runId:'parent',sourceSequence:sequence},childExecution:{runId:'child',sourceSequence:childSequence}} as ContentView);
 test('content projection retains parent and live output when stale or missing snapshots arrive',()=>{
@@ -51,6 +51,16 @@ test('an uncertain writing receipt has a technical waiting state',()=>{
  assert.equal(contentSummary(value).live,false);
 });
 test('independent child work remains visible while only dependent content waits for human input',()=>{const v={execution:{state:'needs_input',label:'需要资料'},childExecution:{steps:[{leaseLive:true}]},deliveries:[]} as unknown as ContentView;assert.equal(contentSummary(v).live,true);assert.match(contentSummary(v).note,/已具备条件/);});
+
+test('A child blocked on execution authorization has a distinct status and respects pause',()=>{
+ const blocked={execution:{state:'needs_input',desiredState:'running',label:'需要你参与'},stage:'writing-review',requiresExecutionAuthorization:true} as ContentView;
+ assert.equal(executionAuthorizationRequired(blocked),true);
+ assert.equal(contentSummary(blocked).title,'等待恢复执行授权');
+ assert.equal(contentSummary(blocked).live,false);
+ const paused={...blocked,execution:{...blocked.execution!,state:'paused',desiredState:'paused',label:'已暂停'}};
+ assert.equal(executionAuthorizationRequired(paused),false);
+ assert.equal(contentSummary(paused).title,'已暂停');
+});
 
 test('Automatic writing and draft scheduling stay distinct from human input and live model output',()=>{
  const waiting={execution:{state:'needs_input',desiredState:'running',label:'需要你参与'},stage:'writing-review',deliveries:[]} as unknown as ContentView;

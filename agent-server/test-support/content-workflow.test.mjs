@@ -17,6 +17,7 @@ import {once} from 'node:events';
 import {collaborationSources,collaborationResponse} from './collaboration-fixtures.mjs';
 import {createPostgresPersistence} from '../dist/persistence/postgres.js';
 import {first,insert,rows} from '../dist/execution/repository.js';
+import {CloudError} from '../dist/errors.js';
 
 export async function contentFixture(env,overrides={}){
  const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
@@ -84,6 +85,47 @@ test('A capped legacy child resumes the original content goal and exports Markdo
  assert.equal(result.deliveries.length,1);
  assert(result.deliveries[0].entries[0].bytes>0);
  assert.equal(new Set(f.calls.map(call=>call.requestId)).size,f.calls.length);
+});
+
+test('Explicit continuation restores the authorized writing child without restarting the content goal', {timeout:90000}, async t=>{
+ const env=await r31Environment();
+ t.after(()=>env.close());
+ const f=await contentFixture(env), initial=await f.workflow().read(f.projectId,f.versionId);
+ const token=f.options.services.token;
+ let authorizationAvailable=false;
+ f.options.services.token=async(...args)=>{
+  if(!authorizationAvailable&&f.calls.length===2)throw new CloudError('AUTH_EXPIRED');
+  return token(...args);
+ };
+ const root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));
+ const waiting=await tickUntil(f,v=>v.execution?.state==='needs_input'&&v.childExecution?.state==='authorization_required');
+ assert.equal(waiting.stage,'writing-review');
+ assert.equal(waiting.requiresExecutionAuthorization,true);
+ const child=waiting.childExecution.runId;
+ const blocked=waiting.childExecution.calls.find(call=>call.status==='not_sent');
+ assert(blocked);
+ assert.equal(f.calls.length,2);
+ assert.equal(await f.workflow().pending(),false);
+
+ authorizationAvailable=true;
+ const key=randomUUID();
+ const command={schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:waiting.execution.revision,
+  operation:'resume',payload:{runId:root.runId}};
+ await f.workflow().control(f.projectId,f.versionId,command);
+ const requeued=await f.workflow().read(f.projectId,f.versionId);
+ assert.equal(requeued.childExecution.runId,child);
+ assert.equal(requeued.childExecution.state,'queued');
+ assert.equal(requeued.requiresExecutionAuthorization,false);
+ await f.workflow().control(f.projectId,f.versionId,command);
+ const finished=await tickUntil(f,v=>v.execution?.state==='succeeded');
+ const writing=await createWritingWorkflow({...f.options,budget:{calls:20,input:1000000,output:32000,providers:{atlas:20,runos:0}}}).read(f.projectId,f.versionId);
+ assert.equal(writing.execution.runId,child);
+ assert.equal(finished.execution.runId,root.runId);
+ assert.equal(f.calls.length,5);
+ assert.equal(new Set(f.calls.map(call=>call.requestId)).size,5);
+ assert(writing.execution.calls.some(call=>call.id===blocked.id&&call.status==='not_sent'));
+ assert.equal(finished.deliveries.length,1);
+ assert(Number(finished.deliveries[0].entries[0].bytes)>0);
 });
 
 test('A capped Atlas plan uses adopted requirements and reaches Markdown without a second plan call',{timeout:90000},async t=>{

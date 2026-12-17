@@ -240,19 +240,23 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    const grantedBudget=root?await persistence.transaction(s,'execution.read',async tx=>{const goal=(await first<Goal>(tx,'exGoal',[root.goal_id]))!,a=(await first(tx,'exReadGrant',[goal.authorization_id]))!;return contentBudget(a.resources.contentBudget);}):budget;
    const active=children.filter(r=>r.active_slot).at(-1)??(execution?.state==='needs_input'?children.filter(r=>r.observed_state==='failed').at(-1):undefined);
    const child=active?await registry.read(s,String(active.id)):null;
+   const requiresExecutionAuthorization=!!root?.active_slot&&root.desired_state==='running'&&
+    (root.observed_state==='authorization_required'||children.some(r=>r.active_slot&&r.desired_state==='running'&&r.observed_state==='authorization_required'));
    const tenderOutputCanRetry=child?.state==='failed'&&active?.target_name==='tender-planning'
     ?await w.tender.canIncreaseOutput(String(active.id)):false;
    const md=delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')),freshMd=md.some(d=>(d as unknown as Data).status!=='stale');
    const fact=(available:boolean,detail:string,stale=false)=>({state:stale?'stale':available?'available':'pending',detail});
    const stageFacts={analysis:fact(t.requirements.length>0,t.stale?'依据已变化，原解读需核对':t.requirements.length+' 项已提取要求',t.stale),requirements:fact(!!t.baseline,t.baseline?'已有需求基线；实质事项单独确认':'需求确认尚未完成',t.stale),planning:fact(t.nodes.length>0,t.nodes.length+' 个已规划章节',t.stale),writing:fact(writing.chapters.some(c=>c.current_revision_id),writing.chapters.filter(c=>c.current_revision_id).length+' / '+writing.chapters.length+' 章已有正文；核验状态以正文为准',writing.handoff.payload.stale===true),layout:fact(false,'沿用本版成果格式；MD不依赖正式排版服务'),export:fact(freshMd,freshMd?'已有内容稿可浏览下载，正式提交需另行确认':md.length?'旧成果保留为历史，需按当前内容重新核对':'尚无可下载内容稿',md.length>0&&!freshMd)};
 
-   return {schemaVersion:1,stageFacts,fingerprint:digest(t.binding),execution,childExecution:child,tenderOutputCanRetry,backgroundWork:background,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
+   return {schemaVersion:1,stageFacts,fingerprint:digest(t.binding),execution,childExecution:child,tenderOutputCanRetry,requiresExecutionAuthorization,backgroundWork:background,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
   },
   async control(pid:string,vid:string,raw:unknown){
    const s=await getScope(),cmd=parseExecutionCommand(raw),root=await latest(s,pid,vid);if(!root||cmd.payload.runId!==root.id||!['pause','cancel','resume','decide','retrySelected'].includes(cmd.operation))throw new CloudError('FORBIDDEN');
    const result=await registry.control(s,cmd),children=await persistence.transaction(s,'execution.read',t=>rows<Run&{target_name:string}>(t,'exContentChildren',[root.id]));
    for(const child of children){
-    const current=await registry.read(s,child.id),op=['pause','cancel'].includes(cmd.operation)&&child.active_slot?cmd.operation:cmd.operation==='resume'&&child.desired_state==='paused'?'resume':null;
+    const current=await registry.read(s,child.id);
+    const recoverable=child.active_slot&&(current.desiredState==='paused'||current.desiredState==='running'&&current.state==='authorization_required');
+    const op=['pause','cancel'].includes(cmd.operation)&&child.active_slot?cmd.operation:cmd.operation==='resume'&&recoverable?'resume':null;
     if(!op)continue;
     const stage=createExecutionRepository(persistence,contentRegistry);
     await stage.control(s,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:'parent-'+cmd.idempotencyKey+'-'+child.id,expectedRevision:current.revision,operation:op,payload:{runId:child.id}});
