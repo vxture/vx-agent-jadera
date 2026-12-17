@@ -16,6 +16,8 @@ import {tenderCommand,tenderContext} from '../tender/service.js';
 import {createExecutionArtifactStore} from '../execution/artifacts.js';
 
 const kinds=['content_analysis','content_writing','content_delivery'];
+const activeStates=['queued','running','verifying','waiting_retry','reconciling'];
+type BackgroundWork='active'|'analysis'|'writing'|'draft';
 export const contentRegistry:Registry=Object.freeze(Object.fromEntries(kinds.map(kind=>[kind,{version:'1',validatorVersion:'1',verify:(value:Data)=>value.contract==='jadera-content-1'&&value.kind===kind}])));
 export interface ContentBudget {calls:number;input:number;output:number;providers:{atlas:number;runos:number}}
 export function contentBudget(raw:unknown):ContentBudget{
@@ -43,14 +45,14 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   await rows(t,'exSetAuthorization',[goal.id,a.id]);
  }});
  const roots=async(s:Scope)=>persistence.transaction(s,'execution.read',t=>rows<Run&{compilation_version_id:string}>(t,'exContentRoots',[s.actor.kind,s.actor.id]));
- const latest=async(s:Scope,pid:string,vid:string)=>persistence.transaction(s,'execution.read',t=>first<Run>(t,'exContentLatest',[pid,vid,s.actor.kind,s.actor.id]));
+ const latest=async(s:Scope,pid:string,vid:string)=>persistence.transaction(s,'execution.read',t=>first<Run&{compilation_version_id:string}>(t,'exContentLatest',[pid,vid,s.actor.kind,s.actor.id]));
  async function renew(t:TransactionContext,runId:string){
   const run=(await first<Run>(t,'exReadRun',[runId]))!,goal=(await first<Goal>(t,'exGoal',[run.goal_id]))!,a=(await first(t,'exReadGrant',[goal.authorization_id]))!;
   if(a.revoked_at||a.subject_kind!==t.scope.actor.kind||a.subject_ref!==t.scope.actor.id)throw new CloudError('FORBIDDEN');
   if(a.expires_at.getTime()>=Math.min(t.scope.expiresAtMs,Date.now()+10000))return;
   const next=await insert(t,'authorization',run.project_id,{goal_id:goal.id,subject_kind:a.subject_kind,subject_ref:a.subject_ref,requested_by_kind:a.requested_by_kind,requested_by_ref:a.requested_by_ref,actions:a.actions,resources:a.resources,policy_revision:t.scope.authzRevision,expires_at:new Date(t.scope.expiresAtMs).toISOString()});await rows(t,'exSetAuthorization',[goal.id,next.id]);
  }
- const wait=(state:string):ProviderResult=>['queued','running','verifying','waiting_retry','reconciling'].includes(state)?{kind:'deferred',code:'CONTENT_STAGE_RUNNING',retryAfterMs:1000}:{kind:'needs_input',choices:['continue','stop']};
+ const wait=(state:string):ProviderResult=>activeStates.includes(state)?{kind:'deferred',code:'CONTENT_STAGE_RUNNING',retryAfterMs:1000}:{kind:'needs_input',choices:['continue','stop']};
  const inputRequests=(view:Awaited<ReturnType<ReturnType<typeof stages>['writing']['read']>>)=>{
   const result=view.allEvidenceRequests.map(r=>({...r,kind:r.kind}));
   for(const issue of view.tender.issues.filter(i=>!i.decision_id||i.resolution_kind==='deferred'))result.push({key:'issue-'+String(issue.rootHash??issue.root_key),kind:'decision',title:String(issue.title),reason:issue.resolution_kind==='deferred'?'此事项保留待补；技术部分可继续，交付前需核对。':String(issue.detail),requirements:[],units:[]});
@@ -161,6 +163,15 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    throw error;
   }
  }
+ async function backgroundWork(s:Scope,root:Run&{compilation_version_id:string},children:Run[]):Promise<BackgroundWork|null>{
+  if(!root.active_slot||root.desired_state!=='running')return null;
+  if(activeStates.includes(root.observed_state)||children.some(child=>child.active_slot&&child.desired_state==='running'&&activeStates.includes(child.observed_state)))return 'active';
+  if(root.observed_state!=='needs_input')return null;
+  if(await analysisContinuation(s,root))return 'analysis';
+  if(await evidenceContinuation(s,root))return 'writing';
+  if(await partialMarkdown(s,root))return 'draft';
+  return null;
+ }
  const execute:Provider['execute']=async(request,progress,signal)=>{
   try{
    signal.throwIfAborted();const s=await getScope(),pid=String(request.spec.input.projectId),vid=String(request.spec.input.versionId),parent=request.execution!.runId,w=stages(parent);
@@ -222,9 +233,10 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    const steps=kinds.map((kind,i)=>({key:kind,kind,handlerVersion:'1',validatorVersion:'1',dependencies:i?[kinds[i-1]!]:[],input:data({projectId:pid,versionId:vid,bindingHash}),maxAttempts:4}));
    return registry.control(s,parseExecutionCommand({schemaVersion:2,requestId:cmd.requestId,idempotencyKey:cmd.idempotencyKey,expectedRevision:cmd.expectedRevision,operation:'start',payload:{projectId:pid,versionId:vid,target:CONTENT_TARGET,maxUnits:128,steps}}));
   },
-  async read(pid:string,vid:string){
+  async read(pid:string,vid:string,checkBackgroundWork=false){
    const s=await getScope(),w=stages(),t=await w.tender.read(pid,vid),root=await latest(s,pid,vid),execution=root?await registry.read(s,root.id):null;
-   const writing=await w.writing.read(pid,vid),delivery=await w.delivery.read(pid,vid),children=root?await persistence.transaction(s,'execution.read',tx=>rows(tx,'exContentChildren',[root.id])):[];
+   const writing=await w.writing.read(pid,vid),delivery=await w.delivery.read(pid,vid),children=root?await persistence.transaction(s,'execution.read',tx=>rows<Run&{target_name:string}>(tx,'exContentChildren',[root.id])):[];
+   const background=checkBackgroundWork&&root&&s.allowedActions.includes('execution.control')?await backgroundWork(s,root,children):null;
    const grantedBudget=root?await persistence.transaction(s,'execution.read',async tx=>{const goal=(await first<Goal>(tx,'exGoal',[root.goal_id]))!,a=(await first(tx,'exReadGrant',[goal.authorization_id]))!;return contentBudget(a.resources.contentBudget);}):budget;
    const active=children.filter(r=>r.active_slot).at(-1)??(execution?.state==='needs_input'?children.filter(r=>r.observed_state==='failed').at(-1):undefined);
    const child=active?await registry.read(s,String(active.id)):null;
@@ -234,7 +246,7 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    const fact=(available:boolean,detail:string,stale=false)=>({state:stale?'stale':available?'available':'pending',detail});
    const stageFacts={analysis:fact(t.requirements.length>0,t.stale?'依据已变化，原解读需核对':t.requirements.length+' 项已提取要求',t.stale),requirements:fact(!!t.baseline,t.baseline?'已有需求基线；实质事项单独确认':'需求确认尚未完成',t.stale),planning:fact(t.nodes.length>0,t.nodes.length+' 个已规划章节',t.stale),writing:fact(writing.chapters.some(c=>c.current_revision_id),writing.chapters.filter(c=>c.current_revision_id).length+' / '+writing.chapters.length+' 章已有正文；核验状态以正文为准',writing.handoff.payload.stale===true),layout:fact(false,'沿用本版成果格式；MD不依赖正式排版服务'),export:fact(freshMd,freshMd?'已有内容稿可浏览下载，正式提交需另行确认':md.length?'旧成果保留为历史，需按当前内容重新核对':'尚无可下载内容稿',md.length>0&&!freshMd)};
 
-   return {schemaVersion:1,stageFacts,fingerprint:digest(t.binding),execution,childExecution:child,tenderOutputCanRetry,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
+   return {schemaVersion:1,stageFacts,fingerprint:digest(t.binding),execution,childExecution:child,tenderOutputCanRetry,backgroundWork:background,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
   },
   async control(pid:string,vid:string,raw:unknown){
    const s=await getScope(),cmd=parseExecutionCommand(raw),root=await latest(s,pid,vid);if(!root||cmd.payload.runId!==root.id||!['pause','cancel','resume','decide','retrySelected'].includes(cmd.operation))throw new CloudError('FORBIDDEN');
@@ -267,11 +279,10 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    }
    catch(error){if(error instanceof TransactionRollbackConflict||error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
   },
-  async pending(){const s=await getScope(),active=['queued','running','verifying','waiting_retry','reconciling'];for(const root of await roots(s)){
-   if(!root.active_slot||root.desired_state!=='running')continue;if(active.includes(root.observed_state))return true;
+  async pending(){const s=await getScope();for(const root of await roots(s)){
+   if(!root.active_slot||root.desired_state!=='running')continue;if(activeStates.includes(root.observed_state))return true;
    const children=await persistence.transaction(s,'execution.read',t=>rows<Run>(t,'exContentChildren',[root.id]));
-   if(children.some(child=>child.active_slot&&child.desired_state==='running'&&active.includes(child.observed_state)))return true;
-   if(root.observed_state==='needs_input'&&(await analysisContinuation(s,root)||await evidenceContinuation(s,root)||await partialMarkdown(s,root)))return true;
+   if(await backgroundWork(s,root,children))return true;
   }return false;},
  };return Object.freeze(api);
 }

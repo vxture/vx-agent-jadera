@@ -382,6 +382,17 @@ test('Late independent adoption publishes a partial draft, then verified project
  const writing=createWritingWorkflow({...f.options,budget:f.options.writingBudget,parentRunId:root.runId});
  await writing.control(f.projectId,f.versionId,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),
   expectedRevision:held.childExecution.revision,operation:'retrySelected',payload:{runId:held.childExecution.runId,stepIds:[technical.stepId]}});
+ const draftQueued=await tickUntil(f,v=>v.execution?.state==='needs_input'&&v.childExecution?.state==='needs_input'&&
+  v.stageFacts.writing.state==='available'&&!v.deliveries.length);
+ assert.equal(draftQueued.backgroundWork,null,'The ordinary read has no automatic wake hint');
+ assert.equal((await f.workflow().read(f.projectId,f.versionId,true)).backgroundWork,'draft');
+ const otherProject=await f.start(await f.setup());
+ assert.equal((await f.workflow().read(otherProject.projectId,otherProject.versionId,true)).backgroundWork,null,
+  'Reading another project does not schedule the ready draft');
+ const observer=await scope(f.binding,{allowedActions:f.scope.allowedActions.filter(action=>action!=='execution.control')});
+ const observed=await createContentWorkflow({...f.options,getScope:async()=>observer}).read(f.projectId,f.versionId,true);
+ assert.equal(observed.execution.runId,root.runId);
+ assert.equal(observed.backgroundWork,null,'Reading execution history does not grant authority to wake it');
  const partial=await tickUntil(f,v=>v.deliveries.length===1);
  assert.equal(partial.execution.runId,root.runId);
  assert.equal(partial.execution.state,'needs_input');
@@ -394,6 +405,7 @@ test('Late independent adoption publishes a partial draft, then verified project
  assert.match(first.bytes.toString('utf8'),/缺少正文：商务条款响应/);
  const used=f.calls.length;
  assert.equal(await f.workflow().pending(),false);
+ assert.equal((await f.workflow().read(f.projectId,f.versionId,true)).backgroundWork,null);
  await f.workflow().tick('completed-partial-is-not-requeued');
  assert.equal((await f.workflow().read(f.projectId,f.versionId)).deliveries.length,1);
  assert.equal(f.calls.length,used);
@@ -411,6 +423,7 @@ test('Late independent adoption publishes a partial draft, then verified project
    SELECT tenant_id,workspace_id,product_id,org_id,project_id,compilation_version_id,requirement_id,requirement_revision_id,source_unit_id,$2,$3::jsonb,$4
    FROM proposal.citations WHERE id=$1`,[citation.id,titleRow,JSON.stringify({start,end:start+titleRow.length}),textHash(titleRow)]);
  assert.equal(await f.workflow().pending(),true);
+ assert.equal((await f.workflow().read(f.projectId,f.versionId,true)).backgroundWork,'writing');
  const refreshed=await writing.read(f.projectId,f.versionId);
  assert(refreshed.units.some(unit=>unit.logicalKey==='business'&&unit.evidence.some(e=>e.sourceProfile)),JSON.stringify(refreshed.units.map(unit=>[unit.logicalKey,unit.evidence.map(e=>e.text)])));
  assert(await writing.canRefreshSourceEvidence(f.projectId,f.versionId,refreshed),'Original blocked adoption should be eligible for source refresh');
