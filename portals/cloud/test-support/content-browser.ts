@@ -59,7 +59,7 @@ const capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(c
 await new Promise<void>(r=>capabilities.listen(0,'127.0.0.1',r));const capabilityOrigin='http://127.0.0.1:'+(capabilities.address() as net.AddressInfo).port;
 const standalone=path.resolve('.next/standalone/portals/cloud/server.js');if(process.platform!=='win32'){fs.cpSync('.next/static',path.join(path.dirname(standalone),'.next/static'),{recursive:true});fs.cpSync('public',path.join(path.dirname(standalone),'public'),{recursive:true});}
 const logs=fs.createWriteStream(path.join(evidence,'web-server.log'));
-const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',JADERA_CLOUD_TENDER_WORKER_ENABLED:'true',JADERA_CLOUD_ATLAS_ORIGIN:capabilityOrigin,JADERA_CLOUD_RUNOS_ORIGIN:capabilityOrigin,JADERA_CLOUD_AI_ENDPOINT:'fixture',JADERA_CLOUD_AI_POLICY_REVISION:'fixture-1',JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({revision:'fixture-1',validUntil:new Date(Date.now()+3600000).toISOString(),inputPerMillion:0,outputPerMillion:0,maxTotalCny:0,contentBudget:{calls:40,input:1000000,output:100000,providers:{atlas:39,runos:1}},writingBudget:{calls:20,input:1000000,output:32000,providers:{atlas:20,runos:0}}}),JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:randomBytes(32).toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
+const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',JADERA_CLOUD_TENDER_WORKER_ENABLED:'true',JADERA_CLOUD_DELIVERY_WORKER_ENABLED:'true',JADERA_CLOUD_ATLAS_ORIGIN:capabilityOrigin,JADERA_CLOUD_RUNOS_ORIGIN:capabilityOrigin,JADERA_CLOUD_AI_ENDPOINT:'fixture',JADERA_CLOUD_AI_POLICY_REVISION:'fixture-1',JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({revision:'fixture-1',validUntil:new Date(Date.now()+3600000).toISOString(),inputPerMillion:0,outputPerMillion:0,maxTotalCny:0,contentBudget:{calls:40,input:1000000,output:100000,providers:{atlas:39,runos:1}},writingBudget:{calls:20,input:1000000,output:32000,providers:{atlas:20,runos:0}}}),JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:randomBytes(32).toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
 child.stdout.pipe(logs);child.stderr.pipe(logs);
 const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'}:{})}),context=await browser.newContext({viewport:{width:1655,height:881}}),errors:string[]=[],cases:string[]=[];let page=await context.newPage();context.setDefaultTimeout(20000);context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));page.on('pageerror',e=>errors.push(e.message));
 const base='projects/'+project.projectId+'/versions/'+project.versionId,analysis='/'+base+'/analysis';
@@ -120,18 +120,47 @@ try{
  await page.goto(origin+'/'+mixedBase+'/analysis');await page.getByRole('button',{name:'交给小瑜 · 完成内容稿',exact:true}).click();
  await expect.poll(async()=>{const r=await context.request.get(origin+'/api/jadera/'+mixedBase+'/content');return (await r.json()).execution?.state;},{timeout:120000,intervals:[1000]}).toBe('needs_input');
  const readPartial=async()=>{const r=await context.request.get(origin+'/api/jadera/'+mixedBase+'/content');assert.equal(r.status(),200);return r.json();};
- const partialBefore=await readPartial(),partialCalls=requests.size,priorReceipts=partialBefore.deliveries.map((d:{id:string})=>d.id);
  await page.goto(origin+'/'+mixedBase+'/export');
  const currentDraft=page.getByRole('button',{name:'生成 Markdown 草稿',exact:true});
- await expect(currentDraft).toBeEnabled({timeout:20000});await currentDraft.click();
- await expect(page.locator('.delivery-output[data-state="draft"]').getByRole('link',{name:'下载MD',exact:true}).first()).toBeVisible({timeout:20000});
+ const currentDownload=page.locator('.delivery-output[data-state="draft"]').getByRole('link',{name:'下载MD',exact:true});
+ await expect(currentDownload).toBeVisible({timeout:20000});
+ const partialBefore=await readPartial(),partialCalls=requests.size,priorReceipts=partialBefore.deliveries.map((d:{id:string})=>d.id);
+ const draftStart=origin+'/api/jadera/'+mixedBase+'/delivery/start';
+ // Advance the tender snapshot after preflight, before the first assembly command.
+ await page.route(draftStart,async route=>{
+  const advanced=await env.admin.query('UPDATE proposal.tender_workflows SET revision=revision+1 WHERE project_id=$1 AND compilation_version_id=$2',[mixed.projectId,mixed.versionId]);
+  assert.equal(advanced.rowCount,1);
+  await route.continue();
+ },{times:1});
+ const firstDraft=page.waitForResponse(r=>r.url()===draftStart&&r.status()===409);
+ const nextDraft=page.waitForResponse(r=>r.url()===draftStart&&r.ok(),{timeout:10000});
+ await expect(currentDraft).toBeEnabled({timeout:20000});
+ await currentDraft.click();
+ const rejectedDraft=await firstDraft;
+ assert.equal((await rejectedDraft.json()).error.code,'INPUT_STALE');
+ const acceptedDraft=await nextDraft;
+ assert.notEqual(acceptedDraft.request().postDataJSON().payload.fingerprint,rejectedDraft.request().postDataJSON().payload.fingerprint);
+ const {runId:draftRunId}=await acceptedDraft.json();
+ assert(draftRunId);
+ await expect.poll(async()=> (await readPartial()).deliveries.find((d:{runId:string})=>d.runId===draftRunId)?.status,{timeout:20000}).toBe('draft');
  const partialAfter=await readPartial();
+ const freshDraft=partialAfter.deliveries.find((d:{runId:string})=>d.runId===draftRunId);
+ assert(freshDraft&&!priorReceipts.includes(freshDraft.id));
+ assert.equal(partialAfter.deliveries.length,priorReceipts.length+1);
+ await expect(currentDownload).toHaveAttribute('href','/api/jadera/'+mixedBase+'/delivery/'+freshDraft.id+'/downloads/md');
+ const [partialDownload]=await Promise.all([page.waitForEvent('download'),currentDownload.click()]);
+ const partialFile=path.join(evidence,'updated-partial-output.md');
+ await partialDownload.saveAs(partialFile);
+ const partialMarkdown=fs.readFileSync(partialFile);
+ assert.equal(createHash('sha256').update(partialMarkdown).digest('hex'),freshDraft.entries[0].hash);
+ assert.match(partialMarkdown.toString('utf8'),/交付实施方案及对应核验记录/);
+ assert.match(partialMarkdown.toString('utf8'),/缺少正文：资格证明/);
  assert.equal(partialAfter.execution.runId,partialBefore.execution.runId);
  assert.equal(partialAfter.execution.state,'needs_input');
  assert.equal(requests.size,partialCalls);
  assert(partialAfter.deliveries.every((d:{status:string})=>d.status!=='ready'));
  assert(priorReceipts.every((id:string)=>partialAfter.deliveries.some((d:{id:string})=>d.id===id)));
- cases.push('The export stage keeps manual Markdown draft assembly available while the same goal waits for evidence');
+ cases.push('One draft action recovers a stale snapshot, downloads the updated adopted text and keeps the same waiting goal');
 
  // Invalidate the current authenticated session while leaving the export page open.
  const sessionLost=await context.request.post(origin+'/auth/logout',{headers:{origin}});
@@ -200,6 +229,26 @@ try{
  const signIn=page.locator('.content-controller').getByRole('link',{name:'重新登录并返回编制',exact:true});
  await expect(signIn).toBeVisible();
  await expect.poll(contentWakeCount).toBe(0);
+ const parkedChild=parked.childExecution?.runId;
+ assert(parkedChild);
+ const runIds=[parked.execution.runId,parkedChild];
+ const readGrants=async()=> (await env.admin.query(`SELECT r.id AS run_id,a.id,a.expires_at>clock_timestamp() AS unexpired,
+   a.subject_kind,a.subject_ref,a.resources FROM execution.runs r JOIN execution.goals g ON g.id=r.goal_id
+   JOIN execution.authorizations a ON a.id=g.authorization_id WHERE r.id=ANY($1::uuid[]) ORDER BY r.id`,[runIds])).rows;
+ // Simulate the original session and both persisted execution grants expiring while parked.
+ const expired=await env.admin.query(`WITH expired_grants AS (
+   INSERT INTO execution.authorizations (tenant_id,workspace_id,product_id,org_id,project_id,goal_id,
+     subject_kind,subject_ref,requested_by_kind,requested_by_ref,actions,resources,policy_revision,expires_at)
+   SELECT a.tenant_id,a.workspace_id,a.product_id,a.org_id,a.project_id,a.goal_id,
+     a.subject_kind,a.subject_ref,a.requested_by_kind,a.requested_by_ref,a.actions,a.resources,a.policy_revision,clock_timestamp()
+   FROM execution.runs r JOIN execution.goals g ON g.id=r.goal_id
+   JOIN execution.authorizations a ON a.id=g.authorization_id WHERE r.id=ANY($1::uuid[]) RETURNING id,goal_id
+ ) UPDATE execution.goals g SET authorization_id=a.id,revision=g.revision+1
+   FROM expired_grants a WHERE g.id=a.goal_id`,[runIds]);
+ assert.equal(expired.rowCount,2);
+ const priorGrants=await readGrants();
+ assert.equal(priorGrants.length,2);
+ assert(priorGrants.every(grant=>!grant.unexpired));
  const writingService=createWritingService(fixture.persistence,createExecutionArtifactStore(fixture.files),fixture.files);
  const freshScope=await fixture.getScope(),beforeFact=await writingService.state(freshScope,reconnect.projectId,reconnect.versionId);
  assert(beforeFact.workflow);
@@ -208,12 +257,16 @@ try{
  assert.equal((await context.request.get(reconnectContent)).status(),401);
  assert.equal(await contentWakeCount(),0);
  assert.equal(requests.size,callsBeforeReconnect);
+ assert.deepEqual(await readGrants(),priorGrants);
 
  await signIn.click();
  await expect(page).toHaveURL(origin+versionPath);
  await expect(page.locator('.content-controller')).toContainText('3 / 3',{timeout:120000});
  const resumed=await readReconnect();
  assert.equal(resumed.execution.runId,parked.execution.runId);
+ const renewedGrants=await readGrants();
+ assert.deepEqual(renewedGrants.map(({id,unexpired,...grant})=>grant),priorGrants.map(({id,unexpired,...grant})=>grant));
+ assert(renewedGrants.every((grant,index)=>grant.unexpired&&grant.id!==priorGrants[index].id));
  assert.equal(await readChapter(),technicalRevision);
  assert.equal(requests.size-callsBeforeReconnect,3);
  assert([...priorDrafts].every(id=>resumed.deliveries.some((d:{id:string})=>d.id===id)));
@@ -227,7 +280,7 @@ try{
  const verifiedMarkdown=fs.readFileSync(reconnectedFile);
  assert.equal(createHash('sha256').update(verifiedMarkdown).digest('hex'),currentResult.entries[0].hash);
  assert.match(verifiedMarkdown.toString('utf8'),/营业执照为合成开发验收材料/);
- cases.push('Signing back in wakes the original goal when usable evidence was saved without a wake signal and downloads a new verified Markdown');
+ cases.push('Signing back in renews both expired grants, wakes the original goal and downloads a new verified Markdown');
 
  const allSetup=await fixture.setup();allSetup.version.bidder='合成测试企业';allSetup.version.requirements.targetPages=8;allSetup.files=[{...await fixture.upload(collaborationSources.materials,'Multi-materials-source.md'),purpose:'main'}];
  const multi=await fixture.start(allSetup),multiBase='projects/'+multi.projectId+'/versions/'+multi.versionId,multiRead=async()=>{const r=await context.request.get(origin+'/api/jadera/'+multiBase+'/content');const body=await r.json();assert.equal(r.status(),200,JSON.stringify(body));return body;};
