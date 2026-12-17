@@ -37,10 +37,19 @@ export function DeliveryWorkspace({managed=false,coordinated=false,projectId,ver
   if(n!==generation.current)throw Error('页面已切换，请在当前版本重新操作');setPreview(p);return p;
  }
  async function start(mode:'draft'|'candidate'='candidate'){
-  const selected=mode==='draft'?'md':format,p=await preflight(mode,selected);
-  if(!p.canAssemble)return;
-  await writingApi(base+'/start',{schemaVersion:1,requestId:crypto.randomUUID(),idempotencyKey:crypto.randomUUID(),expectedRevision:'0',payload:{fingerprint:p.fingerprint,mode,formats:selected==='md'?['md']:selected==='pdf'?['docx','pdf']:['docx']}});
-  if(!coordinated)onOpenAssistant();
+  const selected=mode==='draft'?'md':format,n=generation.current;
+  const submit=async()=>{
+   const p=await preflight(mode,selected);
+   if(!p.canAssemble)return false;
+   await writingApi(base+'/start',{schemaVersion:1,requestId:crypto.randomUUID(),idempotencyKey:crypto.randomUUID(),expectedRevision:'0',payload:{fingerprint:p.fingerprint,mode,formats:selected==='md'?['md']:selected==='pdf'?['docx','pdf']:['docx']}});
+   return true;
+  };
+  const submitted=await submit().catch((error:unknown)=>{
+   // Draft assembly can use the latest snapshot of this version after a confirmed rejection.
+   if(mode==='draft'&&generation.current===n&&error instanceof Error&&'code' in error&&error.code==='INPUT_STALE')return submit();
+   throw error;
+  });
+  if(submitted&&generation.current===n&&!coordinated)onOpenAssistant();
  }
  async function control(operation:string){if(!run)return;await writingApi(base+'/control',{schemaVersion:2,requestId:crypto.randomUUID(),idempotencyKey:crypto.randomUUID(),expectedRevision:run.revision,operation,payload:{runId:run.runId}});}
  if(!view)return <WorkflowLoading title={stage==='layout'?'成果排版':'成果导出'} error={error} className="delivery-stage" onReload={()=>void read()}/>;
