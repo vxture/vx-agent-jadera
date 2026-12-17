@@ -128,6 +128,25 @@ try{
  assert(partialAfter.deliveries.every((d:{status:string})=>d.status!=='ready'));
  assert(priorReceipts.every((id:string)=>partialAfter.deliveries.some((d:{id:string})=>d.id===id)));
  cases.push('The export stage keeps manual Markdown draft assembly available while the same goal waits for evidence');
+
+ // Invalidate the current authenticated session while leaving the export page open.
+ const sessionLost=await context.request.post(origin+'/auth/logout',{headers:{origin}});
+ assert.equal(sessionLost.status(),200);
+ const reauthorize=page.locator('.content-controller').getByRole('link',{name:'重新登录并返回编制',exact:true});
+ await expect(reauthorize).toBeVisible();
+ await expect(page.locator('.content-controller')).toContainText('保留上次进展');
+ await expect(page.locator('.content-controller').getByRole('button',{name:'继续整版任务',exact:true})).toHaveCount(0);
+ assert.equal(new URL(await reauthorize.getAttribute('href')??'/',origin).searchParams.get('returnTo'),'/'+mixedBase+'/export');
+ await reauthorize.click();
+ await expect(page).toHaveURL(origin+'/'+mixedBase+'/export');
+ await expect.poll(async()=> (await readPartial()).execution.runId).toBe(partialAfter.execution.runId);
+ await expect(page.locator('.delivery-output[data-state="draft"]').getByRole('link',{name:'下载MD',exact:true}).first()).toBeVisible();
+ const afterLogin=await readPartial();
+ assert.equal(afterLogin.execution.state,'needs_input');
+ assert.equal(requests.size,partialCalls);
+ assert.deepEqual(afterLogin.deliveries.map((d:{id:string})=>d.id),partialAfter.deliveries.map((d:{id:string})=>d.id));
+ cases.push('Losing the authenticated session preserves progress and signing in returns to the same goal and draft');
+
  await page.goto(origin+'/'+mixedBase+'/analysis');
  const restoreAssistant=page.getByRole('button',{name:/查看详细进展/});
  if(!(await page.locator('.content-request-list').isVisible()))await restoreAssistant.click();
@@ -151,7 +170,27 @@ try{
  for(const [index,proof] of proofs.entries()){
   await page.goto(origin+'/'+multiBase+'/edit?focus=materials&unit='+proof.kind+'-u0');await expect(page.getByRole('button',{name:'添加企业资料',exact:true})).toBeVisible();const fileChooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'添加企业资料',exact:true}).click();await (await fileChooser).setFiles({name:proof.kind+'-proof.md',mimeType:'text/markdown',buffer:Buffer.from(proof.quote)});await expect(page.getByText('有未保存的修改',{exact:true})).toBeVisible();await page.getByRole('tab',{name:'配置摘要'}).click();await page.getByRole('button',{name:'保存修改',exact:true}).click();await page.getByRole('button',{name:'确认保存变更',exact:true}).click();
   const helper=page.getByRole('dialog',{name:'正文辅助'});await expect(helper).toBeVisible();await helper.getByRole('combobox',{name:'事实材料',exact:true}).selectOption({label:proof.kind+'-proof.md'});if(proof.kind==='price')await helper.getByRole('combobox',{name:'事实内容类型',exact:true}).selectOption('commitment');await helper.getByRole('textbox',{name:'准确原句',exact:true}).fill(proof.quote);await expect(helper.getByRole('button',{name:'确认用于当前章节',exact:true})).toBeDisabled();await helper.getByRole('checkbox',{name:'事实关联：'+proof.text,exact:true}).check();
-  await page.screenshot({path:path.join(evidence,'material-target-'+proof.kind+'.png'),fullPage:true});await helper.getByRole('button',{name:'确认用于当前章节',exact:true}).click();await page.getByRole('button',{name:'关闭正文辅助',exact:true}).click();
+   await page.screenshot({path:path.join(evidence,'material-target-'+proof.kind+'.png'),fullPage:true});
+   const factUrl=origin+'/api/jadera/'+multiBase+'/writing/fact';
+   if(proof.kind==='performance'){
+    // Reproduce a writing revision advance after the form submits, with all evidence unchanged.
+    await page.route(factUrl,async route=>{
+     await env.admin.query('UPDATE proposal.writing_workflows SET revision=revision+1 WHERE project_id=$1 AND compilation_version_id=$2',[multi.projectId,multi.versionId]);
+     await route.continue();
+    },{times:1});
+   }
+   const firstFact=page.waitForResponse(r=>r.url()===factUrl&&r.request().method()==='POST');
+   const confirmedFact=page.waitForResponse(r=>r.url()===factUrl&&r.request().method()==='POST'&&r.ok());
+   await helper.getByRole('button',{name:'确认用于当前章节',exact:true}).click();
+   const initialFact=await firstFact,confirmed=await confirmedFact;
+   if(proof.kind==='performance'){
+    assert.equal(initialFact.status(),409);
+    assert.equal((await initialFact.json()).error.code,'REVISION_CONFLICT');
+    const first=initialFact.request().postDataJSON(),retry=confirmed.request().postDataJSON();
+    assert.deepEqual(retry.payload,first.payload);
+    assert.notEqual(retry.expectedRevision,first.expectedRevision);
+   }
+   await page.getByRole('button',{name:'关闭正文辅助',exact:true}).click();
   await expect.poll(async()=>{const v=await multiRead();return index===2?v.execution?.state==='succeeded':v.execution?.state==='needs_input'&&v.evidenceRequests.length===2-index&&v.childExecution?.state==='needs_input';},{timeout:120000,intervals:[1000]}).toBe(true);
   const partial=await multiRead();assert.equal(partial.execution.runId,multiRoot);assert(!partial.evidenceRequests.some((r:{kind:string})=>r.kind===proof.kind));if(index<2)await expect(page.locator('.content-request-list article')).toHaveCount(2-index);
  }
