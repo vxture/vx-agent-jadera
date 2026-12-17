@@ -8,7 +8,7 @@ import {writingServices} from './r34-fixtures.mjs';
 import {settings} from './r21-fixtures.mjs';
 import {createContentWorkflow} from '../dist/content/workflow.js';
 import {createTenderWorkflow} from '../dist/tender/workflow.js';
-import {createWritingWorkflow} from '../dist/writing/workflow.js';
+import {createWritingWorkflow,writingRegistry} from '../dist/writing/workflow.js';
 import {createDeliveryWorkflow} from '../dist/delivery/workflow.js';
 import {METHOD,textHash} from '../dist/tender/rules.js';
 import {scope} from './database-fixtures.mjs';
@@ -16,7 +16,7 @@ import {fork} from 'node:child_process';
 import {once} from 'node:events';
 import {collaborationSources,collaborationResponse} from './collaboration-fixtures.mjs';
 import {createPostgresPersistence} from '../dist/persistence/postgres.js';
-import {first,insert,rows} from '../dist/execution/repository.js';
+import {createExecutionRepository,first,insert,rows} from '../dist/execution/repository.js';
 import {CloudError} from '../dist/errors.js';
 
 export async function contentFixture(env,overrides={}){
@@ -481,4 +481,89 @@ test('Late independent adoption publishes a partial draft, then verified project
  assert.match(output.bytes.toString('utf8'),/采购人：合成采购单位/);
  assert.match(output.bytes.toString('utf8'),/引.{0,2}依据/);
  assert.doesNotMatch(output.bytes.toString('utf8'),/缺少正文：商务条款响应/);
+});
+
+test('An existing manuscript corrects an exact tender quote while the real evidence wait and adopted chapter survive', {timeout:160000}, async t=>{
+ const env=await r31Environment();
+ t.after(()=>env.close());
+ const title='商务条款响应';
+ const fees='服务商自行承担全部响应编制、递交相关费用，采购人不承担该部分任何费用';
+ const sourceText=['必须提交实施方案，列出核验记录。','须提供营业执照复印件',fees].join('\n\n');
+ const f=await contentFixture(env,{mixed:true,sourceText});
+ const atlas=f.options.services.atlas;
+ f.options.services.atlas=async(input,...args)=>{
+  const context=JSON.parse(input.messages[1].content);
+  const wire=await atlas(input,...args);
+  const result=JSON.parse(wire.message.content);
+  if(context.units){
+   const clause=context.units.find(unit=>unit.text.includes(fees));
+   if(clause)result.requirements.push({key:'fees',text:'说明响应费用负担',category:'business',scope:'included',citations:[{unitId:clause.id,quote:fees}]});
+  }else if(result.nodes){
+   const business=context.requirements.find(r=>r.category==='business');
+   const [implementation,qualification]=result.nodes;
+   result.nodes=[{...implementation,pages:implementation.pages-1,requirements:implementation.requirements.filter(id=>id!==business.id),
+    responses:implementation.responses.filter(r=>r.requirementId!==business.id)},
+   {...implementation,key:'business',title,pages:1,requirements:[business.id],responses:[{requirementId:business.id,kind:'declaration',detail:'引述原文费用条款'}]},qualification];
+  }else if(context.title===title&&result.blocks){
+   const quote=context.evidence.find(entry=>entry.text===fees);
+   assert(quote);
+   const req=context.requirements.map(r=>r.id);
+   result.blocks=[{id:'heading',kind:'heading',level:2,claim:'source',requirements:[],evidence:[],text:title},
+    {id:'fees',kind:'paragraph',claim:'commitment',requirements:req,evidence:[quote.id],text:'响应编制、递交相关费用：'+fees+'。'}];
+  }
+  return {...wire,message:{...wire.message,content:JSON.stringify(result)}};
+ };
+ const initial=await f.workflow().read(f.projectId,f.versionId);
+ const root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));
+ const child=(await tickUntil(f,view=>view.stage==='writing-review'&&!!view.childExecution)).childExecution;
+ const scopeNow=await f.getScope();
+ const stored=await f.persistence.transaction(scopeNow,'execution.read',async tx=>{
+  const run=await first(tx,'exReadRun',[child.runId]);
+  return (await first(tx,'exPlan',[run.current_plan_revision_id])).configuration;
+ });
+ const steps=stored.steps.map(step=>{
+  if(step.kind!=='writing_repair'||step.input.unit.logicalKey!=='business')return step;
+  const input={...step.input};delete input.sourceClaimRules;
+  return {...step,input};
+ });
+ const key=randomUUID();
+ await createExecutionRepository(f.persistence,writingRegistry).control(scopeNow,{
+  schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:child.revision,operation:'replan',
+  payload:{runId:child.runId,plan:{...stored,steps}},
+ });
+
+ const writing=createWritingWorkflow({...f.options,budget:undefined,parentRunId:root.runId});
+ let before=await writing.read(f.projectId,f.versionId);
+ for(let i=0;i<20&&before.execution.state!=='needs_input';i++){
+  await writing.tick('legacy-claim-rules');
+  before=await writing.read(f.projectId,f.versionId);
+ }
+ assert.equal(before.execution.state,'needs_input');
+ const parked=await f.workflow().read(f.projectId,f.versionId);
+ const technical=before.chapters.find(chapter=>chapter.logical_key==='implementation');
+ assert.equal(technical.status,'adopted');
+ assert.equal(before.chapters.find(chapter=>chapter.logical_key==='business').status,'draft');
+ assert.equal(parked.childExecution.runId,child.runId);
+ assert.deepEqual(parked.evidenceRequests.map(request=>request.kind),['qualification']);
+ assert.equal(before.findings.filter(finding=>finding.severity==='blocking').length,2);
+ assert(await writing.parkedSourceClaimRepair(f.projectId,f.versionId,before));
+ assert.equal(await writing.parkedSourceClaimRepair(f.projectId,f.versionId,{...before,execution:{...before.execution,desiredState:'paused'}}),null);
+ const calls=f.calls.length;
+
+ const partial=await tickUntil(f,view=>view.stageFacts.writing.detail.startsWith('2 / 3')&&view.deliveries.some(d=>d.status==='draft'));
+ const after=await writing.read(f.projectId,f.versionId);
+ assert.equal(partial.execution.runId,root.runId);
+ assert.equal(after.execution.runId,child.runId);
+ assert.equal(after.chapters.find(chapter=>chapter.logical_key==='implementation').current_revision_id,technical.current_revision_id);
+ const business=after.chapters.find(chapter=>chapter.logical_key==='business');
+ assert.equal(business.status,'adopted');
+ assert.deepEqual(business.content.blocks.map(block=>block.claim),['proposal','source']);
+ assert.equal(f.calls.length,calls);
+ assert.deepEqual(partial.evidenceRequests.map(request=>request.kind),['qualification']);
+ assert.equal(after.dispositions.filter(item=>item.action==='fixed').length,2);
+ const draft=partial.deliveries.find(d=>d.status==='draft');
+ const files=createDeliveryWorkflow(f.options);
+ const received=await files.service.download(f.scope,f.projectId,f.versionId,draft.id,'md');
+ assert.match(received.bytes.toString('utf8'),/服务商自行承担全部响应编制、递交相关费用/);
+ assert.match(received.bytes.toString('utf8'),/缺少正文：资格证明/);
 });

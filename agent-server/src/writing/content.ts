@@ -95,6 +95,31 @@ export function chapterContent(raw: unknown, requirements: readonly WritingRequi
         fail();
     return { schemaVersion: 1, blocks };
 }
+const proceduralClause = /^(?:(?:服务商|供应商|投标人)自行承担|确定成交(?:服务商|供应商)后[，,]|采购性质[：:])/u;
+const bidderStatement = /我方|我司|我单位|本公司|本企业|本单位|承诺|保证|第一人称/u;
+const asClause = (clause: string) => clause.trim().replace(/[。；;]+$/u, '').replace(/^采购性质为/u, '采购性质：');
+
+/** Reclassify only unchanged, independently cited tender procedure clauses. */
+export function normalizeSourceClaims(content: ChapterContent, title: string, evidence: readonly Evidence[]): ChapterContent {
+    const blocks = content.blocks.map(block => {
+        if (block.kind === 'heading' && block.claim === 'source' && !block.evidence.length && block.text === title)
+            return { ...block, claim: 'proposal' as const };
+        if (block.kind !== 'paragraph' || block.claim !== 'commitment' || !block.evidence.length || bidderStatement.test(block.text!))
+            return block;
+
+        const quotes = block.evidence.map(id => evidence.find(entry => entry.id === id));
+        if (quotes.some(quote => quote?.kind !== 'source'))
+            return block;
+        const source = quotes.map(quote => asClause(quote!.text.replace(/^\s*\d+[.、][ \t]+/u, ''))).sort();
+        const body = block.text!.replace(/^(?:响应编制、递交相关费用|成交与合同)[：:]\s*/u, '');
+        const clauses = body.split(/[；;\n]/u).map(asClause).sort();
+        if (clauses.length !== source.length || !clauses.every((clause, index) => proceduralClause.test(clause) && clause === source[index]))
+            return block;
+        return { ...block, claim: 'source' as const };
+    });
+    return blocks.some((block, index) => block !== content.blocks[index]) ? { ...content, blocks } : content;
+}
+
 export function deterministicReview(content: ChapterContent, requirements: readonly WritingRequirement[], evidence: readonly Evidence[]): Finding[] {
     const findings: Finding[] = [];
     const add = (category: Finding['category'], description: string, blocks: string[], refs: string[], severity: Finding['severity'] = 'blocking') => findings.push({ key: digest({ category, description, blocks, refs }).slice(0, 32), category, severity, blocks, requirements: refs, description });

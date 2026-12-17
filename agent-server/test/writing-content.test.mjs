@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {chapterContent,deterministicReview,semanticReview,repairContent,windows} from '../dist/writing/content.js';
+import {chapterContent,deterministicReview,normalizeSourceClaims,semanticReview,repairContent,windows} from '../dist/writing/content.js';
 import {citedProjectProfile} from '../dist/writing/source-profile.js';
 import {textHash} from '../dist/tender/rules.js';
 
@@ -38,3 +38,31 @@ test('W34-21 repair cannot rewrite unrelated blocks or inject unsupported IDs',(
  const prior={schemaVersion:1,blocks:[block,{...block,id:'b2',text:'保留采购人确认的材料核对步骤。'}]};assert.throws(()=>repairContent({schemaVersion:1,blocks:[{...block,text:'修复后的步骤'}, {...block,id:'b2',text:'删除原意'}]},prior,['b1'],req,proof));assert.equal(repairContent({...prior,blocks:[{...block,text:'修复后的具体实施步骤'},prior.blocks[1]]},prior,['b1'],req,proof).blocks[1].text,prior.blocks[1].text);
 });
 test('W34-13 each rolling writing window stays below 32 steps',()=>{const groups=windows(Array.from({length:41},(_,i)=>i));assert.equal(groups.flat().length,41);assert(groups.every(g=>g.length*5+2<=32));assert.throws(()=>windows([1],5));});
+
+test('Tender procedure quotes and a matching section heading keep their words and evidence when reclassified',()=>{
+ const quote=(id,text)=>({...proof[0],id,text});
+ const cited=[quote('q3','服务商自行承担全部响应编制、递交相关费用，采购人不承担该部分任何费用'),
+  quote('q4','5. 采购性质：框架协议采购'),quote('q5','确定成交服务商后，向其发出成交通知书，双方签订实施开发服务合同')];
+ const heading={...block,id:'heading',kind:'heading',level:2,claim:'source',text:'商务条款响应'};
+ const fees={...block,id:'fees',claim:'commitment',evidence:['q3'],text:'响应编制、递交相关费用：'+cited[0].text+'。'};
+ const contract={...block,id:'contract',claim:'commitment',evidence:['q4','q5'],text:'成交与合同：'+cited[2].text+'；采购性质为框架协议采购。'};
+ const original={schemaVersion:1,blocks:[heading,fees,contract]};
+ assert.equal(deterministicReview(original,req,cited).filter(f=>f.severity==='blocking').length,3);
+ const normalized=normalizeSourceClaims(original,heading.text,cited);
+ assert.deepEqual(normalized.blocks,[{...heading,claim:'proposal'},{...fees,claim:'source'},{...contract,claim:'source'}]);
+ assert.deepEqual(deterministicReview(normalized,req,cited),[]);
+ const altered=[
+  {...heading,text:'我方承诺服务期30天'},
+  {...fees,text:'我方承诺：'+cited[0].text+'。'},
+  {...fees,text:fees.text.replace('采购人不承担','采购人承担')},
+  {...fees,text:fees.text.replace('全部','一半')},
+  {...fees,evidence:['q4']},
+  {...fees,claim:'enterprise'},
+  {...contract,text:contract.text+'；采购性质：框架协议采购。'},
+ ];
+ for(const entry of altered){
+  const sample={schemaVersion:1,blocks:[entry]};
+  assert.equal(normalizeSourceClaims(sample,heading.text,cited),sample);
+  assert(deterministicReview(sample,req,cited).some(f=>f.severity==='blocking'));
+ }
+});
