@@ -13,6 +13,7 @@ export interface Evidence {
     fileVersionId: string | null;
     factId: string | null;
     requirementIds?: readonly string[];
+    sourceProfile?: true;
 }
 export interface WritingRequirement {
     id: string;

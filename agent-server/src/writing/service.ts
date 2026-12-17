@@ -12,6 +12,7 @@ import { id } from '../proposals/contracts.js';
 import { chapterContent, unitContent, blocking, text, exact, WRITING_METHOD, type Finding } from './content.js';
 import { writingUnits, nodeHash, unitFingerprint, type UnitPlan } from './context.js';
 import {evidenceRequests} from './evidence-gates.js';
+import { citedProjectProfile } from './source-profile.js';
 export const wrRows = async (t: Tx, key: string, args: readonly unknown[] = []) => (await queryStatement<Row>(t, key, args)).rows;
 const first = async (t: Tx, key: string, args: readonly unknown[] = []) => (await wrRows(t, key, args))[0];
 export const required = (r: Row | undefined) => { if (!r)
@@ -137,8 +138,23 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
             if (unit.requirements.some(r => !requirements.some(n => n.id === r.id && n.status === 'adopted')))
                 throw new CloudError('INPUT_STALE');
             const citations = await tdRows(t, 'tdCitations', [pid, vid, c.workflow.analysis_id]), sources = await sourceUnits(t, c);
-            if (unit.evidence.filter(e => e.kind === 'source').some(e => !citations.some(q => q.id === e.reference && q.source_unit_id === e.unitId && q.quote_hash === e.hash && q.quote === e.text && sources.some(u => u.id === q.source_unit_id && digestText(u.text) === u.hash && u.text.slice(Number(q.span.start), Number(q.span.end)) === e.text && digestText(e.text) === e.hash))))
-                throw new CloudError('INPUT_STALE');
+            for (const evidence of unit.evidence.filter(e => e.kind === 'source')) {
+                const citation = citations.find(q => q.id === evidence.reference && q.source_unit_id === evidence.unitId);
+                const source = sources.find(u => u.id === evidence.unitId);
+                if (!citation || !source || digestText(source.text) !== source.hash)
+                    throw new CloudError('INPUT_STALE');
+                if (evidence.sourceProfile) {
+                    const requirement = requirements.find(r => r.id === citation.requirement_revision_id && unit.requirements.some(q => q.id === r.id));
+                    const profile = requirement && citedProjectProfile(requirement, citation, source, String(c.binding.mainSourceVersionId));
+                    if (!profile || profile.hash !== evidence.hash || profile.text !== evidence.text ||
+                        evidence.requirementIds?.length !== 1 || evidence.requirementIds[0] !== requirement?.id)
+                        throw new CloudError('INPUT_STALE');
+                } else if (citation.quote_hash !== evidence.hash || citation.quote !== evidence.text ||
+                    source.text.slice(Number(citation.span.start), Number(citation.span.end)) !== evidence.text ||
+                    digestText(evidence.text) !== evidence.hash) {
+                    throw new CloudError('INPUT_STALE');
+                }
+            }
             const chapter = required((await wrRows(t, 'wrChapters', [pid, vid])).find(c => c.id === unit.chapterId));
             const adoptions = await wrRows(t, 'wrAdoptions', [pid, vid]), candidates = await wrRows(t, 'wrCandidates', [pid, vid]);
             if (chapter.current_revision_id !== unit.baseRevisionId && !adoptions.some(a => a.chapter_revision_id === chapter.current_revision_id && (a.input_fingerprint === unit.fingerprint || candidates.some(c => c.id === a.candidate_id && c.base_revision_id === unit.baseRevisionId && c.chapter_id === unit.chapterId))))
@@ -282,6 +298,7 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
                     for (const req of b.requirements)
                         for (const ref of b.evidence) {
                             const e = unit.evidence.find(e => e.id === ref)!;
+                            if (e.sourceProfile && !e.requirementIds?.includes(req)) continue;
                             await wrInsert(t, pid, vid, 'evidence', { candidate_id: candidate.id, block_id: b.id, requirement_revision_id: req, source_unit_id: e.unitId, fact_id: e.factId, quote_hash: e.hash });
                         }
             }

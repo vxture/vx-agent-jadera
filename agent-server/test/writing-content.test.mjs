@@ -1,5 +1,25 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {chapterContent,deterministicReview,semanticReview,repairContent,windows} from '../dist/writing/content.js';
+import {citedProjectProfile} from '../dist/writing/source-profile.js';
+import {textHash} from '../dist/tender/rules.js';
+
+test('Project profile requires a verified title span in the same main source table', () => {
+ const requirement={id:'profile-req',category:'business',text_content:'分列项目名称和采购人'};
+ const title='| **项目名称** | 正确项目 |';
+ const buyer='| **采购人** | 正确采购单位 |';
+ const extract=(text,start=text.lastIndexOf(title),sourceVersionId='main')=>{
+  const citation={requirement_revision_id:requirement.id,quote:title,quote_hash:textHash(title),span:{start,end:start+title.length}};
+  const unit={id:'unit',sourceVersionId,text,hash:textHash(text),anchor:{kind:'derived-markdown-lines'}};
+  return citedProjectProfile(requirement,citation,unit,'main');
+ };
+ const profile=[title,buyer].join('\r\n');
+ const duplicateTitle=[title,'| **采购人** | 其他单位 |','','另一份项目资料','',profile].join('\n');
+ assert.deepEqual(extract(duplicateTitle),{text:profile,hash:textHash(profile)});
+ assert.equal(extract(profile,0,'attachment'),null);
+ assert.equal(extract(profile,1),null);
+ assert.equal(extract([title,'',buyer].join('\r\n')),null);
+ assert.equal(extract([profile,'| **招标人** | 另一家 |'].join('\n')),null);
+});
 const req=[{id:'r1',text:'提交具体实施方案',category:'technical'}],proof=[{id:'q1',kind:'source',text:'服务期30天',hash:'a'.repeat(64),reference:'source',unitId:'unit',fileVersionId:null,factId:null}];
 const block={id:'b1',kind:'paragraph',claim:'proposal',requirements:['r1'],evidence:[],text:'逐项核对材料和调试需求，形成实施方案和验收记录。'},content={schemaVersion:1,blocks:[block]};
 test('W34-10 structured tables retain rows and reject executable or malformed content',()=>{

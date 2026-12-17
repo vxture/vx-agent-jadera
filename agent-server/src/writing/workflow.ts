@@ -12,7 +12,7 @@ import type { CapabilityServices } from '../capabilities/provider.js';
 import { createWritingService, wrRows, required } from './service.js';
 import { tenderCommand } from '../tender/service.js';
 import { WRITING_METHOD, chapterContent, unitContent, deterministicReview, semanticReview, repairContent, blocking, windows, type ChapterContent, type Finding, type Evidence } from './content.js';
-import type { UnitPlan } from './context.js';
+import { unitFingerprint, type UnitPlan } from './context.js';
 import { draftPrompt, reviewPrompt, repairPrompt } from './prompts.js';
 export interface WritingBudget {
     readonly calls: number;
@@ -219,7 +219,9 @@ export function createWritingWorkflow(options: {
                     if (candidate)
                         output = data({ retained: true });
                     else {
-                        const raw = await model(request, draftPrompt, packed.context, 2048, progress, signal);
+                        const sourceProfile = unit.evidence.some(evidence => evidence.sourceProfile);
+                        const prompt = sourceProfile ? draftPrompt + ' 项目名称、采购人（或招标人）、编号、采购方式和采购性质为独立字段。根据原文表格分别填写并引用对应证据。' : draftPrompt;
+                        const raw = await model(request, prompt, packed.context, 2048, progress, signal);
                         const content = chapterContent(packed.decode(raw), unit.requirements, unit.evidence);
                         output = data({ content, fingerprint: unit.fingerprint });
                     }
@@ -346,6 +348,30 @@ export function createWritingWorkflow(options: {
                 return repository.control(scope, parseExecutionCommand({ schemaVersion: 2, requestId: nextKey, idempotencyKey: nextKey, expectedRevision: current.revision, operation: current.state === 'cancelled' ? 'restart' : 'replan', payload: { runId: current.runId, plan: p } }));
             }
             return repository.control(scope, parseExecutionCommand({ schemaVersion: 2, requestId: key, idempotencyKey: key, expectedRevision: '0', operation: 'start', payload: p }));
+        },
+        async canRefreshSourceEvidence(pid: string, vid: string, view: Awaited<ReturnType<typeof reader.read>>) {
+            const scope = await getScope();
+            if (!options.parentRunId || view.tender.stale || view.execution?.state !== 'needs_input' ||
+                view.workflow?.handoff_hash === view.handoff.hash) return false;
+            return persistence.transaction(scope, 'execution.read', async t => {
+                const run = await first<Run>(t, 'exReadRunUnlocked', [view.execution!.runId]);
+                if (!run || run.project_id !== pid || run.content_parent_run_id !== options.parentRunId ||
+                    run.desired_state !== 'running' || run.observed_state !== 'needs_input') return false;
+                const goal = await first<Goal>(t, 'exGoal', [run.goal_id]);
+                if (goal?.compilation_version_id !== vid) return false;
+                const steps = (await rows<Step>(t, 'exSteps', [run.id])).filter(step => step.plan_revision_id === run.current_plan_revision_id);
+                if (steps.some(step => ['running', 'verifying', 'reconciling', 'authorization_required', 'unknown_outcome', 'failed'].includes(step.status)))
+                    return false;
+                const awaiting = steps.filter(step => step.artifact_contract.kind === 'writing_adopt' && step.status === 'needs_input');
+                return awaiting.some(step => {
+                    const previous = step.artifact_contract.input.unit as unknown as UnitPlan;
+                    const updated = view.units.find(unit => unit.key === previous.key);
+                    if (!updated || previous.evidence.some(e => e.sourceProfile) ||
+                        !updated.evidence.some(e => e.sourceProfile)) return false;
+                    const evidence = updated.evidence.filter(e => !e.sourceProfile);
+                    return unitFingerprint({...updated, evidence}) === previous.fingerprint;
+                });
+            });
         },
         async read(pid: string, vid: string) {
             return reader.read(await getScope(), pid, vid);

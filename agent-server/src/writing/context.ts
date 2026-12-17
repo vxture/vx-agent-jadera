@@ -3,6 +3,7 @@ import type { createTenderService, Row } from '../tender/service.js';
 import { writingHandoff } from '../tender/handoff.js';
 import type { Scope } from '../scope.js';
 import {evidenceRequests} from './evidence-gates.js';
+import { citedProjectProfile } from './source-profile.js';
 import { WRITING_METHOD, type Evidence, type WritingRequirement } from './content.js';
 export type TenderView = Awaited<ReturnType<ReturnType<typeof createTenderService>['read']>>;
 export interface UnitPlan {
@@ -57,12 +58,26 @@ export function writingUnits(scope: Scope, tender: TenderView, chapters: Row[], 
             for (const f of facts.filter(f => f.live && f.subject === tender.config.bidder && Array.isArray(f.requirements) && f.requirements.some((id: unknown) => req.some(r => r.id === id)) && tender.materials.some(m => m.current_file_version_id === f.file_version_id && m.current_hash === f.file_hash))) {
                 evidence.push({ id: 'q' + (evidence.length + 1), kind: f.fact_kind as Evidence['kind'], text: String(f.quote), hash: String(f.quote_hash), reference: f.id, unitId: null, fileVersionId: String(f.file_version_id), factId: f.id,requirementIds:f.requirements as string[] });
             }
+            for (const requirement of req) {
+                const citations = tender.citations.filter(c => c.requirement_revision_id === requirement.id);
+                const profiles = citations.flatMap(citation => {
+                    const unit = tender.units.find(u => u.id === citation.source_unit_id);
+                    const profile = citedProjectProfile(requirement, citation, unit, String(tender.binding.mainSourceVersionId));
+                    return profile && unit ? [{ profile, citation, unit }] : [];
+                });
+                const entry = profiles[0];
+                if (entry && profiles.every(other => other.profile.hash === entry.profile.hash))
+                    evidence.push({ id: 'q' + (evidence.length + 1), kind: 'source', ...entry.profile,
+                        reference: entry.citation.id, unitId: entry.unit.id, fileVersionId: null, factId: null,
+                        sourceProfile: true, requirementIds: [requirement.id] });
+            }
             const value: Omit<UnitPlan, 'fingerprint'> = { key: logicalKey + '-u' + index, logicalKey, chapterId: chapter.id, index, count: groups.length, title: String(node.title), outlineRevisionId: String(tender.workflow!.outline_revision_id), outlineNodeId: node.id, baseRevisionId: chapter.current_revision_id ?? null, basisRevisionId: String(tender.workflow!.basis_revision_id), nodeHash: nodeHash(node, tender.links), bidder: String(tender.config.bidder), requirements: req.map(r => ({ id: r.id, text: String(r.text_content), category: String(r.category) })), evidence, purpose: String(spec.purpose) };
             out.push({ ...value, fingerprint: unitFingerprint(value) });
         }
     }
     const requests=evidenceRequests(out);
     for(const p of handoff.preflight){const blocked=requests.filter(r=>r.units.some(key=>out.some(u=>u.key===key&&u.logicalKey===p.key)));if(blocked.length){p.reasons=[...p.reasons,...blocked.map(r=>r.reason)];if(p.state!=='stale')p.state='waiting';}}
-    handoff.hash=digest({payload:handoff.payload,preflight:handoff.preflight});
+    const profiles = out.flatMap(unit => unit.evidence.filter(e => e.sourceProfile).map(e => ({unit: unit.key, hash: e.hash})));
+    handoff.hash=digest({payload:handoff.payload,preflight:handoff.preflight,...(profiles.length ? {profiles} : {})});
     return { handoff, units: out, evidenceRequests:requests, waiting: handoff.preflight.filter(n => n.state !== 'writable' && (!selected.length || selected.includes(n.key))) };
 }
