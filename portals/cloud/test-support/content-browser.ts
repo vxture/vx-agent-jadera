@@ -180,6 +180,18 @@ try{
  assert.deepEqual(afterLogin.deliveries.map((d:{id:string})=>d.id),partialAfter.deliveries.map((d:{id:string})=>d.id));
  cases.push('Losing the authenticated session preserves progress and signing in returns to the same goal and draft');
 
+ const expiredDownload=origin+'/api/jadera/'+mixedBase+'/delivery/'+freshDraft.id+'/downloads/md';
+ assert.equal((await context.request.post(origin+'/auth/logout',{headers:{origin}})).status(),200);
+ assert.equal((await context.request.get(expiredDownload)).status(),401);
+ assert.equal((await context.request.head(expiredDownload)).status(),401);
+ const [continuedDownload]=await Promise.all([page.waitForEvent('download',{timeout:12000}),currentDownload.click()]);
+ const continuedFile=path.join(evidence,'download-after-sign-in.md');
+ await continuedDownload.saveAs(continuedFile);
+ assert.deepEqual(fs.readFileSync(continuedFile),partialMarkdown);
+ assert.equal((await readPartial()).execution.runId,partialAfter.execution.runId);
+ assert.equal(requests.size,partialCalls);
+ cases.push('A delivery link restores sign-in and downloads the exact previously selected Markdown');
+
  await page.goto(origin+'/'+mixedBase+'/analysis');
  const restoreAssistant=page.getByRole('button',{name:/查看详细进展/});
  if(!(await page.locator('.content-request-list').isVisible()))await restoreAssistant.click();
