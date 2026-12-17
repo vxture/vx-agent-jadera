@@ -91,8 +91,14 @@ try{
  }
  await page.setViewportSize({width:1655,height:881});
  await page.screenshot({path:path.join(evidence,'content-running-wide.png'),fullPage:true});cases.push('One action starts the durable goal and opens Xiaoyu with real stream counters');
+ const runningGoal=(await read()).execution.runId;
  await page.locator('.cloud-brand').click();await expect(page.locator('.cloud-assistant .content-progress')).toBeVisible();await page.close();release();
- await expect.poll(async()=> (await read()).execution?.state,{timeout:120000,intervals:[1000]}).toBe('succeeded');assert.equal(requests.size,5);cases.push('Leaving and closing the execution page does not stop the server workflow or duplicate calls');
+ // The authenticated content endpoint can wake the runner. Observe durable state without calling it.
+ await expect.poll(async()=>{
+  const {rows}=await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1 AND project_id=$2',[runningGoal,project.projectId]);
+  return rows[0]?.observed_state;
+ },{timeout:120000,intervals:[1000]}).toBe('succeeded');
+ assert.equal(requests.size,5);cases.push('Leaving and closing the execution page does not stop the server workflow or duplicate calls');
  assert.deepEqual(parserCalls,['runos_resolve','runos_invoke']);
  cases.push('A Jadera subscription parses the binary tender through Runos without a local pricing field');
  page=await context.newPage();await page.goto(origin+'/'+base+'/export');await expect(page.locator('.content-controller')).toContainText('3 / 3');await expect(page.getByRole('link',{name:'下载MD',exact:true})).toBeVisible();
