@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeContentView,contentSummary,missingWritingGenerations,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress} from '../ui/content-state';
+import {mergeContentView,contentSummary,missingWritingGenerations,truncatedTenderStep,failedTenderReviewStep,cappedTenderPlanStep,tenderChildInProgress,automaticContinuation} from '../ui/content-state';
 import type {ContentView} from '../ui/content';
 const view=(sequence:string,childSequence:string)=>({execution:{runId:'parent',sourceSequence:sequence},childExecution:{runId:'child',sourceSequence:childSequence}} as ContentView);
 test('content projection retains parent and live output when stale or missing snapshots arrive',()=>{
@@ -51,6 +51,22 @@ test('an uncertain writing receipt has a technical waiting state',()=>{
  assert.equal(contentSummary(value).live,false);
 });
 test('independent child work remains visible while only dependent content waits for human input',()=>{const v={execution:{state:'needs_input',label:'需要资料'},childExecution:{steps:[{leaseLive:true}]},deliveries:[]} as unknown as ContentView;assert.equal(contentSummary(v).live,true);assert.match(contentSummary(v).note,/已具备条件/);});
+
+test('Automatic writing and draft scheduling stay distinct from human input and live model output',()=>{
+ const waiting={execution:{state:'needs_input',desiredState:'running',label:'需要你参与'},stage:'writing-review',deliveries:[]} as unknown as ContentView;
+ const writing={...waiting,backgroundWork:'writing'} as const;
+ const draft={...waiting,backgroundWork:'draft'} as const;
+ assert.equal(automaticContinuation(writing),'writing');
+ assert.equal(contentSummary(writing).title,'小瑜准备接续正文');
+ assert.equal(contentSummary(writing).live,false);
+ assert.equal(automaticContinuation(draft),null);
+ assert.match(contentSummary(draft).title,/Markdown 草稿/);
+ assert.match(contentSummary({...draft,stage:'delivery-test',backgroundWork:'active'}).title,/Markdown 草稿/);
+ const paused={...writing,execution:{...writing.execution!,state:'paused',desiredState:'paused',label:'已暂停'}};
+ assert.equal(automaticContinuation(paused),null);
+ assert.equal(contentSummary(paused).title,'已暂停');
+ assert.equal(contentSummary(waiting).title,'需要你参与');
+});
 
 test('only an unresolved writing generation with a single dispatched call offers regeneration',()=>{
  const step={stepId:'generate',key:'w0u1s0',state:'unknown_outcome',leaseLive:false};

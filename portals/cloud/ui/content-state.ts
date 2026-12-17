@@ -20,6 +20,11 @@ export function tenderChildInProgress(view:ContentView|null){
   &&['queued','running','verifying','waiting_retry','reconciling'].includes(view.childExecution?.state??'');
 }
 
+export function automaticContinuation(view:ContentView|null){
+ if(view?.execution?.state!=='needs_input'||view.execution.desiredState!=='running')return null;
+ return view.backgroundWork==='analysis'||view.backgroundWork==='writing'?view.backgroundWork:null;
+}
+
 export function missingWritingGenerations(view:ContentView|null){
  const child=view?.childExecution;
  if(view?.execution?.state!=='needs_input'||view.execution.desiredState!=='running'||
@@ -45,6 +50,13 @@ export function contentSummary(view:ContentView|null){
    view.childExecution?.desiredState==='running'&&view.childExecution.reason==='writing_regenerate'&&
    ['queued','running','verifying','waiting_retry','reconciling'].includes(view.childExecution.state)){
   return {title:'小瑜正在补写中断单元',note:'新的正文输出进入原任务核验。已完成内容继续保留。',live:true};
+ }
+ const continuation=automaticContinuation(view);
+ if(continuation==='analysis')return {title:'小瑜准备接续解读',note:'已经具备接续条件，已完成的解读和核验会继续使用。',live:false};
+ if(continuation==='writing')return {title:'小瑜准备接续正文',note:'已有依据满足接续条件，已采用章节继续保留。',live:false};
+ if(execution.state==='needs_input'&&execution.desiredState==='running'&&
+   (view?.backgroundWork==='draft'||view?.backgroundWork==='active'&&view.stage.startsWith('delivery-'))){
+  return {title:'小瑜正在准备 Markdown 草稿',note:'草稿包含已采用正文，并标明仍缺正文的章节。',live:false};
  }
  if(tenderChildInProgress(view))return {title:'解读与规划进行中',note:'小瑜正在接续本阶段，已完成的步骤保留。',live:true};
  const stopped=Object.hasOwn(notes,execution.state),independent=execution.state==='needs_input'&&!!view?.childExecution?.steps?.some(s=>s.leaseLive);
