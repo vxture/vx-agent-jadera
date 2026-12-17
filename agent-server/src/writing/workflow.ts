@@ -11,8 +11,9 @@ import { contentParent } from '../execution/parent.js';
 import type { CapabilityServices } from '../capabilities/provider.js';
 import { createWritingService, wrRows, required } from './service.js';
 import { tenderCommand } from '../tender/service.js';
-import { WRITING_METHOD, chapterContent, unitContent, deterministicReview, semanticReview, repairContent, blocking, windows, type ChapterContent, type Finding, type Evidence } from './content.js';
+import { WRITING_METHOD, chapterContent, unitContent, deterministicReview, semanticReview, repairContent, normalizeSourceClaims, blocking, windows, type ChapterContent, type Finding, type Evidence } from './content.js';
 import { unitFingerprint, type UnitPlan } from './context.js';
+import { evidenceRequests } from './evidence-gates.js';
 import { draftPrompt, reviewPrompt, repairPrompt } from './prompts.js';
 export interface WritingBudget {
     readonly calls: number;
@@ -27,6 +28,7 @@ export const writingBudget: WritingBudget = Object.freeze({ calls: 7, input: 655
 export function writingPolicy(raw: unknown = writingBudget): WritingBudget { const p = data(raw), providers = data(p.providers); if (![p.calls, p.input, p.output].every(n => Number.isSafeInteger(n) && Number(n) > 0) || Number(p.calls) > 1000 || Number(p.input) > 16777216 || Number(p.output) > 1048576 || providers.atlas !== p.calls || providers.runos !== 0)
     throw new CloudError('CONTRACT_INVALID'); return { calls: Number(p.calls), input: Number(p.input), output: Number(p.output), providers: { atlas: Number(providers.atlas), runos: 0 } }; }
 const REVIEW_RULES = 'writing-rules-2';
+const SOURCE_CLAIM_RULES = 'source-claims-1';
 const kinds = ['writing_generate', 'writing_review', 'writing_repair', 'writing_recheck', 'writing_adopt', 'writing_global', 'writing_window', 'writing_manual'];
 export const writingRegistry: Registry = Object.freeze(Object.fromEntries(kinds.map(kind => [kind, { version: '1', validatorVersion: '1', verify: (v: Data) => v.method === WRITING_METHOD && v.kind === kind }])));
 function writingReader(service: ReturnType<typeof createWritingService>, repository: Pick<ReturnType<typeof createExecutionRepository>, 'read'>) {
@@ -130,6 +132,25 @@ export function createWritingWorkflow(options: {
     const target = (s: State, unit: UnitPlan) => s.candidates.filter(c => c.unit_key === unit.key && c.input_fingerprint === unit.fingerprint).at(-1);
     const reviewed = (s: State, candidateId: string) => s.reviews.filter(r => r.candidate_id === candidateId).at(-1);
     const value = async (s: State, artifactId: string) => service.load(await getScope(), s.tender.project.id, artifactId);
+    async function sourceClaimCorrection(s: State, unit: UnitPlan, candidate: State['candidates'][number]) {
+        if (candidate.actor_kind !== 'assistant' || !s.units.some(current => current.key === unit.key && current.title === unit.title && current.outlineNodeId === unit.outlineNodeId)) return null;
+        const prior = reviewed(s, candidate.id);
+        if (!prior) return null;
+        const original = await value(s, String(candidate.artifact_id));
+        const content = unitContent(original.content, unit.requirements, unit.evidence, unit.index);
+        const normalized = normalizeSourceClaims(content, unit.title, unit.evidence);
+        if (normalized === content) return null;
+
+        // Only the deterministic classification changes. Preserve the independent review of these same words and citations.
+        const review = await value(s, String(prior.artifact_id));
+        const priorRules = deterministicReview(content, unit.requirements, unit.evidence);
+        const previousFindings = review.findings as unknown as Finding[];
+        if (review.rulesVersion !== REVIEW_RULES || review.candidateId !== candidate.id ||
+            review.targetHash !== digest(original.content) || !Array.isArray(previousFindings) ||
+            digest(previousFindings.slice(0, priorRules.length)) !== digest(priorRules) || !blocking(priorRules)) return null;
+        const findings = [...deterministicReview(normalized, unit.requirements, unit.evidence), ...previousFindings.slice(priorRules.length)];
+        return blocking(findings) ? null : { content: normalized, findings };
+    }
     async function model(request: ProviderRequest, prompt: string, context: Data, maxTokens: number, progress: (p: Progress) => Promise<void>, signal: AbortSignal) {
         const messages: Data[] = [{ role: 'system', content: prompt }, { role: 'user', content: JSON.stringify(context) }];
         const input = data({ messages, endpointCode: options.endpointCode, maxTokens, thinking: 'off', purpose: options.purpose });
@@ -234,6 +255,14 @@ export function createWritingWorkflow(options: {
                         output = data({ retained: true });
                     else {
                         const generated = await value(s, String(candidate.artifact_id)), content = unitContent(generated.content, unit.requirements, unit.evidence, unit.index), rules = deterministicReview(content, unit.requirements, unit.evidence);
+                        if (generated.sourceClaimRules === SOURCE_CLAIM_RULES) {
+                            const original = s.candidates.find(c => c.id === generated.repairedFrom && c.input_fingerprint === unit.fingerprint);
+                            const correction = original && await sourceClaimCorrection(s, unit, original);
+                            if (!correction || digest(correction.content) !== digest(generated.content)) throw new CloudError('INPUT_STALE');
+                            output = data({ candidateId: candidate.id, targetHash: digest(generated.content), findings: correction.findings, rulesVersion: REVIEW_RULES, resolvedCandidateId: original.id });
+                            signal.throwIfAborted();
+                            return { kind: 'success', value: data({ ...base, ...output }), receipt: 'writing-' + request.attemptId };
+                        }
                         const encodedContent = { ...content, blocks: content.blocks.map(b => ({ ...b, requirements: b.requirements.map(r => packed.aliases.get(r)) })) };
                         const saved = prior ? await persistence.transaction(await getScope(), 'project.read', async (t) => (await wrRows(t, 'wrReviewCall', [pid, vid, prior.id]))[0]) : null;
                         const savedResponse = saved ? await store.load(await getScope(), String(saved.file_version_id), String(saved.result_hash)) : null;
@@ -245,6 +274,14 @@ export function createWritingWorkflow(options: {
                 else if (request.spec.kind === 'writing_repair') {
                     if (!candidate)
                         throw new CloudError('INPUT_STALE');
+                    if (input.sourceClaimRules === SOURCE_CLAIM_RULES) {
+                        const correction = await sourceClaimCorrection(s, unit, candidate);
+                        if (correction) {
+                            output = data({ content: correction.content, fingerprint: unit.fingerprint, repairedFrom: candidate.id, sourceClaimRules: SOURCE_CLAIM_RULES });
+                            signal.throwIfAborted();
+                            return { kind: 'success', value: data({ ...base, ...output }), receipt: 'writing-' + request.attemptId };
+                        }
+                    }
                     const review = required(reviewed(s, candidate.id)), result = await value(s, String(review.artifact_id)), findings = result.findings as unknown as Finding[];
                     const original = await value(s, String(candidate.artifact_id)), originalContent = unitContent(original.content, unit.requirements, unit.evidence, unit.index), node = s.tender.nodes.find(n => n.section_spec.logicalKey === unit.logicalKey);
                     const dispensablePromise = (f: Finding) => f.category === 'fact' && f.description === '事实或承诺缺少对应类型的已授权证据' && f.blocks.length > 0 && f.blocks.every(id => { const b = originalContent.blocks.find(b => b.id === id); return b?.claim === 'commitment' && b.requirements.length > 0 && b.requirements.every(id => data(node?.section_spec).responses instanceof Array && (data(node?.section_spec).responses as unknown as {
@@ -317,7 +354,7 @@ export function createWritingWorkflow(options: {
                 // observes the preceding committed part before assembling its head.
                 if (kind === 'writing_adopt' && previousPart >= 0)
                     dependencies.push('w' + windowNo + 'u' + previousPart + 's4');
-                steps.push({ key, kind, handlerVersion: '1', validatorVersion: '1', dependencies, input: data({ ...base, unit: u, ...(['writing_review', 'writing_recheck'].includes(kind) ? { rulesVersion: REVIEW_RULES } : {}) }), maxAttempts: 2 });
+                steps.push({ key, kind, handlerVersion: '1', validatorVersion: '1', dependencies, input: data({ ...base, unit: u, ...(['writing_review', 'writing_recheck'].includes(kind) ? { rulesVersion: REVIEW_RULES } : {}), ...(kind === 'writing_repair' ? { sourceClaimRules: SOURCE_CLAIM_RULES } : {}) }), maxAttempts: 2 });
             }
         }
         const final = windowNo >= groups.length - 1;
@@ -372,6 +409,49 @@ export function createWritingWorkflow(options: {
                     return unitFingerprint({...updated, evidence}) === previous.fingerprint;
                 });
             });
+        },
+        async parkedSourceClaimRepair(pid: string, vid: string, view: Awaited<ReturnType<typeof reader.read>>) {
+            if (!options.parentRunId || view.tender.stale || !view.workflow?.policy.autoAdopt ||
+                view.workflow.handoff_hash !== view.handoff.hash || view.execution?.state !== 'needs_input' ||
+                view.execution.desiredState !== 'running') return null;
+            const scope = await getScope(), execution = view.execution;
+            const runId = execution.runId;
+            if (typeof runId !== 'string') return null;
+            const current = await persistence.transaction(scope, 'execution.read', async t => {
+                const run = await first<Run>(t, 'exReadRunUnlocked', [runId]);
+                if (run?.project_id !== pid || run.content_parent_run_id !== options.parentRunId ||
+                    run.observed_state !== 'needs_input' || run.desired_state !== 'running' || run.rev !== execution.revision) return null;
+                const goal = await first<Goal>(t, 'exGoal', [run.goal_id]);
+                if (goal?.compilation_version_id !== vid) return null;
+                const grant = await first(t, 'exReadGrant', [goal.authorization_id]);
+                if (!grant || grant.revoked_at || grant.subject_kind !== scope.actor.kind || grant.subject_ref !== scope.actor.id) return null;
+                const steps = (await rows<Step>(t, 'exSteps', [run.id])).filter(step => step.plan_revision_id === run.current_plan_revision_id);
+                if (steps.some(step => ['running', 'verifying', 'reconciling', 'authorization_required', 'unknown_outcome', 'failed', 'waiting_retry', 'waiting_capability'].includes(step.status))) return null;
+                const stored = await first(t, 'exPlan', [run.current_plan_revision_id]);
+                return stored ? { steps, plan: parsePlan(stored.configuration, writingRegistry) } : null;
+            });
+            if (!current) return null;
+            const patch = new Set<string>();
+            for (const step of current.steps.filter(step => step.kind === 'writing_adopt' && step.status === 'needs_input')) {
+                const previous = step.artifact_contract.input.unit as unknown as UnitPlan;
+                const unit = view.units.find(unit => unit.fingerprint === previous.fingerprint && unit.key === previous.key &&
+                    unit.title === previous.title && unit.outlineNodeId === previous.outlineNodeId);
+                if (!unit || evidenceRequests([unit]).length || !view.chapters.some(chapter => chapter.id === unit.chapterId && !chapter.is_user_locked)) continue;
+                const recheck = current.steps.find(s => s.kind === 'writing_recheck' && step.artifact_contract.dependencies.includes(s.artifact_contract.key));
+                const repair = recheck && current.steps.find(s => s.kind === 'writing_repair' && recheck.artifact_contract.dependencies.includes(s.artifact_contract.key));
+                if (repair?.status !== 'succeeded' || repair.artifact_contract.input.sourceClaimRules !== undefined) continue;
+                const candidate = target(view, unit);
+                if (candidate && await sourceClaimCorrection(view, unit, candidate)) patch.add(repair.artifact_contract.key);
+            }
+            if (!patch.size) return null;
+            const plan = { ...current.plan, steps: current.plan.steps.map(step => patch.has(step.key)
+                ? { ...step, input: { ...step.input, sourceClaimRules: SOURCE_CLAIM_RULES, resumedSourceClaimRepair: true } } : step) };
+            return async () => {
+                await persistence.transaction(scope, 'execution.control', t => renew(t, runId));
+                const key = 'writing-claims-' + digest({ run: runId, revision: execution.revision, plan });
+                await repository.control(scope, parseExecutionCommand({ schemaVersion: 2, requestId: key, idempotencyKey: key, expectedRevision: execution.revision,
+                    operation: 'replan', payload: { runId, plan } }));
+            };
         },
         async read(pid: string, vid: string) {
             return reader.read(await getScope(), pid, vid);

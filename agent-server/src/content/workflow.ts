@@ -96,6 +96,8 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   const writing=stages(root.id).writing,view=await writing.read(root.project_id,root.compilation_version_id);
   if(!view.workflow||view.tender.stale)return null;
   if(await writing.canRefreshSourceEvidence(root.project_id,root.compilation_version_id,view))return {e,q,view};
+  const repair=await writing.parkedSourceClaimRepair(root.project_id,root.compilation_version_id,view);
+  if(repair)return {e,q,view,repair};
   if(view.workflow.status==='completed'&&view.execution?.state==='succeeded'&&inputRequests(view).length===0){
    const child=await persistence.transaction(s,'execution.read',t=>first<Run>(t,'exReadRunUnlocked',[String(view.execution!.runId)]));
    if(child?.content_parent_run_id===root.id&&child.desired_state==='running'&&
@@ -122,7 +124,11 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    await renew(t,root.id);
   });
   const key='content-evidence-'+digest({run:root.id,request:q.id,handoff:view.handoff.hash});
-  try{await registry.control(s,parseExecutionCommand({schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:e.revision,operation:'decide',payload:{runId:root.id,requestId:q.id,fingerprint:q.fingerprint,choice:'continue'}}));return true;}
+  try{
+   if('repair' in ready)await ready.repair();
+   else await registry.control(s,parseExecutionCommand({schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:e.revision,operation:'decide',payload:{runId:root.id,requestId:q.id,fingerprint:q.fingerprint,choice:'continue'}}));
+   return true;
+  }
   catch(error){if(error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
  }
  async function partialMarkdown(s:Scope,root:Run&{compilation_version_id:string}){
@@ -134,11 +140,12 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   const plan=await persistence.transaction(s,'execution.read',async t=>{
    const child=await first<Run>(t,'exReadRunUnlocked',[String(writing.execution!.runId)]);
    if(child?.content_parent_run_id!==root.id||child.desired_state!=='running')return null;
-   // The main writing step already schedules drafts for ordinary material waits.
-   // A pending adoption can outlive that step as independent units finish.
-   const childSteps=await rows<Step>(t,'exSteps',[child.id]);
-   if(!childSteps.some(step=>step.plan_revision_id===child.current_plan_revision_id&&
-      step.artifact_contract.kind==='writing_adopt'&&step.status==='needs_input'))return null;
+   const childSteps=(await rows<Step>(t,'exSteps',[child.id])).filter(step=>step.plan_revision_id===child.current_plan_revision_id);
+   const awaitingAdoption=childSteps.some(step=>step.kind==='writing_adopt'&&step.status==='needs_input');
+   // Retained chapters and a recovered chapter can be packaged while the whole manuscript waits.
+   const repairedAndWaiting=childSteps.some(step=>step.kind==='writing_global'&&step.status==='needs_input')&&
+    childSteps.some(step=>step.kind==='writing_repair'&&step.status==='succeeded'&&step.artifact_contract.input.resumedSourceClaimRepair===true);
+   if(!awaitingAdoption&&!repairedAndWaiting)return null;
    return first(t,'exPlan',[root.current_plan_revision_id]);
   });
   const steps=plan&&data(plan.configuration).steps;
