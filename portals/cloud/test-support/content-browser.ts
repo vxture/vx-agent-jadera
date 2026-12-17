@@ -10,7 +10,9 @@ import {chromium,expect} from '@playwright/test';
 import Redis from 'ioredis';
 import {localResp} from './resp';
 import {oidcFixture} from './oidc.mjs';
-import {r31Environment} from '../../../agent-server/test-support/r31-fixtures.mjs';
+import {r31Environment,cmd} from '../../../agent-server/test-support/r31-fixtures.mjs';
+import {createExecutionArtifactStore} from '../../../agent-server/dist/execution/artifacts.js';
+import {createWritingService} from '../../../agent-server/dist/writing/service.js';
 import {syntheticServices} from '../../../agent-server/test-support/r33-fixtures.mjs';
 import {collaborationSources,collaborationResponse} from '../../../agent-server/test-support/collaboration-fixtures.mjs';
 import {writingServices} from '../../../agent-server/test-support/r34-fixtures.mjs';
@@ -21,6 +23,7 @@ const env=await r31Environment(),fixture=await env.fixture(),setup=await fixture
 if(env.cluster.ownedCluster){await env.admin.query("ALTER SYSTEM SET log_error_verbosity='verbose'");await env.admin.query('SELECT pg_reload_conf()');}
 const postgresFailureCodes=async()=>{if(!env.cluster.ownedCluster)return [];const data=(await env.admin.query('SHOW data_directory')).rows[0].data_directory,log=fs.readFileSync(path.join(data,'../postgres.log'),'utf8');return log.split('\n').filter(line=>/(?:ERROR|FATAL):/.test(line)).map(line=>line.match(/(?:ERROR|FATAL):\s+([A-Z0-9]{5}):/)?.[1]??'unclassified');};
 const auth=await oidcFixture(fixture.binding),resp=process.env.R31_REDIS_URL?null:await localResp(),redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl);
+const contentWakeCount=async()=>(await redis.smembers('jadera:cloud:content-wake')).length;
 const port=await new Promise<number>(r=>{const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const port=(server.address() as net.AddressInfo).port;server.close(()=>r(port));});}),origin='http://127.0.0.1:'+port;
 const tender=syntheticServices(),writing=writingServices({evidence:true}),requests=new Set<string>();const parserCalls:string[]=[];let release!:()=>void,held=false;const gate=new Promise<void>(r=>{release=r;});
 const capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(const chunk of req)raw+=chunk;const body=JSON.parse(raw);
@@ -70,7 +73,7 @@ async function recordExecutionFailure(projectId:string){
   const steps=(await env.admin.query('SELECT id,run_id,plan_revision_id,step_no,status,current_attempt_id FROM execution.steps WHERE run_id=ANY($1::uuid[])',[ids])).rows;
   const attempts=(await env.admin.query('SELECT id,run_id,step_id,dispatch_state,outcome,error_code FROM execution.attempts WHERE run_id=ANY($1::uuid[])',[ids])).rows;
   const calls=(await env.admin.query('SELECT id,run_id,status FROM execution.provider_calls WHERE run_id=ANY($1::uuid[])',[ids])).rows;
-  const wakeCount=await redis.scard('jadera:cloud:content-wake');
+  const wakeCount=await contentWakeCount();
   fs.writeFileSync(path.join(evidence,'failure-execution-chain.json'),JSON.stringify({runs,steps,attempts,calls,wakeCount},null,2)+'\n');
  }catch{console.error('CONTENT_EXECUTION_DIAGNOSTIC_UNAVAILABLE');}
 }
@@ -112,7 +115,8 @@ try{
  await page.setViewportSize({width:1655,height:881});await page.goto(origin+'/'+base+'/export');await page.getByRole('button',{name:'小瑜',exact:true}).click();
  await page.route('**/api/jadera/**/content',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{message:'连接测试中断'}})}));await expect(page.locator('.content-controller')).toContainText('保留上次进展',{timeout:10000});await expect(page.locator('.content-controller')).toContainText('3 / 3');cases.push('A failed poll retains the previous nonzero snapshot and clearly marks it stale');await page.unroute('**/api/jadera/**/content');
  for(const width of [1655,1046]){await page.setViewportSize({width,height:881});await expect.poll(()=>page.evaluate(()=>{const nav=document.querySelector('.cloud-nav')!.getBoundingClientRect(),main=document.querySelector('.cloud-main')!.getBoundingClientRect();return Math.abs(nav.right-main.left)<1;})).toBe(true);await page.screenshot({path:path.join(evidence,'content-complete-'+width+'.png'),fullPage:true});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(overflow,false);}cases.push('Wide and narrow layout preserve the shared header and show both panels without horizontal overflow');
- const mixedSetup=await fixture.setup();mixedSetup.version.bidder='合成测试企业';mixedSetup.version.requirements.targetPages=4;mixedSetup.files=[{...await fixture.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n须提供营业执照复印件','Mixed-product-flow.md'),purpose:'main'}];const mixed=await fixture.start(mixedSetup),mixedBase='projects/'+mixed.projectId+'/versions/'+mixed.versionId;
+ const mixedSource='必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n须提供营业执照复印件';
+ const mixedSetup=await fixture.setup();mixedSetup.version.bidder='合成测试企业';mixedSetup.version.requirements.targetPages=4;mixedSetup.files=[{...await fixture.upload(mixedSource,'Mixed-product-flow.md'),purpose:'main'}];const mixed=await fixture.start(mixedSetup),mixedBase='projects/'+mixed.projectId+'/versions/'+mixed.versionId;
  await page.goto(origin+'/'+mixedBase+'/analysis');await page.getByRole('button',{name:'交给小瑜 · 完成内容稿',exact:true}).click();
  await expect.poll(async()=>{const r=await context.request.get(origin+'/api/jadera/'+mixedBase+'/content');return (await r.json()).execution?.state;},{timeout:120000,intervals:[1000]}).toBe('needs_input');
  const readPartial=async()=>{const r=await context.request.get(origin+'/api/jadera/'+mixedBase+'/content');assert.equal(r.status(),200);return r.json();};
@@ -162,6 +166,69 @@ try{
  await page.getByRole('textbox',{name:'准确原句',exact:true}).fill(quote);await page.getByRole('button',{name:'确认用于当前章节',exact:true}).click();await page.getByRole('button',{name:'关闭正文辅助',exact:true}).click();
  await expect.poll(async()=>(await mixedRead()).execution?.state,{timeout:120000,intervals:[1000]}).toBe('succeeded');const completedProof=await mixedRead();assert.equal(completedProof.execution.runId,waitingRoot);assert.equal(completedProof.evidenceRequests.length,0);assert.equal(requests.size-callsBeforeProof,3);
  await expect(page.locator('.content-controller')).toContainText('3 / 3');await page.screenshot({path:path.join(evidence,'human-evidence-resumed.png'),fullPage:true});cases.push('Exact fact confirmation automatically continues the original authorized goal, keeps technical work and delivers MD');
+
+ // A recorded fact becomes eligible while there is no session in the wake index.
+ const reconnectSetup=await fixture.setup();
+ reconnectSetup.version={...mixedSetup.version};
+ const reconnectProof=await fixture.upload(quote,'Reconnection-proof.md','asset');
+ reconnectSetup.files=[{...await fixture.upload(mixedSource,'Reconnection-source.md'),purpose:'main'},{...reconnectProof,purpose:'asset'}];
+ const reconnect=await fixture.start(reconnectSetup);
+ const reconnectBase='projects/'+reconnect.projectId+'/versions/'+reconnect.versionId;
+ const reconnectContent=origin+'/api/jadera/'+reconnectBase+'/content';
+ const versionPath='/'+reconnectBase+'/export';
+ const readReconnect=async()=>{
+  const response=await context.request.get(reconnectContent);
+  assert.equal(response.status(),200);
+  return response.json();
+ };
+ await page.goto(origin+'/'+reconnectBase+'/analysis');
+ await page.getByRole('button',{name:'交给小瑜 · 完成内容稿',exact:true}).click();
+ await page.goto(origin+versionPath);
+ await expect(page.locator('.delivery-output[data-state="draft"]').getByRole('link',{name:'下载MD',exact:true}).first()).toBeVisible({timeout:120000});
+ const parked=await readReconnect();
+ assert.equal(parked.execution.state,'needs_input');
+ const proofRequest=parked.evidenceRequests.find((r:{kind:string})=>r.kind==='qualification');
+ assert(proofRequest);
+ const priorDrafts=new Set(parked.deliveries.map((d:{id:string})=>d.id));
+ const callsBeforeReconnect=requests.size;
+ const readChapter=async()=> (await env.admin.query(`SELECT c.current_revision_id FROM proposal.writing_bindings b
+   JOIN proposal.chapters c ON c.id=b.chapter_id WHERE b.project_id=$1 AND b.compilation_version_id=$2 AND b.logical_key='implementation'`,
+  [reconnect.projectId,reconnect.versionId])).rows[0]?.current_revision_id;
+ const technicalRevision=await readChapter();
+ assert(technicalRevision);
+ assert.equal((await context.request.post(origin+'/auth/logout',{headers:{origin}})).status(),200);
+ const signIn=page.locator('.content-controller').getByRole('link',{name:'重新登录并返回编制',exact:true});
+ await expect(signIn).toBeVisible();
+ await expect.poll(contentWakeCount).toBe(0);
+ const writingService=createWritingService(fixture.persistence,createExecutionArtifactStore(fixture.files),fixture.files);
+ const freshScope=await fixture.getScope(),beforeFact=await writingService.state(freshScope,reconnect.projectId,reconnect.versionId);
+ assert(beforeFact.workflow);
+ await writingService.fact(freshScope,reconnect.projectId,reconnect.versionId,cmd({fileVersionId:reconnectProof.fileVersionId,kind:'enterprise',
+  subject:reconnectSetup.version.bidder,quote,requirements:proofRequest.requirements,validUntil:null},beforeFact.workflow.rev));
+ assert.equal((await context.request.get(reconnectContent)).status(),401);
+ assert.equal(await contentWakeCount(),0);
+ assert.equal(requests.size,callsBeforeReconnect);
+
+ await signIn.click();
+ await expect(page).toHaveURL(origin+versionPath);
+ await expect(page.locator('.content-controller')).toContainText('3 / 3',{timeout:120000});
+ const resumed=await readReconnect();
+ assert.equal(resumed.execution.runId,parked.execution.runId);
+ assert.equal(await readChapter(),technicalRevision);
+ assert.equal(requests.size-callsBeforeReconnect,3);
+ assert([...priorDrafts].every(id=>resumed.deliveries.some((d:{id:string})=>d.id===id)));
+ const currentResult=resumed.deliveries.find((d:{id:string;status:string})=>d.status==='draft'&&!priorDrafts.has(d.id));
+ assert(currentResult);
+ const completedLink=page.locator('.delivery-output[data-state="draft"]').getByRole('link',{name:'下载MD',exact:true}).first();
+ await expect(completedLink).toHaveAttribute('href','/api/jadera/'+reconnectBase+'/delivery/'+currentResult.id+'/downloads/md');
+ const [reconnectedDownload]=await Promise.all([page.waitForEvent('download'),completedLink.click()]);
+ const reconnectedFile=path.join(evidence,'reconnected-output.md');
+ await reconnectedDownload.saveAs(reconnectedFile);
+ const verifiedMarkdown=fs.readFileSync(reconnectedFile);
+ assert.equal(createHash('sha256').update(verifiedMarkdown).digest('hex'),currentResult.entries[0].hash);
+ assert.match(verifiedMarkdown.toString('utf8'),/营业执照为合成开发验收材料/);
+ cases.push('Signing back in wakes the original goal when usable evidence was saved without a wake signal and downloads a new verified Markdown');
+
  const allSetup=await fixture.setup();allSetup.version.bidder='合成测试企业';allSetup.version.requirements.targetPages=8;allSetup.files=[{...await fixture.upload(collaborationSources.materials,'Multi-materials-source.md'),purpose:'main'}];
  const multi=await fixture.start(allSetup),multiBase='projects/'+multi.projectId+'/versions/'+multi.versionId,multiRead=async()=>{const r=await context.request.get(origin+'/api/jadera/'+multiBase+'/content');const body=await r.json();assert.equal(r.status(),200,JSON.stringify(body));return body;};
  await page.goto(origin+'/'+multiBase+'/analysis');await page.getByRole('button',{name:'交给小瑜 · 完成内容稿',exact:true}).click();await expect.poll(async()=>(await multiRead()).execution?.state,{timeout:120000,intervals:[1000]}).toBe('needs_input');
