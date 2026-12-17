@@ -1,7 +1,7 @@
 import pg from 'pg';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {r31Environment,cmd} from './r31-fixtures.mjs';
 import {syntheticServices} from './r33-fixtures.mjs';
 import {writingServices} from './r34-fixtures.mjs';
@@ -483,7 +483,7 @@ test('Late independent adoption publishes a partial draft, then verified project
  assert.doesNotMatch(output.bytes.toString('utf8'),/缺少正文：商务条款响应/);
 });
 
-test('An existing manuscript corrects an exact tender quote while the real evidence wait and adopted chapter survive', {timeout:160000}, async t=>{
+test('An existing manuscript renews both expired grants, corrects an exact tender quote and keeps its history', {timeout:160000}, async t=>{
  const env=await r31Environment();
  t.after(()=>env.close());
  const title='商务条款响应';
@@ -549,8 +549,49 @@ test('An existing manuscript corrects an exact tender quote while the real evide
  assert(await writing.parkedSourceClaimRepair(f.projectId,f.versionId,before));
  assert.equal(await writing.parkedSourceClaimRepair(f.projectId,f.versionId,{...before,execution:{...before.execution,desiredState:'paused'}}),null);
  const calls=f.calls.length;
+ const files=createDeliveryWorkflow(f.options);
+ const preview=await files.service.preview(f.scope,f.projectId,f.versionId,'draft','md');
+ const historyRun=await files.start(f.projectId,f.versionId,cmd({fingerprint:preview.fingerprint,mode:'draft',formats:['md']}));
+ for(let i=0;i<8;i++){
+  if((await files.read(f.projectId,f.versionId)).deliveries.some(d=>d.run_id===historyRun.runId&&d.status==='draft'))break;
+  await files.tick('historical-md');
+ }
+ const history=(await f.workflow().read(f.projectId,f.versionId)).deliveries.find(d=>d.runId===historyRun.runId);
+ assert.equal(history?.status,'draft');
+ const historicalFile=await files.service.download(f.scope,f.projectId,f.versionId,history.id,'md');
+ if(parked.execution.state!=='needs_input')await tickUntil(f,view=>view.execution.state==='needs_input');
+ assert.equal((await writing.read(f.projectId,f.versionId)).chapters.find(chapter=>chapter.logical_key==='business').status,'draft');
 
- const partial=await tickUntil(f,view=>view.stageFacts.writing.detail.startsWith('2 / 3')&&view.deliveries.some(d=>d.status==='draft'));
+ const originalGrants=await f.persistence.transaction(scopeNow,'execution.control',async tx=>{
+  const result=[];
+  for(const runId of [root.runId,child.runId]){
+   const run=await first(tx,'exReadRun',[runId]),goal=await first(tx,'exGoal',[run.goal_id]);
+   const grant=await first(tx,'exReadGrant',[goal.authorization_id]);
+   const expired=await insert(tx,'authorization',run.project_id,{goal_id:goal.id,subject_kind:grant.subject_kind,subject_ref:grant.subject_ref,
+    requested_by_kind:grant.requested_by_kind,requested_by_ref:grant.requested_by_ref,actions:grant.actions,resources:grant.resources,
+    policy_revision:grant.policy_revision,expires_at:new Date(Date.now()-1000).toISOString()});
+   await rows(tx,'exSetAuthorization',[goal.id,expired.id]);
+   result.push({goalId:goal.id,id:expired.id,resources:grant.resources});
+  }
+  return result;
+ });
+ const observer=await scope(f.binding,{allowedActions:scopeNow.allowedActions.filter(action=>action!=='execution.control')});
+ const observerView=await createContentWorkflow({...f.options,getScope:async()=>observer}).read(f.projectId,f.versionId,true);
+ assert.equal(observerView.backgroundWork,null);
+ const ownerView=await f.workflow().read(f.projectId,f.versionId,true);
+ assert.equal(ownerView.backgroundWork,'writing');
+ assert.equal(ownerView.execution.runId,root.runId);
+ assert.equal(ownerView.childExecution.runId,child.runId);
+ const partial=await tickUntil(f,view=>view.stageFacts.writing.detail.startsWith('2 / 3')&&view.deliveries.some(d=>d.status==='draft'&&d.id!==history.id));
+ await f.persistence.transaction(scopeNow,'execution.read',async tx=>{
+  for(const old of originalGrants){
+   const goal=await first(tx,'exGoal',[old.goalId]),grant=await first(tx,'exReadGrant',[goal.authorization_id]);
+   assert.notEqual(grant.id,old.id);
+   assert.equal(grant.live,true);
+   assert.equal(grant.subject_ref,scopeNow.actor.id);
+   assert.deepEqual(grant.resources,old.resources);
+  }
+ });
  const after=await writing.read(f.projectId,f.versionId);
  assert.equal(partial.execution.runId,root.runId);
  assert.equal(after.execution.runId,child.runId);
@@ -561,9 +602,12 @@ test('An existing manuscript corrects an exact tender quote while the real evide
  assert.equal(f.calls.length,calls);
  assert.deepEqual(partial.evidenceRequests.map(request=>request.kind),['qualification']);
  assert.equal(after.dispositions.filter(item=>item.action==='fixed').length,2);
- const draft=partial.deliveries.find(d=>d.status==='draft');
- const files=createDeliveryWorkflow(f.options);
+ assert.equal(partial.deliveries.find(d=>d.id===history.id)?.status,'stale');
+ const retainedFile=await files.service.download(f.scope,f.projectId,f.versionId,history.id,'md');
+ assert.deepEqual(retainedFile.bytes,historicalFile.bytes);
+ const draft=partial.deliveries.find(d=>d.status==='draft'&&d.id!==history.id);
  const received=await files.service.download(f.scope,f.projectId,f.versionId,draft.id,'md');
+ assert.equal(createHash('sha256').update(received.bytes).digest('hex'),draft.entries[0].hash);
  assert.match(received.bytes.toString('utf8'),/服务商自行承担全部响应编制、递交相关费用/);
  assert.match(received.bytes.toString('utf8'),/缺少正文：资格证明/);
 });
