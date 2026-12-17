@@ -10,7 +10,7 @@ import {createContentWorkflow} from '../dist/content/workflow.js';
 import {createTenderWorkflow} from '../dist/tender/workflow.js';
 import {createWritingWorkflow} from '../dist/writing/workflow.js';
 import {createDeliveryWorkflow} from '../dist/delivery/workflow.js';
-import {METHOD} from '../dist/tender/rules.js';
+import {METHOD,textHash} from '../dist/tender/rules.js';
 import {scope} from './database-fixtures.mjs';
 import {fork} from 'node:child_process';
 import {once} from 'node:events';
@@ -22,6 +22,7 @@ export async function contentFixture(env,overrides={}){
  const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
  if(overrides.mixed)setup.version.bidder='合成测试企业';
  if(overrides.collaboration){setup.version.bidder='合成测试企业';setup.version.requirements.targetPages=8;setup.files=[await f.upload(collaborationSources[overrides.collaboration],'Collaboration-source.md')];}
+ if(overrides.sourceText)setup.files=[await f.upload(overrides.sourceText,'Content-source.md')];
  const project=await f.start(setup),tender=syntheticServices(),writing=writingServices({evidence:true}),calls=[];
  const services={...tender,atlas:async(...args)=>{const input=JSON.parse(args[0].messages[1].content),compose=!!input.content||Array.isArray(input.evidence);calls.push({writing:compose,requestId:args[0].requestId});const response=await (compose?writing:tender).atlas(...args);if(overrides.collaboration&&!compose&&!input.sourceEvidence)return collaborationResponse(input,response,overrides.collaboration);if(!overrides.mixed||compose||input.sourceEvidence)return response;const body=JSON.parse(response.message.content);
   if(input.units){const source=input.units.find(u=>u.text.includes('营业执照'));assert(source);body.requirements.push({key:'qualification',text:'须提供营业执照复印件',category:'qualification',scope:'included',citations:[{unitId:source.id,quote:'须提供营业执照复印件'}]});}
@@ -335,4 +336,94 @@ test('Recovery refuses a fresh dispatch when the original writing allowance is e
  assert.equal(await f.workflow().pending(),false);
  assert.equal(f.calls.length,before);
  assert.equal((await writing.read(f.projectId,f.versionId)).execution.state,'unknown_outcome');
+});
+
+test('Late independent adoption publishes a partial draft, then verified project-profile evidence resumes the original manuscript', {timeout:160000}, async t=>{
+ const env=await r31Environment();
+ t.after(()=>env.close());
+ const titleRow='| **项目名称** | 合成系统实施项目 |';
+ const buyerRow='| **采购人** | 合成采购单位 |';
+ const identifierRow='| **询比编号** | FIXTURE-42 |';
+ const sourceText=['必须提交实施方案，列出核验记录。','','|  |  |','| --- | --- |',titleRow,buyerRow,identifierRow,'| **采购方式** | 询比采购 |'].join('\n');
+ const f=await contentFixture(env,{sourceText,writingBudget:{calls:20,input:1000000,output:32000,providers:{atlas:20,runos:0}}});
+ const atlas=f.options.services.atlas;
+ let interrupted=false,technicalGeneration=0;
+ f.options.services.atlas=async(input,...args)=>{
+  const context=JSON.parse(input.messages[1].content);
+  const wire=await atlas(input,...args);
+  let value=JSON.parse(wire.message.content);
+  if(context.units){
+   const profile=context.units.find(unit=>unit.text.includes(identifierRow));
+   if(profile)value.requirements.push({key:'procurement-profile',text:'分列项目名称、采购人及询比编号',category:'business',scope:'included',citations:[{unitId:profile.id,quote:'FIXTURE-42'},{unitId:profile.id,quote:'询比采购'}]});
+  }else if(value.nodes){
+   const node=value.nodes[0],technical=context.requirements.find(requirement=>requirement.category==='technical').id,
+    business=context.requirements.find(requirement=>requirement.category==='business').id;
+   value.nodes=[{...node,key:'business',title:'商务条款响应',pages:1,requirements:[business],
+    responses:[{requirementId:business,kind:'declaration',detail:'分列采购人、项目名称及询比编号'}]},
+   {...node,pages:context.targetPages-1,requirements:[technical],responses:node.responses.filter(response=>response.requirementId===technical)}];
+  }else if(context.title==='实施方案'&&!context.content&&!context.allowedBlocks){
+   technicalGeneration++;
+   if(!interrupted){interrupted=true;throw Error('Original technical generation lost its response');}
+  }else if(context.title==='商务条款响应'&&value.blocks){
+   const verified=context.evidence.find(evidence=>evidence.text.includes(buyerRow)&&evidence.text.includes(titleRow));
+   value.blocks=[{id:'b1',kind:'paragraph',claim:'source',requirements:[context.requirements[0].id],
+    evidence:verified?[verified.id]:[context.evidence[0].id],
+    text:verified?'项目名称：合成系统实施项目。采购人：合成采购单位。询比编号：FIXTURE-42。':
+     '采购人：合成系统实施项目。询比编号：FIXTURE-42。'}];
+  }
+  return {...wire,message:{...wire.message,content:JSON.stringify(value)}};
+ };
+ const initial=await f.workflow().read(f.projectId,f.versionId);
+ const root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));
+ const held=await tickUntil(f,v=>v.execution?.state==='needs_input'&&v.childExecution?.state==='unknown_outcome');
+ const technical=held.childExecution.steps.find(step=>step.state==='unknown_outcome'&&/s0$/.test(step.key));
+ assert.equal(technical.state,'unknown_outcome');
+ assert.equal(held.deliveries.length,0);
+ const writing=createWritingWorkflow({...f.options,budget:f.options.writingBudget,parentRunId:root.runId});
+ await writing.control(f.projectId,f.versionId,{schemaVersion:2,requestId:randomUUID(),idempotencyKey:randomUUID(),
+  expectedRevision:held.childExecution.revision,operation:'retrySelected',payload:{runId:held.childExecution.runId,stepIds:[technical.stepId]}});
+ const partial=await tickUntil(f,v=>v.deliveries.length===1);
+ assert.equal(partial.execution.runId,root.runId);
+ assert.equal(partial.execution.state,'needs_input');
+ const active=await writing.read(f.projectId,f.versionId);
+ const retained=active.chapters.find(chapter=>chapter.logical_key==='implementation');
+ assert.equal(retained.status,'adopted');
+ const delivery=createDeliveryWorkflow(f.options);
+ const first=await delivery.service.download(f.scope,f.projectId,f.versionId,partial.deliveries[0].id,'md');
+ assert.match(first.bytes.toString('utf8'),/交付实施方案及对应核验记录/);
+ assert.match(first.bytes.toString('utf8'),/缺少正文：商务条款响应/);
+ const used=f.calls.length;
+ assert.equal(await f.workflow().pending(),false);
+ await f.workflow().tick('completed-partial-is-not-requeued');
+ assert.equal((await f.workflow().read(f.projectId,f.versionId)).deliveries.length,1);
+ assert.equal(f.calls.length,used);
+
+ const tenderCalls=f.calls.filter(call=>!call.writing).length;
+ // Recreate the version boundary where the original title citation exists after a legacy writing snapshot.
+ const tender=await createTenderWorkflow(f.options).read(f.projectId,f.versionId);
+ const req=tender.requirements.find(requirement=>requirement.category==='business');
+ const citation=tender.citations.find(citation=>citation.requirement_revision_id===req.id);
+ const unit=tender.units.find(unit=>unit.id===citation.source_unit_id);
+ const start=unit.text.indexOf(titleRow);
+ assert(start>=0);
+ await env.admin.query(`INSERT INTO proposal.citations
+   (tenant_id,workspace_id,product_id,org_id,project_id,compilation_version_id,requirement_id,requirement_revision_id,source_unit_id,quote,span,quote_hash)
+   SELECT tenant_id,workspace_id,product_id,org_id,project_id,compilation_version_id,requirement_id,requirement_revision_id,source_unit_id,$2,$3::jsonb,$4
+   FROM proposal.citations WHERE id=$1`,[citation.id,titleRow,JSON.stringify({start,end:start+titleRow.length}),textHash(titleRow)]);
+ assert.equal(await f.workflow().pending(),true);
+ const refreshed=await writing.read(f.projectId,f.versionId);
+ assert(refreshed.units.some(unit=>unit.logicalKey==='business'&&unit.evidence.some(e=>e.sourceProfile)),JSON.stringify(refreshed.units.map(unit=>[unit.logicalKey,unit.evidence.map(e=>e.text)])));
+ assert(await writing.canRefreshSourceEvidence(f.projectId,f.versionId,refreshed),'Original blocked adoption should be eligible for source refresh');
+ const completed=await tickUntil(f,v=>v.execution?.state==='succeeded');
+ const adopted=await writing.read(f.projectId,f.versionId);
+ assert.equal(adopted.execution.runId,held.childExecution.runId);
+ assert.equal(adopted.chapters.find(chapter=>chapter.logical_key==='implementation').current_revision_id,retained.current_revision_id);
+ assert.equal(adopted.chapters.find(chapter=>chapter.logical_key==='business').status,'adopted');
+ assert.equal(technicalGeneration,2);
+ assert.equal(f.calls.filter(call=>!call.writing).length,tenderCalls);
+ assert.equal(completed.deliveries.length,2);
+ const output=await delivery.service.download(f.scope,f.projectId,f.versionId,completed.deliveries[0].id,'md');
+ assert.match(output.bytes.toString('utf8'),/采购人：合成采购单位/);
+ assert.match(output.bytes.toString('utf8'),/引.{0,2}依据/);
+ assert.doesNotMatch(output.bytes.toString('utf8'),/缺少正文：商务条款响应/);
 });

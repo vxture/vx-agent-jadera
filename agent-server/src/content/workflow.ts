@@ -3,7 +3,7 @@ import type {PersistencePort,TransactionContext} from '../ports.js';
 import type {Scope} from '../scope.js';
 import {CloudError,TransactionRollbackConflict,errorEnvelope} from '../errors.js';
 import {data,digest,parseExecutionCommand,type Data,type Provider,type ProviderResult,type Registry} from '../execution/contracts.js';
-import {createExecutionRepository,first,insert,rows,type Run,type Goal} from '../execution/repository.js';
+import {createExecutionRepository,first,insert,rows,type Run,type Goal,type Step} from '../execution/repository.js';
 import {createExecutionWorker,type WorkerOptions} from '../execution/worker.js';
 import {CONTENT_TARGET} from '../execution/parent.js';
 import {createTenderWorkflow} from '../tender/workflow.js';
@@ -93,6 +93,7 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   if(!q)return null;
   const writing=stages(root.id).writing,view=await writing.read(root.project_id,root.compilation_version_id);
   if(!view.workflow||view.tender.stale)return null;
+  if(await writing.canRefreshSourceEvidence(root.project_id,root.compilation_version_id,view))return {e,q,view};
   if(view.workflow.status==='completed'&&view.execution?.state==='succeeded'&&inputRequests(view).length===0){
    const child=await persistence.transaction(s,'execution.read',t=>first<Run>(t,'exReadRunUnlocked',[String(view.execution!.runId)]));
    if(child?.content_parent_run_id===root.id&&child.desired_state==='running'&&
@@ -122,6 +123,44 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
   try{await registry.control(s,parseExecutionCommand({schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:e.revision,operation:'decide',payload:{runId:root.id,requestId:q.id,fingerprint:q.fingerprint,choice:'continue'}}));return true;}
   catch(error){if(error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
  }
+ async function partialMarkdown(s:Scope,root:Run&{compilation_version_id:string}){
+  if(root.observed_state!=='needs_input'||root.desired_state!=='running')return null;
+  const pid=root.project_id,vid=root.compilation_version_id,w=stages(root.id);
+  const writing=await w.writing.read(pid,vid);
+  if(writing.execution?.state!=='needs_input'||writing.execution.desiredState!=='running'||writing.workflow?.status==='ready'||
+     !writing.chapters.some(chapter=>chapter.status==='adopted'&&chapter.current_revision_id))return null;
+  const plan=await persistence.transaction(s,'execution.read',async t=>{
+   const child=await first<Run>(t,'exReadRunUnlocked',[String(writing.execution!.runId)]);
+   if(child?.content_parent_run_id!==root.id||child.desired_state!=='running')return null;
+   // The main writing step already schedules drafts for ordinary material waits.
+   // A pending adoption can outlive that step as independent units finish.
+   const childSteps=await rows<Step>(t,'exSteps',[child.id]);
+   if(!childSteps.some(step=>step.plan_revision_id===child.current_plan_revision_id&&
+      step.artifact_contract.kind==='writing_adopt'&&step.status==='needs_input'))return null;
+   return first(t,'exPlan',[root.current_plan_revision_id]);
+  });
+  const steps=plan&&data(plan.configuration).steps;
+  if(!Array.isArray(steps)||!steps.length||data(data(steps[0]).input).bindingHash!==digest(writing.tender.binding))return null;
+  try{
+   const preview=await w.delivery.service.preview(s,pid,vid,'draft','md');
+   if(!preview.canAssemble||await w.delivery.service.hasScheduledMarkdown(s,pid,vid,preview.fingerprint))return null;
+   return {delivery:w.delivery,pid,vid,fingerprint:preview.fingerprint};
+  }catch(error){
+   if(error instanceof CloudError&&['INPUT_STALE','PROJECT_READ_ONLY'].includes(error.code))return null;
+   throw error;
+  }
+ }
+ async function queuePartialMarkdown(s:Scope,root:Run&{compilation_version_id:string}){
+  const draft=await partialMarkdown(s,root);
+  if(!draft)return false;
+  try{
+   await draft.delivery.start(draft.pid,draft.vid,command(data({mode:'draft',formats:['md'],fingerprint:draft.fingerprint})));
+   return true;
+  }catch(error){
+   if(error instanceof CloudError&&['INPUT_STALE','PROJECT_READ_ONLY','EXECUTION_STATE_INVALID'].includes(error.code))return false;
+   throw error;
+  }
+ }
  const execute:Provider['execute']=async(request,progress,signal)=>{
   try{
    signal.throwIfAborted();const s=await getScope(),pid=String(request.spec.input.projectId),vid=String(request.spec.input.versionId),parent=request.execution!.runId,w=stages(parent);
@@ -142,7 +181,10 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
     if(!view.workflow||view.workflow.status!=='completed'||view.workflow.policy.chapterKeys?.length){
      if(view.workflow?.policy.chapterKeys?.length&&view.execution?.state==='succeeded'){await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow.rev,'content-expand-'+digest({parent,handoff:view.fullHandoff.hash})));view=await w.writing.read(pid,vid);}
      if(!view.workflow?.run_id){await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow?.rev??'0','content-write-'+digest({parent,handoff:view.handoff.hash})));view=await w.writing.read(pid,vid);}
-     if(view.execution&&['needs_input','stale','failed'].includes(String(view.execution.state))&&view.workflow?.handoff_hash!==view.handoff.hash){await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow?.rev??'0','content-refresh-'+digest({parent,handoff:view.handoff.hash})));view=await w.writing.read(pid,vid);}
+     if(view.execution&&['needs_input','stale','failed'].includes(String(view.execution.state))&&view.workflow?.handoff_hash!==view.handoff.hash){
+      await w.writing.start(pid,vid,command(data({autoAdopt:true,chapterKeys:[],handoffHash:view.handoff.hash}),view.workflow?.rev??'0','content-refresh-'+digest({parent,handoff:view.handoff.hash})));
+      view=await w.writing.read(pid,vid);
+     }
      if(view.execution?.state!=='succeeded'){
       if(view.execution?.state==='needs_input'&&view.chapters.some(c=>c.current_revision_id)){
        const preview=await w.delivery.service.preview(s,pid,vid,'draft','md');if(preview.canAssemble)await w.delivery.start(pid,vid,command(data({mode:'draft',formats:['md'],fingerprint:preview.fingerprint})));
@@ -206,14 +248,30 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    return result;
   },
   async tick(owner:string,signal?:AbortSignal){
-   try{const s=await getScope();let worked=false;for(const root of await roots(s)){if(signal?.aborted)break;worked=await continueAfterChoices(s,root)||worked;worked=await continueAfterEvidence(s,root)||worked;}worked=await worker.tick(s,owner,signal)||worked;for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){const w=stages(root.id);for(const stage of [w.tender,w.writing,w.delivery]){if(signal?.aborted)break;worked=await stage.tick(owner,signal)||worked;}}return worked;}
+   try{
+    const s=await getScope();let worked=false;
+    for(const root of await roots(s)){
+     if(signal?.aborted)break;
+     const progressed=await continueAfterChoices(s,root)||await continueAfterEvidence(s,root)||await queuePartialMarkdown(s,root);
+     worked=progressed||worked;
+    }
+    worked=await worker.tick(s,owner,signal)||worked;
+    for(const root of (await roots(s)).filter(r=>r.active_slot&&r.desired_state==='running')){
+     const w=stages(root.id);
+     for(const stage of [w.tender,w.writing,w.delivery]){
+      if(signal?.aborted)break;
+      worked=await stage.tick(owner,signal)||worked;
+     }
+    }
+    return worked;
+   }
    catch(error){if(error instanceof TransactionRollbackConflict||error instanceof CloudError&&error.code==='REVISION_CONFLICT')return false;throw error;}
   },
   async pending(){const s=await getScope(),active=['queued','running','verifying','waiting_retry','reconciling'];for(const root of await roots(s)){
    if(!root.active_slot||root.desired_state!=='running')continue;if(active.includes(root.observed_state))return true;
    const children=await persistence.transaction(s,'execution.read',t=>rows<Run>(t,'exContentChildren',[root.id]));
    if(children.some(child=>child.active_slot&&child.desired_state==='running'&&active.includes(child.observed_state)))return true;
-   if(root.observed_state==='needs_input'&&(await analysisContinuation(s,root)||await evidenceContinuation(s,root)))return true;
+   if(root.observed_state==='needs_input'&&(await analysisContinuation(s,root)||await evidenceContinuation(s,root)||await partialMarkdown(s,root)))return true;
   }return false;},
  };return Object.freeze(api);
 }

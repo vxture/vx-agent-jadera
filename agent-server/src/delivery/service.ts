@@ -13,7 +13,7 @@ import {CloudError} from '../errors.js';
 import {bytesContent} from '../objects/integrity.js';
 import {contentHeaders} from '../documents/content.js';
 import {analyzeTemplate,readXml} from './package.js';
-import {DELIVERY_METHOD,bytesHash,furniture,stableId,type RenderSnapshot,type Diagnostic,type DeliveryChapter} from './contracts.js';
+import {DELIVERY_METHOD,bytesHash,furniture,stableId,renderFingerprint,type RenderSnapshot,type Diagnostic,type DeliveryChapter} from './contracts.js';
 const rows=(t:Tx,k:string,a:readonly unknown[]=[])=>executionRows<Row>(t,k,a);
 const first=async(t:Tx,k:string,a:readonly unknown[]=[])=> (await rows(t,k,a))[0];
 export type Snapshot=RenderSnapshot&{guardHash:string};
@@ -54,6 +54,9 @@ export function createDeliveryService(persistence:PersistencePort,files:ReturnTy
    if(templateFileId){if(!s.tender.materials.some(m=>m.current_file_version_id===templateFileId&&m.purpose==='template'))throw new CloudError('FILE_NOT_FOUND');const f=await files.read(scope,templateFileId);if(!/\.docx$/i.test(f.name))throw new CloudError('DOCUMENT_FORMAT_INVALID');templateHash=f.sha256;const plan=analyzeTemplate(f.verifiedBytes);diagnostics.push({code:'TEMPLATE_SUPPORTED_SCOPE',message:'模板提取页面与字体；沿用模板页眉页脚时，首版支持单组纯文字部件',blocking:false});if(furniture(cfg.pageFurniture).source==='template'&&(plan.headers.length!==1||plan.footers.length!==1||[...plan.headers,...plan.footers].some(n=>/<(?:w:drawing|w:pict|w:object)|r:(?:embed|link|id)=/.test(readXml(plan.parts,n)))))diagnostics.push({code:'TEMPLATE_FURNITURE_UNSUPPORTED',message:'模板页眉页脚含图片、关联资源或多组节，当前无法完整套用。请选择本版配置或纯文字模板。',blocking:true});}
    const snapshot:Snapshot={schemaVersion:1,method:DELIVERY_METHOD,...(format==='md'?{format:'md' as const,outline}:{}),scope:{tenantId:scope.tenantId,workspaceId:scope.workspaceId,productId:scope.productId},projectId:id(pid),versionId:id(vid),handoffHash:h.handoffHash,chapterSetHash:h.chapterSetHash,configurationHash:digest({cfg,project}),guardHash:g.hash,projectName:String(project.name??''),documentName:String(cfg.documentName??'投标文件'),tenderNumber:String(project.tenderNumber??''),bidder:String(cfg.bidder??''),templateFileId,templateHash,furniture:format==='md'?{source:'custom',header:{left:'none',center:'none',right:'none'},footer:{left:'none',center:'none',right:'none'},start:1}:furniture(cfg.pageFurniture),chapters,reviewId:h.reviewId,draft:mode==='draft'||!h.ready||diagnostics.some(d=>d.blocking),diagnostics};
    return {snapshot,fingerprint:digest(snapshot),canAssemble:(format==='md'?outline.length>0:chapters.length>0)&&!s.fullHandoff.payload.stale&&!diagnostics.some(d=>d.code==='TEMPLATE_FURNITURE_UNSUPPORTED'),formalReady:false};
+  },
+  async hasScheduledMarkdown(scope:Scope,pid:string,vid:string,fingerprint:string){
+   return persistence.transaction(scope,'project.read',async tx=>!!await first(tx,'dlFingerprint',[id(pid),id(vid),renderFingerprint(fingerprint,['md'])]));
   },
   async snapshot(scope:Scope,fileId:string,hash:string){return await store.load(scope,fileId,hash) as unknown as Snapshot;},
   async persistSnapshot(scope:Scope,snapshot:Snapshot){const hash=digest(snapshot),fileId=stableId({snapshot:hash,scope:snapshot.scope});for(let n=0;n<5;n++){try{await store.load(scope,fileId,hash);return {snapshotId:fileId,snapshotHash:hash};}catch(e){if(!(e instanceof CloudError)||e.code!=='FILE_NOT_FOUND')throw e;}try{await store.save(scope,fileId,data(snapshot,4194304));await store.load(scope,fileId,hash);return {snapshotId:fileId,snapshotHash:hash};}catch(e){if(!(e instanceof CloudError)||!['REVISION_CONFLICT','FILE_STATE_INVALID'].includes(e.code)||n===4)throw e;}}throw new CloudError('REVISION_CONFLICT');},

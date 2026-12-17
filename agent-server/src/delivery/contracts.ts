@@ -4,6 +4,9 @@ import {data,digest,type Data} from '../execution/contracts.js';
 import {chapterContent,type ChapterContent,type Evidence,type WritingRequirement} from '../writing/content.js';
 export const DELIVERY_METHOD='jadera-delivery-1';
 export const MAX_OUTPUT=32*1024*1024;
+export function renderFingerprint(snapshotFingerprint:string,formats:readonly string[]){
+ return digest({snapshot:snapshotFingerprint,formats:[...formats].sort((a,b)=>a.localeCompare(b,'en'))});
+}
 export type Diagnostic={code:string;message:string;blocking:boolean};
 export interface DeliveryChapter {id:string;key:string;title:string;level:number;revisionId:string;containers?:{key:string;title:string;level:number}[];content:ChapterContent;requirements:WritingRequirement[];evidence:Evidence[]}
 export interface MarkdownSection {key:string;title:string;level:number;containers?:{key:string;title:string;level:number}[];requirements:WritingRequirement[];waiting:string[]}
