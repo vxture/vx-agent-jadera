@@ -55,3 +55,9 @@
 - 永久回执见[最小主线验证摘要](assets/minimal-markdown-flow-2026-12-18.json)。详细浏览器截图、下载文件与协议回执位于out/minimal-flow-evidence/browser，CI会归档对应目录。
 
 目前代码与本地证据保留在工作分支；未发布。上线后的真实平台/模型全链、真实Office及正式格式不在本地协议验收的通过声明中。
+
+## 5. PR136 首轮CI的精确失败与测试修正
+
+首轮CI50289942702的静态、构建、audit、quality-gate、test-coverage通过，browser-delivery在原content-browser会话恢复场景失败，未运行到新增minimal用例。失败项目的实际诊断为runs/steps/attempts/calls全部空，content.execution=null、wakeCount=0，无PG错误；不是已建立任务停在组稿。
+
+该场景点击start后立即page.goto进行整页导航，没有等待服务端接受，浏览器可取消尚在途的启动请求。修正测试为先等待准确URL的POST成功及runId，再进行原切页/草稿/登录恢复检查，并断言等待任务编号与接受回执相同。没有放宽超时、下载或完成条件，也没有改产品状态来让场景通过。完整本地/远端重验结果随后记录；首轮失败回执保留。

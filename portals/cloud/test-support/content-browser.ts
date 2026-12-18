@@ -224,10 +224,16 @@ try{
   return response.json();
  };
  await page.goto(origin+'/'+reconnectBase+'/analysis');
+ // A full document navigation cancels in-flight browser requests. The recovery
+ // scenario starts only after the server has durably accepted this exact run.
+ const reconnectAccepted=page.waitForResponse(response=>response.url()===reconnectContent+'/start'&&response.request().method()==='POST');
  await page.getByRole('button',{name:'交给小瑜 · 完成内容稿',exact:true}).click();
+ const reconnectStart=await reconnectAccepted;assert.equal(reconnectStart.status(),200,await reconnectStart.text());
+ const reconnectRun=(await reconnectStart.json()).runId;assert(reconnectRun);
  await page.goto(origin+versionPath);
  await expect(page.locator('.delivery-output[data-state="draft"]').getByRole('link',{name:'下载MD',exact:true}).first()).toBeVisible({timeout:120000});
  const parked=await readReconnect();
+ assert.equal(parked.execution.runId,reconnectRun);
  assert.equal(parked.execution.state,'needs_input');
  const proofRequest=parked.evidenceRequests.find((r:{kind:string})=>r.kind==='qualification');
  assert(proofRequest);
