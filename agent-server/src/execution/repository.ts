@@ -83,7 +83,7 @@ export async function snapshot(tx:Tx,r:Run,sequence?:string):Promise<Data>{
     revision:r.rev,sourceSequence:latest,desiredState:r.desired_state,state:r.observed_state,
     label:r.observed_state==="unknown_outcome"?labels.unknown_outcome:r.desired_state==="paused"&&r.observed_state!=="paused"?"正在暂停":r.desired_state==="cancelled"&&r.observed_state!=="cancelled"?"正在取消":labels[r.observed_state],
     reason:r.control_reason,stateActions:actions,observedAt:new Date().toISOString(),completed:steps.filter(x=>x.status==="succeeded").length,total:steps.length,
-    requests:(await rows<Human>(tx,'exHumans',[r.id])).filter(h=>h.status==='open').map(h=>({id:h.id,stepId:h.step_id,fingerprint:h.input_fingerprint,choices:h.allowed_choices})),
+    requests:(await rows<Human>(tx,'exHumans',[r.id])).filter(h=>h.status==='open'&&steps.some(step=>step.id===h.step_id)).map(h=>({id:h.id,stepId:h.step_id,fingerprint:h.input_fingerprint,choices:h.allowed_choices})),
     calls:calls.map(c=>({id:c.id,stepId:c.step_id,provider:c.provider,operation:c.operation,status:c.status,requestId:c.request_ref,receipt:c.provider_receipt_ref??null,usageKnown:c.usage!==null,errorCode:c.error_code??null})),
     steps:steps.map(step=>{
       const a=attempts.find(x=>x.id===step.current_attempt_id),l=leases.find(x=>x.step_id===step.id);
@@ -149,7 +149,7 @@ async function grant(tx:Tx,r:Run,maxUnits:number):Promise<void>{
     actions:{execute:true},resources:{...previous?.resources,maxUnits},policy_revision:tx.scope.authzRevision,expires_at:new Date(tx.scope.expiresAtMs).toISOString()});
   await rows(tx,"exSetAuthorization",[r.goal_id,auth.id]);
 }
-export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{parentRunId?:string|undefined;accepted?(tx:Tx,run:Run):Promise<void>;beforeRetry?(tx:Tx,run:Run,command:ExecutionCommand):Promise<readonly string[]|void>}={}){
+export function createExecutionRepository(persistence:PersistencePort,registry:Registry,hooks:{parentRunId?:string|undefined;accepted?(tx:Tx,run:Run):Promise<void>;beforeStart?(tx:Tx,plan:Plan):Promise<void>;beforeReplan?(tx:Tx,run:Run,command:ExecutionCommand):Promise<void>;beforeRetry?(tx:Tx,run:Run,command:ExecutionCommand):Promise<readonly string[]|void>}={}){
   const control=async(scope:Scope,value:unknown):Promise<Data>=>{
     assertScope(scope,"execution.control");const command=parseExecutionCommand(value);
     return persistence.transaction(scope,"execution.control",async tx=>{
@@ -167,6 +167,7 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
       if(receipt.status==="succeeded")return data(receipt.result_ref);
       if(r&&r.rev!==command.expectedRevision || initial&&command.expectedRevision!=="0")throw new CloudError("REVISION_CONFLICT");
       if(initial){
+        await hooks.beforeStart?.(tx,plan!);
         if(!await first(tx,"exVersion",[projectId,plan!.versionId]))throw new CloudError("EXECUTION_NOT_FOUND");
         if(hooks.parentRunId)await validateContentParent(tx,hooks.parentRunId,projectId,plan!.versionId);
         const key=digest([plan!.versionId,plan!.target]);
@@ -185,6 +186,7 @@ export function createExecutionRepository(persistence:PersistencePort,registry:R
           await grant(tx,r,plan!.maxUnits);await makePlan(tx,r,plan!);
         }
       }else{
+        if(command.operation==='replan')await hooks.beforeReplan?.(tx,r!,command);
         const missingResults=command.operation==='retrySelected'?await hooks.beforeRetry?.(tx,r!,command):undefined;
         await mutate(tx,r!,command,receipt.id,registry,missingResults??[]);
       }
@@ -275,7 +277,7 @@ async function mutate(tx:Tx,r:Run,c:ExecutionCommand,receiptId:string,registry:R
     const plan=parsePlan(p.plan,registry);
     if(plan.projectId!==r.project_id||plan.versionId!==goal.compilation_version_id||plan.target!==goal.target.name||plan.maxUnits!==Number(auth.resources.maxUnits))throw new CloudError("SCOPE_MISMATCH");
     const arts=await rows<Artifact>(tx,"exArtifacts",[r.id]);
-    await makePlan(tx,r,plan,current,arts);r.desired_state="running";
+    await makePlan(tx,r,plan,current,arts);r.desired_state="running";r.control_reason=null;
     for(const s of current)if(s.status!=="succeeded"){await stepState(tx,s,"stale");await rows(tx,"exDispatch",[s.id,"completed",null]);}
   }else if(c.operation==="decide"){
     allowed();if(!auth.live)throw new CloudError("AUTH_EXPIRED");

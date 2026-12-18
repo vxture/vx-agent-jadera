@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-18T18:52:14.066Z",
+  "status": "browser-and-targeted-recovery-verified",
+  "baseProductionRevision": "08020c2cb7a45dc7cca681b813bd9af12b31aaa9",
+  "deployed": false,
+  "realAiAcceptance": false,
+  "aiTransport": "deterministic Atlas SSE fixture",
+  "paidCalls": 0,
+  "backendUnitTests": 170,
+  "cloudUnitTests": 35,
+  "browser": {
+    "status": "passed",
+    "cases": [
+      "M01 UI upload and single-page create save exactly one project/version, then enter its workflow",
+      "M02 One controller starts AI, opens Xiaoyu, shows real counts and survives stage changes/reload without another start",
+      "M03 Server finishes extraction/planning/writing/review/adoption/Markdown while the page is closed; no duplicate or paid calls",
+      "M04 Download is a reviewed current Markdown artifact with the same hash as the immutable manifest",
+      "M05 Existing stage links resolve into the three views and the shared reader returns to the same version",
+      "M06 Three-view workflow and real saved content fit narrow and wide layouts",
+      "M07 Missing AI setup explains the blocker instead of falling back to an independent stage workflow",
+      "M08 UI scope change resumes the original run/budget through AI and reviewed Markdown download, retaining the old result as history"
+    ],
+    "paidCalls": 0,
+    "aiTransport": "deterministic Atlas SSE fixture",
+    "normalOidc": true,
+    "actualNext": true,
+    "postgres": true,
+    "sourceUploadedThroughUI": true,
+    "modelTransports": 10,
+    "downloadHash": "250de25d139fb2048830460366677b5c359e715269a495036d324f16e6bf4577",
+    "refreshedDownloadHash": "250de25d139fb2048830460366677b5c359e715269a495036d324f16e6bf4577",
+    "errors": []
+  },
+  "targetedPostgres": {
+    "completedManuscriptRefresh": "passed",
+    "firstFailure": "scope change had no same-run recovery; an existing complete writer was treated as finished",
+    "secondFailure": "new writing adoption stopped stale because the prior AI head had been rewound to an empty base",
+    "invariants": [
+      "same content Run and Goal",
+      "cumulative calls retained",
+      "unchanged CAS and user lock checks",
+      "unknown calls and cancellation cannot be bypassed",
+      "paused work requires an explicit refresh",
+      "obsolete human requests are not offered by the new plan"
+    ]
+  },
+  "fullRegressionAtCapture": "running; exact results belong to the associated PR checks",
+  "liveBlocker": "logged-in account confirmed by owner; current chat browser control unavailable"
+}

@@ -104,7 +104,7 @@ async function handle(request:Request,context:Context){
   if(request.method!=='POST')throw new CloudError('CONTRACT_INVALID');
   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='content'&&path.length===6){
    const workflow=await host.content(session.credentialRef),pid=path[1]!,vid=path[3]!;
-   const result=path[5]==='start'?await workflow.start(pid,vid,raw):path[5]==='control'?await workflow.control(pid,vid,raw):null;
+   const result=path[5]==='start'?await workflow.start(pid,vid,raw):path[5]==='refresh'?await workflow.refresh(pid,vid,raw):path[5]==='control'?await workflow.control(pid,vid,raw):null;
    if(!result)throw new CloudError('CONTRACT_INVALID');await host.wakeContent(session.credentialRef);return json(result);
   }
   if(path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'){

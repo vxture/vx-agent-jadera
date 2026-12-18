@@ -379,7 +379,7 @@ export function createWritingWorkflow(options: {
                 if (['unknown_outcome', 'reconciling'].includes(String(current.state)))
                     return current;
                 const same = await persistence.transaction(scope, 'execution.read', async (t) => { const run = (await first<Run>(t, 'exReadRun', [current.runId]))!, steps = (await rows(t, 'exSteps', [run.id])).filter(x => x.plan_revision_id === run.current_plan_revision_id); return digest(steps.map(x => String(x.input_fingerprint)).sort((a, b) => a.localeCompare(b, 'en'))) === digest(parsePlan(p, writingRegistry).steps.map(x => x.fingerprint).sort((a, b) => a.localeCompare(b, 'en'))); });
-                if (same || s.workflow.status==='completed'&&before.workflow?.handoff_hash===s.workflow.handoff_hash&&digest(before.workflow?.policy??null)===digest(s.workflow.policy))
+                if (current.state!=='stale'&&(same || s.workflow.status==='completed'&&before.workflow?.handoff_hash===s.workflow.handoff_hash&&digest(before.workflow?.policy??null)===digest(s.workflow.policy)))
                     return current;
                 const nextKey = key + '-' + current.revision;
                 return repository.control(scope, parseExecutionCommand({ schemaVersion: 2, requestId: nextKey, idempotencyKey: nextKey, expectedRevision: current.revision, operation: current.state === 'cancelled' ? 'restart' : 'replan', payload: { runId: current.runId, plan: p } }));
