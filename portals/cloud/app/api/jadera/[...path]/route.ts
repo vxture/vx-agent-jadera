@@ -76,7 +76,7 @@ async function handle(request:Request,context:Context){
     throw new CloudError('PROJECT_NOT_FOUND');
    }
    if(path[0]==='editor-sessions'&&path.length===2){if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');return json(await host.office.read(scope,path[1]!));}
-   if(resource==='bootstrap')return json({profile:session.profile,members:await service.members(scope),canWrite:canWrite&&scope.allowedActions.includes('project.write'),canApprove:canWrite&&scope.allowedActions.includes('document.approve')});
+   if(resource==='bootstrap')return json({minimalWorkflow:process.env.JADERA_CLOUD_DELIVERY_PROFILE==='markdown-mvp',profile:session.profile,members:await service.members(scope),canWrite:canWrite&&scope.allowedActions.includes('project.write'),canApprove:canWrite&&scope.allowedActions.includes('document.approve')});
    if(resource==='setup-draft')return json(await service.draft(scope,u.searchParams.get('key')??'creation'));
    if(resource==='projects')return json(await service.list(scope,Number(u.searchParams.get('limit')??50),Number(u.searchParams.get('offset')??0)));
    if(path[0]==='projects'&&path[2]==='overview'&&path.length===3)return json(await service.overview(scope,path[1]!));

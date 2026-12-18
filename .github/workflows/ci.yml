@@ -285,6 +285,7 @@ jobs:
           pnpm test:delivery
           pnpm test:markdown
           pnpm test:content
+          pnpm test:minimal
           pnpm test:business
       - name: Retain cloud browser and delivery evidence
         if: always()
@@ -296,6 +297,7 @@ jobs:
             out/r34-evidence/browser
             out/r35-evidence/browser
             out/content-evidence/browser
+            out/minimal-flow-evidence/browser
             out/markdown-evidence/browser
             out/business-ux-660
           retention-days: 14

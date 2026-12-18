@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-18",
+  "profile": "markdown-mvp",
+  "status": "local-development-verified",
+  "aiTransport": "deterministic Atlas SSE fixture, no paid model calls",
+  "source": "UI-selected small technical Markdown",
+  "minimalCases": [
+    "M01 UI upload and single-page create save exactly one project/version, then enter its workflow",
+    "M02 One controller starts AI, opens Xiaoyu, shows real counts and survives stage changes/reload without another start",
+    "M03 Server finishes extraction/planning/writing/review/adoption/Markdown while the page is closed; no duplicate or paid calls",
+    "M04 Download is a reviewed current Markdown artifact with the same hash as the immutable manifest",
+    "M05 Existing stage links resolve into the three views and the shared reader returns to the same version",
+    "M06 Three-view workflow and real saved content fit narrow and wide layouts",
+    "M07 Missing AI setup explains the blocker instead of falling back to an independent stage workflow"
+  ],
+  "markdownCases": [
+    "MD06-production-profile-blocks-new-DOCX-and-PDF",
+    "MD01-default-Markdown-real-durable-task-without-Office",
+    "MD02-browser-download-byte-hash",
+    "MD03-HEAD-range-and-project-authorization",
+    "MD04-reload-and-existing-Markdown-reader",
+    "MD05-responsive-light-dark"
+  ],
+  "sharedBrowserCases": [
+    "J31-23",
+    "J31-26",
+    "J31-25",
+    "J31-27"
+  ],
+  "modelProtocolTransports": 5,
+  "downloadHash": "250de25d139fb2048830460366677b5c359e715269a495036d324f16e6bf4577",
+  "cloudUnitTests": 35,
+  "actualPostgresContentTests": 30,
+  "widths": [
+    363,
+    760,
+    1366
+  ],
+  "productionBuild": "passed",
+  "productAndCloudBoundary": "passed",
+  "ddlChanges": 0,
+  "productionChanges": 0,
+  "paidCalls": 0,
+  "limits": [
+    "No live model output/quality verification in this receipt",
+    "No production deployment or browser acceptance",
+    "Complex source/fact/format branches retained and deferred; architecture gaps G01-G08 not all closed"
+  ]
+}

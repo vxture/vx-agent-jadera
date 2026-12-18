@@ -10,6 +10,12 @@ acceptance. [290 architecture review](290-system-business-interaction-review.md)
 and design70/80/120/140/160/180/190/210/220/260 remain preserved source evidence.
 The dated progress entries below are historical snapshots, not current status.
 
+Minimal-path implementation (2026-12-18): [delivery360](../40-implementation/360-minimal-markdown-flow.md)
+records the existing markdown-mvp profile's single-page setup, three work views,
+one parent start and compatibility links. Local7minimal/6Markdown/4shared-browser,
+35cloud unit and30actualPG content cases passed; synthetic AI/paid0, not live-model
+or production acceptance. Full target architecture gaps remain separate.
+
 Current2026-12-13 plan660 development VERIFIED: [implementation310](../40-implementation/310-business-completeness-interaction.md), [actual screens](../30-design/assets/product-experience-2026-12-10/business-closure.html), [CI49014274166](https://github.com/vxture/vx-agent-jadera/actions/runs/49014274166). Runtime f92f049 all11 checks pass; A-H/24 local cases close with real PG/browser evidence. Plan650 deferred; no production/paid/DDL. Remaining3overall/6sub, AC05/AC19 retained. Final local doc receipt newer than checked runtime.
 
 Current2026-12-13 business/UX local delivery: [implementation310](../40-implementation/310-business-completeness-interaction.md), [design260](../30-design/260-business-completeness-interaction.md), [plan660](../70-workplan/660-business-completeness-interaction.md), [actual screens](../30-design/assets/product-experience-2026-12-10/business-closure.html). Private checkpoints, six-stage facts/loading, honest MD/status and confirmed-evidence wake discovery fixed. Local checks passed; exactheadCI/finalhandoff pending. No production/paid/DDL; plan650 deferred, remaining3overall/6sub. Earlier planning states historical.
