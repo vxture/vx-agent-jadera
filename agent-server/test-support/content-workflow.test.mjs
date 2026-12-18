@@ -225,7 +225,7 @@ test('Plan640 confirmed material resumes the same parent; upload alone does not 
   if(action==='project.write'&&++attempts===1)throw new TransactionRollbackConflict();
   return result;
  })};
- const factWriter=createWritingWorkflow({...f.options,persistence:rollbackOnce});
+ const factWriter=createWritingWorkflow({...f.options,persistence:rollbackOnce,budget:undefined});
  const saved=await factWriter.service.fact(f.scope,f.projectId,f.versionId,command);
  assert.equal(attempts,2);
  const repeated=await writing.service.fact(f.scope,f.projectId,f.versionId,command);
