@@ -61,3 +61,15 @@
 首轮CI50289942702的静态、构建、audit、quality-gate、test-coverage通过，browser-delivery在原content-browser会话恢复场景失败，未运行到新增minimal用例。失败项目的实际诊断为runs/steps/attempts/calls全部空，content.execution=null、wakeCount=0，无PG错误；不是已建立任务停在组稿。
 
 该场景点击start后立即page.goto进行整页导航，没有等待服务端接受，浏览器可取消尚在途的启动请求。修正测试为先等待准确URL的POST成功及runId，再进行原切页/草稿/登录恢复检查，并断言等待任务编号与接受回执相同。没有放宽超时、下载或完成条件，也没有改产品状态来让场景通过。完整本地/远端重验结果随后记录；首轮失败回执保留。
+
+## 6. 主干合并与受保护发布准备
+
+PR136已合并为`08020c2cb7a45dc7cca681b813bd9af12b31aaa9`。准确主干CI50333244287全部通过，包含browser-delivery与test-coverage；PR准确源码a727061的CI50293488439同样全部通过。本地完整content浏览器19组、37次合成请求、0真实模型及0PG错误，原失败恢复场景已通过。
+
+镜像构建50334099120成功，GHCR精确manifest回读200，摘要为`sha256:12574c8c560d01954feae4573280fd91208d437bca991563db2a147ccdab89bb`。部署不改DDL或旧激活配置；复用原数据库/OSS及既有activation input。
+
+现网升级前只读核对：health/ready为独立云端fd47a6c、active、PostgreSQL/Redis/OSS ready；实际业务库运行/核验/对账步骤0、有效租约0、unknown调用0，2项历史needs_input保留。该汇总只证明当前没有活动执行，不是完整业务已完成。
+
+已发起[受保护升级50336428430](https://github.com/vxture/vx-agent-jadera/actions/runs/50336428430)，固定上述主干和镜像。当前等待Jadera仓库production环境指定审核人stonesmoker；没有代批、绕过门禁或从SSH替代执行升级。线上仍为fd47a6c，后续必须以运行回执与公开health复核新版本。
+
+真实账号页面/模型闭环仍待：本会话内置浏览器返回`Local browser access is unavailable for this chat`，不使用浏览器cookie提取或伪造身份替代。最小合成采购源保留于out/jadera-mvp-closeout/mvp-technical-source.md，待可用正常登录上下文继续同一链路验收。现有Q4部分成果不计为完整MVP出口。
