@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-18",
+  "sourceCommit": "fd47a6c4748202ccb49a555ba40d37580dc7d199",
+  "method": "Read registered names and compare exact-string membership; no workflow executed.",
+  "registries": {
+    "tender": [
+      "tender_read",
+      "tender_extract",
+      "tender_confirm",
+      "tender_plan"
+    ],
+    "writing": [
+      "writing_generate",
+      "writing_review",
+      "writing_repair",
+      "writing_recheck",
+      "writing_adopt",
+      "writing_global",
+      "writing_window",
+      "writing_manual"
+    ],
+    "delivery": [
+      "delivery_assemble",
+      "delivery_register",
+      "delivery_convert"
+    ],
+    "content": [
+      "content_analysis",
+      "content_writing",
+      "content_delivery"
+    ]
+  },
+  "filters": {
+    "planning": [
+      "tender_plan",
+      "planning",
+      "writing",
+      "review",
+      "render",
+      "export",
+      "delivery"
+    ],
+    "format": [
+      "render",
+      "export",
+      "delivery"
+    ]
+  },
+  "matches": {
+    "planning": {
+      "tender": [
+        "tender_plan"
+      ],
+      "writing": [],
+      "delivery": [],
+      "content": []
+    },
+    "format": {
+      "tender": [],
+      "writing": [],
+      "delivery": [],
+      "content": []
+    }
+  },
+  "limitation": "Static mismatch only. Fingerprints, handoff validation and delivery guards are separate protections; no stale adoption or data corruption is asserted."
+}

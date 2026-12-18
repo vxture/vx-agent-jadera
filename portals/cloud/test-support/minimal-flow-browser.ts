@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {randomBytes,createHash} from 'node:crypto';
+import {chromium,expect} from '@playwright/test';
+import Redis from 'ioredis';
+import {localResp} from './resp';
+import {oidcFixture} from './oidc.mjs';
+import {r31Environment} from '../../../agent-server/test-support/r31-fixtures.mjs';
+import {syntheticServices} from '../../../agent-server/test-support/r33-fixtures.mjs';
+import {writingServices} from '../../../agent-server/test-support/r34-fixtures.mjs';
+
+const evidence=path.resolve('../../out/minimal-flow-evidence/browser');fs.mkdirSync(evidence,{recursive:true});
+const sourceDocument=Buffer.from('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。');
+const env=await r31Environment(),fixture=await env.fixture();
+const auth=await oidcFixture(fixture.binding),resp=process.env.R31_REDIS_URL?null:await localResp(),redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl);
+const port=await new Promise<number>(r=>{const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const port=(server.address() as net.AddressInfo).port;server.close(()=>r(port));});}),origin='http://127.0.0.1:'+port;
+const tender=syntheticServices(),writing=writingServices({evidence:true}),requests=new Set<string>();const parserCalls:string[]=[];let release!:()=>void,held=false;const gate=new Promise<void>(r=>{release=r;});
+const capabilities=http.createServer(async(req,res)=>{try{let raw='';for await(const chunk of req)raw+=chunk;const body=JSON.parse(raw);
+ if(req.url==='/v1/mcp')parserCalls.push(req.url);
+ assert.equal(req.url,'/v1/chat');assert.equal(body.tenantId,fixture.binding.tenantId);assert(!requests.has(body.requestId),'No duplicate model transport');requests.add(body.requestId);
+ const input=JSON.parse(body.messages[1].content),service=input.content||Array.isArray(input.evidence)?writing:tender;
+ res.writeHead(200,{'content-type':'text/event-stream'});const event=(v:unknown)=>res.write('data: '+JSON.stringify(v)+'\n\n');
+ let answer=await service.atlas(body,async()=>{event({type:'reasoning',delta:'仅用于计数的合成验证输出'});},new AbortController().signal);
+ if(!held){held=true;await gate;}event({type:'text',delta:answer.message.content});event({type:'done',modelCode:'fixture',finishReason:'stop',usage:answer.usage});res.end('data: [DONE]\n\n');
+ }catch{if(!res.headersSent)res.writeHead(500);res.end();}});
+await new Promise<void>(r=>capabilities.listen(0,'127.0.0.1',r));const capabilityOrigin='http://127.0.0.1:'+(capabilities.address() as net.AddressInfo).port;
+const standalone=path.resolve('.next/standalone/portals/cloud/server.js');if(process.platform!=='win32'){fs.cpSync('.next/static',path.join(path.dirname(standalone),'.next/static'),{recursive:true});fs.cpSync('public',path.join(path.dirname(standalone),'public'),{recursive:true});}
+const logs=fs.createWriteStream(path.join(evidence,'web-server.log'));
+const child=spawn(process.execPath,process.platform==='win32'?['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)]:[standalone],{cwd:process.cwd(),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:String(port),HOSTNAME:'127.0.0.1',JADERA_CLOUD_DELIVERY_PROFILE:'markdown-mvp',JADERA_CLOUD_TENDER_WORKER_ENABLED:'true',JADERA_CLOUD_DELIVERY_WORKER_ENABLED:'true',JADERA_CLOUD_ATLAS_ORIGIN:capabilityOrigin,JADERA_CLOUD_RUNOS_ORIGIN:capabilityOrigin,JADERA_CLOUD_AI_ENDPOINT:'fixture',JADERA_CLOUD_AI_POLICY_REVISION:'fixture-1',JADERA_CLOUD_AI_COST_POLICY:JSON.stringify({revision:'fixture-1',validUntil:new Date(Date.now()+3600000).toISOString(),inputPerMillion:0,outputPerMillion:0,maxTotalCny:0,contentBudget:{calls:40,input:1000000,output:100000,providers:{atlas:39,runos:1}},writingBudget:{calls:20,input:1000000,output:32000,providers:{atlas:20,runos:0}}}),JADERA_CLOUD_ORIGIN:origin,JADERA_CLOUD_ISSUER:auth.origin,JADERA_CLOUD_PLATFORM_ORIGIN:auth.origin,JADERA_CLOUD_CLIENT_SECRET:auth.secret,JADERA_CLOUD_PRODUCT_ID:fixture.binding.productId,JADERA_CLOUD_REDIS_URL:redisUrl,JADERA_CLOUD_SESSION_KEY:randomBytes(32).toString('hex'),JADERA_CLOUD_DATABASE_URL:fixture.serviceUrl,JADERA_CLOUD_OBJECT_CONFIG:JSON.stringify({region:'oss-cn-beijing',bucket:'r13-test-only',prefix:'r13-acceptance/fixture/',fixtureOrigin:fixture.oss.origin,credentials:{accessKeyId:'fixture-id',accessKeySecret:'fixture-not-a-credential'}})}});
+child.stdout.pipe(logs);child.stderr.pipe(logs);
+const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'}:{})}),context=await browser.newContext({viewport:{width:1655,height:881}}),errors:string[]=[],cases:string[]=[];let page=await context.newPage();context.setDefaultTimeout(20000);context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));page.on('pageerror',e=>errors.push(e.message));
+
+let projectId='',versionId='',base='';
+const read=async()=>{const response=await context.request.get(origin+'/api/jadera/'+base+'/content');assert.equal(response.status(),200,await response.text());return response.json();};
+try{
+ await expect.poll(async()=>{try{return (await fetch(origin+'/projects')).status;}catch{return 0;}},{timeout:60000}).toBe(200);
+ await page.goto(origin+'/projects');await page.getByRole('link',{name:'登录工作空间',exact:true}).click();await expect(page.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'新建标书',exact:true}).click();await expect(page.getByRole('heading',{name:'创建标书',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'下一步',exact:true})).toHaveCount(0);await expect(page.getByRole('tablist',{name:'版本配置',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'添加DOCX模板',exact:true})).toHaveCount(0);await expect(page.getByLabel('目标篇幅',{exact:true})).toHaveCount(0);
+ await page.getByLabel('项目名称',{exact:true}).fill('MVP最小技术方案');
+ const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'选择文件',exact:true}).click();await (await chooser).setFiles({name:'MVP-technical.md',mimeType:'text/markdown',buffer:sourceDocument});await expect(page.locator('.cloud-upload strong')).toContainText('MVP-technical.md');
+ await page.getByRole('button',{name:'创建标书',exact:true}).click();await expect(page).toHaveURL(/\/projects\/[a-f0-9-]+\/versions\/[a-f0-9-]+\/analysis$/);
+ const pieces=new URL(page.url()).pathname.split('/');projectId=pieces[2]!;versionId=pieces[4]!;base='projects/'+projectId+'/versions/'+versionId;
+ const overview=await fixture.service.overview(await fixture.getScope(),projectId);assert.equal(overview.versions.length,1);assert.equal(overview.versions[0].configuration.version.requirements.targetPages,10);assert.equal((await fixture.service.list(await fixture.getScope())).length,1);
+ await expect(page.getByRole('navigation',{name:'编制流程'}).getByRole('link')).toHaveCount(3);await expect(page.locator('.workflow-stage-options')).toHaveCount(0);await expect(page.locator('.workflow-stage-tools')).toHaveCount(0);cases.push('M01 UI upload and single-page create save exactly one project/version, then enter its workflow');
+ await page.getByRole('button',{name:'交给小瑜 · 完成内容稿',exact:true}).click();await expect(page.locator('.cloud-assistant .content-progress')).toBeVisible();await expect.poll(()=>requests.size,{timeout:30000}).toBe(1);await expect(page.locator('.content-controller .content-live-counts')).toBeVisible({timeout:20000});
+ const rootRun=(await read()).execution.runId;
+ await page.getByRole('navigation',{name:'编制流程'}).getByRole('link',{name:'正文编写'}).click();await expect(page.locator('.workflow-stage-options')).toHaveCount(0);await expect(page.locator('.workflow-stage-tools')).toHaveCount(0);await expect(page.getByRole('button',{name:'交给小瑜编写',exact:true})).toHaveCount(0);
+ await page.getByRole('navigation',{name:'编制流程'}).getByRole('link',{name:'内容成果'}).click();await expect(page.getByRole('button',{name:'交给小瑜生成成果',exact:true})).toHaveCount(0);await page.reload();assert.equal((await read()).execution.runId,rootRun);cases.push('M02 One controller starts AI, opens Xiaoyu, shows real counts and survives stage changes/reload without another start');
+ await page.close();release();
+ await expect.poll(async()=>(await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1 AND project_id=$2',[rootRun,projectId])).rows[0]?.observed_state,{timeout:120000,intervals:[1000]}).toBe('succeeded');assert.equal(requests.size,5);assert.equal(parserCalls.length,0);cases.push('M03 Server finishes extraction/planning/writing/review/adoption/Markdown while the page is closed; no duplicate or paid calls');
+ page=await context.newPage();await page.goto(origin+'/'+base+'/export');await expect(page.locator('.content-controller')).toContainText('3 / 3');await expect(page.getByRole('link',{name:'下载MD',exact:true})).toBeVisible();await expect(page.locator('.delivery-output')).toContainText('内容校核稿');
+ const snapshot=await read(),entry=snapshot.deliveries[0].entries[0];const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'下载MD',exact:true}).click()]);const target=path.join(evidence,'minimal-output.md');await download.saveAs(target);const output=fs.readFileSync(target);assert.equal(createHash('sha256').update(output).digest('hex'),entry.hash);assert.match(output.toString('utf8'),/^> 内容校核稿：/m);assert(output.toString('utf8').includes('引用依据'));cases.push('M04 Download is a reviewed current Markdown artifact with the same hash as the immutable manifest');
+ await page.getByRole('link',{name:'浏览MD',exact:true}).click();await expect(page.locator('.document-workspace')).toBeVisible();await page.getByRole('link',{name:'返回编制环节',exact:true}).click();await expect(page).toHaveURL(origin+'/'+base+'/export');
+ for(const [oldStage,targetStage] of [['requirements','analysis'],['planning','analysis'],['review','writing'],['layout','export']]){await page.goto(origin+'/'+base+'/'+oldStage);await expect(page).toHaveURL(origin+'/'+base+'/'+targetStage);await expect(page.getByRole('navigation',{name:'编制流程'}).getByRole('link')).toHaveCount(3);assert.equal((await read()).execution.runId,rootRun);}cases.push('M05 Existing stage links resolve into the three views and the shared reader returns to the same version');
+ for(const width of [363,760,1366]){await page.setViewportSize({width,height:881});await page.goto(origin+'/'+base+'/writing');await expect(page.locator('.writing-paper')).toBeVisible();await expect(page.locator('.content-controller')).toContainText('3 / 3');if(width<=860&&await page.getByRole('button',{name:'收起小瑜',exact:true}).isVisible())await page.getByRole('button',{name:'收起小瑜',exact:true}).click();await expect(page.getByRole('dialog',{name:'小瑜智能协作'})).toHaveCount(0);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:path.join(evidence,'minimal-writing-'+width+'.png')});}cases.push('M06 Three-view workflow and real saved content fit narrow and wide layouts');
+ await page.setViewportSize({width:1366,height:881});await page.goto(origin+'/'+base+'/analysis');await expect(page.getByRole('heading',{name:'编制目录',exact:true})).toBeVisible();await expect(page.locator('.tender-outline')).toContainText('实施方案');
+ await page.route('**/api/jadera/**/content',route=>route.fulfill({status:200,json:{available:false}}));await page.reload();await expect(page.locator('.content-controller')).toContainText('自动编制服务暂未就绪');await expect(page.getByRole('button',{name:'交给小瑜',exact:true})).toHaveCount(0);await expect(page.locator('.workflow-stage-options')).toHaveCount(0);await page.unroute('**/api/jadera/**/content');cases.push('M07 Missing AI setup explains the blocker instead of falling back to an independent stage workflow');
+ assert.equal(errors.length,0,errors.join('\n'));fs.writeFileSync(path.join(evidence,'results.json'),JSON.stringify({status:'passed',cases,paidCalls:0,aiTransport:'deterministic Atlas SSE fixture',normalOidc:true,actualNext:true,postgres:true,sourceUploadedThroughUI:true,modelTransports:requests.size,downloadHash:entry.hash,errors},null,2)+'\n');console.log(JSON.stringify({status:'passed',cases:cases.length,paidCalls:0}));
+}catch(error){release();await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(evidence,'failure.json'),JSON.stringify({message:error instanceof Error?error.message:'Unknown failure',errors,requests:requests.size},null,2));throw error;}finally{release();await browser.close();child.kill();await once(child,'exit').catch(()=>{});await new Promise<void>(r=>logs.end(()=>r()));await new Promise<void>(r=>capabilities.close(()=>r()));await redis.quit();await resp?.close();await auth.close();await env.close();}

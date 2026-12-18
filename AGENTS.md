@@ -17,6 +17,7 @@ only points there.
 - Agent entry point: `docs/90-memory/10-agent.md`
 - What this product is: `docs/20-specs/10-product-definition.md`
 - How the app fits together: `docs/40-implementation/10-app-workspace.md`
+- Current business workflow/target architecture: `docs/30-design/300-jadera-business-process-architecture.md`
 - Docs map: `docs/00-meta/00-index.md`
 - Batch tracker: `docs/70-workplan/00-index.md`
 

@@ -21,6 +21,7 @@
     "test:delivery": "node --import tsx test-support/r35-browser.ts",
     "test:business": "node --import tsx test-support/business-browser.ts",
     "test:content": "node --import tsx test-support/content-browser.ts",
+    "test:minimal": "node --import tsx test-support/minimal-flow-browser.ts",
     "test:markdown": "node --import tsx test-support/markdown-browser.ts",
     "test:migration": "node --import tsx test-support/r41-browser.ts",
     "test:release": "node test-support/r42-browser.mjs"

@@ -174,8 +174,12 @@ are not authority for the target architecture. Do not discard proven desktop
 code or existing edits. The production hostname jadera.ruyin.work is an address,
 not evidence that the products share a runtime. Plan570 defines the jadera target identity; production is not yet migrated.
 
-Current authority: docs/30-design/70-cloud-rebuild-architecture.md and
-120-product-repository-boundaries.md in that directory. R1 is owner-accepted;
+Current business design: docs/30-design/300-jadera-business-process-architecture.md.
+Design120 retains product/repository boundaries. Design70 and earlier detailed
+designs remain preserved historical sources; design300 states their current
+workflow mapping and implementation gaps, not completed production acceptance.
+Dated batch statements below are historical implementation snapshots.
+R1 is owner-accepted;
 R2.1 A-F is locally/CI verified and awaits owner acceptance; R2.2 A-H is
 implemented and locally verified, including a bounded real capability chain.
 Owner acceptance is consolidated at launch; the agent performs and records

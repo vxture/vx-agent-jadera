@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="中心区呈现正在形成的成果，小瑜呈现真实工作和必要协作，左侧承载框架导航。页面切换改变观察位置，后台目标保持明确。"><title>Jadera · 页面与交互 · 整体架构复核</title><link rel="stylesheet" href="review.css"><script defer src="review.js"></script></head>
+<body><header class="site"><div class="masthead"><a class="brand" href="index.html">JADERA</a><span class="meta">整体业务与交互架构复核<br>2026.12.18 · 待评审设计</span></div></header><div class="shell"><nav class="side" aria-label="架构文档"><span class="nav-label">ARCHITECTURE REVIEW</span><a href="index.html">01　整体架构</a>
+<a href="domain.html">02　业务对象</a>
+<a href="execution.html">03　AI与执行</a>
+<a href="workspace.html" aria-current="page">04　页面与交互</a>
+<a href="acceptance.html">05　收口与验收</a>
+<a href="evidence.html">06　证据与限度</a></nav><main><div class="eyebrow">WORKSPACE / 04</div><h1>围绕同一份标书协作</h1><p class="lead">中心区呈现正在形成的成果，小瑜呈现真实工作和必要协作，左侧承载框架导航。页面切换改变观察位置，后台目标保持明确。</p>
+<div class="notice"><strong>职责与布局建议</strong><br>以下为结构示意，页面名称是功能定位，待设计评审确定。生产实现继续使用组织DS；本阅读稿没有替换DS或修改线上页面。</div>
+<section><h2>三栏结构</h2><div class="wireframe" role="img" aria-label="框架左导航、中心正文和右侧小瑜共用48像素内容上下文行">
+<div class="wire-app"><span>JADERA　/　项目　/　当前版本</span><span>账户与全局操作</span></div><div class="wire-content">
+<div class="wire-nav"><span>收起导航</span><span>项目概览</span><span>招标解读</span><span>要求与规划</span><span class="selected">正文编写</span><span>成果</span></div>
+<div class="wire-center"><div class="wire-context"><span>项目简称 · V01</span><span>当前依据有效 · 保存</span></div><div class="wire-body"><span class="chip ok">已有正文可阅读</span><div class="wire-task">正在编写下一单元 · 查看真实进展<br>缺资料的内容单独等待</div><h3>技术实施方案</h3><div class="wire-block"></div><div class="wire-block"></div><div class="wire-block short"></div><div class="wire-block"></div><p>正文、原文引用和校核发现就近展示。</p></div></div>
+<aside class="wire-ai"><div class="wire-context"><span>小瑜 · 当前版本</span><span>收起</span></div><div class="wire-body"><span class="chip">真实任务事件</span><p style="margin-top:14px">当前阶段、收到字数、最近数据时间、已完成单元。</p><div class="wire-task">1项需要你参与<br>补充企业证明<br>影响2项义务</div><p>任务详情和资料按需展开。</p></div></aside>
+</div></div><p class="caption">示例信息不代表线上实时状态。窄屏切换中心和小瑜，保持主操作、正文与下载可达。</p></section>
+<section><h2>页面职责归一</h2><div class="table-wrap"><table><thead><tr><th>入口</th><th>核心内容</th><th>明确的下一步</th></tr></thead><tbody>
+<tr><td>项目列表</td><td>版本摘要、可靠状态、我的待办、最近成果</td><td>继续当前工作 / 新建；读取失败不能伪装为空项目</td></tr>
+<tr><td>项目概览</td><td>唯一主文件、附件澄清、版本列表、项目活动</td><td>浏览原件 / 项目设置 / 新版本</td></tr>
+<tr><td>解读</td><td>来源、提取核验结果、冲突依据</td><td>核对必要冲突；自动事项无需逐条确认</td></tr>
+<tr><td>要求与规划</td><td>义务、响应、证据、章节覆盖</td><td>选范围 / 调整目录 / 补关键输入</td></tr>
+<tr><td>正文</td><td>目录、稿件、引用、校核、修订</td><td>编辑保存 / 锁定 / 比较采用 / 局部生成</td></tr>
+<tr><td>成果</td><td>部分/完整/校核状态，格式条件，历史文件</td><td>浏览下载；正式审批有单独状态</td></tr>
+<tr><td>文件工作区</td><td>复用共享阅读器、不可变修订、来源位置</td><td>原上下文返回；招标依据只读</td></tr>
+<tr><td>设置</td><td>项目共用信息与版本响应选择分开</td><td>共用创建/编辑组件，先预览变更影响</td></tr>
+</tbody></table></div><p class="caption">现有analysis / requirements / planning / writing / layout / export地址可兼容。MD模式下正式排版是格式能力条件，不作为内容目标的空转必经页。</p></section>
+<section><h2>小瑜：全局开合，明确关注对象</h2><div class="grid"><article class="card"><h3>可见性跨页保持</h3><p>全局保存开合偏好。启动任务时唤起；用户主动收起后，通过状态/未读提示反馈。路由切换不反复强制展开。</p></article><article class="card"><h3>上下文显式切换</h3><p>页面正在看的版本与关注任务分别记录。若关注其他版本，面板必须标明项目/版本和返回入口；不能标题来自新页，内容来自旧目标。</p></article><article class="card"><h3>任务信息有主次</h3><p>默认显示阶段、业务产出、必要事项。调用编号、传输、错误代码进入详情。AI反馈由服务端事件产生，避免满屏转圈。</p></article><article class="card"><h3>协作就地完成</h3><p>上传资料后直接关联事实卡，确认后显示解除哪些缺口。常规恢复和对账由系统处理，不把用户送到多个任务页寻找“继续”。</p></article></div></section>
+<section><h2>视觉与操作规范</h2><div class="table-wrap"><table><thead><tr><th>区域</th><th>规范</th></tr></thead><tbody>
+<tr><td>内容上下文</td><td>48px单行；项目简称、版本、当前业务状态、关键操作；溢出折叠，不堆大标题卡片</td></tr>
+<tr><td>导航 / 分隔</td><td>框架导航独立可收起；背景与分隔使用DS；整行hover/focus/selected，重要链接无下划线</td></tr>
+<tr><td>表格</td><td>首尾64px居中；首列序号/选择；标题弹性；短状态列限宽；较长描述用提示或详情</td></tr>
+<tr><td>侧面板</td><td>小瑜与任务/资料详情避免双重常驻堆叠；内容区与应用header的表面层级明确</td></tr>
+<tr><td>阅读 / 编辑</td><td>复用一套文件工作区；外部原件只读；生成稿和允许编辑的文件按产品权限处理</td></tr>
+<tr><td>窄屏</td><td>导航抽屉、中心/小瑜切换；可用滚动高度优先；不横挤三栏或遮住主动作</td></tr>
+</tbody></table></div></section>
+<section><h2>一次操作，应有明确反馈</h2><div class="steps"><article class="step"><h3>提交前</h3><p>告诉用户这次启动/恢复/修改会影响什么；必要授权在目标范围内一次完成。</p></article><article class="step"><h3>提交中</h3><p>操作进入可靠的在途状态，避免重复点击；保持原草稿和输入。</p></article><article class="step"><h3>提交后</h3><p>显示服务端确认的回执和业务变化。未知回包先核对；失败说明是否保存、是否收费、下一步是什么。</p></article><article class="step"><h3>切页再回来</h3><p>原任务、材料、决定、人工稿和成果可继续；同步状态与业务状态分开，错误不将进度清零。</p></article></div></section><footer class="footer"><span>保留既有架构与历史证据 · 本文变更尚未实施</span><a href="acceptance.html">收口与验收 →</a></footer></main></div></body></html>
