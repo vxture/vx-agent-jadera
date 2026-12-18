@@ -312,6 +312,90 @@ test('Plan620 unknown remote outcomes are never resent and basis changes stop th
  await changed.workflow().tick('stale-basis');assert.equal((await changed.workflow().read(changed.projectId,changed.versionId)).execution.state,'stale');assert.equal(changed.calls.length,0);
 });
 
+test('Changed version input resumes the original content run and cumulative budget',{timeout:120000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env),workflow=f.workflow(),initial=await workflow.read(f.projectId,f.versionId);
+ const started=await workflow.start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));
+ await tickUntil(f,()=>f.calls.length>0);
+ const spent=f.calls.length;
+ const original=(await workflow.read(f.projectId,f.versionId)).childExecution;
+ assert(original,'the original analysis child exists before changing scope');
+ const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:{...f.value.version,scopeMode:'lots',lot:'第一标包'}});
+ await f.service.commit(f.scope,cmd({preview}));
+ await tickUntil(f,v=>v.execution?.state==='stale');
+ const stale=await workflow.read(f.projectId,f.versionId);
+ assert.equal(stale.inputRefresh?.allowed,true);
+ await assert.rejects(workflow.start(f.projectId,f.versionId,cmd({fingerprint:stale.fingerprint})),{code:'EXECUTION_STATE_INVALID'});
+ await assert.rejects(workflow.refresh(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint},stale.execution.revision)),{code:'INPUT_STALE'});
+ const refresh=cmd({fingerprint:stale.fingerprint},stale.execution.revision);
+ const resumed=await workflow.refresh(f.projectId,f.versionId,refresh);
+ assert.equal(resumed.runId,started.runId,'changed input must not create a fresh content budget');
+ assert.deepEqual(await workflow.refresh(f.projectId,f.versionId,refresh),resumed,'lost responses replay the same accepted refresh');
+ const result=await tickUntil(f,v=>v.execution?.state==='succeeded');
+ assert.equal(result.execution.runId,started.runId);
+ assert.equal(result.deliveries.length,1);
+ assert.equal(result.budget.calls,initial.budget.calls);
+ assert(f.calls.length>spent);
+ assert.equal(new Set(f.calls.map(call=>call.requestId)).size,f.calls.length);
+ const oldCalls=(await env.admin.query('SELECT count(*)::int n FROM execution.provider_calls WHERE run_id=$1 AND status<>\'not_sent\'',[original.runId])).rows[0].n;
+ assert.equal(oldCalls,spent,'paid history of the superseded child is retained');
+ assert.equal((await env.admin.query('SELECT count(*)::int n FROM execution.runs WHERE content_parent_run_id=$1',[started.runId])).rows[0].n,4);
+});
+
+test('Changed input recovery preserves unknown calls, explicit pauses and exhausted budgets',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const change=async f=>{const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:{...f.value.version,scopeMode:'lots',lot:'第一标包'}});await f.service.commit(f.scope,cmd({preview}));return f.workflow().read(f.projectId,f.versionId);};
+ const start=async f=>{const v=await f.workflow().read(f.projectId,f.versionId);return f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));};
+ await t.test('unknown provider outcome cannot be resent under changed input',async()=>{
+  const f=await contentFixture(env);f.options.services={...f.options.services,atlas:async(...args)=>{f.calls.push({requestId:args[0].requestId});throw Error('Synthetic lost remote result');}};
+  await start(f);await tickUntil(f,v=>v.execution?.state==='needs_input');
+  const stale=await change(f),before=f.calls.length;
+  assert.equal(stale.inputRefresh?.allowed,false);assert.match(stale.inputRefresh.reason,/核对结果/);
+  await assert.rejects(f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:stale.fingerprint})),{code:'EXECUTION_STATE_INVALID'});
+  await assert.rejects(f.workflow().refresh(f.projectId,f.versionId,cmd({fingerprint:stale.fingerprint},stale.execution.revision)),{code:'EXECUTION_STATE_INVALID'});
+  for(let i=0;i<3;i++)await f.workflow().tick('no-unknown-resend');
+  assert.equal(f.calls.length,before);assert.equal((await f.workflow().read(f.projectId,f.versionId)).execution.runId,stale.execution.runId);
+ });
+ await t.test('a changed basis never overrides an explicit pause',async()=>{
+  const f=await contentFixture(env);await start(f);const v=await f.workflow().read(f.projectId,f.versionId),key=randomUUID();
+  await f.workflow().control(f.projectId,f.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:v.execution.revision,operation:'pause',payload:{runId:v.execution.runId}});
+  const stale=await change(f);assert.equal(stale.inputRefresh?.allowed,true);assert.match(stale.inputRefresh.reason,/暂停/);
+  for(let i=0;i<3;i++)await f.workflow().tick('pause-is-not-automatic-consent');assert.equal(f.calls.length,0);
+  assert.equal((await f.workflow().read(f.projectId,f.versionId)).execution.desiredState,'paused');
+  await f.workflow().refresh(f.projectId,f.versionId,cmd({fingerprint:stale.fingerprint},stale.execution.revision));
+  assert.equal((await tickUntil(f,v=>v.execution?.state==='succeeded')).execution.runId,stale.execution.runId);
+ });
+ await t.test('cancellation cannot be bypassed by a changed basis',async()=>{
+  const f=await contentFixture(env);await start(f);const v=await f.workflow().read(f.projectId,f.versionId),key=randomUUID();
+  await f.workflow().control(f.projectId,f.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:v.execution.revision,operation:'cancel',payload:{runId:v.execution.runId}});
+  const stale=await change(f);assert.equal(stale.inputRefresh?.allowed,false);
+  await assert.rejects(f.workflow().refresh(f.projectId,f.versionId,cmd({fingerprint:stale.fingerprint},stale.execution.revision)),{code:'EXECUTION_STATE_INVALID'});assert.equal(f.calls.length,0);
+ });
+ await t.test('the original cumulative call cap survives refresh',async()=>{
+  const f=await contentFixture(env,{budget:{calls:1,input:1000000,output:100000,providers:{atlas:1,runos:0}}});await start(f);await tickUntil(f,v=>v.execution?.state==='needs_input');assert.equal(f.calls.length,1);
+  const stale=await change(f);assert.equal(stale.inputRefresh?.allowed,true);
+  const refreshed=await f.workflow().refresh(f.projectId,f.versionId,cmd({fingerprint:stale.fingerprint},stale.execution.revision));assert.deepEqual(refreshed.requests,[],'obsolete decisions cannot be offered by the new plan');
+  const stopped=await tickUntil(f,v=>v.execution?.state==='needs_input');
+  assert.equal(stopped.execution.runId,stale.execution.runId);assert.equal(stopped.budget.calls,1);assert.equal(f.calls.length,1);
+  assert(stopped.childExecution.steps.some(step=>step.attempt?.errorCode==='EXECUTION_BUDGET_EXHAUSTED'));
+ });
+});
+
+test('A completed content manuscript can be refreshed after its response scope changes',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env),workflow=f.workflow(),initial=await workflow.read(f.projectId,f.versionId);
+ await workflow.start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));const completed=await tickUntil(f,v=>v.execution?.state==='succeeded');
+ const originalWriting=await createWritingWorkflow({...f.options,budget:undefined}).read(f.projectId,f.versionId),originalHead=originalWriting.chapters[0].current_revision_id;
+ const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:{...f.value.version,scopeMode:'lots',lot:'第一标包'}});await f.service.commit(f.scope,cmd({preview}));
+ const stale=await workflow.read(f.projectId,f.versionId);assert.equal(stale.inputRefresh?.allowed,true);
+ await workflow.refresh(f.projectId,f.versionId,cmd({fingerprint:stale.fingerprint},stale.execution.revision));
+ const next=await tickUntil(f,v=>['succeeded','needs_input','failed'].includes(v.execution?.state));
+ const writing=await createWritingWorkflow({...f.options,budget:undefined,parentRunId:completed.execution.runId}).read(f.projectId,f.versionId);
+ assert.equal(next.execution.state,'succeeded',JSON.stringify({execution:next.execution,child:next.childExecution,waiting:next.waiting,writing:{workflow:writing.workflow,execution:writing.execution,handoffHash:writing.handoff.hash,preflight:writing.fullHandoff.preflight,chapters:writing.chapters.map(c=>({id:c.id,status:c.status,rev:c.current_revision_id}))},calls:f.calls.length}));
+ assert.equal(next.execution.runId,completed.execution.runId);assert(next.deliveries.some(d=>d.status==='stale'));assert(next.deliveries.some(d=>d.status!=='stale'));
+ assert.notEqual(writing.chapters[0].current_revision_id,originalHead);assert.equal(writing.allUnits[0].baseRevisionId,originalHead,'the current saved AI manuscript is the new CAS base');
+ assert.equal(next.execution.reason,null);
+});
+
 test('Plan620 active stream renews parent grant; explicit revocation blocks adoption',{timeout:120000},async t=>{
  const env=await r31Environment();t.after(()=>env.close());let short=true,deadline=Date.now()+1200;const f=await contentFixture(env);f.options.getScope=()=>scope(f.binding,{allowedActions:f.scope.allowedActions,expiresAtMs:short?deadline:Date.now()+30000});
  let v=await f.workflow().read(f.projectId,f.versionId);await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));await new Promise(r=>setTimeout(r,1250));short=false;

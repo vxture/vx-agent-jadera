@@ -46,5 +46,73 @@
     "No live model output/quality verification in this receipt",
     "No production deployment or browser acceptance",
     "Complex source/fact/format branches retained and deferred; architecture gaps G01-G08 not all closed"
-  ]
+  ],
+  "release": {
+    "status": "deployed-postflight-verified-live-ai-acceptance-blocked",
+    "mergedPr": 136,
+    "mainRevision": "08020c2cb7a45dc7cca681b813bd9af12b31aaa9",
+    "mainCi": {
+      "run": 50333244287,
+      "conclusion": "success"
+    },
+    "imageBuild": {
+      "run": 50334099120,
+      "conclusion": "success"
+    },
+    "image": "ghcr.io/vxture/jadera-app@sha256:12574c8c560d01954feae4573280fd91208d437bca991563db2a147ccdab89bb",
+    "publicManifestStatus": 200,
+    "deploymentRun": 50336428430,
+    "requiredEnvironment": "production",
+    "requiredReviewer": "stonesmoker",
+    "productionRevisionBefore": "fd47a6c4748202ccb49a555ba40d37580dc7d199",
+    "preflight": {
+      "runningOrReconcilingSteps": 0,
+      "liveLeases": 0,
+      "unknownCalls": 0,
+      "waitingHistoricalRuns": 2
+    },
+    "fullContentBrowserAfterRecoveryCorrection": {
+      "passed": 19,
+      "fixtureModelRequests": 37,
+      "realModelRequests": 0,
+      "postgresErrors": 0
+    },
+    "browserLimitation": "Local browser access is unavailable for this chat",
+    "liveMvpAccepted": false,
+    "deploymentConclusion": "success",
+    "productionRevisionAfter": "08020c2cb7a45dc7cca681b813bd9af12b31aaa9",
+    "currentWriterCount": 1,
+    "sameDatabaseReused": true,
+    "profile": "markdown-mvp",
+    "releaseMode": "active",
+    "health": 200,
+    "readiness": 200,
+    "dependencies": {
+      "postgres": "ready",
+      "redis": "ready",
+      "objects": "ready"
+    },
+    "anonymousAccess": {
+      "bootstrap": 401,
+      "projects": 401,
+      "legacyGame": 404,
+      "legacyWorkbench": 404
+    },
+    "login": {
+      "status": 307,
+      "host": "accounts.vxture.com",
+      "clientId": "jadera",
+      "flow": "code",
+      "pkce": "S256",
+      "redirectOrigin": "https://jadera.ruyin.work"
+    },
+    "postflight": {
+      "runningOrReconcilingSteps": 0,
+      "liveLeases": 0,
+      "unknownCalls": 0,
+      "waitingHistoricalRuns": 2
+    },
+    "userConfirmedLogin": true,
+    "browserControlAfterLogin": "Local browser access is unavailable for this chat"
+  }
 }
