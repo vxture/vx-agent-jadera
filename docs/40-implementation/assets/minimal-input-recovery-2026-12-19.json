@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-12-18T18:52:14.066Z",
-  "status": "browser-and-targeted-recovery-verified",
+  "status": "local-development-verified-ci-pending",
   "baseProductionRevision": "08020c2cb7a45dc7cca681b813bd9af12b31aaa9",
   "deployed": false,
   "realAiAcceptance": false,
@@ -45,6 +45,24 @@
       "obsolete human requests are not offered by the new plan"
     ]
   },
-  "fullRegressionAtCapture": "running; exact results belong to the associated PR checks",
-  "liveBlocker": "logged-in account confirmed by owner; current chat browser control unavailable"
+  "fullRegressionAtCapture": "exact final PR checks required after the regression correction",
+  "liveBlocker": "logged-in account confirmed by owner; current chat browser control unavailable",
+  "regressionCorrection": {
+    "firstCiRun": "50365381112",
+    "failedCase": "W34-16/17 display-only rename retains the saved revision and incurs no new model calls",
+    "cause": "outline revision identity was broader than requirements baseline identity",
+    "fix": "check the immutable outline baseline identity before rewinding the saved AI revision",
+    "afterCorrectionPostgresTests": 36,
+    "status": "passed"
+  },
+  "priorFullRegression": {
+    "content": 42,
+    "contentPassed": true,
+    "writing": "failed at W34-16/17 before correction"
+  },
+  "verifiedAt": "2026-12-18T19:14:32.467Z",
+  "finalUnitTests": {
+    "backend": 170,
+    "cloud": 35
+  }
 }
