@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Scope } from '../scope.js';
 import type { PersistencePort, TransactionContext as Tx } from '../ports.js';
-import { CloudError } from '../errors.js';
+import { CloudError, TransactionRollbackConflict } from '../errors.js';
 import { data, digest, type Data, type StepSpec } from '../execution/contracts.js';
 import { queryStatement } from '../persistence/session.js';
 import { createTenderService, tenderCommand, workflowContext, sourceUnits, tdRows, type Row } from '../tender/service.js';
@@ -276,8 +276,21 @@ export function createWritingService(persistence: PersistencePort, store: Artifa
             const body = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
             if (!body.includes(quote) || p.validUntil !== null && (!Number.isFinite(Date.parse(String(p.validUntil))) || Date.parse(String(p.validUntil)) <= Date.now()))
                 throw new CloudError('CONTRACT_INVALID');
-            return mutate(scope, pid, vid, 'writing.fact', raw, async (t, p, expected) => { const w = required(await first(t, 'wrLock', [pid, vid])); if (w.rev !== expected)
-                throw new CloudError('REVISION_CONFLICT'); const fact = await wrInsert(t, pid, vid, 'fact', { file_version_id: p.fileVersionId, fact_kind: p.kind, subject: p.subject, quote, quote_hash: digestText(quote), file_hash: file.sha256, requirements: p.requirements, valid_until: p.validUntil, actor_kind: scope.actor.kind, actor_ref: scope.actor.id }); await wrRows(t, 'wrBump', [pid, vid]); await wrRows(t, 'wrDirty', [pid, vid]); return { factId: fact.id }; });
+            const save = () => mutate(scope, pid, vid, 'writing.fact', raw, async (t, p, expected) => {
+                const w = required(await first(t, 'wrLock', [pid, vid]));
+                if (w.rev !== expected) throw new CloudError('REVISION_CONFLICT');
+                const fact = await wrInsert(t, pid, vid, 'fact', { file_version_id: p.fileVersionId, fact_kind: p.kind, subject: p.subject, quote, quote_hash: digestText(quote), file_hash: file.sha256, requirements: p.requirements, valid_until: p.validUntil, actor_kind: scope.actor.kind, actor_ref: scope.actor.id });
+                await wrRows(t, 'wrBump', [pid, vid]);
+                await wrRows(t, 'wrDirty', [pid, vid]);
+                return { factId: fact.id };
+            });
+            try {
+                return await save();
+            } catch (error) {
+                // PostgreSQL aborted the whole transaction. Replay the exact command once.
+                if (error instanceof TransactionRollbackConflict) return save();
+                throw error;
+            }
         },
         async apply(t: Tx, value: Data, spec: StepSpec, runId: string) {
             const input = spec.input, pid = id(input.projectId), vid = id(input.versionId);

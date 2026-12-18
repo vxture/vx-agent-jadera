@@ -17,7 +17,7 @@ import {once} from 'node:events';
 import {collaborationSources,collaborationResponse} from './collaboration-fixtures.mjs';
 import {createPostgresPersistence} from '../dist/persistence/postgres.js';
 import {createExecutionRepository,first,insert,rows} from '../dist/execution/repository.js';
-import {CloudError} from '../dist/errors.js';
+import {CloudError,TransactionRollbackConflict} from '../dist/errors.js';
 
 export async function contentFixture(env,overrides={}){
  const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
@@ -219,7 +219,18 @@ test('Plan640 confirmed material resumes the same parent; upload alone does not 
  const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:f.value.version,files:[...f.value.files,asset]});await f.service.commit(f.scope,cmd({preview}));
  for(let i=0;i<3;i++)await f.workflow().tick('uploaded-only');assert.equal(f.calls.length,calls);assert.equal((await f.workflow().read(f.projectId,f.versionId)).evidenceRequests.length,1);
  const state=await writing.read(f.projectId,f.versionId),command=cmd({fileVersionId:asset.fileVersionId,kind:'enterprise',subject:f.value.version.bidder,quote,requirements:state.allEvidenceRequests[0].requirements,validUntil:null},state.workflow.rev);
- await writing.service.fact(f.scope,f.projectId,f.versionId,command);await writing.service.fact(f.scope,f.projectId,f.versionId,command);assert.equal(await f.workflow().pending(),true,'Confirmed evidence must be discoverable without an active child or a retained wake token');
+ let attempts=0;
+ const rollbackOnce={...diagnostic,transaction:(scope,action,work)=>diagnostic.transaction(scope,action,async tx=>{
+  const result=await work(tx);
+  if(action==='project.write'&&++attempts===1)throw new TransactionRollbackConflict();
+  return result;
+ })};
+ const factWriter=createWritingWorkflow({...f.options,persistence:rollbackOnce});
+ const saved=await factWriter.service.fact(f.scope,f.projectId,f.versionId,command);
+ assert.equal(attempts,2);
+ const repeated=await writing.service.fact(f.scope,f.projectId,f.versionId,command);
+ assert.equal(repeated.factId,saved.factId);
+ assert.equal(await f.workflow().pending(),true,'Confirmed evidence must be discoverable without an active child or a retained wake token');
  const competition=await Promise.allSettled(Array.from({length:8},(_,i)=>f.workflow().tick('evidence-'+i)));assert.deepEqual(competition.filter(r=>r.status==='rejected'),[]);console.log('CONTINUATION_COMPETITION',JSON.stringify({workers:8,knownRollbackConflicts:states.filter(code=>code==='40P01').length}));
  const end=await tickUntil(f,s=>s.execution?.state==='succeeded');assert.equal(end.execution.runId,parent.runId);assert.equal(end.evidenceRequests.length,0);
  const final=await writing.read(f.projectId,f.versionId);assert(retained.every(id=>final.adoptions.some(a=>a.id===id)));assert.equal(final.facts.length,1);assert.equal(f.calls.length-calls,3,'Only newly unlocked generation/review plus final review');
