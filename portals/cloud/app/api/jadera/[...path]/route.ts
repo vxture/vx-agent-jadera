@@ -1,9 +1,10 @@
 import {NextResponse} from 'next/server';
-import {runtime,sameOrigin} from '../../../../server/runtime';
+import {appOrigin,runtime,sameOrigin} from '../../../../server/runtime';
 import {businessWritesAllowed} from '../../../../server/release-mode';
 import {errorEnvelope,CloudError} from '../../../../../../agent-server/dist/errors.js';
 import {byteResponse} from '../../../../../../agent-server/dist/documents/content.js';
 import {data} from '../../../../../../agent-server/dist/execution/contracts.js';
+import {isDatabaseUuid} from '../../../../../../agent-server/dist/persistence/postgres.js';
 import type {Command,Changes} from '../../../../../../agent-server/dist/proposals/service.js';
 export const dynamic='force-dynamic';
 type Context={params:Promise<{path:string[]}>};
@@ -24,7 +25,23 @@ async function handle(request:Request,context:Context){
   if(['GET','HEAD'].includes(request.method)&&path[0]==='editor-content'&&path.length===2){
    if(!host.office)throw new CloudError('DEPENDENCY_UNAVAILABLE');const file=await host.office.content(path[1]!);const r=byteResponse(file.bytes,file.headers,{range:request.headers.get('range'),ifRange:request.headers.get('if-range'),head:request.method==='HEAD'});return new Response(r.body as BodyInit|null,{status:r.status,headers:r.headers});
   }
-  const session=await host.resolve(request),{scope,service,files,documents}=session;
+  const session=await host.resolve(request).catch((error:unknown)=>{
+   if(error instanceof CloudError&&error.code==='AUTH_EXPIRED'&&request.method==='GET'&&
+     request.headers.get('sec-fetch-mode')==='navigate'&&request.headers.get('sec-fetch-dest')==='document'&&
+     path.length===8&&path[0]==='projects'&&path[2]==='versions'&&path[4]==='delivery'&&path[6]==='downloads'&&
+     isDatabaseUuid(path[1])&&isDatabaseUuid(path[3])&&isDatabaseUuid(path[5])&&['md','docx','pdf'].includes(path[7]!)){
+    const version='/projects/'+path[1]+'/versions/'+path[3];
+    const headers={'cache-control':'private, no-store'};
+    // If a new session still cannot be resolved after the callback, return to the version's login screen.
+    if(u.searchParams.get('loginRetry')==='1')return NextResponse.redirect(new URL(version+'/export',appOrigin()),{status:303,headers});
+    const login=new URL('/auth/login',appOrigin());
+    login.searchParams.set('returnTo','/api/jadera/'+resource+'?loginRetry=1');
+    return NextResponse.redirect(login,{status:303,headers});
+   }
+   throw error;
+  });
+  if(session instanceof Response)return session;
+  const {scope,service,files,documents}=session;
   const json=(value:unknown)=>NextResponse.json(value,{headers:{'cache-control':'private, no-store'}});
   const fileContext={...(u.searchParams.has('projectId')?{projectId:u.searchParams.get('projectId')!}:{}),...(u.searchParams.has('versionId')?{versionId:u.searchParams.get('versionId')!}:{}),...(u.searchParams.has('draftKey')?{draftKey:u.searchParams.get('draftKey')!}:{}),...(u.searchParams.has('historyItemId')?{historyItemId:u.searchParams.get('historyItemId')!}:{})};
   if(['GET','HEAD'].includes(request.method)){
