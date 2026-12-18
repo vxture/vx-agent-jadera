@@ -52,6 +52,54 @@ test('Plan620 source to MD uses durable parent and original stage workflows',{ti
  await t.test('restart by recreating service closures does not duplicate child runs or model calls',async()=>{const before=f.calls.length;await Promise.all([f.workflow().tick('content-a'),f.workflow().tick('content-b')]);const view=await f.workflow().read(f.projectId,f.versionId);assert.equal(view.execution.runId,start.runId);assert.equal(view.deliveries.length,1);assert.equal(f.calls.length,before);});
 });
 
+test('A manually exported draft cannot close the content goal in place of the reviewed Markdown',{timeout:90000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env),workflow=f.workflow(),first=await workflow.read(f.projectId,f.versionId);
+ const start=await workflow.start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint}));
+ await tickUntil(f,view=>view.execution?.completed===2);
+
+ const delivery=createDeliveryWorkflow(f.options);
+ const preview=await delivery.service.preview(f.scope,f.projectId,f.versionId,'draft','md');
+ const draft=await delivery.start(f.projectId,f.versionId,cmd({fingerprint:preview.fingerprint,mode:'draft',formats:['md']}));
+ await delivery.tick('manual-draft-assemble');
+ await delivery.tick('manual-draft-register');
+ const [prior]=(await delivery.read(f.projectId,f.versionId)).deliveries;
+ assert.equal(prior.execution.runId,draft.runId);
+ assert.equal(prior.execution.state,'succeeded');
+ assert.equal(prior.audit.audit.contentVerified,false);
+
+ const result=await tickUntil(f,view=>view.execution?.state==='succeeded');
+ assert.equal(result.execution.runId,start.runId);
+ const exports=(await delivery.read(f.projectId,f.versionId)).deliveries;
+ assert.equal(exports.length,2,'The earlier draft and reviewed export must be separate');
+ const [reviewed,historical]=exports;
+ assert.equal(historical.id,prior.id);
+ assert.equal(reviewed.audit.audit.contentVerified,true);
+ const file=await delivery.service.download(f.scope,f.projectId,f.versionId,reviewed.id,'md');
+ assert.match(file.bytes.toString('utf8'),/^> 内容校核稿：/m);
+ assert.equal(createHash('sha256').update(file.bytes).digest('hex'),reviewed.entries[0].sha256);
+});
+
+test('An unresolved delivery condition leaves the automatic Markdown export as a draft',{timeout:90000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env),workflow=f.workflow(),first=await workflow.read(f.projectId,f.versionId);
+ const {atlas}=f.options.services;
+ f.options.services.atlas=async(...args)=>{
+  const response=await atlas(...args),body=JSON.parse(response.message.content);
+  if(!body.nodes)return response;
+  const node=body.nodes[0];
+  node.gaps=[{key:'release-proof',kind:'fact',detail:'交付验收证明尚待提供',blockingStage:'release',requirements:node.requirements,materialVersionId:null}];
+  return {...response,message:{...response.message,content:JSON.stringify(body)}};
+ };
+ await workflow.start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint}));
+ const end=await tickUntil(f,view=>['needs_input','succeeded'].includes(view.execution?.state));
+ const [draft]=(await createDeliveryWorkflow(f.options).read(f.projectId,f.versionId)).deliveries;
+ assert.equal(draft.audit.audit.contentVerified,false);
+ assert(draft.audit.audit.diagnostics.some(item=>item.code==='RELEASE_GAP'&&item.blocking));
+ assert.equal(end.execution.state,'needs_input');
+ assert.equal(end.execution.completed,2);
+});
+
 test('A capped legacy child resumes the original content goal and exports Markdown after explicit retry',{timeout:90000},async t=>{
  const env=await r31Environment();t.after(()=>env.close());
  const f=await contentFixture(env),v=await f.workflow().read(f.projectId,f.versionId);

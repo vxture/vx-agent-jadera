@@ -10,6 +10,7 @@ import {createTenderWorkflow} from '../tender/workflow.js';
 import {METHOD} from '../tender/rules.js';
 import {createWritingWorkflow,writingBudget,type WritingBudget} from '../writing/workflow.js';
 import {createDeliveryWorkflow} from '../delivery/workflow.js';
+import {renderFingerprint} from '../delivery/contracts.js';
 import {createFileService} from '../files/service.js';
 import type {CapabilityServices} from '../capabilities/provider.js';
 import {tenderCommand,tenderContext} from '../tender/service.js';
@@ -220,10 +221,19 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
     }
     receipt=data({childRunId:view.execution?.runId??null,handoffHash:manuscript.handoffHash,chapterSetHash:manuscript.chapterSetHash});
    }else{
-    const view=await w.delivery.read(pid,vid),existing=view.deliveries.find(d=>(d as unknown as Data).status!=='stale'&&d.entries.some(e=>e.format==='md'));
-    const child=existing?.execution??await (async()=>{const preview=await w.delivery.service.preview(s,pid,vid,'candidate','md');if(!preview.canAssemble)throw new CloudError('DELIVERY_NOT_READY');return w.delivery.start(pid,vid,command(data({mode:'candidate',formats:['md'],fingerprint:preview.fingerprint})));})();
+    const preview=await w.delivery.service.preview(s,pid,vid,'candidate','md');
+    if(!preview.canAssemble)throw new CloudError('DELIVERY_NOT_READY');
+    const fingerprint=renderFingerprint(preview.fingerprint,['md']);
+    const view=await w.delivery.read(pid,vid);
+    const existing=view.deliveries.find(d=>{
+     const delivery=d as typeof d&{status:string;input_fingerprint:string};
+     return delivery.status!=='stale'&&delivery.input_fingerprint===fingerprint;
+    });
+    const child=existing?.execution??await w.delivery.start(pid,vid,command(data({mode:'candidate',formats:['md'],fingerprint:preview.fingerprint})));
     if(child.state!=='succeeded')return wait(String(child.state));
-    const saved=(await w.delivery.read(pid,vid)).deliveries.find(d=>(d as unknown as Data).run_id===child.runId)!;
+    const saved=(await w.delivery.read(pid,vid)).deliveries.find(d=>(d as unknown as Data).run_id===child.runId);
+    if(!saved)throw new CloudError('DELIVERY_NOT_READY');
+    if(preview.snapshot.draft||data(saved.audit?.audit??{}).contentVerified!==true)return wait('needs_input');
     receipt=data({childRunId:child.runId,deliveryId:saved.id,manifestHash:(saved as unknown as Data).manifest_hash});
    }
    await progress({hasData:true,textChars:0,reasoningChars:0,toolCalls:1});return {kind:'success',value:data({contract:'jadera-content-1',kind:request.spec.kind,...receipt}),receipt:'content-'+request.attemptId};
