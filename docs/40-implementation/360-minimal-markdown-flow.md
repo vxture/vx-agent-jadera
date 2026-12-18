@@ -73,3 +73,11 @@ PR136已合并为`08020c2cb7a45dc7cca681b813bd9af12b31aaa9`。准确主干CI5033
 已发起[受保护升级50336428430](https://github.com/vxture/vx-agent-jadera/actions/runs/50336428430)，固定上述主干和镜像。当前等待Jadera仓库production环境指定审核人stonesmoker；没有代批、绕过门禁或从SSH替代执行升级。线上仍为fd47a6c，后续必须以运行回执与公开health复核新版本。
 
 真实账号页面/模型闭环仍待：本会话内置浏览器返回`Local browser access is unavailable for this chat`，不使用浏览器cookie提取或伪造身份替代。最小合成采购源保留于out/jadera-mvp-closeout/mvp-technical-source.md，待可用正常登录上下文继续同一链路验收。现有Q4部分成果不计为完整MVP出口。
+
+## 7. 已上线与发布后独立核验
+
+受保护发布50336428430已由人工审批并实际成功。发布回执与公网health均为`08020c2cb7a45dc7cca681b813bd9af12b31aaa9`，镜像digest仍为12574c8c…dab89bb，currentWriterCount=1、sameDatabaseReused=true。服务器实际活动容器的digest与回执一致，markdown-mvp、active、解读/交付Worker均开启，应用无业务数据挂载；未改变数据库、OSS及AI策略。
+
+公网health/ready为200，PostgreSQL/Redis/对象均ready。匿名bootstrap和项目API为401；旧game/workbench API为404。正常登录入口307转至accounts.vxture.com，client_id=jadera、授权码及S256 PKCE、回调为本产品HTTPS来源，未输出state/code或令牌。实际库在发布后运行/核验/对账步骤0、有效租约0、unknown调用0，历史2项needs_input继续保留。
+
+用户随后明确已登录；工具内核恢复并重新绑定准确项目URL后，仍返回本聊天无法访问本地浏览器。这是控制通道不可用，不能归因为用户未登录，也不再要求反复登录。生产的AI与Office就绪项为configured_not_attested，并非真实模型流程已验。真实小样从正常账号发起到校核/采用/下载仍保留为唯一完整主线验收缺口，MVP不因此标记最终完成。
