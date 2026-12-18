@@ -65,6 +65,9 @@ export function contentSummary(view:ContentView|null){
   return {title:'小瑜正在准备 Markdown 草稿',note:'草稿包含已采用正文，并标明仍缺正文的章节。',live:false};
  }
  if(tenderChildInProgress(view))return {title:'解读与规划进行中',note:'小瑜正在接续本阶段，已完成的步骤保留。',live:true};
+ if(execution.state==='needs_input'&&execution.steps?.some(step=>step.key==='content_delivery'&&step.state==='needs_input')){
+  return {title:'草稿已生成，交付条件待核对',note:'打开成果导出，查看草稿中的核对说明。',live:false};
+ }
  const stopped=Object.hasOwn(notes,execution.state),independent=execution.state==='needs_input'&&!!view?.childExecution?.steps?.some(s=>s.leaseLive);
  const staleResult=execution.state==='succeeded'&&!!view?.deliveries.length&&view.deliveries.every(d=>d.status==='stale');
  const labels:Record<string,string>={'tender-planning':'解读与规划','writing-review':'正文编写与核验',complete:'内容稿已完成',waiting_retry:'正在承接下一阶段',queued:'准备开始'};

@@ -17,7 +17,7 @@ import {once} from 'node:events';
 import {collaborationSources,collaborationResponse} from './collaboration-fixtures.mjs';
 import {createPostgresPersistence} from '../dist/persistence/postgres.js';
 import {createExecutionRepository,first,insert,rows} from '../dist/execution/repository.js';
-import {CloudError} from '../dist/errors.js';
+import {CloudError,TransactionRollbackConflict} from '../dist/errors.js';
 
 export async function contentFixture(env,overrides={}){
  const f=await env.fixture(),setup=await f.setup();setup.version.requirements.targetPages=4;setup.files=[await f.upload('必须提交实施方案\n实施范围：核对接口与联调结果，提供验收记录。\n只描述拟实施方法，不虚构企业资质。'+(overrides.mixed?'\n须提供营业执照复印件':''),'Content-source.md')];
@@ -50,6 +50,54 @@ test('Plan620 source to MD uses durable parent and original stage workflows',{ti
  assert(f.calls.length>0);assert.equal(new Set(f.calls.map(c=>c.requestId)).size,f.calls.length);
  await t.test('same target progress is protected by tenant, workspace and product',async()=>{for(const key of ['tenantId','workspaceId','productId']){const other=await scope({...f.binding,[key]:randomUUID()},{allowedActions:f.scope.allowedActions});const wrong=createContentWorkflow({...f.options,getScope:async()=>other});await assert.rejects(wrong.read(f.projectId,f.versionId));}});
  await t.test('restart by recreating service closures does not duplicate child runs or model calls',async()=>{const before=f.calls.length;await Promise.all([f.workflow().tick('content-a'),f.workflow().tick('content-b')]);const view=await f.workflow().read(f.projectId,f.versionId);assert.equal(view.execution.runId,start.runId);assert.equal(view.deliveries.length,1);assert.equal(f.calls.length,before);});
+});
+
+test('A manually exported draft cannot close the content goal in place of the reviewed Markdown',{timeout:90000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env),workflow=f.workflow(),first=await workflow.read(f.projectId,f.versionId);
+ const start=await workflow.start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint}));
+ await tickUntil(f,view=>view.execution?.completed===2);
+
+ const delivery=createDeliveryWorkflow(f.options);
+ const preview=await delivery.service.preview(f.scope,f.projectId,f.versionId,'draft','md');
+ const draft=await delivery.start(f.projectId,f.versionId,cmd({fingerprint:preview.fingerprint,mode:'draft',formats:['md']}));
+ await delivery.tick('manual-draft-assemble');
+ await delivery.tick('manual-draft-register');
+ const [prior]=(await delivery.read(f.projectId,f.versionId)).deliveries;
+ assert.equal(prior.execution.runId,draft.runId);
+ assert.equal(prior.execution.state,'succeeded');
+ assert.equal(prior.audit.audit.contentVerified,false);
+
+ const result=await tickUntil(f,view=>view.execution?.state==='succeeded');
+ assert.equal(result.execution.runId,start.runId);
+ const exports=(await delivery.read(f.projectId,f.versionId)).deliveries;
+ assert.equal(exports.length,2,'The earlier draft and reviewed export must be separate');
+ const [reviewed,historical]=exports;
+ assert.equal(historical.id,prior.id);
+ assert.equal(reviewed.audit.audit.contentVerified,true);
+ const file=await delivery.service.download(f.scope,f.projectId,f.versionId,reviewed.id,'md');
+ assert.match(file.bytes.toString('utf8'),/^> 内容校核稿：/m);
+ assert.equal(createHash('sha256').update(file.bytes).digest('hex'),reviewed.entries[0].sha256);
+});
+
+test('An unresolved delivery condition leaves the automatic Markdown export as a draft',{timeout:90000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env),workflow=f.workflow(),first=await workflow.read(f.projectId,f.versionId);
+ const {atlas}=f.options.services;
+ f.options.services.atlas=async(...args)=>{
+  const response=await atlas(...args),body=JSON.parse(response.message.content);
+  if(!body.nodes)return response;
+  const node=body.nodes[0];
+  node.gaps=[{key:'release-proof',kind:'fact',detail:'交付验收证明尚待提供',blockingStage:'release',requirements:node.requirements,materialVersionId:null}];
+  return {...response,message:{...response.message,content:JSON.stringify(body)}};
+ };
+ await workflow.start(f.projectId,f.versionId,cmd({fingerprint:first.fingerprint}));
+ const end=await tickUntil(f,view=>['needs_input','succeeded'].includes(view.execution?.state));
+ const [draft]=(await createDeliveryWorkflow(f.options).read(f.projectId,f.versionId)).deliveries;
+ assert.equal(draft.audit.audit.contentVerified,false);
+ assert(draft.audit.audit.diagnostics.some(item=>item.code==='RELEASE_GAP'&&item.blocking));
+ assert.equal(end.execution.state,'needs_input');
+ assert.equal(end.execution.completed,2);
 });
 
 test('A capped legacy child resumes the original content goal and exports Markdown after explicit retry',{timeout:90000},async t=>{
@@ -171,7 +219,18 @@ test('Plan640 confirmed material resumes the same parent; upload alone does not 
  const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:f.value.version,files:[...f.value.files,asset]});await f.service.commit(f.scope,cmd({preview}));
  for(let i=0;i<3;i++)await f.workflow().tick('uploaded-only');assert.equal(f.calls.length,calls);assert.equal((await f.workflow().read(f.projectId,f.versionId)).evidenceRequests.length,1);
  const state=await writing.read(f.projectId,f.versionId),command=cmd({fileVersionId:asset.fileVersionId,kind:'enterprise',subject:f.value.version.bidder,quote,requirements:state.allEvidenceRequests[0].requirements,validUntil:null},state.workflow.rev);
- await writing.service.fact(f.scope,f.projectId,f.versionId,command);await writing.service.fact(f.scope,f.projectId,f.versionId,command);assert.equal(await f.workflow().pending(),true,'Confirmed evidence must be discoverable without an active child or a retained wake token');
+ let attempts=0;
+ const rollbackOnce={...diagnostic,transaction:(scope,action,work)=>diagnostic.transaction(scope,action,async tx=>{
+  const result=await work(tx);
+  if(action==='project.write'&&++attempts===1)throw new TransactionRollbackConflict();
+  return result;
+ })};
+ const factWriter=createWritingWorkflow({...f.options,persistence:rollbackOnce,budget:undefined});
+ const saved=await factWriter.service.fact(f.scope,f.projectId,f.versionId,command);
+ assert.equal(attempts,2);
+ const repeated=await writing.service.fact(f.scope,f.projectId,f.versionId,command);
+ assert.equal(repeated.factId,saved.factId);
+ assert.equal(await f.workflow().pending(),true,'Confirmed evidence must be discoverable without an active child or a retained wake token');
  const competition=await Promise.allSettled(Array.from({length:8},(_,i)=>f.workflow().tick('evidence-'+i)));assert.deepEqual(competition.filter(r=>r.status==='rejected'),[]);console.log('CONTINUATION_COMPETITION',JSON.stringify({workers:8,knownRollbackConflicts:states.filter(code=>code==='40P01').length}));
  const end=await tickUntil(f,s=>s.execution?.state==='succeeded');assert.equal(end.execution.runId,parent.runId);assert.equal(end.evidenceRequests.length,0);
  const final=await writing.read(f.projectId,f.versionId);assert(retained.every(id=>final.adoptions.some(a=>a.id===id)));assert.equal(final.facts.length,1);assert.equal(f.calls.length-calls,3,'Only newly unlocked generation/review plus final review');

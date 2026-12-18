@@ -78,6 +78,11 @@ test('Automatic writing and draft scheduling stay distinct from human input and 
  assert.equal(contentSummary(waiting).title,'需要你参与');
 });
 
+test('a blocked delivery with a saved draft identifies the next user action',()=>{
+ const v={execution:{state:'needs_input',steps:[{key:'content_delivery',state:'needs_input'}]}} as unknown as ContentView;
+ assert.deepEqual(contentSummary(v),{title:'草稿已生成，交付条件待核对',note:'打开成果导出，查看草稿中的核对说明。',live:false});
+});
+
 test('only an unresolved writing generation with a single dispatched call offers regeneration',()=>{
  const step={stepId:'generate',key:'w0u1s0',state:'unknown_outcome',leaseLive:false};
  const call={provider:'atlas',stepId:step.stepId,status:'sent'};
