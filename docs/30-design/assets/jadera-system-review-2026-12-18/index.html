@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Jadera 已有独立云端底座。当前需要收敛的是：业务成果怎样驱动任务，任务怎样给出可信状态，页面怎样提供唯一清晰的下一步。"><title>Jadera · 整体架构 · 整体架构复核</title><link rel="stylesheet" href="review.css"><script defer src="review.js"></script></head>
+<body><header class="site"><div class="masthead"><a class="brand" href="index.html">JADERA</a><span class="meta">整体业务与交互架构复核<br>2026.12.18 · 待评审设计</span></div></header><div class="shell"><nav class="side" aria-label="架构文档"><span class="nav-label">ARCHITECTURE REVIEW</span><a href="index.html" aria-current="page">01　整体架构</a>
+<a href="domain.html">02　业务对象</a>
+<a href="execution.html">03　AI与执行</a>
+<a href="workspace.html">04　页面与交互</a>
+<a href="acceptance.html">05　收口与验收</a>
+<a href="evidence.html">06　证据与限度</a></nav><main><div class="eyebrow">SYSTEM REVIEW / 01</div><h1>让业务、任务和页面说同一件事</h1><p class="lead">Jadera 已有独立云端底座。当前需要收敛的是：业务成果怎样驱动任务，任务怎样给出可信状态，页面怎样提供唯一清晰的下一步。</p>
+<div class="notice"><strong>架构审查稿 · 待评审</strong><br>基于 2026-12-18 主干 fd47a6c 的静态代码及既有验收证据。本轮没有改产品代码、调用模型或发布。当前线上页面未实时目视检查。</div>
+<section><h2>四个根因，贯穿同一条链</h2><div class="grid">
+<article class="card"><div class="number">01 / 控制归属</div><h3>一个版本存在多处操作判断</h3><p>父目标、解读、编写、交付都保留控制；页面再用 managed / coordinated 决定展示。下一步的含义随入口变化。</p></article>
+<article class="card"><div class="number">02 / 领域颗粒度</div><h3>原文、义务、事实和章节绑得过粗</h3><p>复合条款按价格关键词归章，整段文本触发资料门禁。缺一项报价可能扩大到不相关内容。</p></article>
+<article class="card"><div class="number">03 / 状态与失效</div><h3>成果存在、业务有效、任务结束混在一起</h3><p>已有修订不代表完整校核；配置变化的失效名单还漏掉真实步骤名称。主区、面板、卡片缺少统一口径。</p></article>
+<article class="card"><div class="number">04 / 上下文与恢复</div><h3>页面关注和后台推进仍有耦合</h3><p>隐藏控制器继续轮询保存的目标，读取参与恢复发现，会话引用参与调度。前台位置与长期执行应各有明确生命周期。</p></article>
+</div></section>
+<section><h2>目标结构</h2><div class="architecture" role="img" aria-label="客户端通过BFF和版本编制应用服务访问领域与既有执行引擎，底层使用平台能力及独立云存储">
+<div class="layer">Web / 后续 Jadera 桌面客户端<span class="sub">共享业务合同；各自适配展示和运行环境</span></div><div class="down">↓</div>
+<div class="layer">BFF<span class="sub">登录、同源、防伪、可信租户工作区、传输适配</span></div><div class="down">↓</div>
+<div class="layer focus"><strong>版本编制应用服务</strong><span class="sub">统一快照 + 合法动作 + 命令入口 + 影响预览</span></div><div class="down">↓</div>
+<div class="layer">项目 / 依据 → 义务 / 响应 → 事实 / 决定 → 目录 / 正文 → 成果<span class="sub">业务事实决定完成度，依赖决定失效范围</span></div><div class="down">↓</div>
+<div class="layer">既有 execution<span class="sub">Goal / Plan / Run / Step / Attempt / Call / Artifact / 命令回执；保留父子工作流</span></div>
+<div class="grid"><div class="layer">Atlas · Runos · 共享 Office<span class="sub">Vxture 身份和 Jadera 订阅；未来 Karda</span></div><div class="layer">PostgreSQL · OSS · Redis<span class="sub">持久事实 · 私有文件 · 唤醒与通知</span></div></div></div>
+<p class="caption">逻辑分层示意。复用现有执行与存储基础，不据此新建一套任务引擎或预定新表数量。</p></section>
+<section><h2>归属必须清楚</h2><div class="table-wrap"><table><thead><tr><th>边界</th><th>负责什么</th><th>产品体验</th></tr></thead><tbody>
+<tr><td>Jadera</td><td>业务、用户数据、编制目标、恢复与成果、产品级费用策略</td><td>客户只订阅 Jadera，产品负责交付完整体验</td></tr>
+<tr><td>Vxture / Atlas / Runos</td><td>身份准入 / 模型及权威用量 / 工具技能能力</td><td>服务端处理能力接入；依赖失败转成可理解的影响和下一步</td></tr>
+<tr><td>共享 Office</td><td>所有产品可调用的独立文档服务</td><td>浏览/编辑模式明确；招标原件只读；MD内容目标无需等待Office</td></tr>
+<tr><td>RUYIN</td><td>独立桌面 Harness 产品、项目和仓库</td><td>Jadera 云端不依赖其包、daemon、Bridge 或 SQLite</td></tr>
+</tbody></table></div></section>
+<section><h2>现有资产的处理</h2><div class="grid"><article class="card"><h3>继续保留</h3><p>PostgreSQL租户隔离、Scope与外键、文件hash/不可变修订、OSS、执行租约/CAS/幂等、调用账本、独立校核、人工稿检查点和已有成果。</p></article><article class="card"><h3>集中重整</h3><p>应用层控制和状态投影、依赖失效声明、义务与证据关系、资料到事实的协作、页面职责和全局小瑜上下文。</p></article></div>
+<div class="callout"><strong>一个版本只有一个编制目标，这是基本业务约束。</strong>阶段任务、重试和输出格式不构成新目标。需要统一的是同一版本各环节的控制与承接。先固定可执行的业务合同，再逐段迁移；历史设计、已付费返回、已调通桌面基线和现有项目数据继续保留。</div></section>
+<section><h2>逐页阅读</h2><div class="grid linkcards"><a href="domain.html">业务对象与生命周期<small>主文件、版本、材料、义务与事实怎样承接</small></a><a href="execution.html">AI执行与状态<small>自动化、人工事项、恢复、失效和权威状态</small></a><a href="workspace.html">页面与交互<small>一个工作空间，不同成果视图，全局小瑜</small></a><a href="acceptance.html">收口顺序与验收<small>三个固定交付，一条最小完整用户旅程</small></a></div></section><footer class="footer"><span>保留既有架构与历史证据 · 本文变更尚未实施</span><a href="domain.html">业务对象 →</a></footer></main></div></body></html>
+

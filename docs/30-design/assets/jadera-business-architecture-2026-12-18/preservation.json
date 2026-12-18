@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-18",
+  "preservedArchitecture": [
+    {
+      "file": "docs/30-design/70-cloud-rebuild-architecture.md",
+      "sha256": "c4ed33b2fbcee7e575a1e9e55ffc0669ca2f2987aec9ebd201c98b4d1fa4f5c3"
+    },
+    {
+      "file": "docs/30-design/80-cloud-ai-execution.md",
+      "sha256": "a3a0a49a16dd2605c767e314c33aa0f2530a5f307b8b858b5df1eaeeab764fc7"
+    },
+    {
+      "file": "docs/30-design/120-product-repository-boundaries.md",
+      "sha256": "ab1c3734b10fabcc008d0651cb93ddd96dbea4e526c5a823fc1518dc4eeec907"
+    },
+    {
+      "file": "docs/30-design/140-cloud-project-version-source-r31.md",
+      "sha256": "d0b483ddc5432ef9c00736d26d848daf87e5dcd823c8da4952e8a9d615d3f4be"
+    },
+    {
+      "file": "docs/30-design/160-cloud-analysis-requirements-planning-r33.md",
+      "sha256": "c4ce8e25567d05b18cf54604c16cb9b30dc7f818b746618b7f931facc06c32d2"
+    },
+    {
+      "file": "docs/30-design/180-cloud-writing-review-r34.md",
+      "sha256": "5c4ee251cf42c7914f0d477eace09a2954302c298f23ac8edc2672e00adc49f4"
+    },
+    {
+      "file": "docs/30-design/190-cloud-layout-delivery-r35.md",
+      "sha256": "9dab01d917a289bd1b612644b27bc393424c5795a0d30fc3b1d5cdf02d2fd8de"
+    },
+    {
+      "file": "docs/30-design/210-markdown-content-delivery.md",
+      "sha256": "398f48557edf9783e741a5da7a69c0ad73336c3ecdaf8133d1b3367c085f2104"
+    },
+    {
+      "file": "docs/30-design/220-ai-markdown-workflow-continuation.md",
+      "sha256": "14782c563de8477d2a39b3217df1630903c0d9d0336582adfed715d2a9e5d462"
+    },
+    {
+      "file": "docs/30-design/260-business-completeness-interaction.md",
+      "sha256": "da5cf743f1d6337b4a157e5a11d08821be4e9c7676fef2969b33e5ff7c70cabf"
+    },
+    {
+      "file": "docs/30-design/290-system-business-interaction-review.md",
+      "sha256": "f7e46b5057e8d0f1235f43c806850f0ced31e3d0c94edc16dfec395cf599e381"
+    }
+  ],
+  "archivedBeforeUpdate": [
+    {
+      "file": "10-legacy-product-definition.md",
+      "originalPath": "docs/20-specs/10-product-definition.md",
+      "sha256": "31e951c37a68eef09a4fd9bbd59672e40ad01111af49af42dad6d403b81b57a7"
+    },
+    {
+      "file": "20-legacy-spec-index.md",
+      "originalPath": "docs/20-specs/00-index.md",
+      "sha256": "063f639566de6c3b6e1c23f4bbe266c45cdd7da0cd1129cce51bd7b7a1e63e9e"
+    }
+  ],
+  "note": "Existing architecture/review bytes retained. Archived Markdown retains its original relative links and historical assertions; resolve those links relative to originalPath, not the archive. Active product definition/index were updated separately. No production snapshot or business acceptance is asserted."
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="复用现有父目标与解读、编写、交付子工作流。由应用层统一给出当前业务事实、合法动作与阻断原因，页面无需再猜测下一步。"><title>Jadera · AI与执行 · 整体架构复核</title><link rel="stylesheet" href="review.css"><script defer src="review.js"></script></head>
+<body><header class="site"><div class="masthead"><a class="brand" href="index.html">JADERA</a><span class="meta">整体业务与交互架构复核<br>2026.12.18 · 待评审设计</span></div></header><div class="shell"><nav class="side" aria-label="架构文档"><span class="nav-label">ARCHITECTURE REVIEW</span><a href="index.html">01　整体架构</a>
+<a href="domain.html">02　业务对象</a>
+<a href="execution.html" aria-current="page">03　AI与执行</a>
+<a href="workspace.html">04　页面与交互</a>
+<a href="acceptance.html">05　收口与验收</a>
+<a href="evidence.html">06　证据与限度</a></nav><main><div class="eyebrow">AI & EXECUTION / 03</div><h1>一个编制目标，可靠地持续推进</h1><p class="lead">复用现有父目标与解读、编写、交付子工作流。由应用层统一给出当前业务事实、合法动作与阻断原因，页面无需再猜测下一步。</p>
+<div class="callout"><strong>业务约束：一个版本只有一个编制目标。</strong><br>版本本身承载“按本版依据与范围完成可交付标书”的工作，不要求用户另外创建目标。解读、编写、校核、输出是阶段；重试、重写、续接是操作。引擎内部execution.goals及多条运行记录不等于多个业务目标。MD、DOCX、PDF属于同一版本的输出格式。</div>
+<section><h2>版本、任务、页面各司其职</h2><div class="grid three"><article class="card"><div class="number">版本</div><h3>完成本版可交付标书</h3><p>唯一业务目标；依据、响应范围、授权、预算与完成条件明确。MD是当前输出模式。</p></article><article class="card"><div class="number">执行</div><h3>解读规划 → 编写核验 → 组稿</h3><p>阶段任务和执行尝试均服务于本版编制，调用和成果各有回执。</p></article><article class="card"><div class="number">页面</div><h3>展示同一编制工作的不同成果</h3><p>局部重写、重新分析仍属本版工作，不提供脱离版本控制的独立业务目标。</p></article></div></section>
+<section><h2>三种状态同时呈现</h2><p>点击切换，查看同一份快照在主区、小瑜和项目卡片中应如何解释。以下仅为交互语义演示，数值为示例。</p>
+<div class="scenario-controls" aria-label="状态场景"><button data-scenario="active" aria-pressed="true">正在执行</button><button data-scenario="material" aria-pressed="false">等待资料</button><button data-scenario="offline" aria-pressed="false">连接中断</button><button data-scenario="paused" aria-pressed="false">用户暂停</button><button data-scenario="complete" aria-pressed="false">内容完成</button></div>
+<div aria-live="polite"><div class="scenario-grid"><article><small>业务成果</small><b id="state-result">部分正文已采用</b><small id="state-quality">当前依据有效 · 尚未全稿校核</small></article><article><small>后台执行</small><b id="state-run">正在编写第2单元</b><small id="state-runNote">真实输出计数与最近数据由调用回执提供</small></article><article><small>页面同步</small><b id="state-sync">已同步</b><small id="state-syncNote">主区、小瑜、项目卡片共享一个快照版本</small></article></div><div class="scenario-action" id="state-action">主动作：查看正在形成的正文。可暂停；无需重复点击“继续”。</div></div></section>
+<section><h2>一份应用合同驱动所有视图</h2><div class="card"><h3>VersionWorkspaceView（建议合同，尚未实施）</h3><p>Scope / project / version、snapshotRevision / observedAt、目标、执行摘要、业务成果与有效性、人工事项、成果列表、合法actions。</p><div class="pillrow"><span class="chip">同一逻辑快照</span><span class="chip">明确动作语义</span><span class="chip">修订与输入指纹</span><span class="chip">费用影响</span><span class="chip">阻断原因</span></div><p style="margin-top:16px">动作描述用于展示；命令提交仍在服务端验证身份、Scope、权限、修订和业务门禁。跨事务读需要依赖修订校验，不能拼出两个时刻的“当前状态”。</p></div></section>
+<section><h2>AI决策与人类参与</h2><div class="table-wrap"><table><thead><tr><th>事项</th><th>小瑜自动处理</th><th>用户只需</th></tr></thead><tbody>
+<tr><td>清晰原文、范围、技术方法</td><td>提取、归并、追溯、规划、编写、校核；排除不适用项并留因</td><td>提供真正缺失的约束</td></tr>
+<tr><td>资格/业绩/人员事实</td><td>匹配资料、提取事实、检查主体和有效性、准备证据卡</td><td>提供真实资料、确认无法自动核实的关键事实</td></tr>
+<tr><td>报价/承诺/冲突</td><td>展示依据、选项和影响，复用已有效决定</td><td>实质商业选择和责任授权</td></tr>
+<tr><td>技术中断/结果未知</td><td>核对平台回执、已保存成果、重排合法步骤</td><td>必要时恢复授权；不承担查任务编号等常规诊断</td></tr>
+</tbody></table></div><p class="caption">按根因归并事项；一份资料解决多条依赖。无依赖内容继续，缺口部分等待。</p></section>
+<section><h2>依据变化：同一张依赖表管到底</h2><div class="table-wrap"><table><thead><tr><th>变化</th><th>受影响部分</th><th>保留</th></tr></thead><tbody>
+<tr><td>主文件合法替换 / 范围变化</td><td>重新核对相关依据、义务、目录、正文和成果</td><td>旧原文、已付费回执、修订、人工稿及影响记录</td></tr>
+<tr><td>采用附件/澄清</td><td>由语义和来源依赖确定；必要时重核冲突</td><td>未受影响结果，不静默覆盖用户决定</td></tr>
+<tr><td>企业资料/事实变化</td><td>相应义务与正文单元、全稿校核和新成果</td><td>无关章节与已有效事实</td></tr>
+<tr><td>模板/页眉页脚</td><td>相关格式/正式成果</td><td>解读、内容正文及有效MD</td></tr>
+</tbody></table></div><div class="notice"><strong>已有代码缺口</strong><br>当前 planning 失效过滤只命中 tender_plan；format 没命中已注册步骤。输入指纹等校验仍保留。本结论仅证明显式失效传播不一致，未据此断言陈旧结果已被采用。<a href="evidence.html#invalidation">查看静态对照 →</a></div></section>
+<section><h2>后台运行和恢复</h2><div class="steps"><article class="step"><h3>先持久提交，再唤醒</h3><p>复用事务内调度/outbox能力和既有dispatch。周期扫描补漏，Redis辅助通知，关闭页面不影响已合法调度任务。</p></article><article class="step"><h3>授权有明确生命周期</h3><p>委托主体、动作、资源、期限、撤销和费用边界明确。平台若缺少独立长期委托能力，则准确等待重新授权；不以永久复制用户会话解决。</p></article><article class="step"><h3>超时按真实活跃度判断</h3><p>连接、首个有效数据、后续静默分别计时。持续有效输出不因固定总时长中断；空帧不保活。展示正文/思考字数与最近数据时间，不输出内部思考文本。</p></article><article class="step"><h3>未知结果先对账</h3><p>按调用编号查询权威回执，复用已保存付费输出。回包丢失后不自动新建同一次调用。暂停、失败、未知、待授权分别解释。</p></article></div></section><footer class="footer"><span>保留既有架构与历史证据 · 本文变更尚未实施</span><a href="workspace.html">页面与交互 →</a></footer></main></div></body></html>
+

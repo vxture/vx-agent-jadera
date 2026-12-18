@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-18",
+  "scope": "Architecture-reading documents only. No product tests, paid calls, production UI or production acceptance.",
+  "sourceCommit": "fd47a6c4748202ccb49a555ba40d37580dc7d199",
+  "htmlPages": 7,
+  "widths": [
+    363,
+    760,
+    1366
+  ],
+  "flowNodeSelections": 30,
+  "stateScenarioSelections": 15,
+  "keyboardAndDeepLink": "passed",
+  "localLinksChecked": 116,
+  "originalArchitectureFilesPreserved": 11,
+  "originalDefinitionArchivesPreserved": 2,
+  "errors": [],
+  "finalTextAndLinkCheck": "passed"
+}

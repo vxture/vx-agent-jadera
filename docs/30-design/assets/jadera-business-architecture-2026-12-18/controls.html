@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="版本控制覆盖所有阶段和局部操作。业务成果、后台任务和页面同步各自表达真实情况，不用一个进度百分比掩盖不同问题。"><title>Jadera · 状态与恢复 · 全业务架构</title><link rel="stylesheet" href="architecture.css"><script defer src="architecture.js"></script></head><body><header class="site"><div class="masthead"><a class="brand" href="index.html">JADERA</a><span class="meta">全业务架构 · 2026.12.18<br>设计已更新 · 实施差距单列</span></div></header><div class="shell"><nav class="side" aria-label="业务架构文档"><span class="nav-label">BUSINESS ARCHITECTURE</span><a href="index.html">01　总览</a>
+<a href="process.html">02　环节流程</a>
+<a href="materials.html">03　资料与变更</a>
+<a href="controls.html" aria-current="page">04　状态与恢复</a>
+<a href="workspace.html">05　页面与小瑜</a>
+<a href="architecture.html">06　组件与数据</a>
+<a href="acceptance.html">07　交付与差距</a></nav><main><div class="eyebrow">CONTROL & RECOVERY / 04</div><h1>同一版本，操作与反馈保持一致</h1><p class="lead">版本控制覆盖所有阶段和局部操作。业务成果、后台任务和页面同步各自表达真实情况，不用一个进度百分比掩盖不同问题。</p>
+<section><h2>状态分维度</h2><div class="table-wrap"><table><thead><tr><th>维度</th><th>示例</th><th>权威</th></tr></thead><tbody><tr><td>版本生命周期</td><td>草稿 / 编制中 / 待最终确认 / 已冻结 / 已归档</td><td>版本规则与审计；是展示语义，不预定新表</td></tr><tr><td>阶段成果</td><td>未形成 / 部分 / 完整；有效 / 待复核</td><td>当前依赖下实际产物和覆盖</td></tr><tr><td>校核</td><td>未校核 / 通过 / 有发现</td><td>精确候选、正文或全稿修订的检查</td></tr><tr><td>格式</td><td>未生成 / 可用 / 能力未就绪 / 旧快照</td><td>真实文件与登记，每格式独立</td></tr><tr><td>后台执行</td><td>执行 / 等资料 / 暂停 / 待授权 / 失败 / 结果未知</td><td>任务、租约、调用与回执</td></tr><tr><td>页面同步</td><td>读取 / 已同步 / 较旧 / 断线 / 登录失效</td><td>观察时间和连接状态</td></tr></tbody></table></div></section>
+<section><h2>五个场景，清楚说明下一步</h2><div class="scenario-controls" aria-label="状态场景"><button data-case="running" aria-pressed="true">正在写作</button><button data-case="waiting" aria-pressed="false">缺资料</button><button data-case="offline" aria-pressed="false">页面断线</button><button data-case="paused" aria-pressed="false">已暂停</button><button data-case="complete" aria-pressed="false">内容完成</button></div><div aria-live="polite"><div class="scenario-grid"><article><small>业务成果</small><b id="case-business">已有正文，尚未全稿完成</b></article><article><small>后台执行</small><b id="case-execution">正在编写下一单元</b></article><article><small>页面同步</small><b id="case-sync">已同步</b></article></div><div class="scenario-action" id="case-action">查看正在形成的稿件，可暂停。进度取真实调用与采用回执。</div></div><p class="caption">仅为状态语义示例，不是线上实时数据。</p></section>
+<section><h2>业务动作合同</h2><div class="table-wrap"><table><thead><tr><th>操作</th><th>出现条件</th><th>服务端效果</th></tr></thead><tbody><tr><td>交给小瑜</td><td>从未开始且当前依据可读、范围合法</td><td>持久接受本版自动编制并调度合法剩余工作；在界面说明首次基线生效将锁定主文件。</td></tr>
+<tr><td>暂停自动编制</td><td>已有可推进任务</td><td>暂停本版自动调度并传播给子任务；保存/阅读/下载可用，迟到结果只保存不擅自采用。</td></tr>
+<tr><td>继续自动编制</td><td>已暂停/已知可恢复中断且依赖与授权满足</td><td>重新核验后继续未完成部分，历史结果和费用台账不清零。</td></tr>
+<tr><td>停止本次自动执行</td><td>已有活动执行</td><td>停止该执行链，保留成果；以后继续可创建内部新Run，仍属于同一版本。</td></tr>
+<tr><td>补充资料/处理决定</td><td>存在当前主体可处理的根因事项</td><td>提交资料/必要事实/决定；受影响依赖解除后在原授权与预算内自动继续。</td></tr>
+<tr><td>重试失败部分</td><td>已知失败且可安全重试</td><td>只增加失败步骤的尝试；结果未知先对账，不盲目重复付费。</td></tr>
+<tr><td>重新分析/重写本章/重新校核</td><td>版本可编辑且范围明确，符合本版控制/授权/预算</td><td>局部新任务归同一版本控制；整版暂停时先明确恢复，不旁路暂停。</td></tr>
+<tr><td>保存正文</td><td>有编辑权限且版本未冻结</td><td>新修订和检查点；CAS冲突保留输入，不覆盖他人或人工锁定内容。</td></tr>
+<tr><td>采用补充依据</td><td>版本可编辑、来源可信且已有影响预览</td><td>新依据快照、受影响依赖失效和恢复计划；未确认采用不改变当前版本。</td></tr>
+<tr><td>生成/更新草稿</td><td>存在可组装内容</td><td>允许部分内容，明确缺口与校核状态；复用同指纹成果。</td></tr>
+<tr><td>浏览/下载成果</td><td>有合法访问权限且文件已确认登记</td><td>下载确定成果快照，不改变任务或业务状态。</td></tr>
+<tr><td>确认最终成果</td><td>当前成果满足全部正式条件且主体有权限</td><td>不可变确认并冻结；不代表对采购方递交或签章。</td></tr></tbody></table></div></section>
+<section><h2>暂停与局部操作不能互相绕过</h2><div class="grid"><article class="card"><h3>暂停的是自动编制</h3><p>传播到阶段任务，停止新自动调用与自动采用。阅读、下载、编辑、补材料仍可用；迟到AI结果保存为候选。</p></article><article class="card"><h3>继续仍是同一版本</h3><p>先核对授权、输入、未知调用，再执行缺失部分。停止后可有新Run，历史成果和费用不会因新编号清零。</p></article><article class="card"><h3>局部重写声明影响</h3><p>不另设业务目标；遵守版本暂停/预算/人工锁。暂停时需明确恢复，不能靠阶段按钮偷偷启动。</p></article><article class="card"><h3>最终冻结保护责任</h3><p>精确成果确认后不原地修改；需要修改新建版本。产品确认不代替向采购方实际递交。</p></article></div></section>
+<section><h2>说“继续”，不能重新开始一份任务</h2><div class="card"><p>对话与按钮使用同一业务动作：已运行就报告进度；已暂停才恢复；缺资料/决定就定位事项；已知失败按规则重试；未知结果先对账；依据变化先展示影响。</p><p>聊天不直接改数据库，不创建独立编制目标，不清空上下文或计数。指代多个项目/版本不明确时，只询问必要对象。已发送请求可能无法撤回，暂停后保存回执和候选，不能擅自采用或宣称费用已取消。</p></div></section>
+<section><h2>后台恢复规则</h2><div class="steps"><article class="step"><h3>持久提交 → 可恢复调度</h3><p>复用现有dispatch/outbox与worker，周期扫描补漏，Redis辅助唤醒。页面是否打开不决定任务是否存在。</p></article><article class="step"><h3>会话与委托分开</h3><p>合法委托有主体、资源、动作、期限、撤销与费用边界。平台不提供长期委托时进入待授权，不能永久复制用户会话。</p></article><article class="step"><h3>持续活跃不被固定总时限打断</h3><p>连接、首个有效数据、后续静默分开计时；真实增量保持活跃，空帧不保活。只展示计数，不展示内部推理。</p></article><article class="step"><h3>未知先对账</h3><p>按原调用/命令编号查询完整回执，复用合法已知结果。半截流不能采用；无查询能力明确挂起，不盲重发付费。</p></article><article class="step"><h3>重连读快照和事件</h3><p>保留最后已确认数量与时间。旧版本迟到请求不得覆盖当前上下文；401引导原位置登录恢复。</p></article></div></section><footer class="footer"><a href="../../300-jadera-business-process-architecture.md">完整业务合同300</a><a href="workspace.html">页面与小瑜 →</a></footer></main></div></body></html>
+

@@ -1,172 +1,71 @@
-# Jadera - product definition
+# Jadera - 产品定义与业务范围
 
-Current public brand: **Jadera / 瑜章 / 瑜章 · 投标方案智能体**. The public
-origin is `https://jadera.ruyin.work`. The existing commercial product code
-remains `bidproposal`; its target `jadera` migration must preserve the original
-product ID and all commercial associations. See batch 170 for the accepted
-brand/domain configuration and platform handoff. Older product-code references
-below remain valid identity keys, rather than a second product.
-
-## Current product boundary
+2026-12-18。本文为当前产品定义；完整业务合同见[架构300](../30-design/300-jadera-business-process-architecture.md)及[分页面设计](../30-design/assets/jadera-business-architecture-2026-12-18/index.html)。设计已更新，实现差距仍须核对，不代表全流程已经验收。
 
 Jadera is an independent cloud agent product.
-Its canonical repository is vxture/vx-agent-jadera. RUYIN is a separate desktop
-Harness product and repository, vxture/vxture-ruyin. Jadera owns proposal business
-logic, execution, PostgreSQL/OSS data and tenant isolation. Its cloud service
-consumes Vxture, Atlas, Runos and the shared Office service through their public
-contracts; no RUYIN host, package or local database is needed by the target.
 
-A future Jadera desktop client uses the same Jadera product/subscription and
-business acceptance, adapted separately to a host. It is not a second name for
-RUYIN and does not make the cloud service a desktop-runtime distribution.
-The existing bidproposal UUID, subscriptions, entitlements and usage stay with
-Jadera while legacy identifiers are migrated in controlled batches.
+## 1. 产品身份与边界
 
-Current detailed authority: [cloud architecture70](../30-design/70-cloud-rebuild-architecture.md)
-and [product/repository boundaries120](../30-design/120-product-repository-boundaries.md).
-agent-server is the independent candidate; retained portals Web/desktop code
-has not yet been fully migrated or switched into production. Historical records
-below are retained design inputs, not authority to reintroduce host dependencies.
+Jadera是面向投标编制的独立智能体产品，仓库为vxture/vx-agent-jadera，活动产品代码为jadera。保留原商业产品UUID、订阅、权益和业务历史，历史旧名称不构成另一个产品。
 
-## Historical shared product and runtime environments
+当前云端工程为portals/cloud + agent-server，独立使用PostgreSQL、私有OSS及持久后台执行。RUYIN是另一个独立桌面Harness产品、项目和仓库，不向Jadera云端提供包、daemon、Bridge、SQLite或业务调度。未来Jadera桌面客户端属于同一产品/订阅，按同一业务合同另行适配运行环境。
 
-Owner decision, 2026-11-25: Web is the primary application surface. The desktop
-deliverable packages the same application for the RUYIN runtime. This product
-started with its desktop implementation; reuse that implementation to establish
-the shared application instead of designing a second Web workspace. Future
-features follow the forward path: shared Web application, runtime adaptation,
-then desktop packaging and acceptance.
+用户购买Jadera订阅。Vxture提供身份、工作区和产品准入；Atlas提供模型和权威计量；Runos提供工具/技能；共享Office为所有产品提供文档服务；Karda知识服务后续接入。能力调用、计费协调与故障恢复由产品服务端承接，不要求用户另买底层能力订阅来完成已售业务。
 
-The six business stages stay the same: tender analysis, requirement
-confirmation, writing planning, chapter writing, review/revision, and export.
-Both deliverables consume one source for business rules, document formats,
-task definitions/prompts, result validation, and the main page components.
-Navigation chrome may adapt to its container without duplicating business UI.
-Runtime adapters provide identity, files, persistence, task execution, preview,
-and downloads. Desktop may use host-local facilities; Web uses the product's
-browser/server facilities. Shared rules do not require identical execution
-locations or access to native APIs from a browser.
+## 2. 用户要完成的工作
 
-Subscriptions, entitlements, quota and usage belong to the one existing
-workspace/product scope, never to separate Web and desktop products. Provider
-credentials stay in the confidential Bid backend. Authorization and metering
-remain server-enforced even when business validation is shared with the UI.
+一个版本只有一个编制目标：按本版确定的招标依据与响应范围，完成一份可交付标书。版本本身承载工作，用户无需另外创建或管理“目标”。
 
-Cross-environment project synchronization is reserved for a later release.
-Do not implement synchronization, background replication, project merging,
-conflict resolution, or a synchronization API in this release. Do not expose
-sync buttons, settings, badges, empty states, or promotional copy. The common
-document format and runtime interfaces leave room for future work; no sync
-service or disabled UI is needed now. Web project persistence and desktop
-local persistence are separate environment facilities, not cross-end syncing.
+小瑜驱动原文解读、需求整理、规划、正文生成、校核、局部修复、采用与成果组装。用户主要提供真实材料、补齐不能推断的信息、作出报价/责任/授权等实质选择，并确认最终成果。普通机器可核事项自动处理，缺资料仅阻塞真实依赖部分。
 
-## Template sample (inherited, not the product)
+当前MVP采用Markdown作为轻量内容输出；DOCX/PDF为同一版本的其他输出格式，依据实际Office/格式能力和正式条件分别呈现就绪情况。输出格式、重试或局部重写不构成另一个业务目标。
 
-Everything below this line describes the sample product that came with the
-`vx-agent-vxtpl` template (a bullet-dodging game used there to exercise the
-subscription tiers). It is kept as a sample UI area and will be replaced by the
-product's own surfaces; nothing in it is 标书方案智能体.
+## 3. 标书项目与版本
 
+- 一个项目对应同一次采购，只有一个主招标文件；不同版本不得引用不同主文。
+- 任一版本首次需求基线生效前，可经项目级影响预览替换主文件；生效后项目永久锁定主文。采购主文件变更应新建标书。
+- 同项目的版本用于不同响应策略或修订，明确展示主文、附件澄清、范围、事实/决定和正文继承清单。
+- 附件/澄清可持续登记，采用时才改变当前版本依据，并保留冲突和影响；冻结版通过新版本采用。
+- 企业资料先保存只读原件，再解析、提取、核验并请求必要事实/决定确认；上传不等于事实已可用。
+- 正文的候选、校核、采用、人工修订分别保存；人工草稿、锁定和并发冲突得到保护。
 
-## Surfaces
+## 4. 业务流程
 
-The app is ONE screen (owner decision 2026-08-31): the fullscreen command
-deck at `/`. Everything a player touches - the game, the daily quota, the
-personal record with its trend, the global board, identity and conversion -
-lives on that deck, with the record and board as collapsible side-rail
-modules. There is no landing page and no separate records/leaderboard pages
-(`/challenge` survives only as a redirect for old links).
+创建标书/新版本 → 依据准备 → 招标解读 → 需求基线生效 → 编制规划 → 正文生成/校核/修复/采用 → 全稿校核 → 按格式组稿 → 浏览/下载 → 必要的最终确认与冻结。
 
-| Route | What it is |
-|-------|-----------|
-| `/` | THE app: the deck - seeded runs, daily quota (free), score recording, record + trend module, global-board module, avatar/identity strip |
-| `/chat` | Debug/reference: a tier-gated chat turn against Atlas, optionally through a Runos capability. Hard-limited as a debug surface (owner 2026-09-01): 500 chars/message, 20-message history, 6 turns/minute per (workspace, sub), enforced server-side before any token is minted |
-| `/status` | Debug/reference: live configuration state of every integration channel, presence booleans only |
-| `/platform-check` | Debug/reference: read-only connectivity probes against Atlas and Runos |
-| `/entitlement-matrix` | Debug/reference: every tier x status combination and its gate/CTA outcome, fully offline |
+页面沿用招标解读、需求确认、编制规划、正文编写、成果排版、成果导出六个环节。来源阅读器、材料事实卡、必要事项、小瑜和后台恢复贯穿全程。页面位置不决定执行状态，阶段页不各自创建一套独立编制流程。
 
-The debug surfaces are the template's service hatches: routable behind the
-deck's avatar menu, never player destinations. Two surfaces are load-bearing.
-`/chat` exercises the whole S2S chain in a single user action: session ->
-workspace -> entitlement -> capability gate -> S2S token mint -> Atlas call ->
-optional Runos capability -> usage record. The deck exercises the whole
-commercial chain: entitlement -> capability gate -> locally-counted quota
-against a domain table -> domain write -> usage record -> conversion
-deep-link. The rest exist so that when either chain breaks, the failing link
-is visible without a debugger.
+需求确认区分“招标要求及其未决状态已登记”与“投标人已作响应承诺”。全局范围/来源疑点阻止基线生效；明确局部未决事项仅阻塞相关义务及正式出口，其他内容继续。
 
-## Platform contracts consumed
+## 5. 业务体验
 
-| Channel | Contract | bidproposal's use |
-|---------|----------|-------------|
-| C1 | OIDC relying party against `accounts.vxture.com` | Sign-in with PKCE (S256), single-use state, nonce verification, Redis-backed opaque session cookie, back-channel logout. Tokens never reach the browser. |
-| C2 | `GET /platform/entitlements` | Resolves the caller's subscription tier and quota pools for the active workspace; 45s cache, invalidated by C3, stale-on-error, fail-closed to no-coverage. |
-| C3 | Inbound provisioning webhook + `POST /usage/consume` | HMAC-verified (`t=`,`v1=` over raw bytes, +/-300s, rotation slot), idempotent and sequence-ordered; every entitlement-changing delivery evicts the C2 cache. Usage is buffered locally and flushed on the always-200 consume contract (`gated` is information and evicts C2, `replayed`/`event_id` reconcile, non-200 retries), with `end_user_id` attribution and `x-request-id` on every call. |
-| Atlas | Chat inference and model listing | Every chat turn. Atlas meters model token consumption itself; bidproposal records only its own product-level counter. |
-| Runos | Capability discovery and invocation | Skill execution on a chat turn, plus a read-only well-known probe on `/platform-check`. |
+左侧框架导航可收起，中心呈现成果与协作，小瑜全局开合跨页保持；关注版本与当前页面版本明确。统一服务端快照驱动阶段、列表、小瑜和可操作事项。共享版本业务进展对有权成员一致，Actor私有草稿保持隔离。
 
-S2S credentials for Atlas, Runos, and the platform are **minted per call** via
-RFC 8693 token exchange, never configured as long-lived environment values - see
-ADR-003.
+业务成果、后台执行和页面同步分别呈现。断线不把数据清零，任务结束不代表内容完整；已有稿可与待资料并存。真实阶段、字数、最近数据和剩余工作取自执行回执，停止/失败/待授权/未知结果给出准确解释。
 
-Three constraints from those contracts shape the code more than they look like
-they should, and are worth stating where a reader will meet them:
+材料缺口按根因归并，AI先准备事实卡，用户不手工做内部引文格式。启动后在授权内连续推进，切页、关面板不重复启动或收费；暂停、继续和局部操作服从同一版本控制。
 
-- **The minted token carries the attribution.** Atlas takes tenant and workspace
-  from the token's claims, and a request body can never override a verified
-  claim. A token without `workspace_id` does not fail - it skips the quota check
-  and records usage against no workspace, dropping the call out of the
-  tenant-by-workspace rollup that billing is computed from.
-- **A user-initiated call mints on-behalf-of.** The workspace and subject come
-  from the presented session token rather than anything bidproposal declares, which is
-  what makes the claim unforgeable - and Runos uses the resulting `sub` as the
-  end-user on its audit trail. Service mode is available too (Runos v0.6.0), so
-  a background path exists; bidproposal has no scheduled capability work today.
-- **Skills are distributed, not executed.** A Runos Skill answers with its own
-  content for the caller's runtime to run (Runos ADR-006); only Connectors and
-  Executors return a result. bidproposal handles both shapes.
+界面沿用组织DS、48px单行上下文、明确滚动区和窄屏交互。重要导航/卡片/表格链接整项交互，无下划线，正文行内链接例外。功能定位描述不作为新增正式板块名称。
 
-## Entitlement model
+## 6. 成果与完成条件
 
-bidproposal's capability matrix (`portals/app/app/entitlement/capability.ts`) is the
-exemplar of a product blank zone filled in: concrete feature keys for three chat
-models, four skills, and the game's five `game:*` keys, gated cumulatively
-across the five subscription tiers. The *mechanism* - `canUseFeature`,
-`minTierFor`, the `hasProductAccess` / `hasDataAccess` / `ctaFor` formulas, and
-the value domains imported from `@vxture/shared` - is rigid and shared
-org-wide. The *content* of the matrix is bidproposal's, and a copied product replaces
-it.
+部分稿、内容完整、校核通过、某格式可下载、正式可确认、最终已确认分别判定。完整内容须覆盖全部应响应义务，必要事实和决定齐备，当前修订校核满足规则。文件须实际保存、登记、可回读且下载hash一致。
 
-The game adds the quota exemplar: the free tier's 10-runs-a-day cap is counted
-locally against `bidproposal_game.run` (the product counts, the platform never
-adjudicates), with a platform-configured `limits["bidproposal.game.runs_per_day"]`
-overriding the product default when present - the sales number always wins.
+MD内容稿不宣称真实分页、签章或正式PDF合规。正式确认由有权限的人绑定精确成果hash执行，冻结该版；确认不代表已向采购方递交。外部招标/证明原件只读；Office编辑副本不自动继承原成果校核和正式状态。
 
-Gating is fail-closed at every layer: an unresolvable entitlement denies access
-rather than defaulting to a tier, and an ungated model or skill is refused with a
-403 at the API before any S2S token is minted.
+## 7. 云端数据与执行
 
-## Data
+Jadera拥有项目/版本/来源/事实/决定/正文/成果和业务完成规则。PostgreSQL是事实权威，OSS保留不可变私有文件，Redis辅助唤醒/通知。全部读写、搜索、缓存、下载、恢复和模型上下文遵守可信tenant/workspace/product及项目/版本关系。
 
-Three contract schemas, applied by `db-init` only (never by the container
-entrypoint, never by a migration on boot):
+通用execution里的Goal/Run/Step/Attempt/Call是技术执行记录。复用既有租约、CAS、幂等、调用账本、检查点和回执，长期执行使用合法授权，未知调用先对账，不能盲重发或清零预算。
 
-- `vx_provision` - provisioning state and the inbound webhook idempotency ledger
-- `local_authz` - product-local membership and role/permission catalogs
-- `local_usage` - the usage buffer feeding the C3 flush
+## 8. 设计与证据入口
 
-The runtime connects as `bidproposal_svc`, a least-privilege role with no DDL rights, no
-blanket UPDATE, and a column-level write whitelist. Anchor columns (`id`,
-reference keys, `created_at`) are never writable. bidproposal adds no domain schemas of
-its own; the three contract names are reserved org-wide.
+- [当前业务架构300](../30-design/300-jadera-business-process-architecture.md)：全部环节、变更、动作、状态、后台、数据与验收合同。
+- [架构复核290](../30-design/290-system-business-interaction-review.md)：代码事实、诊断和推论限度。
+- [产品边界120](../30-design/120-product-repository-boundaries.md)：独立产品/仓库边界。
+- [原架构70](../30-design/70-cloud-rebuild-architecture.md)：保留的历史分析与设计入口。
+- [本次更新前产品定义原文](../30-design/assets/jadera-business-architecture-2026-12-18/10-legacy-product-definition.md)：原字节保留，含旧迁移/模板说明，仅作历史。
+- [实现差距G01–G08](../30-design/300-jadera-business-process-architecture.md#13-当前实现差距与修正落点)：后续实施和证据回写入口。
 
-## What bidproposal deliberately does not do
-
-- **No business domain.** No product catalog, no billing logic, no tenant-facing
-  workflow. Those are the copy's job, and inventing a fake one here would make the
-  reference harder to read, not easier.
-- **No beta tier.** Production only (ADR-002).
-- **No multi-region, no horizontal scale.** One stack on one host. The deploy
-  chain is correct, not large.
-- **No abstraction layer over the platform SDK surface.** bidproposal calls the
-  documented HTTP contracts directly so a reader can see the wire, not a wrapper.
+模板游戏等示例不是Jadera业务定义。当前定义不借历史批次状态推断线上已经完成；业务代码、开发验收、生产验证分别记录。

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="标书项目固定同一采购依据，编制版本表达不同响应方案。原始要求、响应义务、企业事实、正文和成果之间，都需要可追溯的关联。"><title>Jadera · 业务对象 · 整体架构复核</title><link rel="stylesheet" href="review.css"><script defer src="review.js"></script></head>
+<body><header class="site"><div class="masthead"><a class="brand" href="index.html">JADERA</a><span class="meta">整体业务与交互架构复核<br>2026.12.18 · 待评审设计</span></div></header><div class="shell"><nav class="side" aria-label="架构文档"><span class="nav-label">ARCHITECTURE REVIEW</span><a href="index.html">01　整体架构</a>
+<a href="domain.html" aria-current="page">02　业务对象</a>
+<a href="execution.html">03　AI与执行</a>
+<a href="workspace.html">04　页面与交互</a>
+<a href="acceptance.html">05　收口与验收</a>
+<a href="evidence.html">06　证据与限度</a></nav><main><div class="eyebrow">DOMAIN MODEL / 02</div><h1>先把标书的业务关系理清</h1><p class="lead">标书项目固定同一采购依据，编制版本表达不同响应方案。原始要求、响应义务、企业事实、正文和成果之间，都需要可追溯的关联。</p>
+<section><h2>对象归属</h2><div class="table-wrap"><table><thead><tr><th>对象</th><th>负责的数据</th><th>约束</th></tr></thead><tbody>
+<tr><td>项目 / 标书</td><td>同一次采购、唯一主招标文件、共用来源库、版本、成员</td><td>不同版本不能引用不同主文件</td></tr>
+<tr><td>编制版本</td><td>投标范围、主体、策略、采用依据、目录、正文、成果</td><td>主依据一致；补充依据可有明确的采用快照</td></tr>
+<tr><td>来源 / 依据快照</td><td>文件不可变修订、来源与发布时间、解析定位、采用记录</td><td>上传不自动改变已生效的版本依据</td></tr>
+<tr><td>要求 / 响应义务</td><td>原文要求及适用范围、原子义务、响应类型、证据需求</td><td>保留原文；支持一条要求多种响应、多处覆盖</td></tr>
+<tr><td>事实 / 决定</td><td>主体、出处、适用范围、有效性、确认人、影响义务</td><td>招标资格要求不等于企业已具备资格；价格上限不等于报价</td></tr>
+<tr><td>目录 / 编写单元</td><td>覆盖义务、写作目标、事实依赖、输入指纹</td><td>按内容和依赖分单元，避免固定三条要求一组</td></tr>
+<tr><td>正文 / 成果</td><td>候选、校核、采用、人工修订；固定快照、文件、校核与正式状态</td><td>采用和生成成功分别留痕；下载与登记hash一致</td></tr>
+</tbody></table></div></section>
+<section><h2>用一个复合条款看问题</h2><div class="dependency"><strong>原文：“响应文件应包含响应函、报价表、资格证明及技术方案。”</strong><div class="arrow">↓ 保留同一原文依据，拆清四个响应义务</div>
+<div class="grid"><div class="card"><h3>响应函</h3><p>表单与声明；需要投标主体，实质承诺由用户确认。</p></div><div class="card"><h3>报价表</h3><p>计价与报价；实际金额由用户提供或确认。</p></div><div class="card"><h3>资格证明</h3><p>提供真实证明，并绑定主体及有效资料。</p></div><div class="card"><h3>技术方案</h3><p>根据明确技术范围自动编写方法，可独立推进。</p></div></div>
+<div class="arrow">↓ 多对多关联章节，按各自依赖生成与复核</div><p>缺少报价，只等待报价相关义务；技术方案继续。原条款与四个响应义务都可追溯，覆盖不靠关键词命中判断。</p></div>
+<p class="caption">当前代码价格关键词优先归章；本例用于说明模型改进，不是声称已实时复现某个线上页面。</p></section>
+<section><h2>四类材料，四种规则</h2><div class="table-wrap"><table><thead><tr><th>材料</th><th>何时允许</th><th>采用和影响</th></tr></thead><tbody>
+<tr><td>主招标文件</td><td>任一版本确认需求前可在项目级替换，先预览影响</td><td>同步所有可编辑版本，失效下游；确认后锁定，改变主文件应新建标书</td></tr>
+<tr><td>附件 / 澄清</td><td>可持续上传来源库</td><td>明确选择版本采用，生成新依据修订；冻结版本走新版本；冲突留痕、不按时间自动覆盖主文</td></tr>
+<tr><td>企业资料</td><td>可持续补充</td><td>解析→匹配→事实卡→必要确认；只影响相关单元；原件只读</td></tr>
+<tr><td>模板 / 格式</td><td>独立设置</td><td>影响相应排版成果；不得阻塞MD内容生成，也不应重跑招标解读</td></tr>
+</tbody></table></div></section>
+<section><h2>资料协作：隐藏技术机械步骤</h2><div class="steps"><article class="step"><h3>上传原始材料</h3><p>用户可以提交PDF、DOCX、MD/TXT、常用图片。保存不可变原件和可追溯解析结果，复用已有文件工作区。</p></article><article class="step"><h3>AI准备可核对的事实卡</h3><p>“该执照属于哪家公司、证明了什么、影响哪几项要求”由系统准备，同时给出原文定位及不确定项。</p></article><article class="step"><h3>只确认需要人的内容</h3><p>可验证的客观资料依明确政策自动采信。报价、授权、责任承诺和实质冲突由用户确认；不要求手工制作MD或录入内部引文格式。</p></article><article class="step"><h3>原目标自动承接</h3><p>资料和事实提交后，统一投影显示解除哪些缺口，合法任务自动继续；保留人工稿和已采用内容。</p></article></div></section>
+<section><h2>创建、编辑、新版本</h2><div class="grid"><article class="card"><h3>创建 / 编辑共用字段组件</h3><p>项目共用信息、采购外部事实、版本响应选择分组明确。编辑先说明改变什么、哪些内容要复核。80页、模板和页眉页脚不应成为MD开始的前提。</p></article><article class="card"><h3>新版本展示继承清单</h3><p>主文件必继承；附件/澄清、范围和策略明确列出。事实、决定、正文能否复用按主体/范围/依据/指纹校验，不能只复制界面配置。</p></article></div>
+<div class="callout">这是领域逻辑设计。实施前先映射现有模型；复用现有表和不可变记录。确需新增结构时，附带增量DDL、RLS、完整Scope外键和迁移验收。</div></section><footer class="footer"><span>保留既有架构与历史证据 · 本文变更尚未实施</span><a href="execution.html">AI与执行 →</a></footer></main></div></body></html>
+

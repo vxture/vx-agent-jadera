@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="优先验证整体使用过程、合理的AI参与和可靠交互。样例可以很小；成功条件必须完整、清晰、可重复。"><title>Jadera · 收口与验收 · 整体架构复核</title><link rel="stylesheet" href="review.css"><script defer src="review.js"></script></head>
+<body><header class="site"><div class="masthead"><a class="brand" href="index.html">JADERA</a><span class="meta">整体业务与交互架构复核<br>2026.12.18 · 待评审设计</span></div></header><div class="shell"><nav class="side" aria-label="架构文档"><span class="nav-label">ARCHITECTURE REVIEW</span><a href="index.html">01　整体架构</a>
+<a href="domain.html">02　业务对象</a>
+<a href="execution.html">03　AI与执行</a>
+<a href="workspace.html">04　页面与交互</a>
+<a href="acceptance.html" aria-current="page">05　收口与验收</a>
+<a href="evidence.html">06　证据与限度</a></nav><main><div class="eyebrow">DELIVERY & ACCEPTANCE / 05</div><h1>用一条小旅程证明产品成立</h1><p class="lead">优先验证整体使用过程、合理的AI参与和可靠交互。样例可以很小；成功条件必须完整、清晰、可重复。</p>
+<section><h2>三个可验收交付</h2><div class="steps"><article class="step"><h3>统一业务合同</h3><p>交付对象与字段归属、状态维度、动作表、依赖失效表、现有接口映射；修正已确认的步骤失效名称缺口。全部注册步骤可对照，Scope与陈旧输入反例拒绝。</p><span class="chip wait">待评审实施</span></article><article class="step"><h3>统一版本工作台</h3><p>同一投影驱动主区/小瑜/列表；资料→事实卡→承接；创建编辑共用组件，三栏与窄屏统一DS。一个事项一次解决，状态准确，人工稿可恢复。</p><span class="chip wait">依赖业务合同</span></article><article class="step"><h3>联合旅程验收</h3><p>通过页面从上传，经解读、必要决定、规划、生成和校核，到MD登记与实际下载；同步验证恢复和失败分支。只在通过证据齐备后判断MVP完成。</p><span class="chip wait">依赖前两项</span></article></div><p class="caption">这是建议顺序，不是新增获批R批次。实施时映射并合并已有任务，保留原未关闭验收项；本轮未申请新增付费调用。</p></section>
+<section><h2>最小旅程</h2><div class="architecture"><div class="layer">① 上传同一采购主文件 → 核对必要字段与范围</div><div class="down">↓</div><div class="layer">② 交给小瑜 → 显示真实阶段与计数 → 可切页、关闭、重新登录</div><div class="down">↓</div><div class="layer">③ 自动解读与规划 → 只确认一次真正冲突或商业选择</div><div class="down">↓</div><div class="layer">④ 补资料 → AI准备事实卡 → 必要确认 → 原目标自动承接</div><div class="down">↓</div><div class="layer">⑤ 生成 → 独立校核 → 采用 → 全稿检查；人工编辑和锁定受保护</div><div class="down">↓</div><div class="layer focus">⑥ 浏览 / 下载当前MD → 内容状态准确 → 文件hash与登记一致</div></div></section>
+<section><h2>固定18项联合验收</h2><div class="table-wrap"><table><thead><tr><th>编号</th><th>检查内容</th><th>通过条件</th></tr></thead><tbody>
+<tr><td>01</td><td>产品与Scope</td><td>独立Jadera云端；跨租户/工作区/产品读取、命令、文件和恢复拒绝</td></tr>
+<tr><td>02</td><td>唯一主文件</td><td>确认前项目级替换一致；确认后禁止；版本无法绕过</td></tr>
+<tr><td>03</td><td>补充依据采用</td><td>上传不自动改依据，采用有影响预览和修订，冻结版本保留</td></tr>
+<tr><td>04</td><td>复合条款</td><td>不同响应义务独立关联章节与事实，不因价格词全部归价</td></tr>
+<tr><td>05</td><td>局部等待</td><td>缺报价/资格仅阻塞依赖部分，无关技术内容继续</td></tr>
+<tr><td>06</td><td>人工事项</td><td>同根因归并，决定按依据和范围复用，实质承诺不代答</td></tr>
+<tr><td>07</td><td>材料到事实</td><td>PDF/DOCX等原件可浏览；事实卡有出处、主体、适用性和必要确认</td></tr>
+<tr><td>08</td><td>统一状态与操作</td><td>主区/小瑜/卡片快照一致，合法动作一致，无重复启动入口</td></tr>
+<tr><td>09</td><td>失效传播</td><td>全部注册步骤有映射，格式/资料/范围变化只影响必要部分</td></tr>
+<tr><td>10</td><td>刷新/切页/关闭</td><td>同一目标持续或准确等待；返回可读原结果，不新增重复调用</td></tr>
+<tr><td>11</td><td>登录/撤权</td><td>保留任务和成果；合法恢复，撤销生效；跨Scope不恢复</td></tr>
+<tr><td>12</td><td>模型活跃/静默</td><td>持续有效输出不会被固定总时长中断；空帧不保活，静默有说明</td></tr>
+<tr><td>13</td><td>未知结果/回包丢失</td><td>先查原调用或命令回执；不会盲目重复收费</td></tr>
+<tr><td>14</td><td>人工稿与并发</td><td>检查点可恢复，陈旧保存提示冲突，锁定稿不被自动覆盖</td></tr>
+<tr><td>15</td><td>部分稿与完整稿</td><td>缺口明确；完整覆盖/事实/校核条件全部满足才标内容完成</td></tr>
+<tr><td>16</td><td>成果下载</td><td>同一版本/依据/采用修订可追溯；实际下载hash一致</td></tr>
+<tr><td>17</td><td>Office不可用</td><td>MD链路仍可闭环；DOCX/PDF和正式状态准确反映能力条件</td></tr>
+<tr><td>18</td><td>布局与可达性</td><td>363/760/1046/1366/1655宽度及面板组合目视通过；正文/动作可达</td></tr>
+</tbody></table></div></section>
+<section><h2>测试机制</h2><div class="grid"><article class="card"><div class="number">L1 / 领域规则</div><h3>先验证“应该怎样”</h3><p>义务拆分、适用范围、事实门禁、动作与失效映射的反例，不只复刻实现。</p></article><article class="card"><div class="number">L2 / 实际持久化</div><h3>实际隔离PG与worker</h3><p>并发、事务、租约、崩溃、撤权、唤醒丢失和结果未知；不能只用内存模拟证明恢复。</p></article><article class="card"><div class="number">L3 / 页面到文件</div><h3>确定性完整旅程</h3><p>复用合成协议和缓存输出，从页面操作到下载hash。故障注入不能靠中途改表制造业务成功。</p></article><article class="card"><div class="number">L4 / 真实小样</div><h3>有界真实能力验收</h3><p>按现有授权和费用边界补充缺失真实证据。明确协议通过、真实模型通过、生产目视通过分别证明什么。</p></article></div></section>
+<div class="callout"><strong>完成判据：</strong>同一项目/版本/依据；应响应义务完整覆盖；必要事实与决定齐备；当前校核通过；MD已登记并真实下载；页面与后台一致。部分稿可用，但不会据此标记完整完成。</div><footer class="footer"><span>保留既有架构与历史证据 · 本文变更尚未实施</span><a href="evidence.html">证据与限度 →</a></footer></main></div></body></html>
+
