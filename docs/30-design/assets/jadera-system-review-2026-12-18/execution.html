@@ -25,4 +25,3 @@
 <tr><td>模板/页眉页脚</td><td>相关格式/正式成果</td><td>解读、内容正文及有效MD</td></tr>
 </tbody></table></div><div class="notice"><strong>已有代码缺口</strong><br>当前 planning 失效过滤只命中 tender_plan；format 没命中已注册步骤。输入指纹等校验仍保留。本结论仅证明显式失效传播不一致，未据此断言陈旧结果已被采用。<a href="evidence.html#invalidation">查看静态对照 →</a></div></section>
 <section><h2>后台运行和恢复</h2><div class="steps"><article class="step"><h3>先持久提交，再唤醒</h3><p>复用事务内调度/outbox能力和既有dispatch。周期扫描补漏，Redis辅助通知，关闭页面不影响已合法调度任务。</p></article><article class="step"><h3>授权有明确生命周期</h3><p>委托主体、动作、资源、期限、撤销和费用边界明确。平台若缺少独立长期委托能力，则准确等待重新授权；不以永久复制用户会话解决。</p></article><article class="step"><h3>超时按真实活跃度判断</h3><p>连接、首个有效数据、后续静默分别计时。持续有效输出不因固定总时长中断；空帧不保活。展示正文/思考字数与最近数据时间，不输出内部思考文本。</p></article><article class="step"><h3>未知结果先对账</h3><p>按调用编号查询权威回执，复用已保存付费输出。回包丢失后不自动新建同一次调用。暂停、失败、未知、待授权分别解释。</p></article></div></section><footer class="footer"><span>保留既有架构与历史证据 · 本文变更尚未实施</span><a href="workspace.html">页面与交互 →</a></footer></main></div></body></html>
-

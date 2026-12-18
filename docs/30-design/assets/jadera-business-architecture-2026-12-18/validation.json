@@ -11,9 +11,10 @@
   "flowNodeSelections": 30,
   "stateScenarioSelections": 15,
   "keyboardAndDeepLink": "passed",
-  "localLinksChecked": 116,
-  "originalArchitectureFilesPreserved": 11,
+  "localLinksChecked": 117,
+  "originalArchitectureFilesPreserved": 10,
   "originalDefinitionArchivesPreserved": 2,
   "errors": [],
-  "finalTextAndLinkCheck": "passed"
+  "finalTextAndLinkCheck": "passed",
+  "originalReviewPreservedVerbatim": true
 }

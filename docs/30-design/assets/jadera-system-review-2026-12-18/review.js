@@ -6,4 +6,3 @@ const scenarios={
  complete:{result:'全部应响应内容已覆盖',quality:'事实齐备 · 当前全稿校核通过',run:'内容目标已完成',runNote:'已登记MD与当前输入指纹一致',sync:'已同步',syncNote:'主区与小瑜同时呈现内容完成',action:'主动作：浏览 / 下载内容校核稿。正式格式、签章与提交审批有单独条件。'}
 };
 document.querySelectorAll('[data-scenario]').forEach(button=>button.addEventListener('click',()=>{const value=scenarios[button.dataset.scenario];document.querySelectorAll('[data-scenario]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));for(const key of ['result','quality','run','runNote','sync','syncNote','action']){const el=document.getElementById('state-'+key);if(el)el.textContent=value[key];}}));
-

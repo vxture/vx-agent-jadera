@@ -41,10 +41,6 @@
     {
       "file": "docs/30-design/260-business-completeness-interaction.md",
       "sha256": "da5cf743f1d6337b4a157e5a11d08821be4e9c7676fef2969b33e5ff7c70cabf"
-    },
-    {
-      "file": "docs/30-design/290-system-business-interaction-review.md",
-      "sha256": "f7e46b5057e8d0f1235f43c806850f0ced31e3d0c94edc16dfec395cf599e381"
     }
   ],
   "archivedBeforeUpdate": [
@@ -59,5 +55,12 @@
       "sha256": "063f639566de6c3b6e1c23f4bbe266c45cdd7da0cd1129cce51bd7b7a1e63e9e"
     }
   ],
-  "note": "Existing architecture/review bytes retained. Archived Markdown retains its original relative links and historical assertions; resolve those links relative to originalPath, not the archive. Active product definition/index were updated separately. No production snapshot or business acceptance is asserted."
+  "note": "Existing architecture/review bytes retained. Archived Markdown retains its original relative links and historical assertions; resolve those links relative to originalPath, not the archive. Active product definition/index were updated separately. No production snapshot or business acceptance is asserted.",
+  "preservedReview": {
+    "file": "docs/30-design/290-system-business-interaction-review.md",
+    "currentSha256": "330737e86bbdf7e449e9c4c2d1a3bdb1839beecf53a9def4712e51e0f5902834",
+    "archiveFile": "review290-original.json",
+    "originalSha256": "f7e46b5057e8d0f1235f43c806850f0ced31e3d0c94edc16dfec395cf599e381",
+    "note": "Reading copy changed only trailing whitespace. Archive reconstructs exact original UTF8 bytes."
+  }
 }
