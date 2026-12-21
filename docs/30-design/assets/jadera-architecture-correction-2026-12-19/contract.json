@@ -85,5 +85,27 @@
       "invalidates": "不把未知结果当已知失败或用户取消。",
       "next": "先对账，不自动重发或新建任务清零。"
     }
-  ]
+  ],
+  "projectAccessProposal": {
+    "status": "not-implemented",
+    "tenantBoundary": "never bypassed by project openness",
+    "workspaceBoundary": "only eligible current workspace members",
+    "visibility": [
+      "private",
+      "selected-members",
+      "workspace-open"
+    ],
+    "checks": [
+      "identity-and-product-admission",
+      "tenant-and-workspace",
+      "project-visibility",
+      "action-permission",
+      "resource-constraints"
+    ],
+    "specialRules": [
+      "personal drafts stay private",
+      "external originals stay read-only",
+      "download and AI execution require action authorization"
+    ]
+  }
 }

@@ -4,6 +4,8 @@
 
 [业务架构310](310-business-data-architecture-correction.md) · [分页面阅读](assets/jadera-architecture-correction-2026-12-19/data.html) · [完整结构快照](assets/jadera-architecture-correction-2026-12-19/catalog.json)
 
+业务阅读先看[数据存放与项目权限简图330](330-data-map-and-project-access.md)。当前主要按工作区角色授权，项目私有/指定成员/工作区开放及操作细分权限尚未完整实现；租户隔离不等于项目级授权已经完备。
+
 ## 1. 数据底座的实际情况
 
 基线为8d047a98dee87e1ab323d9e92472bf8c2ba84bc2。使用当前readDdlPlan原顺序，在独立临时PostgreSQL16中建库后，只读pg_catalog/pg_policies；未导入或修改生产业务数据。

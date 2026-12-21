@@ -1,12 +1,16 @@
 {
   "schemaVersion": 1,
-  "validatedAt": "2026-12-21T02:15:06.917Z",
+  "validatedAt": "2026-12-21T03:26:07.452Z",
   "status": "passed",
   "kind": "documentation artifact validation only; no live product acceptance",
-  "localLinks": 86,
-  "pages": 6,
+  "localLinks": 114,
+  "pages": 7,
   "responsiveCases": [
     {
+      "page": "simple-data",
+      "width": 363
+    },
+    {
       "page": "index",
       "width": 363
     },
@@ -31,6 +35,10 @@
       "width": 363
     },
     {
+      "page": "simple-data",
+      "width": 760
+    },
+    {
       "page": "index",
       "width": 760
     },
@@ -53,6 +61,10 @@
     {
       "page": "evidence",
       "width": 760
+    },
+    {
+      "page": "simple-data",
+      "width": 1366
     },
     {
       "page": "index",
@@ -87,7 +99,8 @@
   "interactions": [
     "scenario change: scope, unknown, rename",
     "catalog: 79 tables / execution22 / zero-result search / one-table detail",
-    "keyboard navigation"
+    "keyboard navigation",
+    "access examples: cross-tenant deny / open-view allow / open-edit deny / uninvited-private deny"
   ],
   "columnMetadataMismatches": 0,
   "pageErrors": [],

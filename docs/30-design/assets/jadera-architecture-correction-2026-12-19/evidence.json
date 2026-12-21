@@ -214,6 +214,22 @@
       "needle": "tdVersionOutline:",
       "sha256": "c4f25e0cd2d75e03599552eb7308b939768ae16e6f969e16ea1ab3560539979a",
       "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/agent-server/src/tender/sql.ts#L28"
+    },
+    {
+      "finding": "ACCESS",
+      "file": "portals/cloud/server/runtime.ts",
+      "line": 118,
+      "needle": "const allowed=roles.includes('workspace:readonly')",
+      "sha256": "b1528e89588af4694368c59ecc4f33af1f829252af2ec83529eb5cb8abbd7132",
+      "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/portals/cloud/server/runtime.ts#L118"
+    },
+    {
+      "finding": "ACCESS",
+      "file": "agent-server/src/proposals/sql.ts",
+      "line": 26,
+      "needle": "prProjectsRead:",
+      "sha256": "c5158c2c1fae8e750da2f42836564eb6a23d3345d7f9f078df2f39f343b0a2bb",
+      "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/agent-server/src/proposals/sql.ts#L26"
     }
   ],
   "preservation": [
@@ -253,5 +269,10 @@
     "previously-reproduced",
     "risk-not-yet-reproduced",
     "proposed-not-implemented"
-  ]
+  ],
+  "projectAccess": {
+    "current": "workspace-role-based actions; project visibility/membership model incomplete",
+    "proposal": "private / selected-members / workspace-open; project roles, download and execution actions; no cross-tenant public access",
+    "status": "design-not-implemented"
+  }
 }
