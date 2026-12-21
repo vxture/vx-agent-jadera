@@ -1,12 +1,16 @@
 {
   "schemaVersion": 1,
-  "validatedAt": "2026-12-21T03:37:26.417Z",
+  "validatedAt": "2026-12-21T03:41:50.340Z",
   "status": "passed",
   "kind": "documentation artifact validation only; no live product acceptance",
-  "localLinks": 115,
-  "pages": 7,
+  "localLinks": 139,
+  "pages": 8,
   "responsiveCases": [
     {
+      "page": "content-storage",
+      "width": 363
+    },
+    {
       "page": "simple-data",
       "width": 363
     },
@@ -35,6 +39,10 @@
       "width": 363
     },
     {
+      "page": "content-storage",
+      "width": 760
+    },
+    {
       "page": "simple-data",
       "width": 760
     },
@@ -61,6 +69,10 @@
     {
       "page": "evidence",
       "width": 760
+    },
+    {
+      "page": "content-storage",
+      "width": 1366
     },
     {
       "page": "simple-data",

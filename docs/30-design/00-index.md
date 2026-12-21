@@ -3,6 +3,9 @@
 Business-readable data map and project access:
 [330 simple data map](330-data-map-and-project-access.md) and
 [visual guide](assets/jadera-architecture-correction-2026-12-19/simple-data.html).
+Content-specific storage and current table/image limits are explained in
+[330 section7](330-data-map-and-project-access.md) and the
+[content storage guide](assets/jadera-architecture-correction-2026-12-19/content-storage.html).
 Storage/isolation foundations are distinguished from the proposed project-level
 visibility/member/action policy. Owner scope: prepare creator, ownership,
 openness and change-record field contracts only; complex project ACL, invitations

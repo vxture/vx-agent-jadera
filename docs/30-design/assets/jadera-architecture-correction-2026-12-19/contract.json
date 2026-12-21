@@ -160,5 +160,21 @@
       "fine-grained download and execution policy",
       "approval flows"
     ]
+  },
+  "contentStorage": {
+    "verifiedSourceRevision": "8d047a98dee87e1ab323d9e92472bf8c2ba84bc2",
+    "currentBlockKinds": [
+      "heading",
+      "paragraph",
+      "list",
+      "table"
+    ],
+    "chapter": "ordered structured JSON, candidates/revisions/adoption tracked separately",
+    "storage": "small results inline PG; larger artifacts via immutable OSS file references; private drafts stored separately in PG",
+    "tableSupport": "rectangular text tables, editing existing cells, Markdown export; DOCX assembler code exists",
+    "tableEditorLimits": "add paragraph only; no generic insert-table action or merged-cell/nested-table model",
+    "imageStatus": "uploaded image files can be stored/read; no image content block or complete chapter-image export chain",
+    "imageProposal": "reference exact authorized image version from chapter block; preserve caption/placement; optionally retain editable source definition with rendered image",
+    "export": "snapshot rendered into output file; not the canonical editable source"
   }
 }

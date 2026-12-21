@@ -230,6 +230,54 @@
       "needle": "prProjectsRead:",
       "sha256": "c5158c2c1fae8e750da2f42836564eb6a23d3345d7f9f078df2f39f343b0a2bb",
       "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/agent-server/src/proposals/sql.ts#L26"
+    },
+    {
+      "finding": "CONTENT",
+      "file": "agent-server/src/writing/content.ts",
+      "line": 25,
+      "needle": "kind: 'heading' | 'paragraph' | 'list' | 'table'",
+      "sha256": "7294ceae63e3de82545bc375d756b3bf6c60bd52427f2cf847602ed3195216e9",
+      "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/agent-server/src/writing/content.ts#L25"
+    },
+    {
+      "finding": "CONTENT",
+      "file": "agent-server/src/execution/worker.ts",
+      "line": 243,
+      "needle": "const large=new TextEncoder()",
+      "sha256": "f405754d9429efd113a95ec3455bb9840772091c1549cae1b7d357b2ef9f20ce",
+      "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/agent-server/src/execution/worker.ts#L243"
+    },
+    {
+      "finding": "CONTENT",
+      "file": "agent-server/src/tender/sql.ts",
+      "line": 5,
+      "needle": "requirementRevision:",
+      "sha256": "c4f25e0cd2d75e03599552eb7308b939768ae16e6f969e16ea1ab3560539979a",
+      "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/agent-server/src/tender/sql.ts#L5"
+    },
+    {
+      "finding": "CONTENT",
+      "file": "agent-server/src/writing/sql.ts",
+      "line": 5,
+      "needle": "revision:",
+      "sha256": "cdc717553f617a07b16fc9a669f0692a892d12f8b2ab44474d213da0332af155",
+      "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/agent-server/src/writing/sql.ts#L5"
+    },
+    {
+      "finding": "CONTENT",
+      "file": "agent-server/src/delivery/markdown.ts",
+      "line": 16,
+      "needle": "function render(block:Block",
+      "sha256": "9ddfde4e77ab2aa1a8a3ee62da0434030e83794488a79f75ac39190b56428cb6",
+      "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/agent-server/src/delivery/markdown.ts#L16"
+    },
+    {
+      "finding": "CONTENT",
+      "file": "portals/cloud/ui/writing.tsx",
+      "line": 19,
+      "needle": "function Editor(",
+      "sha256": "da5c464803395c58c0db0e42630258bf9b153793a1287b5e30484160505b3347",
+      "permalink": "https://github.com/vxture/vx-agent-jadera/blob/8d047a98dee87e1ab323d9e92472bf8c2ba84bc2/portals/cloud/ui/writing.tsx#L19"
     }
   ],
   "preservation": [
