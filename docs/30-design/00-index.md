@@ -1,5 +1,13 @@
 # 30-design - Architecture, ADRs, domain design, DB schema
 
+Current implementation audit (2026-12-19):
+[310 business/control correction](310-business-data-architecture-correction.md),
+[320 data ownership and consistency](320-data-ownership-and-consistency.md), and
+[linked reading edition](assets/jadera-architecture-correction-2026-12-19/index.html).
+These compare main8d047a9 with the actual isolated PG catalog and define a
+correction proposal awaiting review; they do not claim the structural changes
+are implemented. Design300 and all earlier architecture sources stay preserved.
+
 Current business architecture (2026-12-18):
 [300 full business-process architecture](300-jadera-business-process-architecture.md)
 and [linked reading edition](assets/jadera-business-architecture-2026-12-18/index.html)

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "validatedAt": "2026-12-21T02:15:06.917Z",
+  "status": "passed",
+  "kind": "documentation artifact validation only; no live product acceptance",
+  "localLinks": 86,
+  "pages": 6,
+  "responsiveCases": [
+    {
+      "page": "index",
+      "width": 363
+    },
+    {
+      "page": "business",
+      "width": 363
+    },
+    {
+      "page": "data",
+      "width": 363
+    },
+    {
+      "page": "control",
+      "width": 363
+    },
+    {
+      "page": "changes",
+      "width": 363
+    },
+    {
+      "page": "evidence",
+      "width": 363
+    },
+    {
+      "page": "index",
+      "width": 760
+    },
+    {
+      "page": "business",
+      "width": 760
+    },
+    {
+      "page": "data",
+      "width": 760
+    },
+    {
+      "page": "control",
+      "width": 760
+    },
+    {
+      "page": "changes",
+      "width": 760
+    },
+    {
+      "page": "evidence",
+      "width": 760
+    },
+    {
+      "page": "index",
+      "width": 1366
+    },
+    {
+      "page": "business",
+      "width": 1366
+    },
+    {
+      "page": "data",
+      "width": 1366
+    },
+    {
+      "page": "control",
+      "width": 1366
+    },
+    {
+      "page": "changes",
+      "width": 1366
+    },
+    {
+      "page": "evidence",
+      "width": 1366
+    }
+  ],
+  "widths": [
+    363,
+    760,
+    1366
+  ],
+  "interactions": [
+    "scenario change: scope, unknown, rename",
+    "catalog: 79 tables / execution22 / zero-result search / one-table detail",
+    "keyboard navigation"
+  ],
+  "columnMetadataMismatches": 0,
+  "pageErrors": [],
+  "screenshots": "out/architecture-review-2026-12-19/screens"
+}

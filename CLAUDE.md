@@ -175,6 +175,10 @@ code or existing edits. The production hostname jadera.ruyin.work is an address,
 not evidence that the products share a runtime. Plan570 defines the jadera target identity; production is not yet migrated.
 
 Current business design: docs/30-design/300-jadera-business-process-architecture.md.
+Current code/data correction audit: docs/30-design/310-business-data-architecture-correction.md
+and docs/30-design/320-data-ownership-and-consistency.md. These are review proposals,
+not implemented architecture. The owner requested architecture review before further
+publication; do not continue the prepared 8d047a9 deployment from stale progress notes.
 Design120 retains product/repository boundaries. Design70 and earlier detailed
 designs remain preserved historical sources; design300 states their current
 workflow mapping and implementation gaps, not completed production acceptance.
