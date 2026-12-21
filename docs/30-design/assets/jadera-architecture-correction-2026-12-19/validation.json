@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "validatedAt": "2026-12-21T03:26:07.452Z",
+  "validatedAt": "2026-12-21T03:37:26.417Z",
   "status": "passed",
   "kind": "documentation artifact validation only; no live product acceptance",
-  "localLinks": 114,
+  "localLinks": 115,
   "pages": 7,
   "responsiveCases": [
     {

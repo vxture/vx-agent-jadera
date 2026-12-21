@@ -4,7 +4,9 @@ Business-readable data map and project access:
 [330 simple data map](330-data-map-and-project-access.md) and
 [visual guide](assets/jadera-architecture-correction-2026-12-19/simple-data.html).
 Storage/isolation foundations are distinguished from the proposed project-level
-visibility/member/action policy, which is not fully implemented.
+visibility/member/action policy. Owner scope: prepare creator, ownership,
+openness and change-record field contracts only; complex project ACL, invitations
+and member roles are deferred. Existing workspace access remains effective.
 
 Current implementation audit (2026-12-19):
 [310 business/control correction](310-business-data-architecture-correction.md),

@@ -87,13 +87,14 @@
     }
   ],
   "projectAccessProposal": {
-    "status": "not-implemented",
+    "status": "deferred-beyond-metadata-preparation",
     "tenantBoundary": "never bypassed by project openness",
     "workspaceBoundary": "only eligible current workspace members",
     "visibility": [
+      "workspace_inherit",
       "private",
-      "selected-members",
-      "workspace-open"
+      "members",
+      "workspace"
     ],
     "checks": [
       "identity-and-product-admission",
@@ -106,6 +107,58 @@
       "personal drafts stay private",
       "external originals stay read-only",
       "download and AI execution require action authorization"
+    ],
+    "currentEffectivePolicy": "workspace-role-access",
+    "currentAccessLevel": "workspace_inherit",
+    "reservedLevelsRequireFeatureImplementation": true
+  },
+  "projectMetadataPreparation": {
+    "status": "field-contract-only-not-applied-to-database",
+    "fields": [
+      {
+        "name": "created_by_kind",
+        "meaning": "original verified actor kind",
+        "mutable": false
+      },
+      {
+        "name": "created_by_ref",
+        "meaning": "original verified actor reference",
+        "mutable": false
+      },
+      {
+        "name": "created_at",
+        "meaning": "existing creation timestamp",
+        "existing": true
+      },
+      {
+        "name": "owner_ref",
+        "meaning": "current ownership user; independent of responsible ownerId",
+        "mutable": "explicit transfer with audit"
+      },
+      {
+        "name": "access_level",
+        "meaning": "effective workspace inheritance; private/members/workspace reserved",
+        "currentValue": "workspace_inherit"
+      }
+    ],
+    "events": {
+      "reuse": "proposal.change_events",
+      "ownership": "previous/new owner, actor, timestamp",
+      "openness": "previous/new level, actor, timestamp, reason"
+    },
+    "rules": [
+      "new owner defaults to the verified actual user",
+      "unknown historical creator/owner is not guessed",
+      "existing responsible ownerId does not establish ownership",
+      "metadata does not grant higher workspace rights",
+      "unimplemented openness levels cannot be selected"
+    ],
+    "deferred": [
+      "project ACL engine",
+      "member invitation",
+      "custom roles",
+      "fine-grained download and execution policy",
+      "approval flows"
     ]
   }
 }

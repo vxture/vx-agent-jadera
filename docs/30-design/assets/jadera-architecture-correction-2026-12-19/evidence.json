@@ -272,7 +272,7 @@
   ],
   "projectAccess": {
     "current": "workspace-role-based actions; project visibility/membership model incomplete",
-    "proposal": "private / selected-members / workspace-open; project roles, download and execution actions; no cross-tenant public access",
-    "status": "design-not-implemented"
+    "proposal": "prepare creator, owner, access_level and change-event fields; workspace_inherit remains effective; no new project permission engine",
+    "status": "owner-deferred-complex-access-metadata-contract-only"
   }
 }
