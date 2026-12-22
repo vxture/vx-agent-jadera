@@ -95,7 +95,7 @@ try{
  await page.setViewportSize({width:1655,height:881});
  await page.screenshot({path:path.join(evidence,'content-running-wide.png'),fullPage:true});cases.push('One action starts the durable goal and opens Xiaoyu with real stream counters');
  const runningGoal=(await read()).execution.runId;
- await page.locator('.cloud-brand').click();await expect(page.locator('.cloud-assistant .content-progress')).toBeVisible();await page.close();release();
+ await page.locator('.cloud-header').getByRole('link',{name:'标书项目',exact:true}).click();await expect(page.locator('.cloud-assistant .content-progress')).toBeVisible();await page.close();release();
  // The authenticated content endpoint can wake the runner. Observe durable state without calling it.
  await expect.poll(async()=>{
   const {rows}=await env.admin.query('SELECT observed_state FROM execution.runs WHERE id=$1 AND project_id=$2',[runningGoal,project.projectId]);
