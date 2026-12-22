@@ -11,6 +11,19 @@ Deployment and bootstrap material for this repo.
 
 ## The deploy chain
 
+Current operational observation (2026-12-22): the intended regular release entry
+below is `deploy.yml`, but it still uses the Compose/config layout under
+`/srv/md0/jadera/deploy` with `jadera-db`. The active independent cloud uses
+`jadera-candidate-db` and revision-bound `jadera-cloud-app-*` containers. These
+paths are not interchangeable. UI runtime25cf1a9 was released through the
+migration-era `activate-writer.yml` action `upgrade-active`, with the existing
+production reviewer and immutable image checks. See
+[implementation380](../40-implementation/380-cloud-workflow-ui-restoration.md#7-已完成的生产发布).
+Consolidating normal upgrades into `deploy` remains unfinished; do not trigger
+the other stack or claim that the regular release path is already adapted.
+`db-init` continues to own DDL separately. This note records the current gap,
+not a new deployment implementation or approval to alter production layout.
+
 Pushing a `vX.Y.Z` tag runs `deploy.yml`, which routes to the `production` GitHub
 Environment (required reviewer, so the job pauses), calls the reusable
 `build.yml` to publish `ghcr.io/vxture/jadera-app:sha-<short>` with an Aliyun ACR
