@@ -2,6 +2,8 @@
 
 2026-12-22。用户明确要求“把数据库首先上线”，授权准备、验证和执行本轮数据库发布。继续使用Jadera原仓库、production环境与指定人工审核门禁，不从SSH替代生产执行。
 
+**最新状态：生产数据库0017已上线，兼容服务已恢复，发布后独立只读复验通过。** 正式执行为[db-init 51003069762](https://github.com/vxture/vx-agent-jadera/actions/runs/51003069762)，实际运行提交a6bf4dd。第1—7节保留发布前的核查与修正过程；当前结果以第8节及[永久回执](../40-implementation/assets/schema17-production-release-2026-12-22.json)为准。
+
 ## 1. 已查明的现网事实
 
 活动服务为08020c2，实际业务库是jadera-candidate-db/vxturebiz_jadera_prod，系统标识7719417287626121251；保留旧库jadera-db不能作为本轮目标。79张领域表均强制RLS，2项目/3版本/55执行结果。只读预检未发现本轮8类非法关联或目录不一致，当前运行步骤/有效租约/未知调用均0。原0016及之前19份DDL回执均存在，摘要需在执行前再次逐项核对。
@@ -45,3 +47,24 @@ Jadera发布PR为[#139](https://github.com/vxture/vx-agent-jadera/pull/139)。�
 ## 7. 合并后静态扫描补强
 
 PR139全部既有CI检查通过后合并8e7eb71，准确生产镜像已发布且只读生产升级预检ready，原服务未停止。主干独立Sonar扫描另报两项本轮安全/可靠性问题：资源命令键排序缺明确比较器、发布清单生成器接受调用方任意输出路径。修正为明确英文比较器与仓库内固定out文件，不接受路径参数，新增拒绝任意路径和固定生成/重复读取测试；工作流打包位置同步修改。0017字节、数据规则与生产目标均不变；修正完成前不提交生产审批。
+
+## 8. 已批准发布与独立复验
+
+PR140修正合并为a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87；准确提交的[主干CI 51000241409](https://github.com/vxture/vx-agent-jadera/actions/runs/51000241409)、Sonar与[镜像构建51000246063](https://github.com/vxture/vx-agent-jadera/actions/runs/51000246063)均通过。用户放行production审核后，db-init 51003069762于2026-12-22 07:54 UTC完成，结论success。0017账本提交时间07:54:26 UTC（北京时间15:54:26）。
+
+| 发布事项 | 实际结果 |
+| --- | --- |
+| 数据库目标 | 复用jadera-candidate-db/vxturebiz_jadera_prod，PG系统标识7719417287626121251未变；保留旧库不是本轮目标 |
+| 0017精确摘要 | 2a32663674f45515d030b10f116a7a1f61c275778d5b1345a5b5c71426840b95；原19份DDL及新增0017的20份账本摘要全部匹配 |
+| 私有备份 | 1,664,410字节；SHA-256为2e731bf590c0949b70a9a7ede73be9ad3e5e33d17eeccc64b980a0eb4f869779；实际文件复算相同，目录0700、文件0600 |
+| 恢复演练 | 备份实际恢复临时库、应用0017、目录与原字段逐表指纹核对通过；临时库已删除，备份保留 |
+| 原有数据 | 迁移前、事务提交前及恢复writer前的原字段逐表指纹一致；独立读取仍为2项目、3版本、55执行结果、2正文修订 |
+| 隔离与约束 | 80表、1250列、275外键、307 CHECK；80表均RLS＋FORCE RLS；未验证约束0、停用触发器0；服务角色无superuser/BYPASSRLS及领域所有者成员资格 |
+| 发布后关联预检 | 以管理读取范围检查全库，异常0；另以普通服务角色核对项目、版本、结果和新资源表，无Scope可见行数均0 |
+| 兼容服务 | 唯一运行writer为a6bf4dd；18个旧应用容器停止且restart=no；业务网络仅新writer、原PG与Redis |
+| 不可变镜像 | ghcr.io/vxture/jadera-app@sha256:426fba14ebb0d1f669a323d0677a0f2db8c8a940d77bce1635f4f78e4d3b4cc2；服务器使用同摘要既有ACR镜像入口 |
+| 公网复验 | /api/health为ok，/api/ready为ready/active，准确提交为a6bf4dd；PostgreSQL、Redis、私有对象存储依赖均ready |
+
+发布后的独立SSH仅进行文件摘要、权限、数据库只读事务和容器状态读取，没有从SSH再次执行迁移、重启或改写业务数据。实际复验时间08:01—08:03 UTC。旧字段一致性取自停写期间的逐表指纹验收；当前数量另行读取，不用后续正常业务写入时的指纹变化误判迁移损坏。
+
+本轮完成数据库上线；onlineBusinessVerified仍为false，真实AI/Office/收费转换调用新增0。AI和Office仅configured_not_attested，转换未配置；图片仅prepared资源，完整插图、DOCX/PDF及登录后真实业务全流程不因数据库通过而视为验收完成。此后的文档记录提交不改变实际已部署a6bf4dd，不为同步文档再次发布服务。

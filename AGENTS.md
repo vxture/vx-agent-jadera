@@ -20,7 +20,7 @@ only points there.
 - Current business workflow/target architecture: `docs/30-design/300-jadera-business-process-architecture.md`
 - Current business/data audit and correction proposal: `docs/30-design/310-business-data-architecture-correction.md`, `docs/30-design/320-data-ownership-and-consistency.md` (review pending; no structural implementation claim)
 - Project access scope: `docs/30-design/330-data-map-and-project-access.md`; prepare creator/owner/openness field contracts, retain workspace access, defer complex project ACL/invitations/roles.
-- Current data foundation: `docs/30-design/340-proposal-data-foundation-hardening.md`; local 0017 adds project attribution, version-bound result references and prepared chapter resources. Preserve historical DDL and models; production migration is separate. Run agent-server verify:database, including test:foundation.
+- Current data foundation: `docs/30-design/340-proposal-data-foundation-hardening.md`; 0017 is live at a6bf4dd after protected db-init51003069762 and independent readback. See deployment380 and implementation370 for exact evidence. Preserve historical DDL and models; do not repeat the migration. Prepared resources are not full image editing/export; real AI/Office business acceptance remains separate.
 - Docs map: `docs/00-meta/00-index.md`
 - Batch tracker: `docs/70-workplan/00-index.md`
 
