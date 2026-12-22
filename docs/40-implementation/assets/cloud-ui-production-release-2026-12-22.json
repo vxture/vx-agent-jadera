@@ -1,0 +1,96 @@
+{
+  "schema": "jadera-cloud-ui-production-release/1",
+  "repository": "vxture/vx-agent-jadera",
+  "revision": "25cf1a9b05e92735af1350c3b6ec71b2c3577e6e",
+  "image": "ghcr.io/vxture/jadera-app@sha256:5b9745056bed7dab784d37fed3b129a18be33326296d2ca3ea25ac82c35e4460",
+  "uiPr": 142,
+  "repairPr": 143,
+  "exactMainCi": 51037710817,
+  "imageBuild": 51037761440,
+  "protectedActivation": 51041118803,
+  "releaseUrl": "https://github.com/vxture/vx-agent-jadera/actions/runs/51041118803",
+  "action": "upgrade-active",
+  "approvedBy": "stonesmoker",
+  "productionEnvironment": "production",
+  "completedAtUtc": "2026-12-22T11:17:50Z",
+  "allExactMainChecks": "success including Sonar, browser, coverage and independent image",
+  "publicHealth": "ok",
+  "publicReady": "ready",
+  "publicRevision": "25cf1a9b05e92735af1350c3b6ec71b2c3577e6e",
+  "publicReleaseMode": "active",
+  "independentReadback": {
+    "schema": "jadera-ui-release-independent-readback/1",
+    "checkedAtUtc": "2026-12-22T19:20:09.232188+08:00",
+    "readOnly": true,
+    "revision": "25cf1a9b05e92735af1350c3b6ec71b2c3577e6e",
+    "imageDigest": "sha256:5b9745056bed7dab784d37fed3b129a18be33326296d2ca3ea25ac82c35e4460",
+    "catalog": {
+      "systemId": "7719417287626121251",
+      "tables": 80,
+      "forceRlsTables": 80,
+      "columns": 1250
+    },
+    "counts": {
+      "projects": 2,
+      "versions": 3,
+      "artifacts": 55,
+      "providerCalls": 17,
+      "unknownCalls": 0,
+      "liveLeases": 0
+    },
+    "missingScopeVisibleRows": {
+      "projects": 0,
+      "versions": 0,
+      "artifacts": 0
+    },
+    "activeWriter": {
+      "name": "jadera-cloud-app-25cf1a9b05e92735af1350c3b6ec71b2c3577e6e",
+      "running": true,
+      "restart": "unless-stopped",
+      "image": "crpi-xhjfv6mu59629oau.cn-beijing.personal.cr.aliyuncs.com/vx-agentstudio/jadera-app@sha256:5b9745056bed7dab784d37fed3b129a18be33326296d2ca3ea25ac82c35e4460",
+      "user": "nextjs",
+      "readOnlyRoot": true,
+      "mountCount": 0,
+      "networks": [
+        "jadera-candidate-net"
+      ]
+    },
+    "currentWriterCount": 1,
+    "fencedPriorWriterCount": 19,
+    "historicalCallsUnchanged": true,
+    "localReadiness": {
+      "health": {
+        "status": "ok",
+        "product": "jadera",
+        "runtime": "independent-cloud",
+        "version": "dev",
+        "revision": "25cf1a9b05e92735af1350c3b6ec71b2c3577e6e",
+        "buildTime": "2026-12-22T10:46:53Z"
+      },
+      "ready": {
+        "status": "ready",
+        "product": "jadera",
+        "runtime": "independent-cloud",
+        "revision": "25cf1a9b05e92735af1350c3b6ec71b2c3577e6e",
+        "releaseMode": "active",
+        "dependencies": {
+          "configuration": "ready",
+          "postgres": "ready",
+          "redis": "ready",
+          "objects": "ready"
+        },
+        "capabilities": {
+          "office": "configured_not_attested",
+          "ai": "configured_not_attested",
+          "conversion": "not_configured"
+        }
+      }
+    },
+    "onlineUiVisuallyVerified": false,
+    "newCapabilityCalls": 0
+  },
+  "newDdl": false,
+  "newCapabilityCalls": 0,
+  "onlineUserInterfaceVisuallyVerified": false,
+  "workflowConsolidation": "pending: adapt regular deploy to the active cloud layout; no second deployment was started"
+}
