@@ -1,3 +1,5 @@
+当前UI恢复（2026-12-22）：按用户要求恢复云端左侧六环节、真实状态/时间/耗时、版本入口与折叠/抽屉；取消三导航和需求/规划重定向，保留同一自动任务。本地构建、9组最小页面链、30实屏及42项PG恢复/锁回归通过，见[实施380](../40-implementation/380-cloud-workflow-ui-restoration.md)。恢复版尚未发布，不新增业务批次。
+
 当前业务进度（2026-12-22）：按项目/资料、解读、需求、规划、正文、校核、MD成果、Office及后台体验分别核对，见[总表400当前业务核对](400-cloud-rebuild-program.md#当前按业务流程核对2026-12-22)。最小Markdown主线与0017数据基础已上线，实际运行a6bf4dd；备份恢复、数据保留、隔离与公网服务复验通过，见[实施370](../40-implementation/370-proposal-data-foundation.md)、[发布380](../50-deployment/380-content-foundation-database-release.md)。真实账号/真实AI完整MD流程、统一有效性投影、完整插图及Office/正式格式仍分别保留。以下旧“未切流/未上线”和剩余批次数量为历史，不作为当前业务进度。
 
 Current2026-12-13 PLATFORM IDENTITY APPLIED: issue10107:43:29Z confirms final commercial/client/aud/plans jadera, originalUUID/secret unchanged, oldclient removed/refresh revoked. Candidate now strict jadera only; temporary nondefault binding removed. Product live stillv0.3.37/old identity and C3 watermarks1/2;Atlas12old active bindings remain. Implementation330/liaison10 current;no product/Atlas production writes,no newpaidcalls,5open sub. Earlier keep-client notes superseded.

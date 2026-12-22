@@ -42,6 +42,13 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
   exSetAuthorization:"UPDATE execution.goals SET authorization_id=$2,revision=revision+1 WHERE id=$1",
   exPlan:"SELECT p.*,m.configuration FROM execution.plan_revisions p JOIN execution.input_manifests m ON m.id=p.input_manifest_id WHERE p.id=$1",
   exSteps:"SELECT *,revision::text AS rev FROM execution.steps WHERE run_id=$1 ORDER BY step_no",
+  exNavigationTiming:`SELECT s.run_id,s.id,s.artifact_contract->>'kind' AS kind,s.status,
+    (SELECT min(a.created_at) FROM execution.attempts a WHERE a.step_id=s.id) AS started_at,
+    CASE WHEN s.status='succeeded' THEN (SELECT min(e.observed_at) FROM execution.execution_events e
+      WHERE e.run_id=s.run_id AND e.safe_payload @> jsonb_build_object('planRevisionId',r.current_plan_revision_id::text,
+        'steps',jsonb_build_array(jsonb_build_object('stepId',s.id::text,'state','succeeded')))) END AS completed_at
+    FROM execution.steps s JOIN execution.runs r ON r.id=s.run_id
+    WHERE s.run_id=ANY($1::uuid[]) AND s.plan_revision_id=r.current_plan_revision_id ORDER BY s.run_id,s.step_no`,
   exAttempts:"SELECT *,revision::text AS rev FROM execution.attempts WHERE run_id=$1 ORDER BY attempt_no",
   exArtifacts:"SELECT * FROM execution.artifacts WHERE run_id=$1",
   exCheckpoints:"SELECT * FROM execution.checkpoints WHERE run_id=$1",
@@ -77,7 +84,7 @@ export const executionSql: Readonly<Record<string,string>> = Object.freeze({
 });
 export function executionAction(key:string): string|undefined {
   if(!Object.hasOwn(executionSql,key))return undefined;
-  if(['exCalls','exContentRoots','exContentLatest','exContentChildren','exContentCallBudget','exContentProviderCount'].includes(key))return "execution.read";
+  if(['exCalls','exContentRoots','exContentLatest','exContentChildren','exContentCallBudget','exContentProviderCount','exNavigationTiming'].includes(key))return "execution.read";
   return ["exReadRun","exReadRunUnlocked","exPlan","exSteps","exAttempts","exArtifacts","exCheckpoints","exLeases","exHumans","exDecisions","exEvents","exEvent","exAllEvents","exReadProjection","exGoal","exReadGrant"].includes(key) ? "execution.read"
     : key.startsWith("exReceipt")||["exVersion","exLockProject","exActive"].includes(key) ? "execution.control" : "execution.work";
 }
