@@ -2,7 +2,7 @@ import type {Data} from '../execution/contracts.js';
 
 export interface NavigationTiming {run_id:string;kind:string;status:string;started_at:Date|null;completed_at:Date|null}
 const stages=['analysis','requirements','planning','writing','layout','export'] as const;
-const blocked=['needs_input','waiting_capability','authorization_required','unknown_outcome','cancelled'];
+const blocked=new Set(['needs_input','waiting_capability','authorization_required','unknown_outcome','cancelled']);
 type NavigationRuns={tender?:string|undefined;writing?:string|undefined;delivery?:string|undefined;parentState?:string|undefined};
 function belongsTo(stage:string,t:NavigationTiming,runs:NavigationRuns){
  switch(stage){
@@ -20,7 +20,7 @@ function phaseStatus(steps:NavigationTiming[],fact:Data|undefined,complete:boole
  if(complete)return 'complete';
  if(steps.some(s=>s.started_at)&&parentState==='paused')return 'paused';
  if(states.includes('failed'))return 'failed';
- if(states.some(s=>blocked.includes(s)))return 'blocked';
+ if(states.some(s=>blocked.has(s)))return 'blocked';
  if(states.includes('paused'))return 'paused';
  if(states.some(s=>['running','verifying','reconciling','waiting_retry'].includes(s)))return 'active';
  if(!steps.length&&fact?.state==='available')return 'available';

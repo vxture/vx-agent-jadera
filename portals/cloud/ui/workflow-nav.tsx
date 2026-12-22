@@ -1,5 +1,5 @@
 'use client';
-import {createContext,useContext,type AnchorHTMLAttributes,type ReactNode} from 'react';
+import {createContext,useContext,useMemo,type AnchorHTMLAttributes,type ReactNode} from 'react';
 import {Button,Icon,Progress,ShellSidebarNav,Tooltip,TooltipContent,TooltipProvider,TooltipTrigger} from '@vxture/design-system';
 
 export type StageFact={state:string;detail:string;status?:string;startedAt?:string|null;completedAt?:string|null};
@@ -9,7 +9,9 @@ const Context=createContext<{stage:string;facts:Record<string,StageFact>;collaps
 export function stageDuration(start?:string|null,end?:string|null){
  if(!start||!end||!Number.isFinite(Date.parse(start))||!Number.isFinite(Date.parse(end))||Date.parse(end)<Date.parse(start))return '未记录';
  const seconds=Math.round((Date.parse(end)-Date.parse(start))/1000);
- return seconds<60?seconds+' 秒':seconds<3600?Math.floor(seconds/60)+' 分 '+seconds%60+' 秒':Math.floor(seconds/3600)+' 小时 '+Math.floor(seconds%3600/60)+' 分';
+ if(seconds<60)return seconds+' 秒';
+ if(seconds<3600)return Math.floor(seconds/60)+' 分 '+seconds%60+' 秒';
+ return Math.floor(seconds/3600)+' 小时 '+Math.floor(seconds%3600/60)+' 分';
 }
 const clock=(value?:string|null)=>value&&Number.isFinite(Date.parse(value))?new Date(value).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}):'未记录';
 const fullTime=(value?:string|null)=>value&&Number.isFinite(Date.parse(value))?new Date(value).toLocaleString('zh-CN',{hour12:false}):'未记录';
@@ -32,10 +34,15 @@ export function WorkflowLoading({title,error,onReload,className=''}:{title:strin
 }
 
 export const workflowStages=[['analysis','招标解读'],['requirements','需求确认'],['planning','编制规划'],['writing','正文编写'],['layout','成果排版'],['export','成果导出']] as const;
-export function WorkflowNav({projectId,versionId,stage,facts={},collapsed=false,onToggle,versionSelector,onNavigate,stale=false}:{projectId:string;versionId:string;stage:string;facts?:Record<string,StageFact>;collapsed?:boolean;onToggle:()=>void;versionSelector?:ReactNode;onNavigate:(url:string)=>void;stale?:boolean}){
+const emptyFacts:Record<string,StageFact>={};
+export function WorkflowNav({projectId,versionId,stage,facts=emptyFacts,collapsed=false,onToggle,versionSelector,onNavigate,stale=false}:Readonly<{projectId:string;versionId:string;stage:string;facts?:Record<string,StageFact>;collapsed?:boolean;onToggle:()=>void;versionSelector?:ReactNode;onNavigate:(url:string)=>void;stale?:boolean}>){
  const current=stage==='review'?'writing':stage,base=`/projects/${projectId}/versions/${versionId}`,completed=workflowStages.filter(([key])=>facts[key]?.status==='complete').length;
  const recorded=workflowStages.map(([key])=>facts[key]).filter(f=>f?.status==='complete'&&f.startedAt&&f.completedAt),duration=recorded.reduce((total,f)=>total+Math.max(0,Date.parse(f!.completedAt!)-Date.parse(f!.startedAt!)),0);
- return <Context.Provider value={{stage:current,facts,collapsed,onNavigate,versionSelector}}><div className="jadera-workflow-navigation" data-collapsed={collapsed}>
-  <div className="workflow-nav"><ShellSidebarNav sections={[{title:'编制版本',items:[{href:base+'/edit?focus=version',label:'编制版本',icon:'stack'},{href:base+'/edit',label:'版本设置',icon:'settings'},{href:'/projects/'+projectId,label:'项目与资料',icon:'folder'}]},{title:'编制流程',items:workflowStages.map(([key,label],i)=>({href:base+'/'+key,label,icon:icons[i]!}))}]} collapsed={collapsed} onToggleCollapsed={onToggle} isActive={href=>href.endsWith('/'+current)} linkComponent={WorkflowLink} storageKeyPrefix="jadera-cloud-workflow" labels={{collapseNav:'收起流程导航',expandNav:'展开流程导航',collapseAllGroups:'收起全部分组',expandAllGroups:'展开全部分组'}} footer={collapsed?<span className="jadera-collapsed-progress">{completed}/6</span>:<div className="jadera-flow-footer"><div><span>编制进展 <strong>{completed} / 6</strong></span><span title="有完整时间记录的已完成环节累计耗时"><Icon name="timer" size="xs"/>{recorded.length?stageDuration(new Date(0).toISOString(),new Date(duration).toISOString()):'未记录'}</span></div><Progress value={completed/6*100}/><p>{stale?'连接待恢复 · 保留上次状态':facts.layout?.status==='not_required'?'Markdown无需排版，其余环节照常记录':'各环节状态以实际工作记录为准'}</p></div>}/></div>
+ const context=useMemo(()=>({stage:current,facts,collapsed,onNavigate,versionSelector}),[current,facts,collapsed,onNavigate,versionSelector]);
+ let note='各环节状态以实际工作记录为准';
+ if(facts.layout?.status==='not_required')note='Markdown无需排版，其余环节照常记录';
+ if(stale)note='连接待恢复 · 保留上次状态';
+ return <Context.Provider value={context}><div className="jadera-workflow-navigation" data-collapsed={collapsed}>
+  <div className="workflow-nav"><ShellSidebarNav sections={[{title:'编制版本',items:[{href:base+'/edit?focus=version',label:'编制版本',icon:'stack'},{href:base+'/edit',label:'版本设置',icon:'settings'},{href:'/projects/'+projectId,label:'项目与资料',icon:'folder'}]},{title:'编制流程',items:workflowStages.map(([key,label],i)=>({href:base+'/'+key,label,icon:icons[i]!}))}]} collapsed={collapsed} onToggleCollapsed={onToggle} isActive={href=>href.endsWith('/'+current)} linkComponent={WorkflowLink} storageKeyPrefix="jadera-cloud-workflow" labels={{collapseNav:'收起流程导航',expandNav:'展开流程导航',collapseAllGroups:'收起全部分组',expandAllGroups:'展开全部分组'}} footer={collapsed?<span className="jadera-collapsed-progress">{completed}/6</span>:<div className="jadera-flow-footer"><div><span>编制进展 <strong>{completed} / 6</strong></span><span title="有完整时间记录的已完成环节累计耗时"><Icon name="timer" size="xs"/>{recorded.length?stageDuration(new Date(0).toISOString(),new Date(duration).toISOString()):'未记录'}</span></div><Progress value={completed/6*100}/><p>{note}</p></div>}/></div>
  </div></Context.Provider>;
 }

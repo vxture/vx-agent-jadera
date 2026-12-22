@@ -304,8 +304,11 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    const runIds=[navigationRuns.tender,navigationRuns.writing,navigationRuns.delivery].filter((id):id is string=>!!id);
    const timings=runIds.length?await persistence.transaction(s,'execution.read',tx=>rows<NavigationTiming&Record<string,unknown>>(tx,'exNavigationTiming',[runIds])):[];
    const navigation=navigationFacts(stageFacts,timings,navigationRuns);
+   let displayedStage=execution?.state??'idle';
+   if(execution?.state==='succeeded')displayedStage='complete';
+   if(child)displayedStage=String(active!.target_name);
 
-   return {schemaVersion:1,stageFacts:navigation,fingerprint:digest(t.binding),execution,childExecution:child,inputRefresh:refresh,tenderOutputCanRetry,requiresExecutionAuthorization,backgroundWork:background,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
+   return {schemaVersion:1,stageFacts:navigation,fingerprint:digest(t.binding),execution,childExecution:child,inputRefresh:refresh,tenderOutputCanRetry,requiresExecutionAuthorization,backgroundWork:background,stage:displayedStage,evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
   },
   async control(pid:string,vid:string,raw:unknown){
    const s=await getScope(),cmd=parseExecutionCommand(raw),root=await latest(s,pid,vid);if(!root||cmd.payload.runId!==root.id||!['pause','cancel','resume','decide','retrySelected'].includes(cmd.operation))throw new CloudError('FORBIDDEN');
