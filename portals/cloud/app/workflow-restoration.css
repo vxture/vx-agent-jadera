@@ -8,7 +8,7 @@
 .workflow-shell .tender-context{background:var(--card)}
 .workflow-shell .cloud-assistant{background:var(--card)}
 .workflow-shell .cloud-assistant>header{background:var(--card)}
-.jadera-workflow-navigation{height:100%;display:flex;flex-direction:column;min-height:0}
+.jadera-workflow-navigation{position:relative;height:100%;display:flex;flex-direction:column;min-height:0}
 .jadera-version-context{flex:none;padding:2px 4px;display:grid;gap:8px}
 .jadera-version-context>a{display:flex;align-items:center;gap:8px;color:var(--muted-foreground);font-size:12px;border-radius:var(--radius-md);padding:4px 0}
 .jadera-version-context>a:hover{color:var(--foreground);text-decoration:none}
@@ -190,3 +190,6 @@
 
 .cloud-header-title>a{color:inherit;border-radius:var(--radius-md)}
 .cloud-header-title>a:hover{color:var(--foreground);text-decoration:none}
+
+.jadera-flow-back{position:absolute;top:0;left:var(--shell-sidebar-anchor-width);right:calc(var(--shell-sidebar-group-height) + var(--shell-sidebar-inset));height:48px;display:flex;align-items:center;gap:6px;color:var(--muted-foreground);font-size:var(--label-small-font-size);border-radius:var(--radius-md)}
+.jadera-flow-back:hover{color:var(--foreground);text-decoration:none}

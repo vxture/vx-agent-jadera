@@ -161,11 +161,11 @@
     "agent-server/src/content/navigation.ts": "925139d540949d334cda8c71b4d2b9b4320e1c172350629888a065992acec460",
     "agent-server/src/content/workflow.ts": "f4244525d4b2a84808a8e2e78448c05470c1f6ca00a822b145194052cc700e84",
     "agent-server/src/execution/sql.ts": "4b01dca019c10c23c6dd1ba461136a4e7effad9d676b0ca9f8445736877fd8ac",
-    "portals/cloud/ui/workflow-nav.tsx": "386d5a16609c3b559f8b7b54dbeeca50bca22e899b8828552cebd5b85e10ca72",
+    "portals/cloud/ui/workflow-nav.tsx": "8b2725c83a7f4d990ba3162d3e2ce1ec84cc4a09eed0276176ba4c614905a188",
     "portals/cloud/ui/workspace.tsx": "c97b97f4a8b5eaf2864342c6f4e545892bea891225636f2d76b3e6b717f9c3ed",
     "portals/cloud/ui/content.tsx": "c764b3bd41af0b6dd35736c3d86566b3c9703f77a21a718525f44fc6508ac814",
     "portals/cloud/ui/tender.tsx": "c49ff64f626b9e552f0354cd617179744f83280e530bfa4f5fb2a8c135adf4b9",
-    "portals/cloud/app/workflow-restoration.css": "e3cc96568defd821c2549fd66d112f20641b2713c11ef24c0a229693b9e8a6f3",
+    "portals/cloud/app/workflow-restoration.css": "84fbf8dd67d5e34ee54cf2ab5613f4a89885528fcd1dd178caf7c20966cbcdac",
     "portals/cloud/app/styles.css": "e1d17bf2e86d1279f2e73fe279efaca982292aeb129a41d1adafe86d69863abe",
     "portals/cloud/app/layout.tsx": "844d865940ee593b040f7a2d598e6d6e12ac9f1cd6cafd6d629cefdd1d9525a0"
   },
@@ -183,6 +183,7 @@
     "r34LocalCases": 25,
     "staticFindingsCorrected": 10,
     "exactUpdatedCi": "pending",
-    "runtimeLayoutContractUnchanged": true
+    "runtimeLayoutContractUnchanged": true,
+    "mobileReturnEntry": "Restored in the existing DS top band; original full workflow assertion retained"
   }
 }
