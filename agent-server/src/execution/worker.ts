@@ -196,7 +196,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
         if(c.recovery){
           await tx(scope,async t=>{await check(t,c);await hooks.validateInput?.(t,s.artifact_contract.input);});
           try{result=provider.querySupported?providerResult(await bounded(()=>provider.query(request,abort.signal,progress))):{kind:"unknown",code:"QUERY_UNAVAILABLE"};}
-          catch{result={kind:"unknown",code:abort.signal.aborted?"DATA_IDLE":"QUERY_UNKNOWN"};}
+          catch(error){if(error instanceof CloudError&&error.code==='INPUT_STALE')throw error;result={kind:"unknown",code:abort.signal.aborted?"DATA_IDLE":"QUERY_UNKNOWN"};}
         }else{
           await tx(scope,async t=>{
             const r=await check(t,c);
@@ -206,7 +206,7 @@ export function createExecutionWorker(persistence:PersistencePort,provider:Provi
           await boundary("dispatch_intent");
           await tx(scope,async t=>{const r=await check(t,c);if(r.desired_state!=="running"||signal?.aborted){throw new CloudError("EXECUTION_STATE_INVALID");}await hooks.validateInput?.(t,s.artifact_contract.input);});
           try{result=providerResult(await bounded(()=>provider.execute(request,progress,abort.signal)));}
-          catch{result={kind:"unknown",code:abort.signal.aborted?"DATA_IDLE":"TRANSPORT_UNKNOWN"};}
+          catch(error){if(error instanceof CloudError&&error.code==='INPUT_STALE')throw error;result={kind:"unknown",code:abort.signal.aborted?"DATA_IDLE":"TRANSPORT_UNKNOWN"};}
         }
         closed=true;await progressChain;
         if(signal?.aborted&&result.kind==="unknown")result={kind:"unknown",code:"EXECUTOR_STOPPED"};

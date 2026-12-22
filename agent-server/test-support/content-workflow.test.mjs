@@ -421,6 +421,44 @@ test('Plan640 multiple materials unlock independent units in order and keep rema
  assert.equal(new Set(f.calls.map(c=>c.requestId)).size,f.calls.length);assert.equal((await writing.read(f.projectId,f.versionId)).chapters.filter(c=>c.status==='adopted').length,4);
 });
 
+test('Confirmed evidence during a parent draft snapshot continues the same goal without a transport-unknown stop',{timeout:180000},async t=>{
+ const env=await r31Environment();t.after(()=>env.close());
+ const f=await contentFixture(env,{mixed:true}),initial=await f.workflow().read(f.projectId,f.versionId);
+ const root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:initial.fingerprint}));
+ await tickUntil(f,view=>view.execution?.state==='needs_input');
+ const writing=createWritingWorkflow({...f.options,budget:undefined});
+ const quote='合成测试企业持有营业执照，仅供隔离续接验收。',asset=await f.upload(quote,'concurrent-proof.md','asset');
+ const preview=await f.service.preview(f.scope,{kind:'version',projectId:f.projectId,versionId:f.versionId,value:f.value.version,files:[...f.value.files,asset]});
+ await f.service.commit(f.scope,cmd({preview}));
+ const view=await writing.read(f.projectId,f.versionId),retained=view.adoptions.map(a=>a.id);
+ const fact=cmd({fileVersionId:asset.fileVersionId,kind:'enterprise',subject:f.value.version.bidder,quote,requirements:view.allEvidenceRequests[0].requirements,validUntil:null},view.workflow.rev);
+ const waiting=await f.workflow().read(f.projectId,f.versionId),request=waiting.execution.requests[0],key=randomUUID();
+ await f.workflow().control(f.projectId,f.versionId,{schemaVersion:2,requestId:key,idempotencyKey:key,expectedRevision:waiting.execution.revision,operation:'decide',payload:{runId:root.runId,requestId:request.id,fingerprint:request.fingerprint,choice:'continue'}});
+ let parentExecuting=false,injected=false;
+ const persistence=f.options.persistence;
+ f.options.boundary=async phase=>{if(phase==='dispatch_intent'||phase==='unknown')parentExecuting=true;};
+ f.options.persistence={...persistence,async transaction(scope,action,work){
+  const result=await persistence.transaction(scope,action,work);
+  // Commit a real fact between delivery.preview's two guard snapshots, after
+  // the original read transaction has released its locks.
+  if(parentExecuting&&!injected&&action==='project.read'&&result?.p&&result?.v&&Array.isArray(result.chapters)&&typeof result.hash==='string'){
+   injected=true;await writing.service.fact(f.scope,f.projectId,f.versionId,fact);
+  }
+  return result;
+ }};
+ await f.workflow().tick('parent-snapshot-race');parentExecuting=false;
+ assert.equal(injected,true,'The actual preview/fact interleaving must be reached');
+ const interrupted=await f.workflow().read(f.projectId,f.versionId);
+ assert.equal(interrupted.execution.state,'waiting_retry','A changed local draft snapshot is deferred, not an unknown external call');
+ const end=await tickUntil(f,value=>value.execution?.state==='succeeded');
+ assert.equal(end.execution.runId,root.runId);assert.equal(end.evidenceRequests.length,0);
+ const final=await writing.read(f.projectId,f.versionId);
+ assert.equal(final.facts.length,1);assert(retained.every(id=>final.adoptions.some(a=>a.id===id)));
+ assert.equal(new Set(f.calls.map(call=>call.requestId)).size,f.calls.length);
+ assert.equal((await env.admin.query('SELECT count(*)::int n FROM execution.provider_calls WHERE run_id=$1',[root.runId])).rows[0].n,0);
+ assert(end.deliveries.some(delivery=>delivery.status!=='stale'));
+});
+
 test('Plan640 multiple explicit tender choices resume the original parent without another confirm click',{timeout:180000},async t=>{
  const env=await r31Environment();t.after(()=>env.close());const f=await contentFixture(env,{collaboration:'choices'}),v=await f.workflow().read(f.projectId,f.versionId),root=await f.workflow().start(f.projectId,f.versionId,cmd({fingerprint:v.fingerprint}));
  await tickUntil(f,s=>s.execution?.state==='needs_input');const tender=createTenderWorkflow(f.options);let view=await tender.read(f.projectId,f.versionId);assert.equal(view.issues.filter(i=>!i.decision_id).length,2);const initialCalls=f.calls.length;
