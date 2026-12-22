@@ -18,7 +18,8 @@ export async function readProject(context: TransactionContext, id: string): Prom
 export async function createProject(context: TransactionContext, name: string): Promise<ProjectRow> {
   assertScope(context.scope, "project.write");
   if (!nameValid(name)) throw new CloudError("CONTRACT_INVALID");
-  const row = (await queryStatement<ProjectRow>(context, "createProject", [...scopeArgs(context.scope), context.scope.orgId ?? null, name])).rows[0];
+  const s=context.scope,owner=s.actor.kind==='user'?s.actor.id:s.requestedBy?.kind==='user'?s.requestedBy.id:null;
+  const row = (await queryStatement<ProjectRow>(context, "createProject", [...scopeArgs(s), s.orgId ?? null, name,s.actor.kind,s.actor.id,owner])).rows[0];
   if (!row) throw new CloudError("PERSISTENCE_FAILED");
   return Object.freeze(row);
 }

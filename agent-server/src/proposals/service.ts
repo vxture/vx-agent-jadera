@@ -172,12 +172,12 @@ export function createProposalService(persistence:PersistencePort,files:ReturnTy
    return tx(scope,"project.write",async t=>{const d=requireRow(await first(t,"prDraftLock",[key]));cas(d,expected);if(d.status!=="active")throw new CloudError("REVISION_CONFLICT");await rows(t,"prDraftFinish",[d.id,"abandoned",null]);return {status:"abandoned"};});
   },
   async create(scope:Scope,raw:Command){
-   const c=command(raw),value=configuration(c.payload.configuration,true);await owners(scope,value);
+   const c=command(raw),value=configuration(c.payload.configuration,true);if(Object.keys(c.payload).some(k=>!["configuration","draftKey"].includes(k)))throw new CloudError("CONTRACT_INVALID");await owners(scope,value);
    return mutate(scope,"project.create",c,async(t,c)=>{
     const key=typeof c.payload.draftKey==="string"?c.payload.draftKey:"creation",d=await first(t,"prDraftLock",[key]);
     if(!d||d.status!=="active"||d.rev!==c.expectedRevision||digest(d.payload)!==digest(value))throw new CloudError("REVISION_CONFLICT");
     await fileInputs(t,value);
-    const p=await insert(t,"project",null,{name:value.project.name,business_number:value.project.number||'J-'+randomUUID().slice(0,8).toUpperCase(),status:"active"});
+    const p=await insert(t,"project",null,{name:value.project.name,business_number:value.project.number||'J-'+randomUUID().slice(0,8).toUpperCase(),status:"active",created_by_kind:scope.actor.kind,created_by_ref:scope.actor.id,owner_ref:scope.actor.kind==="user"?scope.actor.id:scope.requestedBy?.kind==="user"?scope.requestedBy.id:null,access_level:"workspace_inherit"});
     const pc=await insert(t,"projectConfiguration",p.id,{configuration:value.project});await rows(t,"prProjectUpdate",[p.id,p.name,p.business_number,pc.id]);
     const v=await insert(t,"version",p.id,{name:value.version.label,response_scope:scopeOf(value),status:"draft",display_version_no:1});
     const created:Row[]=[];for(const f of value.files.filter(f=>["main","attachment","clarification"].includes(f.purpose)))created.push(await addSource(t,p,f));

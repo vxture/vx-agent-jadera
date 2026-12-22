@@ -32,20 +32,21 @@ on:
           - stage-candidate-runtime
           - route-candidate-readonly
           - refresh-candidate-readonly
+          - upgrade-content-foundation
       candidate_image:
         description: "Exact ghcr.io/vxture/jadera-app@sha256 digest for candidate actions"
         required: false
         type: string
       candidate_revision:
-        description: "Runtime SHA; defaults to expected_sha. Replay requires ancestor + identical DDL"
+        description: "Runtime SHA; schema upgrade: exact current writer SHA"
         required: false
         type: string
       import_archive_sha256:
-        description: "Exact private candidate input SHA256 for import or read-only routing"
+        description: "Archive SHA256; schema upgrade: exact PostgreSQL system identifier"
         required: false
         type: string
       import_plan_hash:
-        description: "Exact reviewed candidate import plan hash; stage import only"
+        description: "Import plan SHA256; schema upgrade: existing activation input SHA256"
         required: false
         type: string
       import_receipt_sha256:
@@ -103,6 +104,9 @@ jobs:
           IMPORT_RECEIPT_SHA256: ${{ inputs.import_receipt_sha256 }}
           STAGED_RUNTIME_RECEIPT_SHA256: ${{ inputs.staged_runtime_receipt_sha256 }}
           PUBLIC_READONLY_RECEIPT_SHA256: ${{ inputs.public_readonly_receipt_sha256 }}
+          ACTIVATION_INPUT_SHA256: ${{ inputs.import_plan_hash }}
+          DATABASE_SYSTEM_ID: ${{ inputs.import_archive_sha256 }}
+          WRITER_REVISION: ${{ inputs.candidate_revision }}
         run: |
           set -euo pipefail
           if [ "$CONFIRM" != "yes" ]; then echo "confirm must be 'yes'" >&2; exit 1; fi
@@ -111,6 +115,10 @@ jobs:
             exit 1
           fi
           case "$ACTION" in
+            upgrade-content-foundation)
+              [[ "$CANDIDATE_IMAGE" =~ ^ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}$ ]]
+              printf 'revision=%s\n' "$ACTUAL_SHA" >> "$GITHUB_OUTPUT"
+              ;;
             prepare-candidate|stage-candidate-import|stage-candidate-runtime|route-candidate-readonly|refresh-candidate-readonly)
               [[ "$CANDIDATE_IMAGE" =~ ^ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}$ ]]
               revision="${CANDIDATE_REVISION:-$ACTUAL_SHA}"
@@ -118,6 +126,10 @@ jobs:
               printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
               ;;
           esac
+          if [ "$ACTION" = upgrade-content-foundation ]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]]
+            [[ "$ACTIVATION_INPUT_SHA256" =~ ^[a-f0-9]{64}$ && "$DATABASE_SYSTEM_ID" =~ ^[0-9]{10,24}$ && "$WRITER_REVISION" =~ ^[a-f0-9]{40}$ ]]
+          fi
           if [ "$ACTION" = stage-candidate-import ]; then
             [[ "$IMPORT_ARCHIVE_SHA256" =~ ^[a-f0-9]{64}$ && "$IMPORT_PLAN_HASH" =~ ^[a-f0-9]{64}$ ]]
           fi
@@ -138,7 +150,7 @@ jobs:
           fetch-depth: 0
 
       - name: Verify the exact candidate source passed required checks
-        if: ${{ inputs.action == 'prepare-candidate' || inputs.action == 'stage-candidate-import' || inputs.action == 'stage-candidate-runtime' || inputs.action == 'route-candidate-readonly' || inputs.action == 'refresh-candidate-readonly' }}
+        if: ${{ inputs.action == 'prepare-candidate' || inputs.action == 'stage-candidate-import' || inputs.action == 'stage-candidate-runtime' || inputs.action == 'route-candidate-readonly' || inputs.action == 'refresh-candidate-readonly' || inputs.action == 'upgrade-content-foundation' }}
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_REVISION: ${{ steps.pin.outputs.revision }}
@@ -147,10 +159,13 @@ jobs:
           bash deploy/cloud/verify-candidate-source.sh
 
       - name: Prepare exact offline import operator without server installation
-        if: ${{ inputs.action == 'stage-candidate-import' }}
+        if: ${{ inputs.action == 'stage-candidate-import' || inputs.action == 'upgrade-content-foundation' }}
         uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Generate the exact content database release contract
+        if: ${{ inputs.action == 'upgrade-content-foundation' }}
+        run: node deploy/database/prepare-content-release.mjs "$RUNNER_TEMP/content-foundation-release.json"
       - name: Install and compile independent operator dependencies
         if: ${{ inputs.action == 'stage-candidate-import' }}
         env:
@@ -204,11 +219,16 @@ jobs:
           IMPORT_RECEIPT_SHA256: ${{ inputs.import_receipt_sha256 }}
           STAGED_RUNTIME_RECEIPT_SHA256: ${{ inputs.staged_runtime_receipt_sha256 }}
           PUBLIC_READONLY_RECEIPT_SHA256: ${{ inputs.public_readonly_receipt_sha256 }}
+          ACTIVATION_INPUT_SHA256: ${{ inputs.import_plan_hash }}
+          DATABASE_SYSTEM_ID: ${{ inputs.import_archive_sha256 }}
+          WRITER_REVISION: ${{ inputs.candidate_revision }}
         run: |
           set -euo pipefail
           port="${DEPLOY_PORT:-22}"
           count="$(find deploy/database/ddl/incr -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')"
-          if [ "$ACTION" = stage-candidate-import ]; then
+          if [ "$ACTION" = upgrade-content-foundation ]; then
+            tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl cloud/upgrade-content-foundation.py cloud/activate-jadera-writer.py cloud/active-recovery-baseline.py cloud/refresh-candidate-readonly.py cloud/route-candidate-readonly.py cloud/prove-final-source.py cloud/stage-candidate-runtime.py cloud/prepare-candidate.py cloud/stage-candidate-import.py -C "$RUNNER_TEMP" content-foundation-release.json
+          elif [ "$ACTION" = stage-candidate-import ]; then
             tar -czf /tmp/jadera-ddl.tgz \
               deploy/cloud/stage-candidate-import.py \
               agent-server/package.json agent-server/dist agent-server/node_modules \
@@ -225,7 +245,9 @@ jobs:
           fi
           opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
           scp -i ~/.ssh/deploy_key -P "$port" /tmp/jadera-ddl.tgz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/jadera-ddl.tgz"
-          if [ "$ACTION" = stage-candidate-import ]; then
+          if [ "$ACTION" = upgrade-content-foundation ]; then
+            printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-schema17.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 -B "$dir/cloud/upgrade-content-foundation.py" %q %q %q %q %q --apply' "$CANDIDATE_IMAGE" "$PINNED_SHA" "$ACTIVATION_INPUT_SHA256" "$DATABASE_SYSTEM_ID" "$WRITER_REVISION"
+          elif [ "$ACTION" = stage-candidate-import ]; then
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-import.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/deploy/cloud/stage-candidate-import.py" %q %q' "$IMPORT_ARCHIVE_SHA256" "$IMPORT_PLAN_HASH"
           elif [ "$ACTION" = prepare-candidate ]; then
             printf -v command 'set -euo pipefail; dir=$(mktemp -d /tmp/jadera-ddl.XXXXXXXX); trap '\''rm -rf -- "$dir" /tmp/jadera-ddl.tgz'\'' EXIT; tar -xzf /tmp/jadera-ddl.tgz -C "$dir"; sudo -n python3 "$dir/cloud/prepare-candidate.py" %q %q' "$CANDIDATE_IMAGE" "$CANDIDATE_REVISION"

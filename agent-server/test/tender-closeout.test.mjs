@@ -13,7 +13,7 @@ const n=(key='n',refs=['a'],extra={})=>({key,parent:null,title:'资格证明',ro
 test('RC01/02 frozen 0004-0010 and previous65-table model survive additive0011',()=>{
  const frozen=JSON.parse(fs.readFileSync(path.join(repositoryRoot,'docs/30-design/assets/r33-closeout-frozen-baseline-2026-12-09.json'),'utf8'));
  for(const f of frozen.files){const bytes=fs.readFileSync(path.join(repositoryRoot,f.path),'utf8').replaceAll('\r\n','\n');assert.equal(createHash('sha256').update(bytes).digest('hex'),f.sha256,f.path);}
- const old=readModel(path.join(repositoryRoot,'docs/30-design/assets/r33-physical-model-2026-12-09.json')),current=readModel(),priorPrefix=structuredClone(current.tables.slice(0,65));
+ const old=readModel(path.join(repositoryRoot,'docs/30-design/assets/r33-physical-model-2026-12-09.json')),current=readModel(path.join(repositoryRoot,'docs/30-design/assets/migration-physical-model-2026-12-13.json')),priorPrefix=structuredClone(current.tables.slice(0,65));
  const entry=priorPrefix.find(t=>t.schema==='document'&&t.name==='delivery_entries'),format=entry.checks.find(c=>c.name==='state');assert.equal(format.expression,"format IN ('md','docx','pdf')");format.expression="format IN ('docx','pdf')";
  const runs=priorPrefix.find(t=>t.schema==='execution'&&t.name==='runs');runs.columns=runs.columns.filter(c=>c.name!=='content_parent_run_id');runs.foreignKeys.pop();runs.indexes.pop();
  assert.deepEqual(priorPrefix,old.tables);assert.equal(current.tables.length,79);

@@ -204,7 +204,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
      await admin.query(insert,keys.map(k=>row[k])); // Valid/absent reference first.
      await admin.query('DELETE FROM r12_probe.foreign_key_probe');
      fk.columns.forEach((column,i)=>{row[column]=target[fk.targetColumns[i]]??row[column]??randomUUID();});
-     row[leaf]=randomUUID();
+     row[leaf]=leaf==='manifest_hash'?'f'.repeat(64):randomUUID();
      if(full==='document.asset_bindings'&&leaf==='draft_id'){row.project_id=null;row.compilation_version_id=null;}
      if(full==='execution.artifacts'&&leaf==='file_version_id')row.inline_result=null;
      if(full==='proposal.writing_evidence'&&leaf==='fact_id')row.source_unit_id=null;
@@ -270,7 +270,7 @@ test('R1.2 actual PostgreSQL16 data foundation acceptance', {timeout:180_000},as
   }
  });
  await run('DB25','catalog guard rejects FK/CHECK/index semantics drift',async()=>{
-  for(const sql of ['ALTER TABLE proposal.source_versions DROP CONSTRAINT fk_source_versions_0','DROP INDEX proposal.uidx_sources_one_main',"ALTER TABLE proposal.projects DROP CONSTRAINT chk_projects_1",'DROP INDEX execution.idx_attempts_0'])await mutation(sql);
+  for(const sql of ['ALTER TABLE proposal.source_versions DROP CONSTRAINT fk_source_versions_0','DROP INDEX proposal.uidx_sources_one_main',"ALTER TABLE proposal.projects DROP CONSTRAINT chk_projects_1",'DROP INDEX execution.idx_attempts_0','ALTER TABLE execution.artifacts DISABLE TRIGGER bind_artifact_version','DROP TRIGGER verify_artifact_version ON execution.artifacts'])await mutation(sql);
  });
  await run('DB26','catalog guard rejects policy/role/table/column/function privilege expansion',async()=>{
   for(const sql of ['ALTER TABLE proposal.projects NO FORCE ROW LEVEL SECURITY','ALTER TABLE proposal.projects DISABLE ROW LEVEL SECURITY','GRANT UPDATE ON proposal.projects TO jadera_svc','GRANT UPDATE (id) ON proposal.projects TO jadera_svc','GRANT EXECUTE ON FUNCTION execution.protect_row() TO PUBLIC','ALTER ROLE jadera_svc BYPASSRLS','DROP POLICY scope_read ON proposal.projects',"CREATE OR REPLACE FUNCTION execution.protect_row() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$ BEGIN RETURN NEW; END $$;",'GRANT UPDATE ON SEQUENCE proposal.projects_project_no_seq TO jadera_svc'])await mutation(sql);

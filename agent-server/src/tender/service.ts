@@ -141,6 +141,7 @@ export function createTenderService(persistence: PersistencePort) {
                 else {
                     w = await insert(t, 'workflow', { ...own(pid, vid), input_fingerprint: c.fingerprint, analysis_id: analysisId, basis_revision_id: c.version.current_basis_revision_id, policy });
                 }
+                if(c.version.current_outline_revision_id)await tdRows(t, 'tdVersionOutline', [pid, vid, null]);
                 return { workflow: w, context: c };
             });
         },
@@ -172,6 +173,7 @@ export function createTenderService(persistence: PersistencePort) {
                 }
                 await tdRows(t, 'tdRequirementUpdate', [pid, req.requirement_id, next.id, 'candidate']);
                 await tdRows(t, 'tdInvalidateSet', [pid, vid]);
+                await tdRows(t, 'tdVersionOutline', [pid, vid, null]);
                 for (const run of runs) {
                     const steps = await executionRows(t, 'exSteps', [run.id]), affected = steps.filter(s => ['tender_confirm', 'tender_plan'].includes(String(s.kind)));
                     if (!affected.length) {

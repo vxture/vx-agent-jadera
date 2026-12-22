@@ -127,6 +127,7 @@ jobs:
           python3 -B deploy/cloud/refresh-candidate-readonly.test.py
           python3 -B deploy/cloud/active-recovery-baseline.test.py
           python3 -B deploy/cloud/activate-jadera-writer.test.py
+          python3 -B deploy/cloud/upgrade-content-foundation.test.py
 
       - name: Regular deployment requires the migrated cloud target
         run: python3 -B deploy/cloud/check-deploy-environment.test.py

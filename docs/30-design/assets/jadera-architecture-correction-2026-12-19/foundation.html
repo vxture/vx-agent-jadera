@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jadera · 数据基础修正</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <a href="index.html" class="brand">JADERA</a>
+  <div class="eyebrow">BUSINESS × DATA</div>
+  <nav aria-label="架构章节">
+    <a href="foundation.html" aria-current="page"><strong>本轮基础修正</strong><small>补归属、防串稿、保历史</small></a>
+    <a href="content-storage.html"><strong>内容存储</strong><small>解读、规划、正文、表与图</small></a>
+    <a href="simple-data.html"><strong>数据简图</strong><small>存哪里、归哪个项目、谁能看</small></a>
+    <a href="index.html"><strong>原纠偏盘点</strong><small>保留原审查与待完善设计</small></a>
+    <a href="data.html"><strong>原物理清单</strong><small>79张表的历史快照</small></a>
+  </nav>
+  <p class="sidebar-note">2026.12.22<br>独立云端 Jadera<br>本地基础修正 · 未发布</p>
+</aside>
+<main>
+  <header>
+    <span class="status">数据基础 · 本地验收通过</span>
+    <h1>每份内容，都有明确归属。</h1>
+    <p>先保证存得下、找得到、不串稿、保留历史。标书项目归集共同资料，一个编制版本对应一个编制目标。</p>
+    <div class="meta">PostgreSQL管理内容与关系 · 私有OSS保存文件 · 原架构盘点保留</div>
+  </header>
+  <div class="notice">本轮补强数据库与服务层。图片目前仅能登记为“已准备资源”，完整插图编辑和图片导出尚未实现；本地验证不等于生产已启用。</div>
+  <section>
+    <h2>一张图，理解内容归在哪里</h2>
+    <pre><code>租户 / 工作区 / Jadera
+└─ 标书项目：创建人、所有人、负责人；唯一共用主招标文件
+   ├─ 来源原件、招标附件、澄清材料 → 文件修订 → 私有OSS
+   └─ 编制版本：一个编制目标
+      ├─ 采用依据 → 解读要求 → 原文片段与引用
+      ├─ 编制规划 → 目录修订 → 节点与响应要求
+      ├─ 章节 → 当前正文修订 → 标题、段落、列表、表格
+      │                      └─ 图片准备资源 → 图片文件修订 → 私有OSS
+      ├─ 私有草稿 / 候选 / 采用 / 校核 / 处理记录
+      └─ 成果快照 → 精确目录与正文清单 → MD等成果文件 → 私有OSS</code></pre>
+    <p>普通表格作为章节内容块保存，保留行列和文字。修改已保存正文会产生新修订；历史修订保留，旧图和旧表仍可追溯。临时下载地址和AI聊天记录不充当正文。</p>
+  </section>
+  <section>
+    <h2>这轮具体修了什么</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>业务需要</th><th>本轮落实</th><th>意义</th></tr></thead>
+      <tbody>
+        <tr><td>项目是谁创建、归谁管理</td><td>项目增加创建人、所有人和开放等级；负责人继续独立保留</td><td>从可信登录身份写入，历史证据不足保留空值，不随便猜人</td></tr>
+        <tr><td>不同版本不能串稿</td><td>执行结果明确归属编制版本；正文、候选、校核、发现和处置证据增加版本约束</td><td>数据库也会拒绝串版本关联，不只依赖页面和服务检查</td></tr>
+        <tr><td>章节采用不能串章</td><td>采用记录同时绑定版本、章节和候选</td><td>另一章的候选不能登记到本章的采用记录</td></tr>
+        <tr><td>旧目录不能冒充当前规划</td><td>修改要求或重开解读时，同时清空流程和版本公开目录指针</td><td>当前规划等待重新确认，旧目录及旧稿仍可追溯</td></tr>
+        <tr><td>成果确认必须对应同一份内容</td><td>清单绑定父成果的精确输入快照；正式确认摘要与清单一致</td><td>不能引用另一份输入或用不相符的摘要登记确认</td></tr>
+        <tr><td>图片先有可靠存放关系</td><td>准备资源绑定项目、版本、章节、精确正文修订与图片文件修订</td><td>资源准备与正文已插图区分；新正文不会自动继承旧图</td></tr>
+        <tr><td>旧数据与付费结果不能丢</td><td>只增加0017，保留既有迁移；从真实任务谱系回填结果版本</td><td>内容、hash和旧字段不变；历史关系不合法则迁移完整回滚</td></tr>
+      </tbody>
+    </table></div>
+    <p>新增1张章节资源表、项目4列、结果1列，领域模型由79表／1225列变为80表／1250列。原有平台表、历史桌面实现及既有迁移文件不改。</p>
+  </section>
+  <section>
+    <h2>租户与权限：边界继续向下传递</h2>
+    <ol>
+      <li>接口从可信身份取得租户、工作区、产品和操作权限，调用方不能提交一个租户编号就获得访问权。</li>
+      <li>所有新增关系保留完整归属；数据库强制行隔离，文件字节经原文件服务读取。</li>
+      <li>图片准备还检查项目与版本绑定、图片格式、当前正文修订和保存时的版本号。能浏览历史资料，不代表可把它作为另一版本的新资源。</li>
+      <li>项目级权限本期沿用工作区权限。开放等级只接受“沿用工作区”，不保存一个尚未实际生效的“私有”标志。</li>
+    </ol>
+    <p>项目所有人字段目前不额外授予权限。成员邀请、项目私有及所有人转移继续保留为扩展，不另做复杂权限系统。外部来源原件继续只读。</p>
+  </section>
+  <section>
+    <h2>怎样证明不是只改了一份设计</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>检查方法</th><th>判定标准</th></tr></thead>
+      <tbody>
+        <tr><td>真实PostgreSQL反例</td><td>先复现旧结构接受8类错误关联，再验证新约束逐一拒绝；延迟写入父任务也不能绕过版本核对</td></tr>
+        <tr><td>有历史数据的迁移</td><td>旧行、内容与hash保持；重复执行无新增改变；不合法历史关系完整回滚</td></tr>
+        <tr><td>服务层实际保存和读取</td><td>创建归属不可伪造；普通表格和较大正文无损往返；图片资源精确绑定且重复请求不重复登记</td></tr>
+        <tr><td>现有业务回归</td><td>解读、规划、编写、校核、历史、私有草稿、Markdown成果和恢复继续通过原链路检查</td></tr>
+        <tr><td>只读关联预检</td><td>按异常类型列数量及内部记录编号，不改写历史；租户服务必须带完整访问范围，零行结果不冒充全库健康</td></tr>
+      </tbody>
+    </table></div>
+    <p>详细执行结果记录在<a href="../../../40-implementation/370-proposal-data-foundation.md">开发验收记录</a>，实施范围见<a href="../../340-proposal-data-foundation-hardening.md">本轮设计文档</a>。本轮未调用真实模型、Office，也未修改生产数据库。</p>
+  </section>
+  <section>
+    <h2>后续仍要完善什么</h2>
+    <p>基础约束先落稳，随后沿同一数据链完善业务：统一当前有效稿与旧成果状态、变更影响范围、完整插图块与编辑/导出、复杂表格。现有正文仍有明确容量边界，本轮没有扩大为无限长文档。</p>
+  </section>
+  <footer>
+    <p>只保存确定的事实，只按精确修订关联。生产启用需通过既有受保护数据库迁移与发布流程。</p>
+    <div class="footer-links"><a href="../../340-proposal-data-foundation-hardening.md">详细实施合同</a><a href="content-storage.html">内容存储原说明</a><a href="simple-data.html">归属与访问设计</a><a href="index.html">原架构盘点</a></div>
+  </footer>
+</main>
+</body>
+</html>

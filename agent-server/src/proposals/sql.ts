@@ -1,6 +1,6 @@
 // All identifiers are product-owned constants; never accept SQL from HTTP/model input.
 const definitions={
- project:["projects","id,tenant_id,workspace_id,product_id,org_id,name,business_number,status"],
+ project:["projects","id,tenant_id,workspace_id,product_id,org_id,name,business_number,status,created_by_kind,created_by_ref,owner_ref,access_level"],
  version:["compilation_versions","id,tenant_id,workspace_id,product_id,org_id,project_id,name,response_scope,status,display_version_no"],
  projectConfiguration:["project_configuration_revisions","id,tenant_id,workspace_id,product_id,org_id,project_id,configuration,actor_kind,actor_ref"],
  versionConfiguration:["version_configuration_revisions","id,tenant_id,workspace_id,product_id,org_id,project_id,compilation_version_id,configuration,project_configuration_revision_id,project_snapshot,actor_kind,actor_ref"],
@@ -10,6 +10,7 @@ const definitions={
  basisEntry:["basis_entries","id,tenant_id,workspace_id,product_id,org_id,project_id,compilation_version_id,basis_revision_id,source_version_id,adoption_role,effective_scope"],
  relation:["source_relations","id,tenant_id,workspace_id,product_id,org_id,project_id,from_source_version_id,to_source_version_id,relation,actor_kind,actor_ref"],
  change:["change_events","id,tenant_id,workspace_id,product_id,org_id,project_id,compilation_version_id,kind,change_hash,details,actor_kind,actor_ref"],
+ chapterResource:["chapter_resources","id,tenant_id,workspace_id,product_id,org_id,project_id,compilation_version_id,chapter_id,chapter_revision_id,file_version_id,resource_key,resource_kind,usage,caption,alt_text,sha256,byte_size,actor_kind,actor_ref"],
 } as const;
 export const proposalSql:Readonly<Record<string,string>>=Object.freeze({
  ...Object.fromEntries(Object.entries(definitions).map(([key,[table,fields]])=>["prInsert_"+key,"INSERT INTO proposal."+table+"("+fields+") SELECT "+fields+" FROM jsonb_populate_record(NULL::proposal."+table+",$1::jsonb) RETURNING *,revision::text AS rev".replace(",revision::text AS rev",["projects","compilation_versions","sources"].includes(table)?",revision::text AS rev":"")])),
@@ -43,6 +44,10 @@ export const proposalSql:Readonly<Record<string,string>>=Object.freeze({
  prFormalRead:"SELECT a.id FROM document.formal_approvals a JOIN document.deliveries d ON d.id=a.delivery_id WHERE d.project_id=$1 AND d.compilation_version_id=$2 LIMIT 1",
  prRunsRead:"SELECT r.*,r.revision::text AS rev FROM execution.runs r JOIN execution.goals g ON g.id=r.goal_id WHERE r.project_id=$1 AND g.compilation_version_id=$2 ORDER BY r.created_at FOR UPDATE OF r",
  prRequirementsRead:"SELECT rr.* FROM proposal.requirements r JOIN proposal.requirement_revisions rr ON rr.id=r.current_revision_id WHERE r.project_id=$1 AND r.compilation_version_id=$2",
+ prResourceChapter:"SELECT c.*,c.revision::text AS rev FROM proposal.chapters c JOIN proposal.chapter_revisions r ON (r.tenant_id,r.workspace_id,r.product_id,r.project_id,r.compilation_version_id,r.chapter_id)=(c.tenant_id,c.workspace_id,c.product_id,c.project_id,c.compilation_version_id,c.id) WHERE c.project_id=$1 AND c.compilation_version_id=$2 AND r.id=$3 FOR NO KEY UPDATE OF c",
+ prResourceByKey:"SELECT * FROM proposal.chapter_resources WHERE project_id=$1 AND compilation_version_id=$2 AND chapter_revision_id=$3 AND resource_key=$4",
+ prResourceFileBinding:"SELECT b.id FROM document.asset_bindings b JOIN document.asset_versions v ON v.asset_id=b.asset_id WHERE b.project_id=$1 AND (b.compilation_version_id=$2 OR b.compilation_version_id IS NULL) AND v.file_version_id=$3 LIMIT 1",
+ prResourcesRead:"SELECT r.*,r.byte_size::text AS size,f.display_name FROM proposal.chapter_resources r JOIN document.file_versions f ON (f.tenant_id,f.workspace_id,f.product_id,f.id)=(r.tenant_id,r.workspace_id,r.product_id,r.file_version_id) WHERE r.project_id=$1 AND r.compilation_version_id=$2 AND r.chapter_revision_id=$3 ORDER BY r.created_at,r.id",
 });
 const readKeys=new Set(["prDraftRead","prProjectRead","prProjectLock","prVersionLock","prProjectsRead","prVersionsRead","prFileRead","prFileBindings","prSourcesRead","prBasisEntriesRead","prRelationsRead","prChangesRead","prFormalRead","prRequirementsRead"]);
-export function proposalAction(key:string):string|undefined{return Object.hasOwn(proposalSql,key)?readKeys.has(key)?"project.read":"project.write":undefined;}
+export function proposalAction(key:string):string|undefined{return Object.hasOwn(proposalSql,key)?readKeys.has(key)||['prResourceChapter','prResourceByKey','prResourceFileBinding','prResourcesRead'].includes(key)?"project.read":"project.write":undefined;}

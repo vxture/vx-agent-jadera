@@ -37,6 +37,7 @@ export async function seedAll(client,model,s=A){
    else if(c.type==='timestamp with time zone')row[n]=new Date(Date.now()+60_000);
    else if(c.type==='jsonb')row[n]={};
    else if(c.type==='integer')row[n]=0;
+   else if(c.type==='bigint')row[n]='1';
    else if(c.type==='character varying(64)')row[n]='a'.repeat(64);
    else row[n]='fixture';
   }

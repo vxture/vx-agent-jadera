@@ -12,7 +12,7 @@ import {deliverySql,deliveryAction} from '../delivery/sql.js';
 
 // Backend-only SQL registry. No statement or driver is accepted from a request.
 const statements = {
-  createProject: "INSERT INTO proposal.projects (tenant_id,workspace_id,product_id,org_id,name,status) VALUES ($1,$2,$3,$4,$5,'draft') RETURNING id, project_no::text, name, revision::text",
+  createProject: "INSERT INTO proposal.projects (tenant_id,workspace_id,product_id,org_id,name,status,created_by_kind,created_by_ref,owner_ref) VALUES ($1,$2,$3,$4,$5,'draft',$6,$7,$8) RETURNING id, project_no::text, name, revision::text",
   readProject: "SELECT id, project_no::text, name, revision::text FROM proposal.projects WHERE tenant_id=$1 AND workspace_id=$2 AND product_id=$3 AND id=$4",
   renameProject: "UPDATE proposal.projects SET name=$5,revision=revision+1 WHERE tenant_id=$1 AND workspace_id=$2 AND product_id=$3 AND id=$4 AND revision=$6::bigint RETURNING id,project_no::text,name,revision::text",
   acceptCommand: "INSERT INTO execution.command_receipts (tenant_id,workspace_id,product_id,project_id,actor_kind,actor_ref,operation,idempotency_key,request_hash,accepted_at,status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,statement_timestamp(),'accepted') ON CONFLICT (tenant_id,workspace_id,product_id,actor_kind,actor_ref,operation,idempotency_key) DO NOTHING RETURNING id",

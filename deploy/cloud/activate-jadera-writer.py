@@ -379,6 +379,15 @@ def upgraded_writer_plan(directory):
 
 
 def restore_previous_writer(plan, prior, original, active, directory, source=WRITER, replacement=NEXT_WRITER):
+    marker = directory / 'schema-upgrade.json'
+    if marker.is_file():
+        value = json.loads(runtime.private(marker))
+        require(value.get('migration') == 'incr/0017_jadera_content_foundation.sql'
+                and re.fullmatch(r'[a-f0-9]{64}', value.get('sha256', '')), 'ACTIVATION_SCHEMA_MARKER_CHANGED')
+        state = base.run(['docker', 'exec', 'jadera-candidate-db', 'psql', '-X', '-qAt', '-v',
+                          'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'vxturebiz_jadera_prod', '-c',
+                          "SELECT sha256||':'||status FROM jadera_migration.ddl_journal WHERE file_name='incr/0017_jadera_content_foundation.sql'"])
+        require(not state.strip(), 'ACTIVATION_SCHEMA_UPGRADE_REQUIRES_RESUME')
     stop(replacement)
     previous = base.inspect('container', source)
     inspect_writer(previous, prior, active)

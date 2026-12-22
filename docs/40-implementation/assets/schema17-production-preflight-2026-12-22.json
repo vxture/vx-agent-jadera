@@ -1,0 +1,35 @@
+{
+  "schema": "jadera-schema17-preflight/1",
+  "date": "2026-12-22T04:23:45.405Z",
+  "repository": "vxture/vx-agent-jadera",
+  "pr": 139,
+  "status": "build-package-authorization-blocked",
+  "productionMutations": 0,
+  "activeRevision": "08020c2cb7a45dc7cca681b813bd9af12b31aaa9",
+  "databaseContainer": "jadera-candidate-db",
+  "databaseSystemId": "7719417287626121251",
+  "domainTables": 79,
+  "allDomainForceRls": true,
+  "projects": 2,
+  "versions": 3,
+  "artifacts": 55,
+  "runningSteps": 0,
+  "liveLeases": 0,
+  "unknownCalls": 0,
+  "contentLinkFindings": [],
+  "priorAppliedDdlFiles": 19,
+  "localValidation": {
+    "backendUnit": 171,
+    "releaseControl": 12,
+    "actualDumpRestoreAtomicUpgrade": 1
+  },
+  "blockedPackages": [
+    "@vxture/design-system@15.11.0",
+    "@vxture/design-tokens@4.1.0",
+    "@vxture/design-ui@12.8.0"
+  ],
+  "dependencyHttpStatus": 401,
+  "failedImageRun": "https://github.com/vxture/vx-agent-jadera/actions/runs/50970781755",
+  "ciRun": "https://github.com/vxture/vx-agent-jadera/actions/runs/50970781760",
+  "note": "No CI credentials were copied, rotated or printed. Restore rehearsal uses synthetic local data; actual production backup and DDL have not run."
+}

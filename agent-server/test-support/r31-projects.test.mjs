@@ -102,8 +102,16 @@ test('R3.1 real PostgreSQL domain commands and original FileService',{timeout:18
  await run('J31-14','project lock serializes source replacement against first requirements confirmation',async()=>{
   const f=await env.fixture(),r=await f.start(),rid=await requirements(f,r),view=await f.service.overview(f.scope,r.projectId),file=await f.upload('replacement');
   const preview=await f.service.preview(f.scope,{kind:'main',projectId:r.projectId,value:file});
-  const processCommand=(operation,extra)=>{const child=fork(new URL('./r31-command-process.mjs',import.meta.url),[],{stdio:['ignore','ignore','ignore','ipc'],windowsHide:true,execArgv:[]});let ready;
-   const prepared=new Promise(resolve=>ready=resolve),result=new Promise((resolve,reject)=>{child.on('message',m=>{if(m.kind==='ready')ready();else if(m.kind==='result')resolve(m.value);else reject(Error(m.code));});child.on('error',reject);});
+  const processCommand=(operation,extra)=>{
+   const child=fork(new URL('./r31-command-process.mjs',import.meta.url),[],{stdio:['ignore','ignore','pipe','ipc'],windowsHide:true,execArgv:[]});let ready,notReady,done,failed,finished=false,stderr='';
+   const prepared=new Promise((resolve,reject)=>{ready=resolve;notReady=reject;}),result=new Promise((resolve,reject)=>{done=resolve;failed=reject;});
+   // A child that exits before the barrier must fail the test, not leave its
+   // readiness promise hanging until the entire domain suite times out.
+   const failure=e=>{notReady(e);failed(e);};result.catch(()=>{});
+   child.stderr.on('data',bytes=>{stderr=(stderr+bytes).slice(-2000);});
+   child.on('message',m=>{if(m.kind==='ready')ready();else if(m.kind==='result'){finished=true;done(m.value);}else{finished=true;failure(Error(m.code));}});
+   child.on('error',failure);child.on('exit',code=>{if(!finished)failure(Error(operation+' process exited '+code+': '+stderr));});
+   t.after(()=>{if(child.exitCode===null)child.kill();});
    child.send({kind:'execute',barrier:true,url:f.serviceUrl,binding:f.binding,operation,...extra});return {prepared,result,go:()=>child.send({kind:'go'})};};
   const a=processCommand('confirm',{args:[r.projectId,r.versionId,view.project.rev,[rid]]}),b=processCommand('commit',{command:cmd({preview})});await Promise.all([a.prepared,b.prepared]);a.go();b.go();
   const settled=await Promise.allSettled([a.result,b.result]);
