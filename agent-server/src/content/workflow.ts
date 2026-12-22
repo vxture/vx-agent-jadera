@@ -262,7 +262,22 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
     receipt=data({childRunId:child.runId,deliveryId:saved.id,manifestHash:(saved as unknown as Data).manifest_hash});
    }
    await progress({hasData:true,textChars:0,reasoningChars:0,toolCalls:1});return {kind:'success',value:data({contract:'jadera-content-1',kind:request.spec.kind,...receipt}),receipt:'content-'+request.attemptId};
-  }catch(error){if(signal.aborted)throw error;const code=errorEnvelope(error,'content').error.code;if(code==='INPUT_STALE')throw error;if(['AUTH_EXPIRED','FORBIDDEN','SCOPE_MISMATCH'].includes(code))return {kind:'authorization_required',code};return {kind:'known_failed',code};}
+  }catch(error){
+   if(signal.aborted)throw error;
+   const code=errorEnvelope(error,'content').error.code;
+   if(code==='INPUT_STALE'){
+    // A fact/adoption can change a local snapshot between guarded reads. The
+    // parent only coordinates durable children; it never sends a paid call.
+    // Re-read the tender binding before deciding whether the plan is stale.
+    const current=await stages().tender.read(String(request.spec.input.projectId),String(request.spec.input.versionId));
+    if(!current.stale&&digest(current.binding)===request.spec.input.bindingHash){
+     return {kind:'deferred',code:'CONTENT_SNAPSHOT_CHANGED',retryAfterMs:1000};
+    }
+    throw error;
+   }
+   if(['AUTH_EXPIRED','FORBIDDEN','SCOPE_MISMATCH'].includes(code))return {kind:'authorization_required',code};
+   return {kind:'known_failed',code};
+  }
  };
  const provider:Provider={execute,querySupported:true,query:(r,s,p)=>execute(r,p??(async()=>{}),s)};
  const worker=createExecutionWorker(persistence,provider,contentRegistry,options.worker,{kinds,refreshScope:getScope,renewAuthorization:renew,validateInput:async(t,i)=>{const c=await tenderContext(t,String(i.projectId),String(i.versionId));if(digest(c.binding)!==i.bindingHash)throw new CloudError('INPUT_STALE');},...(options.boundary?{boundary:options.boundary}:{})},store);

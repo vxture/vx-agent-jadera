@@ -1,0 +1,73 @@
+{
+  "schema": "jadera-ui-evidence-continuation/1",
+  "observedAt": "2026-12-22T10:30:43.152Z",
+  "repository": "vxture/vx-agent-jadera",
+  "priorUiPr": 142,
+  "failedExactMain": "8e771aad65be1b363d1e665cc04049b1d9fde95e",
+  "failedMainCi": 51029475755,
+  "cause": "Confirmed evidence committed between local draft guard reads raises INPUT_STALE; worker mistook the trusted marker for TRANSPORT_UNKNOWN.",
+  "before": {
+    "reproduced": true,
+    "state": "unknown_outcome",
+    "logSha256": "d9ad6a01bdee7e7e237d60e29fd4410ef9a97c91db89e59e9c6f39a7bb50756d"
+  },
+  "after": {
+    "backend": {
+      "tests": 176,
+      "pass": 176,
+      "fail": 0,
+      "logSha256": "06e5b528d9631459ba61eab67344a8256c48b61a24decc9983a7dc0cb53a1a9b"
+    },
+    "execution": {
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "logSha256": "e353161f45af0652bf55aad74e140d19313e70643418e8d1d2d4044bd2b0be33"
+    },
+    "content": {
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "logSha256": "fc4ca0d9e89abeb1ac43a077cc97679e3c1d75e42b52e2b2a259847219813c36"
+    },
+    "browserCases": [
+      "One action starts the durable goal and opens Xiaoyu with real stream counters",
+      "Leaving and closing the execution page does not stop the server workflow or duplicate calls",
+      "A Jadera subscription parses the binary tender through Runos without a local pricing field",
+      "Reload displays the same goal and the reviewed Markdown matches its immutable manifest",
+      "Reading the generated file returns to its originating version stage",
+      "Six business stages retain one navigation and a single parent control surface",
+      "Writing evidence opens next to the manuscript and returns keyboard focus without losing the page",
+      "Narrow navigation and Xiaoyu use accessible drawers with Escape, focus return and real route selection",
+      "A failed poll retains the previous nonzero snapshot and clearly marks it stale",
+      "Wide and narrow layout preserve the shared header and show both panels without horizontal overflow",
+      "One draft action recovers a stale snapshot, downloads the updated adopted text and keeps the same waiting goal",
+      "Losing the authenticated session preserves progress and signing in returns to the same goal and draft",
+      "A delivery link restores sign-in and downloads the exact previously selected Markdown",
+      "Missing proof groups one human request, keeps technical output and opens the exact chapter and version material upload",
+      "Uploading and saving material returns to the same fact task and does not pretend evidence is confirmed",
+      "Exact fact confirmation automatically continues the original authorized goal, keeps technical work and delivers MD",
+      "Signing back in renews both expired grants, wakes the original goal and downloads a new verified Markdown",
+      "Three explicitly scoped materials unlock only their dependent units and keep all remaining human requests visible",
+      "Multiple explicit choices retain per-form unsaved input and automatically continue the original goal after all choices are saved"
+    ],
+    "postgresFailureCodes": [],
+    "nextProductionBuild": true,
+    "targetedLogSha256": "ddc353e777350c4a1253f4be6e1ad8030c87901ee3518bc3adb508a4880dfb8b"
+  },
+  "sourceHashes": {
+    "agent-server/src/content/workflow.ts": "6f414f9d342eb3fda8fae156b69f2b18b3133a5f4863a83f27ceb63411774250",
+    "agent-server/src/execution/worker.ts": "cbe49fbd80ebee98feede6c5c03379ad99ecacd26eca1aab8da5fed1f097a598",
+    "agent-server/test-support/content-workflow.test.mjs": "b00a3e453f5f89f3ba0c31381b811da77494565ddf9ef059754be223ab4e5db9",
+    "agent-server/test-support/r21-execution.test.mjs": "c6c1d0f06b1ab72286ed30390e3d1bc390154eb4f7dc34ee355db09b2f4cf8c9"
+  },
+  "bounds": {
+    "newDdl": false,
+    "realAiCalls": 0,
+    "officeCalls": 0,
+    "paidConversions": 0,
+    "productionModified": false,
+    "activeRuntime": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+    "unknownExternalCallsRemainBlocked": true
+  }
+}

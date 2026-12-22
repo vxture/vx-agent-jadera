@@ -18,8 +18,23 @@ import {createExecutionView} from '../dist/execution/projection.js';
 import {createFileService} from '../dist/files/service.js';
 import {createExecutionArtifactStore} from '../dist/execution/artifacts.js';
 import {startOssFixture} from './oss-fixture.mjs';
-import {errorEnvelope} from '../dist/errors.js';
+import {CloudError,errorEnvelope} from '../dist/errors.js';
 import {inspectArtifact,inspectInstalledGraph} from '../scripts/check-artifact.mjs';
+
+test('Trusted stale input from execution or recovery stops the old plan without a transport-unknown result',{timeout:60000},async t=>{
+ const env=await environment();t.after(()=>env.close());
+ for(const recovery of [false,true])await t.test(recovery?'recovery':'execution',async()=>{
+  const f=await env.fixture(),root=await f.start();let executions=0,queries=0;
+  const worker=f.worker({querySupported:true,async execute(){executions++;if(recovery)return {kind:'deferred',code:'LOCAL_CHILD_RUNNING',retryAfterMs:0};throw new CloudError('INPUT_STALE');},async query(){queries++;throw new CloudError('INPUT_STALE');}});
+  await worker.tick(f.scope,'stale-test');
+  if(recovery)await until(()=>worker.tick(f.scope,'stale-test'),Boolean);
+  const view=await f.repository.read(f.scope,root.runId);
+  assert.equal(view.state,'stale');assert.equal(view.steps[0].state,'stale');
+  assert.equal(executions,1);assert.equal(queries,recovery?1:0);
+  assert.equal((await env.admin.query('SELECT count(*)::int n FROM execution.checkpoints WHERE run_id=$1',[root.runId])).rows[0].n,0);
+  assert.equal(await worker.tick(f.scope,'stale-test'),false);
+ });
+});
 
 test('R2.1 real PostgreSQL durable execution acceptance',{timeout:180000},async t=>{
  const env=await environment();t.after(()=>env.close());
