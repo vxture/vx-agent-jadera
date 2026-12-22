@@ -165,7 +165,7 @@ jobs:
           node-version: 22
       - name: Generate the exact content database release contract
         if: ${{ inputs.action == 'upgrade-content-foundation' }}
-        run: node deploy/database/prepare-content-release.mjs "$RUNNER_TEMP/content-foundation-release.json"
+        run: node deploy/database/prepare-content-release.mjs
       - name: Install and compile independent operator dependencies
         if: ${{ inputs.action == 'stage-candidate-import' }}
         env:
@@ -227,7 +227,7 @@ jobs:
           port="${DEPLOY_PORT:-22}"
           count="$(find deploy/database/ddl/incr -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')"
           if [ "$ACTION" = upgrade-content-foundation ]; then
-            tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl cloud/upgrade-content-foundation.py cloud/activate-jadera-writer.py cloud/active-recovery-baseline.py cloud/refresh-candidate-readonly.py cloud/route-candidate-readonly.py cloud/prove-final-source.py cloud/stage-candidate-runtime.py cloud/prepare-candidate.py cloud/stage-candidate-import.py -C "$RUNNER_TEMP" content-foundation-release.json
+            tar -czf /tmp/jadera-ddl.tgz -C deploy database/ddl cloud/upgrade-content-foundation.py cloud/activate-jadera-writer.py cloud/active-recovery-baseline.py cloud/refresh-candidate-readonly.py cloud/route-candidate-readonly.py cloud/prove-final-source.py cloud/stage-candidate-runtime.py cloud/prepare-candidate.py cloud/stage-candidate-import.py -C "$GITHUB_WORKSPACE/out" content-foundation-release.json
           elif [ "$ACTION" = stage-candidate-import ]; then
             tar -czf /tmp/jadera-ddl.tgz \
               deploy/cloud/stage-candidate-import.py \

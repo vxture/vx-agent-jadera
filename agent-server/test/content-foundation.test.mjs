@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readModel,readDdlPlan,repositoryRoot} from '../scripts/data-model.mjs';
 import {DOMAIN_SCHEMA} from '../dist/persistence/schema.js';
+import fs from 'node:fs';
 
 test('Content foundation preserves all historical columns and constraints; generated DDL/model/readiness agree',()=>{
  const old=readModel(repositoryRoot+'/docs/30-design/assets/migration-physical-model-2026-12-13.json'),current=readModel();
@@ -28,4 +29,15 @@ test('Content foundation preserves all historical columns and constraints; gener
  }
  assert.equal(current.tables.at(-1).name,'chapter_resources');assert.match(readDdlPlan().at(-1).name,/0017_jadera_content_foundation.sql$/);
  execFileSync(process.execPath,[repositoryRoot+'/agent-server/scripts/generate-content-foundation-ddl.mjs'],{cwd:repositoryRoot,windowsHide:true,stdio:'pipe'});
+});
+
+test('Release bundle generator has one fixed destination and rejects caller paths',()=>{
+ const generator=repositoryRoot+'/deploy/database/prepare-content-release.mjs';
+ assert.throws(()=>execFileSync(process.execPath,[generator,repositoryRoot+'/out/unrequested-bundle.json'],{cwd:repositoryRoot,windowsHide:true,stdio:'pipe'}));
+ assert.equal(fs.existsSync(repositoryRoot+'/out/unrequested-bundle.json'),false);
+ execFileSync(process.execPath,[generator],{cwd:repositoryRoot,windowsHide:true,stdio:'pipe'});
+ const manifest=JSON.parse(fs.readFileSync(repositoryRoot+'/out/content-foundation-release.json','utf8'));
+ assert.equal(manifest.database,'vxturebiz_jadera_prod');assert.equal(manifest.ddl.at(-1).name,'incr/0017_jadera_content_foundation.sql');
+ assert.deepEqual(manifest.expected,{tables:80,columns:1250,foreignKeys:275,checks:307});
+ execFileSync(process.execPath,[generator],{cwd:repositoryRoot,windowsHide:true,stdio:'pipe'});
 });

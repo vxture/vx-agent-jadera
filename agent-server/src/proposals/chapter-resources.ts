@@ -24,7 +24,7 @@ export function createChapterResourceService(persistence:PersistencePort,files:R
   async prepare(scope:Scope,projectId:string,versionId:string,raw:unknown){
    assertScope(scope,'project.write');assertScope(scope,'file.read');
    const pid=id(projectId),vid=id(versionId),cmd=tenderCommand(raw),p=cmd.payload;
-   if(Object.keys(p).sort().join()!=='altText,caption,chapterRevisionId,fileVersionId,resourceKey'||
+   if(Object.keys(p).sort((a,b)=>a.localeCompare(b,'en')).join()!=='altText,caption,chapterRevisionId,fileVersionId,resourceKey'||
     typeof p.resourceKey!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(p.resourceKey)||
     typeof p.caption!=='string'||p.caption.length>500||typeof p.altText!=='string'||p.altText.length>2000||
     /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(p.caption+p.altText))throw new CloudError('CONTRACT_INVALID');
