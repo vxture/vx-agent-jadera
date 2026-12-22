@@ -337,8 +337,9 @@ lands on main is a new SHA, so it gets its own gate run); it does NOT deploy.
 - `gitleaks` (separate required check, `.github/workflows/secret-scan.yml`):
   pinned gitleaks binary, full-history `detect`, rules in `.gitleaks.toml`.
 
-None of these run on a tag push - cutting a release tag ships whatever is already
-at that commit on `main`, it does not re-verify the gates.
+The main CI suite does not run on a tag push; secret-scan does. Release source
+verification uses the latest exact-SHA checks, with an explicit bounded wait for
+pending checks in deploy (design360), never an older success over a new failure.
 
 `sca-watch.yml` is separate and is NOT a required check. It runs osv-scanner on a
 daily cron plus manual dispatch, against `main` as it already stands, and files
@@ -348,12 +349,13 @@ published against an unchanged lockfile - see the SCA section below. Its job is
 deliberately not named `audit`; `check-sca-consistency.mjs` enforces both that
 and the pin lockstep between the two.
 
-The deploy chain is `deploy.yml` (tag -> production Environment -> approval) ->
-`build.yml` (reusable; GHCR primary + ACR fallback, dedup by `sha-<short>` tag) ->
-`deploy/deploy.sh` over the tailnet (`tailnet-ssh-connect` composite action).
-`rollback.yml` re-points the app container at a previously built image, and
-`db-init.yml` is the only path that touches DB structure. The product code is a
-literal in these files - there is no build-time substitution step.
+The deploy chain is `deploy.yml` (formal tag or main selecting a formal tag) ->
+`build.yml` (exact SHA/version and immutable digest verification) -> internal
+`application-release.yml` (production Environment approval, existing registered
+app and data services). `rollback.yml` uses main control code and only the
+registered direct predecessor; `db-init.yml` alone changes DB structure.
+`migration-recovery` retains migration recovery only. See design360 and
+implementation390; the retained Compose path is not the active release entry.
 
 ## Secret hygiene (four layers)
 
