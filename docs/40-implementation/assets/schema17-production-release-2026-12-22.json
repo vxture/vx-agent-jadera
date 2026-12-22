@@ -1,0 +1,317 @@
+{
+  "schema": "jadera-schema17-production-evidence/1",
+  "repository": "vxture/vx-agent-jadera",
+  "releaseStatus": "database-upgraded-service-restored-independent-readback-passed",
+  "runtimeRevision": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+  "recordOnly": true,
+  "workflow": {
+    "run": 51003069762,
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+    "updatedAt": "2026-12-22T07:54:38Z",
+    "url": "https://github.com/vxture/vx-agent-jadera/actions/runs/51003069762"
+  },
+  "checksBeforeRelease": {
+    "mainCi": 51000241409,
+    "mainCiConclusion": "success",
+    "imageBuild": 51000246063,
+    "imageBuildConclusion": "success",
+    "sonarConclusion": "success",
+    "hardeningPr": 140,
+    "hardeningPrConclusion": "merged-after-all-checks-success"
+  },
+  "independentReadback": {
+    "schema": "jadera-schema17-independent-readback/1",
+    "checkedAtUtc": "2026-12-22T16:03:16.49204+08:00",
+    "readOnly": true,
+    "receipt": {
+      "appId": "6969b4e92b061813544f015851f1527edecb8f3a9d41bdb7b5f26c468591949c",
+      "backup": {
+        "bytes": 1664410,
+        "database": "jadera_schema17_a6bf4dd8bb42",
+        "restoredAndMigrated": true,
+        "sha256": "2e731bf590c0949b70a9a7ede73be9ad3e5e33d17eeccc64b980a0eb4f869779"
+      },
+      "catalog": {
+        "checks": 307,
+        "columns": 1250,
+        "foreignKeys": 275,
+        "isolated": true,
+        "tables": 80
+      },
+      "currentWriterCount": 1,
+      "databaseSystemId": "7719417287626121251",
+      "ddlSha256": "2a32663674f45515d030b10f116a7a1f61c275778d5b1345a5b5c71426840b95",
+      "image": "ghcr.io/vxture/jadera-app@sha256:426fba14ebb0d1f669a323d0677a0f2db8c8a940d77bce1635f4f78e4d3b4cc2",
+      "oldFieldsUnchanged": true,
+      "onlineBusinessVerified": false,
+      "productionDatabaseUpgraded": true,
+      "revision": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+      "sameDatabaseReused": true,
+      "schema": "jadera-schema17-release-receipt/1"
+    },
+    "backupVerified": {
+      "bytes": 1664410,
+      "sha256": "2e731bf590c0949b70a9a7ede73be9ad3e5e33d17eeccc64b980a0eb4f869779",
+      "directoryMode": "0700",
+      "fileMode": "0600",
+      "restoredAndMigrated": true,
+      "rehearsalDatabaseRemoved": true
+    },
+    "catalog": {
+      "systemId": "7719417287626121251",
+      "tables": 80,
+      "columns": 1250,
+      "forceRlsTables": 80,
+      "foreignKeys": 275,
+      "checks": 307,
+      "notValidatedConstraints": 0,
+      "disabledTriggers": 0,
+      "serviceOwnedTables": 0
+    },
+    "serviceRole": {
+      "superuser": false,
+      "bypassRls": false,
+      "domainOwnerMember": false
+    },
+    "artifactTriggers": [
+      {
+        "name": "bind_artifact_version",
+        "enabled": "O",
+        "deferred": false
+      },
+      {
+        "name": "protect_row",
+        "enabled": "O",
+        "deferred": false
+      },
+      {
+        "name": "verify_artifact_version",
+        "enabled": "O",
+        "deferred": true
+      }
+    ],
+    "ddlJournal": [
+      {
+        "file": "00_baseline.sql",
+        "sha256": "8cda4d440bdaee2b2d375dc1607d0d6d229b8642be9df0b1fd1807f3b5b908d9",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:41:45.751494+08:00"
+      },
+      {
+        "file": "97_service_role.sql",
+        "sha256": "caa1c232ac70afc4f74d750cd6a6bc829a2317cc2d338074c7fbbb0f7284823b",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:41:46.182188+08:00"
+      },
+      {
+        "file": "98_column_locks.sql",
+        "sha256": "b4ca97fa19f92dc239696e5bc08cda444b3c874c56372c51f474f9b2138b6bc0",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:41:46.778744+08:00"
+      },
+      {
+        "file": "incr/0001_bidproposal_game.sql",
+        "sha256": "0866a5e1b45cd014e0cbaf1b8b24440a2ae7428ca96b60fc7991d9a12b882725",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:41:47.541293+08:00"
+      },
+      {
+        "file": "incr/0002_unbounded_score.sql",
+        "sha256": "ac2c687f04c7fbc78ff0d1d5eed58c7b41c831b1ebb499ed968b2e8f3e1b1bc4",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:41:47.966849+08:00"
+      },
+      {
+        "file": "incr/0003_usage_end_user.sql",
+        "sha256": "7083575a2c4d53fb8b15cbba099d5eeda4d507f648c2292624329b53a0d2a3d8",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:41:48.378186+08:00"
+      },
+      {
+        "file": "incr/0004_jadera_data_foundation.sql",
+        "sha256": "95cdb5391e1034b31267f496684ae2fc5859106e67a5e4ab5a1767bf09d087e7",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:09.536535+08:00"
+      },
+      {
+        "file": "incr/0005_jadera_file_access.sql",
+        "sha256": "af3c46d3355e962b79bf5eebbe0748a80f029b05ff0a5f13eb6ce299b849147a",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:10.144987+08:00"
+      },
+      {
+        "file": "incr/0006_jadera_durable_execution.sql",
+        "sha256": "602ab390974de55f919c984ba74f9e542aed688b115ceed76f0eb4ada6737ebd",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:10.929347+08:00"
+      },
+      {
+        "file": "incr/0007_jadera_provider_calls.sql",
+        "sha256": "8589ab17a7cda5af15e4e5c1f92bc28131b11431e776117aec3eb1c0261b00d7",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:12.525515+08:00"
+      },
+      {
+        "file": "incr/0008_jadera_project_configuration.sql",
+        "sha256": "6b3b891c700980149c4a26af3e876b605efb317f0d4ac69c0980e36f809aaa19",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:15.119023+08:00"
+      },
+      {
+        "file": "incr/0009_jadera_document_workspace.sql",
+        "sha256": "0aedc0a0d498ffb735ed92b1cad9b8e0b7c0395d955a28adb520f5ea16be2416",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:16.855516+08:00"
+      },
+      {
+        "file": "incr/0010_jadera_tender_planning.sql",
+        "sha256": "5d7286ada775ca5027c27f8b44191c37546670ab318d5c317e5b5a474b9367fe",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:20.245212+08:00"
+      },
+      {
+        "file": "incr/0011_jadera_tender_closeout.sql",
+        "sha256": "c7bf42c09a086e31dcfb6560da0ffb16459b78d1d02bbdbcca9293b0d88b9dda",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:22.316326+08:00"
+      },
+      {
+        "file": "incr/0012_jadera_writing_review.sql",
+        "sha256": "4211681c24b1081ea76aee3965af01e57ac6201d06452658845370eee9ae5713",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:27.463515+08:00"
+      },
+      {
+        "file": "incr/0013_jadera_runtime_identity.sql",
+        "sha256": "cdb5cc4f1cfcb9aa671dd706a0780d4358c329e5eceeeab96c4632ff42d15c0a",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:27.970963+08:00"
+      },
+      {
+        "file": "incr/0014_jadera_markdown_delivery.sql",
+        "sha256": "21fd6681a36bbafb3165e5ad305625892630c3b61b81c656750c40e024375e61",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:28.63194+08:00"
+      },
+      {
+        "file": "incr/0015_jadera_content_target.sql",
+        "sha256": "c174450f3d5fa6101a3a4efd951fe53444b893635497128cf428759b947e1c4a",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:29.137778+08:00"
+      },
+      {
+        "file": "incr/0016_jadera_canonical_migration.sql",
+        "sha256": "a70fbc534c57377eccdf1e25411398f551d6bf6ba6b12a8ebe8319da72f7a0e4",
+        "revision": "301e56b01dc351d60a86045f5b015ad9aff52dd5",
+        "status": "applied",
+        "appliedAt": "2026-12-15T14:42:30.280818+08:00"
+      },
+      {
+        "file": "incr/0017_jadera_content_foundation.sql",
+        "sha256": "2a32663674f45515d030b10f116a7a1f61c275778d5b1345a5b5c71426840b95",
+        "revision": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+        "status": "applied",
+        "appliedAt": "2026-12-22T15:54:26.360945+08:00"
+      }
+    ],
+    "contentLinks": [],
+    "counts": {
+      "projects": 2,
+      "versions": 3,
+      "artifacts": 55,
+      "chapterRevisions": 2,
+      "chapterResources": 0
+    },
+    "missingScopeVisibleRows": {
+      "projects": 0,
+      "versions": 0,
+      "artifacts": 0,
+      "chapterResources": 0
+    },
+    "activeWriter": {
+      "name": "jadera-cloud-app-a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+      "running": true,
+      "restart": "unless-stopped",
+      "image": "crpi-xhjfv6mu59629oau.cn-beijing.personal.cr.aliyuncs.com/vx-agentstudio/jadera-app@sha256:426fba14ebb0d1f669a323d0677a0f2db8c8a940d77bce1635f4f78e4d3b4cc2",
+      "revision": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+      "readOnlyRoot": true,
+      "mountCount": 0,
+      "networks": [
+        "jadera-candidate-net"
+      ]
+    },
+    "networkPeers": [
+      "jadera-candidate-db",
+      "jadera-candidate-redis",
+      "jadera-cloud-app-a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87"
+    ],
+    "currentWriterCount": 1,
+    "fencedPriorWriterCount": 18,
+    "migrationOriginalDataUnchanged": true,
+    "beforeCounts": {
+      "proposal.projects": 2,
+      "proposal.compilation_versions": 3,
+      "execution.artifacts": 55
+    },
+    "onlineBusinessVerified": false,
+    "newPaidCalls": 0
+  },
+  "publicChecks": {
+    "health": {
+      "status": "ok",
+      "product": "jadera",
+      "runtime": "independent-cloud",
+      "version": "dev",
+      "revision": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+      "buildTime": "2026-12-22T07:27:26Z"
+    },
+    "ready": {
+      "status": "ready",
+      "product": "jadera",
+      "runtime": "independent-cloud",
+      "revision": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+      "releaseMode": "active",
+      "dependencies": {
+        "configuration": "ready",
+        "postgres": "ready",
+        "redis": "ready",
+        "objects": "ready"
+      },
+      "capabilities": {
+        "office": "configured_not_attested",
+        "ai": "configured_not_attested",
+        "conversion": "not_configured"
+      }
+    },
+    "checkedAtUtc": "2026-12-22T08:01:58.5365903Z"
+  },
+  "limits": {
+    "onlineBusinessVerified": false,
+    "realAiCalls": 0,
+    "officeCalls": 0,
+    "paidConversionCalls": 0,
+    "chapterImages": "prepared-resources-only",
+    "projectAccess": "existing-workspace-authorization",
+    "subsequentDocumentationRevisionDeployed": false
+  }
+}
