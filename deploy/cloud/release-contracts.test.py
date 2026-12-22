@@ -37,7 +37,7 @@ def checks():
 
 class RegistryTest(unittest.TestCase):
     def fixture(self, mutate=lambda value: None, index=False, corrupt=False):
-        config = {'os': 'linux', 'architecture': 'amd64', 'config': {'Env': ['GIT_SHA=' + SHA], 'User': 'nextjs'}}
+        config = {'os': 'linux', 'architecture': 'amd64', 'config': {'Env': ['GIT_SHA=' + SHA, 'APP_VERSION=dev'], 'User': 'nextjs'}}
         mutate(config)
         config_digest, config_raw = encoded(config)
         digest, manifest = encoded({'schemaVersion': 2, 'config': {'digest': config_digest}})
@@ -88,6 +88,14 @@ class RegistryTest(unittest.TestCase):
             self.fail('Invalid input reached the network')
         with self.assertRaisesRegex(ValueError, 'RELEASE_IMAGE_INPUT_INVALID'):
             images.resolve('latest', SHA, forbidden)
+
+    def test_a_reused_build_cannot_publish_the_wrong_baked_release_version(self):
+        transport, _, _ = self.fixture()
+        images.resolve('sha-aaaaaaa', SHA, transport, expected_version='dev')
+        with self.assertRaisesRegex(ValueError, 'RELEASE_IMAGE_VERSION_MISMATCH'):
+            images.resolve('sha-aaaaaaa', SHA, transport, expected_version='v1.2.3')
+        production, _, _ = self.fixture(lambda c: c['config'].update(Env=['GIT_SHA=' + SHA, 'APP_VERSION=v1.2.3']))
+        images.resolve('sha-aaaaaaa', SHA, production, expected_version='v1.2.3')
 
 
 class SourceTest(unittest.TestCase):

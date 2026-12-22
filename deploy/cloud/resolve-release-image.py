@@ -28,7 +28,7 @@ def hashed(raw, expected=None):
     return actual, json.loads(raw)
 
 
-def resolve(tag, revision, transport=fetch):
+def resolve(tag, revision, transport=fetch, expected_version=None):
     require(isinstance(tag, str) and re.fullmatch(r'sha-[a-f0-9]{7}(?:-dev)?', tag)
             and isinstance(revision, str) and re.fullmatch(r'[a-f0-9]{40}', revision), 'RELEASE_IMAGE_INPUT_INVALID')
     auth = json.loads(transport('https://ghcr.io/token?service=ghcr.io&scope=repository:vxture/jadera-app:pull', {}))
@@ -53,13 +53,19 @@ def resolve(tag, revision, transport=fetch):
             and sum(item.startswith('GIT_SHA=') for item in env) == 1 and 'GIT_SHA=' + revision in env
             and config['config']['User'] == 'nextjs' and config.get('os') == 'linux'
             and config.get('architecture') == 'amd64', 'RELEASE_IMAGE_PROVENANCE_MISMATCH')
+    if expected_version is not None:
+        require(isinstance(expected_version, str) and
+                (expected_version == 'dev' or re.fullmatch(r'v\d+\.\d+\.\d+', expected_version, re.ASCII)),
+                'RELEASE_IMAGE_VERSION_INVALID')
+        require(sum(item.startswith('APP_VERSION=') for item in env) == 1
+                and 'APP_VERSION=' + expected_version in env, 'RELEASE_IMAGE_VERSION_MISMATCH')
     return {'image': 'ghcr.io/vxture/jadera-app@' + digest, 'digest': digest,
             'configDigest': config_digest, 'revision': revision}
 
 
 if __name__ == '__main__':
     try:
-        result = resolve(os.environ['IMAGE_TAG'], os.environ['PASSED_SHA'])
+        result = resolve(os.environ['IMAGE_TAG'], os.environ['PASSED_SHA'], expected_version=os.environ['EXPECTED_APP_VERSION'])
         with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
             stream.write('image=' + result['image'] + '\n')
         print(json.dumps(result))

@@ -174,6 +174,8 @@ jobs:
         shell: bash
         env:
           IMAGE_TAG: ${{ steps.meta.outputs.image_tag }}
+          PASSED_SHA: ${{ steps.sha.outputs.sha }}
+          EXPECTED_APP_VERSION: ${{ steps.prov.outputs.app_version }}
         run: |
           set -euo pipefail
           ghcr_repo="ghcr.io/${GHCR_NAMESPACE}/${IMAGE}"
@@ -182,6 +184,9 @@ jobs:
           # tag (check BOTH registries). Otherwise build.
           if docker buildx imagetools inspect "${ghcr_repo}:${IMAGE_TAG}" >/dev/null 2>&1 \
             && docker buildx imagetools inspect "${acr_repo}:${IMAGE_TAG}" >/dev/null 2>&1; then
+            # Refuse a short-SHA collision or a different version already baked
+            # into this immutable tag before changing either release alias.
+            python3 -B deploy/cloud/resolve-release-image.py
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
@@ -261,4 +266,5 @@ jobs:
         env:
           IMAGE_TAG: ${{ steps.meta.outputs.image_tag }}
           PASSED_SHA: ${{ steps.sha.outputs.sha }}
+          EXPECTED_APP_VERSION: ${{ steps.prov.outputs.app_version }}
         run: python3 -B deploy/cloud/resolve-release-image.py
