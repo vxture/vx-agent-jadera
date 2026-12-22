@@ -5,6 +5,14 @@
   "repository": "vxture/vx-agent-jadera",
   "origin": "https://jadera.ruyin.work",
   "stackRoot": "/srv/md0/jadera",
+  "releaseControl": {
+    "deploy": ".github/workflows/deploy.yml",
+    "rollback": ".github/workflows/rollback.yml",
+    "database": ".github/workflows/db-init.yml",
+    "implementation": ".github/workflows/application-release.yml",
+    "layout": "registered-cloud",
+    "composeRole": "retained-layout-fixture"
+  },
   "composeProject": "jadera",
   "image": "ghcr.io/vxture/jadera-app",
   "dockerfile": "portals/cloud/Dockerfile",
