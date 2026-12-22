@@ -1,0 +1,189 @@
+{
+  "schema": "jadera-cloud-ui-restoration/1",
+  "checkedAtUtc": "2026-12-22T09:26:08.5775776Z",
+  "repository": "vxture/vx-agent-jadera",
+  "status": "local-development-accepted-not-deployed",
+  "deployedRuntimeUnchanged": "a6bf4dd8bb420cce861ac7a266ec7c1b8d82ad87",
+  "uiContract": "docs/30-design/350-cloud-workflow-ui-restoration.md",
+  "validation": {
+    "productionNextBuild": "passed",
+    "backendTypeCheck": "passed",
+    "cloudTypeCheck": "passed",
+    "backendUnit": 176,
+    "navigationUnitIncludedInBackend": 4,
+    "cloudUnit": 35,
+    "actualPostgresContentAndWritingLocks": 42,
+    "minimalBrowser": {
+      "status": "passed",
+      "cases": [
+        "M01 UI upload and single-page create save exactly one project/version, then enter its workflow",
+        "M02 One controller starts AI, opens Xiaoyu, shows real counts and survives stage changes/reload without another start",
+        "M03 Server finishes extraction/planning/writing/review/adoption/Markdown while the page is closed; no duplicate or paid calls",
+        "M04 Download is a reviewed current Markdown artifact with the same hash as the immutable manifest",
+        "M05 Existing stage links retain all six views and the shared reader returns to the same version",
+        "M06 Six-stage workflow and real saved content fit narrow and wide layouts",
+        "M09 DS left sidebar retains six stages, durable state/times, summary and collapse without creating a task",
+        "M07 Missing AI setup explains the blocker instead of falling back to an independent stage workflow",
+        "M08 UI scope change resumes the original run/budget through AI and reviewed Markdown download, retaining the old result as history"
+      ],
+      "paidCalls": 0,
+      "aiTransport": "deterministic Atlas SSE fixture",
+      "normalOidc": true,
+      "actualNext": true,
+      "postgres": true,
+      "sourceUploadedThroughUI": true,
+      "modelTransports": 10,
+      "downloadHash": "250de25d139fb2048830460366677b5c359e715269a495036d324f16e6bf4577",
+      "refreshedDownloadHash": "250de25d139fb2048830460366677b5c359e715269a495036d324f16e6bf4577",
+      "errors": []
+    },
+    "businessBrowser": {
+      "schema": "jadera-business-browser/1",
+      "cases": [
+        "B66-loading-distinguishes-unread-data-from-empty-or-unstarted-business",
+        "B66-six-business-stages-and-existing-results-remain-usable-at-five-widths-with-consistent48px-context-and-full-item-links"
+      ],
+      "viewports": [
+        363,
+        760,
+        1046,
+        1366,
+        1655
+      ],
+      "stages": 6,
+      "screens": 30,
+      "fixtureModelRequests": 5,
+      "realModelRequests": 0,
+      "errors": []
+    },
+    "sidebarGeometry": {
+      ".workflow-sidebar": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 881,
+        "display": "flex",
+        "columns": "none",
+        "align": "normal",
+        "flex": "0 1 auto",
+        "nav": "256px",
+        "inset": "calc(.25rem * 2)"
+      },
+      ".jadera-workflow-navigation": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 881,
+        "display": "flex",
+        "columns": "none",
+        "align": "normal",
+        "flex": "0 1 auto",
+        "nav": "256px",
+        "inset": "calc(.25rem * 2)"
+      },
+      ".jadera-version-context": {
+        "x": 12,
+        "y": 96,
+        "width": 232,
+        "height": 40,
+        "display": "grid",
+        "columns": "224px",
+        "align": "normal",
+        "flex": "0 0 auto",
+        "nav": "256px",
+        "inset": "calc(.25rem * 2)"
+      },
+      ".workflow-nav": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 881,
+        "display": "block",
+        "columns": "none",
+        "align": "normal",
+        "flex": "1 1 0%",
+        "nav": "256px",
+        "inset": "calc(.25rem * 2)"
+      },
+      "[data-slot=\"shell-sidebar-nav\"]": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 881,
+        "display": "flex",
+        "columns": "none",
+        "align": "normal",
+        "flex": "0 1 auto",
+        "nav": "256px",
+        "inset": "calc(.25rem * 2)"
+      },
+      ".jadera-flow-entry": {
+        "x": 12,
+        "y": 280,
+        "width": 232,
+        "height": 40,
+        "display": "flex",
+        "columns": "none",
+        "align": "center",
+        "flex": "0 1 auto",
+        "nav": "256px",
+        "inset": "calc(.25rem * 2)"
+      },
+      ".jadera-step-time": {
+        "x": 12,
+        "y": 320,
+        "width": 232,
+        "height": 44,
+        "display": "flex",
+        "columns": "none",
+        "align": "flow-end",
+        "flex": "0 1 auto",
+        "nav": "256px",
+        "inset": "calc(.25rem * 2)"
+      }
+    },
+    "allSixAboveSummary": "asserted-in-final-M09",
+    "productBoundary": "passed",
+    "cloudSourceAndBuildBoundary": "passed",
+    "activeIdentity": "passed",
+    "ddlChanged": false,
+    "realModelCalls": 0,
+    "officeCalls": 0,
+    "paidConversionCalls": 0,
+    "productionMutations": 0
+  },
+  "screenshot": {
+    "file": "cloud-ui-restored-sidebar-2026-12-22.png",
+    "sha256": "3ed2bb976d3f4589f87a6396e8aa22cda6c2a07795c782d52e5e785c1eedf397",
+    "syntheticBusinessData": true
+  },
+  "sources": {
+    "agent-server/src/content/navigation.ts": "925139d540949d334cda8c71b4d2b9b4320e1c172350629888a065992acec460",
+    "agent-server/src/content/workflow.ts": "f4244525d4b2a84808a8e2e78448c05470c1f6ca00a822b145194052cc700e84",
+    "agent-server/src/execution/sql.ts": "4b01dca019c10c23c6dd1ba461136a4e7effad9d676b0ca9f8445736877fd8ac",
+    "portals/cloud/ui/workflow-nav.tsx": "8b2725c83a7f4d990ba3162d3e2ce1ec84cc4a09eed0276176ba4c614905a188",
+    "portals/cloud/ui/workspace.tsx": "c97b97f4a8b5eaf2864342c6f4e545892bea891225636f2d76b3e6b717f9c3ed",
+    "portals/cloud/ui/content.tsx": "c764b3bd41af0b6dd35736c3d86566b3c9703f77a21a718525f44fc6508ac814",
+    "portals/cloud/ui/tender.tsx": "c49ff64f626b9e552f0354cd617179744f83280e530bfa4f5fb2a8c135adf4b9",
+    "portals/cloud/app/workflow-restoration.css": "84fbf8dd67d5e34ee54cf2ab5613f4a89885528fcd1dd178caf7c20966cbcdac",
+    "portals/cloud/app/styles.css": "e1d17bf2e86d1279f2e73fe279efaca982292aeb129a41d1adafe86d69863abe",
+    "portals/cloud/app/layout.tsx": "844d865940ee593b040f7a2d598e6d6e12ac9f1cd6cafd6d629cefdd1d9525a0"
+  },
+  "remoteExactHeadCi": "pending",
+  "preserved": [
+    "original product UI sources",
+    "original architecture",
+    "DDL and business data",
+    "single content task and cumulative budget"
+  ],
+  "releasePreparation": {
+    "firstCi": 51022228087,
+    "firstBrowserFailure": "Obsolete cloud-brand and numbered horizontal navigation selectors",
+    "r33LocalCases": 29,
+    "r34LocalCases": 25,
+    "staticFindingsCorrected": 10,
+    "exactUpdatedCi": "pending",
+    "runtimeLayoutContractUnchanged": true,
+    "mobileReturnEntry": "Restored in the existing DS top band; original full workflow assertion retained"
+  }
+}

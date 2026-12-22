@@ -12,6 +12,7 @@ import {createWritingWorkflow,writingBudget,type WritingBudget} from '../writing
 import {createDeliveryWorkflow} from '../delivery/workflow.js';
 import {renderFingerprint} from '../delivery/contracts.js';
 import {createFileService} from '../files/service.js';
+import {navigationFacts,type NavigationTiming} from './navigation.js';
 import type {CapabilityServices} from '../capabilities/provider.js';
 import {tenderCommand,tenderContext} from '../tender/service.js';
 import {createExecutionArtifactStore} from '../execution/artifacts.js';
@@ -298,8 +299,16 @@ export function createContentWorkflow(options:{persistence:PersistencePort;files
    const md=delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')),freshMd=md.some(d=>(d as unknown as Data).status!=='stale');
    const fact=(available:boolean,detail:string,stale=false)=>({state:stale?'stale':available?'available':'pending',detail});
    const stageFacts={analysis:fact(t.requirements.length>0,t.stale?'依据已变化，原解读需核对':t.requirements.length+' 项已提取要求',t.stale),requirements:fact(!!t.baseline,t.baseline?'已有需求基线；实质事项单独确认':'需求确认尚未完成',t.stale),planning:fact(t.nodes.length>0,t.nodes.length+' 个已规划章节',t.stale),writing:fact(writing.chapters.some(c=>c.current_revision_id),writing.chapters.filter(c=>c.current_revision_id).length+' / '+writing.chapters.length+' 章已有正文；核验状态以正文为准',writing.handoff.payload.stale===true),layout:fact(false,'沿用本版成果格式；MD不依赖正式排版服务'),export:fact(freshMd,freshMd?'已有内容稿可浏览下载，正式提交需另行确认':md.length?'旧成果保留为历史，需按当前内容重新核对':'尚无可下载内容稿',md.length>0&&!freshMd)};
+   const currentDelivery=delivery.deliveries.find(d=>d.entries.some(e=>e.format==='md')&&(d as unknown as Data).status!=='stale');
+   const navigationRuns={tender:t.execution?.runId as string|undefined,writing:writing.execution?.runId as string|undefined,delivery:currentDelivery?.execution.runId as string|undefined,parentState:execution?.state as string|undefined};
+   const runIds=[navigationRuns.tender,navigationRuns.writing,navigationRuns.delivery].filter((id):id is string=>!!id);
+   const timings=runIds.length?await persistence.transaction(s,'execution.read',tx=>rows<NavigationTiming&Record<string,unknown>>(tx,'exNavigationTiming',[runIds])):[];
+   const navigation=navigationFacts(stageFacts,timings,navigationRuns);
+   let displayedStage=execution?.state??'idle';
+   if(execution?.state==='succeeded')displayedStage='complete';
+   if(child)displayedStage=String(active!.target_name);
 
-   return {schemaVersion:1,stageFacts,fingerprint:digest(t.binding),execution,childExecution:child,inputRefresh:refresh,tenderOutputCanRetry,requiresExecutionAuthorization,backgroundWork:background,stage:child?String(active!.target_name):execution?.state==='succeeded'?'complete':execution?.state??'idle',evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
+   return {schemaVersion:1,stageFacts:navigation,fingerprint:digest(t.binding),execution,childExecution:child,inputRefresh:refresh,tenderOutputCanRetry,requiresExecutionAuthorization,backgroundWork:background,stage:displayedStage,evidenceRequests:inputRequests(writing),waiting:writing.fullWaiting,progress:{completed:execution?.completed??0,total:execution?.total??3},deliveries:delivery.deliveries.filter(d=>d.entries.some(e=>e.format==='md')).map(d=>({id:d.id,status:(d as unknown as Data).status,runId:(d as unknown as Data).run_id,entries:d.entries.filter(e=>e.format==='md').map(e=>({name:e.display_name,hash:e.sha256,bytes:e.byte_size}))})),budget:grantedBudget,observedAt:new Date().toISOString()};
   },
   async control(pid:string,vid:string,raw:unknown){
    const s=await getScope(),cmd=parseExecutionCommand(raw),root=await latest(s,pid,vid);if(!root||cmd.payload.runId!==root.id||!['pause','cancel','resume','decide','retrySelected'].includes(cmd.operation))throw new CloudError('FORBIDDEN');

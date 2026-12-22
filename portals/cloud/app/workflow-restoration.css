@@ -1,0 +1,195 @@
+/* Restores the established Jadera DS workflow composition in the independent cloud. */
+.workflow-shell{--jadera-cloud-nav:256px;--jadera-cloud-bg:var(--background);--jadera-cloud-surface:var(--card);--jadera-cloud-raised:var(--accent);--jadera-cloud-line:var(--border);--jadera-cloud-text:var(--foreground);--jadera-cloud-muted:var(--muted-foreground);--jadera-cloud-accent:var(--primary-text);--jadera-cloud-blue:var(--primary-text)}
+.workflow-shell.nav-collapsed{--jadera-cloud-nav:64px}
+.workflow-shell .workflow-sidebar{width:var(--jadera-cloud-nav);padding:0;border:0;visibility:visible;background:var(--background)}
+.workflow-shell .cloud-header{background:var(--muted)}
+.workflow-shell .cloud-main{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.workflow-shell .cloud-main>.tender-workspace{flex:1;height:auto;min-height:0}
+.workflow-shell .tender-context{background:var(--card)}
+.workflow-shell .cloud-assistant{background:var(--card)}
+.workflow-shell .cloud-assistant>header{background:var(--card)}
+.jadera-workflow-navigation{position:relative;height:100%;display:flex;flex-direction:column;min-height:0}
+.jadera-version-context{flex:none;padding:2px 4px;display:grid;gap:8px}
+.jadera-version-context>a{display:flex;align-items:center;gap:8px;color:var(--muted-foreground);font-size:12px;border-radius:var(--radius-md);padding:4px 0}
+.jadera-version-context>a:hover{color:var(--foreground);text-decoration:none}
+.jadera-version-context select{width:100%;min-width:0;font-size:12px;background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:var(--radius-md);height:36px}
+.workflow-nav{display:block;flex:1;min-height:0;padding:0;border:0;background:transparent}
+.workflow-nav [data-slot="shell-sidebar-nav"]{height:100%;width:100%;padding-top:0}
+.workflow-nav [data-slot="shell-sidebar-nav"]>div:first-child{height:48px;min-height:48px;display:flex;align-items:center;padding-block:0}
+.jadera-flow-entry>strong{font-size:var(--label-font-size);font-weight:500}
+.jadera-flow-item.stale .jadera-flow-status,.jadera-flow-item.failed .jadera-flow-status,.jadera-flow-item.blocked .jadera-flow-status{color:var(--warning-text,var(--primary-text))}
+.jadera-flow-item.collapsed .jadera-flow-entry{justify-content:center}
+.jadera-flow-item.collapsed>a{min-height:44px}
+.jadera-flow-item .jadera-flow-symbol{flex-shrink:0;margin-left:8px}
+.cloud-panel-drawer .workflow-sidebar{padding:0;background:var(--background)}
+.cloud-panel-drawer{--jadera-cloud-bg:var(--background);--jadera-cloud-surface:var(--card);--jadera-cloud-line:var(--border);--jadera-cloud-text:var(--foreground);--jadera-cloud-muted:var(--muted-foreground)}
+@media(max-width:860px){.workflow-shell,.workflow-shell.nav-collapsed{--jadera-cloud-nav:0px}.workflow-shell .cloud-main{margin-left:0}}
+
+.jadera-flow-item {
+  position: relative;
+}
+.jadera-step-time-tooltip {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.8;
+}
+.jadera-flow-item:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: calc((var(--shell-sidebar-anchor-width) - 2 *
+    (var(--shell-sidebar-inset) + var(--shell-sidebar-inner-inset))) / 2);
+  top: calc((var(--shell-sidebar-menu-height) + var(--spacing-icon-lg)) / 2);
+  bottom: calc(-1 * var(--space-xs));
+  width: var(--border-width-thin);
+  background: var(--border);
+  pointer-events: none;
+}
+.jadera-flow-item.complete:after {
+  background: color-mix(in srgb, var(--success) 52%, var(--border));
+}
+.jadera-flow-item.active:after {
+  background: linear-gradient(var(--primary), var(--border));
+}
+.jadera-flow-item.complete .jadera-flow-symbol { color: var(--success-text); }
+.jadera-flow-symbol > svg {
+  width: var(--spacing-icon-md);
+  height: var(--spacing-icon-md);
+}
+.jadera-flow-item > a {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  height: auto;
+  min-height: var(--shell-sidebar-menu-height);
+  padding: 0;
+  gap: 0;
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.jadera-flow-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-sidebar-inset);
+  min-width: 0;
+  min-height: var(--shell-sidebar-menu-height);
+  width: 100%;
+}
+.jadera-flow-item > a[aria-current="page"] {
+  background: var(--surface-selected);
+  color: var(--primary-text);
+}
+.jadera-flow-item > a:is(:hover,:focus-visible) {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  text-decoration: none;
+}
+.jadera-flow-item > a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.jadera-flow-status {
+  margin-left: auto;
+  margin-right: var(--space-xs);
+  font-size: var(--label-small-font-size);
+  color: var(--muted-foreground);
+}
+.jadera-flow-item.complete .jadera-flow-status {
+  color: var(--success-text);
+}
+.jadera-flow-item.active .jadera-flow-status,
+.jadera-flow-item.blocked .jadera-flow-status {
+  color: var(--primary-text);
+}
+.jadera-flow-symbol {
+  display: inline-flex;
+  width: var(--spacing-icon-lg);
+  height: var(--spacing-icon-lg);
+  align-items: center;
+  justify-content: center;
+  font-size: var(--label-small-font-size);
+  position: relative;
+}
+.jadera-flow-item.collapsed .jadera-flow-symbol {
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--muted) 55%, transparent 76%);
+  border: 0;
+}
+.jadera-flow-item .jadera-flow-symbol.selected {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-radius: 50%;
+}
+.jadera-step-time {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: calc(var(--space-xs) + var(--space-2xs));
+  padding: 0 var(--space-xs) calc(var(--space-xs) - var(--space-2xs) / 2)
+    calc(var(--shell-sidebar-anchor-width) - 2 *
+      (var(--shell-sidebar-inset) + var(--shell-sidebar-inner-inset)) +
+      var(--shell-sidebar-inset));
+  color: var(--muted-foreground);
+  font-size: var(--label-small-font-size);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.jadera-step-range {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-2xs) / 2);
+}
+.jadera-step-range > span,
+.jadera-step-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-2xs) + var(--border-width-thin));
+  white-space: nowrap;
+}
+.jadera-flow-item.collapsed .jadera-step-time { visibility: hidden; }
+.jadera-flow-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-bottom: var(--space-xs);
+  padding-inline: var(--space-sm);
+  line-height: 1.3;
+  font-size: var(--label-small-font-size);
+  color: var(--muted-foreground);
+}
+.jadera-flow-footer [role="progressbar"] {
+  height: var(--border-width-medium);
+}
+.jadera-flow-footer > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.jadera-flow-footer > div:first-child > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+.jadera-flow-footer p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--label-small-font-size);
+}
+.jadera-collapsed-progress {
+  display: block;
+  text-align: center;
+  font-size: var(--label-small-font-size);
+  color: var(--muted-foreground);
+}
+
+.jadera-flow-item>a[aria-current="page"] .jadera-flow-symbol{color:var(--primary-text)}
+
+.cloud-header-title>a{color:inherit;border-radius:var(--radius-md)}
+.cloud-header-title>a:hover{color:var(--foreground);text-decoration:none}
+
+.jadera-flow-back{position:absolute;top:0;left:var(--shell-sidebar-anchor-width);right:calc(var(--shell-sidebar-group-height) + var(--shell-sidebar-inset));height:48px;display:flex;align-items:center;gap:6px;color:var(--muted-foreground);font-size:var(--label-small-font-size);border-radius:var(--radius-md)}
+.jadera-flow-back:hover{color:var(--foreground);text-decoration:none}
