@@ -11,25 +11,29 @@ Deployment and bootstrap material for this repo.
 
 ## The deploy chain
 
-Current operational observation (2026-12-22): the intended regular release entry
-below is `deploy.yml`, but it still uses the Compose/config layout under
-`/srv/md0/jadera/deploy` with `jadera-db`. The active independent cloud uses
-`jadera-candidate-db` and revision-bound `jadera-cloud-app-*` containers. These
-paths are not interchangeable. UI runtime25cf1a9 was released through the
-migration-era `activate-writer.yml` action `upgrade-active`, with the existing
-production reviewer and immutable image checks. See
-[implementation380](../40-implementation/380-cloud-workflow-ui-restoration.md#7-已完成的生产发布).
-Consolidating normal upgrades into `deploy` remains unfinished; do not trigger
-the other stack or claim that the regular release path is already adapted.
-`db-init` continues to own DDL separately. This note records the current gap,
-not a new deployment implementation or approval to alter production layout.
+The reviewed unification is described in [design360](../30-design/360-unified-cloud-deployment.md)
+and [implementation390](../40-implementation/390-unified-cloud-deployment.md).
+Pushing a `vX.Y.Z` tag runs `deploy.yml`; a manual run on main selects an existing
+production tag. Exact source gates run before build. The reusable `build.yml`
+verifies published manifest/config bytes and returns a digest reference, then
+the internal `application-release.yml` job waits for the existing production
+reviewer and upgrades only the registered application on worker02.
 
-Pushing a `vX.Y.Z` tag runs `deploy.yml`, which routes to the `production` GitHub
-Environment (required reviewer, so the job pauses), calls the reusable
-`build.yml` to publish `ghcr.io/vxture/jadera-app:sha-<short>` with an Aliyun ACR
-mirror, then joins the tailnet via the `tailnet-ssh-connect` action and runs
-`deploy/deploy.sh` on worker02. `rollback.yml` re-points the app container at a
-previously built image; `db-init.yml` is the only path that touches DB structure.
+`rollback.yml` runs control code from main and requires the directly previous
+registered runtime SHA plus immutable image. It switches the application on
+the same PG/OSS, never restores an old database. `db-init.yml` alone owns DDL.
+The existing private-input digest is read from the non-secret repository
+variable `JADERA_RELEASE_INPUT_SHA256`. Missing or changed configuration, source,
+DDL, image, data-instance identity or active work refuses the operation.
+
+UI runtime25cf1a9 was previously released via migration-era activate-writer
+upgrade-active (receipt51041118803). That historical release remains valid.
+The migration entry now exposes only initial activation/read-only recovery.
+Retained root Compose/deploy.sh files describe another layout and are validation
+fixtures, not the production release path. Physical data/container names are
+read from the established registration; this change does not move data or rename
+running services. Code/development acceptance is distinct from the first actual
+production release through the unified workflow; see implementation390 status.
 
 Two properties are worth knowing before reading those files:
 

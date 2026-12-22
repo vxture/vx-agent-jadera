@@ -3,6 +3,8 @@ const root=fileURLToPath(new URL('../../',import.meta.url)),read=p=>fs.readFileS
 const retired=/bidproposal|vx-agent-bid(?:proposal)?|vxture-bidproposal|\/srv\/md0\/ruyin/i;
 const profile=JSON.parse(read('configs/jadera-product.json'));
 assert.equal(profile.registeredProductUuid,'0b08ade1-a81b-4a82-b70f-99ca90df077f');assert.equal(profile.productCode,'jadera');assert.equal(profile.clientId,'jadera');assert.equal(profile.stackRoot,'/srv/md0/jadera');assert.equal(profile.image,'ghcr.io/vxture/jadera-app');assert.equal(profile.runtimeRole,'jadera_svc');
+assert.equal(profile.releaseControl.layout,'registered-cloud');assert.equal(profile.releaseControl.composeRole,'retained-layout-fixture');
+for(const key of ['deploy','rollback'])assert(read(profile.releaseControl[key]).includes('uses: ./'+profile.releaseControl.implementation),'Regular release must use the registered cloud layout');
 assert.equal(profile.identityAuthority.platformIdentityApplied,true);assert.equal(profile.identityAuthority.protocolClientMigration,'platform-applied-final-jadera');
 assert.equal(profile.office.owner,'platform');assert.equal(profile.office.consumerOnly,true);assert.equal(profile.office.deploymentRoot,null);assert(!Object.hasOwn(profile,'officeRoot'));
 assert.equal(profile.office.origin,'https://documents.vxture.com','Active metadata must match the independent shared document browser origin');
@@ -15,7 +17,7 @@ assert(officeInventory.includes('test "${1:-inspect}" = inspect'),'Only read-onl
 const walk=p=>fs.readdirSync(path.join(root,p),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p+'/'+e.name):[p+'/'+e.name]);
 const files=['agent-server/src','portals/cloud/app','portals/cloud/server','portals/cloud/ui'].flatMap(walk).filter(p=>/\.(?:ts|tsx|css)$/.test(p));
 files.push('portals/cloud/instrumentation.ts','portals/cloud/middleware.ts','portals/cloud/Dockerfile',
- '.github/workflows/ci.yml','pnpm-workspace.yaml','pnpm-lock.yaml',
+ '.github/workflows/ci.yml','.github/workflows/application-release.yml','pnpm-workspace.yaml','pnpm-lock.yaml',
  'configs/jadera-product.json','docker-compose.yml','.env.example','deploy/deploy.sh','deploy/database/apply.sh','.github/workflows/build.yml','.github/workflows/deploy.yml','.github/workflows/rollback.yml','.github/workflows/db-init.yml','.github/workflows/onlyoffice-validation.yml','deploy/cloud/compose.yml','deploy/cloud/cutover.mjs','scripts/guardrails/check-product-release.mjs');
 for(const p of files)assert(!retired.test(read(p)),'Retired active identity in '+p);
 assert(!retired.test(read('deploy/cloud/prepare-candidate.py')),'Candidate initialization must use the current independent product identity');

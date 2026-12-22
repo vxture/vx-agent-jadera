@@ -132,6 +132,14 @@ jobs:
       - name: Regular deployment requires the migrated cloud target
         run: python3 -B deploy/cloud/check-deploy-environment.test.py
 
+      - name: Unified application release, rollback and exact-source boundaries
+        run: |
+          python3 -B deploy/cloud/application-release.test.py
+          python3 -B deploy/cloud/release-contracts.test.py
+
+      - name: Release workflow syntax and reusable contracts
+        run: bash scripts/ci/check-release-workflows.sh
+
       - name: Docs numbering guardrail (strict)
         run: node scripts/guardrails/check-docs-numbering.mjs --strict
 
@@ -278,7 +286,7 @@ jobs:
       - name: Actual cloud interactions and Markdown downloads
         working-directory: portals/cloud
         env:
-          R31_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
+          R31_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports['6379'] }}
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:workflow
@@ -354,7 +362,7 @@ jobs:
         working-directory: portals/cloud
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
-          R31_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
+          R31_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports['6379'] }}
         run: |
           pnpm install --frozen-lockfile
           pnpm type-check

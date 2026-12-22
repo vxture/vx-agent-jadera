@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Retained alternate-layout fixture. Production application releases enter via
+# deploy.yml/application-release.yml and deploy/cloud/deploy-jadera-app.py.
 # On-host deployment lifecycle for the jadera production stack. Invoked by CI
 # (deploy.yml / rollback.yml) after the image build. Single-stack, prod only
 # (ADR-002). worker02 is a data-array box, so a full-stack pull + up -d is fine.

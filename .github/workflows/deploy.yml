@@ -1,281 +1,86 @@
 name: deploy
 
-# Tag-triggered production deploy. jadera runs PROD ONLY (owner decision - see
-# docs/30-design/decisions/ADR-002-prod-only-deployment.md): a v*.*.* tag builds
-# the image and deploys the production stack on the deploy host (worker02,
-# tailnet, non-VPC -> GHCR primary + ACR fallback).
-# The production GitHub Environment carries a required-reviewer gate, so the
-# deploy job pauses until approved.
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
-      explicit_environment:
-        description: "Debug override (production only)."
-        required: false
-        type: choice
-        default: auto
-        options:
-          - auto
-          - production
+      release_tag:
+        description: Existing production vX.Y.Z tag to release from main
+        required: true
+        type: string
 
-# Serialize per target environment (production), never per tag. An in-flight
-# deploy is not cancelled.
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
 permissions:
   contents: read
-  packages: write
-
-env:
-  PRODUCT_CODE: jadera
 
 jobs:
   detect:
-    name: detect-target-environment
+    name: verify-release
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       checks: read
-      actions: read
     outputs:
-      environment: ${{ steps.route.outputs.environment }}
+      runtime_sha: ${{ steps.source.outputs.runtime_sha }}
+      release_tag: ${{ steps.source.outputs.release_tag }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Verify release source passed the required checks on main
+      - name: Resolve the production tag and verify its exact source
+        id: source
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF_TYPE}" == tag && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          git merge-base --is-ancestor HEAD origin/main
-          gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs?per_page=100" \
-            --jq '.check_runs[] | [.name,.conclusion] | @tsv' > "$RUNNER_TEMP/jadera-release-checks.tsv"
-          for check in quality-gate build test-coverage audit gitleaks; do
-            grep -Fxq "$(printf '%s\tsuccess' "$check")" "$RUNNER_TEMP/jadera-release-checks.tsv"
-          done
-          gh api "repos/$GITHUB_REPOSITORY/environments/production" \
-            --jq '.protection_rules[] | .type' | grep -Fxq required_reviewers
-      - name: Route tag to GitHub Environment
-        id: route
-        shell: bash
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          case "$TAG" in
-            v*.*.*) environment=production ;;
-            *) echo "deploy.yml triggered on unsupported tag: $TAG" >&2; exit 1 ;;
-          esac
-          echo "environment=$environment" >> "$GITHUB_OUTPUT"
-          echo "route: tag=$TAG -> environment=$environment"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [[ "$GITHUB_REF" == refs/heads/main && -n "$RELEASE_TAG" ]]
+            tag="$RELEASE_TAG"
+          else
+            [[ "$GITHUB_REF_TYPE" == tag ]]
+            tag="$GITHUB_REF_NAME"
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          runtime="$(git rev-parse "refs/tags/$tag^{commit}")"
+          git merge-base --is-ancestor "$runtime" origin/main
+          git cat-file -e "$runtime:deploy/cloud/resolve-release-image.py"
+          CANDIDATE_REVISION="$runtime" bash deploy/cloud/verify-candidate-source.sh
+          {
+            echo "runtime_sha=$runtime"
+            echo "release_tag=$tag"
+          } >> "$GITHUB_OUTPUT"
 
-  call-build:
-    name: docker-build
-    uses: ./.github/workflows/build.yml
+  build:
+    name: build-release-image
     needs: detect
+    uses: ./.github/workflows/build.yml
     permissions:
       contents: read
       packages: write
       security-events: write
     with:
-      pass_sha: ${{ github.sha }}
+      pass_sha: ${{ needs.detect.outputs.runtime_sha }}
+      release_tag: ${{ needs.detect.outputs.release_tag }}
     secrets:
       NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
       ALIYUN_ACR_USERNAME: ${{ secrets.ALIYUN_ACR_USERNAME }}
       ALIYUN_ACR_PASSWORD: ${{ secrets.ALIYUN_ACR_PASSWORD }}
 
   deploy:
-    name: deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    needs: [detect, call-build]
+    needs: [detect, build]
+    uses: ./.github/workflows/application-release.yml
     permissions:
       contents: read
-      packages: read
-      issues: write
-    environment:
-      name: ${{ needs.detect.outputs.environment }}
-    steps:
-      - name: Checkout deploy sources
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Validate deployment secrets
-        shell: bash
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          ALIYUN_ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
-          ALIYUN_ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
-          TAILSCALE_OAUTH_CLIENT_ID: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
-          TAILSCALE_OAUTH_CLIENT_SECRET: ${{ secrets.TAILSCALE_OAUTH_CLIENT_SECRET }}
-        run: |
-          set -euo pipefail
-          test -n "$DEPLOY_HOST"
-          test -n "$DEPLOY_USER"
-          test -n "$DEPLOY_SSH_KEY"
-          test -n "$ALIYUN_ACR_REGISTRY"
-          test -n "$ALIYUN_ACR_NAMESPACE"
-          test -n "$TAILSCALE_OAUTH_CLIENT_ID"
-          test -n "$TAILSCALE_OAUTH_CLIENT_SECRET"
-
-      - name: Join tailnet and prepare SSH
-        uses: ./.github/actions/tailnet-ssh-connect
-        with:
-          tailscale-oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
-          tailscale-oauth-secret: ${{ secrets.TAILSCALE_OAUTH_CLIENT_SECRET }}
-          tailscale-tag: ${{ vars.TAILSCALE_OAUTH_CLIENT_TAG }}
-          deploy-host: ${{ secrets.DEPLOY_HOST }}
-          deploy-port: ${{ secrets.DEPLOY_PORT }}
-          deploy-ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
-          deploy-ssh-passphrase: ${{ secrets.DEPLOY_SSH_KEY_PASSPHRASE }}
-          deploy-known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-
-      - name: Require existing product configuration on target host
-        shell: bash
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-        run: |
-          set -euo pipefail
-          port="${DEPLOY_PORT:-22}"
-          stack_root="/srv/md0/${PRODUCT_CODE}"
-          ssh_opts=(-i ~/.ssh/deploy_key -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30)
-          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "test -r '$stack_root/etc/.env'" || {
-            echo "::error::Existing product runtime configuration is required. This workflow does not create it."
-            exit 1
-          }
-
-      - name: Deploy over SSH
-        shell: bash
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
-          PASSED_SHA: ${{ github.sha }}
-          IMAGE_TAG: ${{ needs.call-build.outputs.image_tag }}
-          ALIYUN_ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
-          ALIYUN_ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
-          ALIYUN_ACR_USERNAME: ${{ secrets.ALIYUN_ACR_USERNAME }}
-          ALIYUN_ACR_PASSWORD: ${{ secrets.ALIYUN_ACR_PASSWORD }}
-          GHCR_USERNAME: ${{ github.actor }}
-          GHCR_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          port="${DEPLOY_PORT:-22}"
-          deploy_dir="/srv/md0/${PRODUCT_CODE}/deploy"
-          test "${DEPLOY_DIR:-$deploy_dir}" = "$deploy_dir" || {
-            echo '::error::DEPLOY_DIR must match the canonical Jadera deployment root'; exit 1;
-          }
-          image_tag="$IMAGE_TAG"
-          test -n "$image_tag"
-          remote_script="/tmp/${PRODUCT_CODE}-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.sh"
-          ssh_opts=(-i ~/.ssh/deploy_key -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30)
-
-          # Push only the deploy subset (deploy/, configs/, docker-compose.yml)
-          # via one staged --delete rsync; the operator .env lives at
-          # <root>/etc/.env, outside the rsync target, so --delete is safe.
-          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "test ! -e /srv/md0/jadera/deploy/DIRECTORY_SEPARATED" || {
-            echo '::error::Directory-only relocation is active; complete the reviewed cloud cutover before deploying.'; exit 1;
-          }
-          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$deploy_dir'"
-          stage="$(mktemp -d)"
-          cp -a deploy/. "$stage/"
-          [ -d configs ] && cp -a configs "$stage/configs" || true
-          cp -a docker-compose.yml "$stage/docker-compose.yml"
-          rsync -az --delete --exclude='VERSION' --exclude='data' \
-            -e "ssh -i ~/.ssh/deploy_key -p $port -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30" \
-            "$stage/" "$DEPLOY_USER@$DEPLOY_HOST:$deploy_dir/"
-          rm -rf "$stage"
-
-          # Confirm the delivered compose carries the expected db service. This is
-          # a hard gate: a truncated or wrong-product compose must not reach `up -d`.
-          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
-            "grep -q '${PRODUCT_CODE}-db' '$deploy_dir/docker-compose.yml' || { echo '[deliver] FATAL: ${PRODUCT_CODE}-db missing from delivered compose' >&2; exit 1; }"
-          echo "[deliver] compose has ${PRODUCT_CODE}-db"
-          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "printf '%s\n' '$PASSED_SHA' > '$deploy_dir/VERSION'"
-
-          # Remote deploy script: GHCR primary (non-VPC host), ACR fallback.
-          cat > /tmp/deploy.sh <<'REMOTE_SCRIPT'
-          set -euo pipefail
-          cd "$REPO_DIR"
-          export IMAGE_REGISTRY="ghcr.io"
-          export IMAGE_NAMESPACE="vxture"
-          export IMAGE_TAG="$IMAGE_TAG"
-          export FALLBACK_IMAGE_REGISTRY="$ALIYUN_ACR_REGISTRY"
-          export FALLBACK_IMAGE_NAMESPACE="$ALIYUN_ACR_NAMESPACE"
-          if [ -n "${GHCR_TOKEN:-}" ]; then
-            printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
-          fi
-          if [ -n "${ALIYUN_ACR_USERNAME:-}" ] && [ -n "${ALIYUN_ACR_PASSWORD:-}" ]; then
-            for attempt in 1 2 3 4 5; do
-              printf '%s' "$ALIYUN_ACR_PASSWORD" | timeout 45 docker login "$ALIYUN_ACR_REGISTRY" -u "$ALIYUN_ACR_USERNAME" --password-stdin && break || sleep $((attempt * 5))
-            done
-          fi
-          bash deploy.sh all
-          bash deploy.sh verify
-          REMOTE_SCRIPT
-          bash -n /tmp/deploy.sh
-          scp -i ~/.ssh/deploy_key -P "$port" -o ConnectTimeout=30 /tmp/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:$remote_script"
-
-          remote_env=(
-            "PRODUCT_CODE=$PRODUCT_CODE" "REPO_DIR=$deploy_dir" "IMAGE_TAG=$image_tag"
-            "ALIYUN_ACR_REGISTRY=$ALIYUN_ACR_REGISTRY" "ALIYUN_ACR_NAMESPACE=$ALIYUN_ACR_NAMESPACE"
-            "ALIYUN_ACR_USERNAME=$ALIYUN_ACR_USERNAME" "ALIYUN_ACR_PASSWORD=$ALIYUN_ACR_PASSWORD"
-            "GHCR_USERNAME=$GHCR_USERNAME" "GHCR_TOKEN=$GHCR_TOKEN"
-          )
-          remote_cmd=""
-          for item in "${remote_env[@]}"; do
-            key="${item%%=*}"; value="${item#*=}"
-            printf -v escaped '%q=%q ' "$key" "$value"
-            remote_cmd+="$escaped"
-          done
-          printf -v remote_script_command 'bash %q' "$remote_script"
-          remote_cmd+="$remote_script_command"
-          # Pipe over stdin (not argv) so secrets never appear in the host's ps/proc.
-          printf '%s\n' "$remote_cmd" | ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" bash -s
-
-      - name: Notify on deploy failure (open/update issue)
-        if: failure()
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const env = '${{ needs.detect.outputs.environment }}';
-            const title = `Deploy failure: ${env}`;
-            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const tag = context.ref.replace('refs/tags/', '');
-            const { data: issues } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'deploy-failure' });
-            const existing = issues.find((i) => i.title === title);
-            const body = `Deploy to **${env}** failed for \`${context.sha.substring(0,7)}\` (tag \`${tag}\`).\n\nRun: ${runUrl}`;
-            if (existing) {
-              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
-            } else {
-              await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['deploy-failure'] });
-            }
-
-      - name: Close deploy-failure issue on success
-        if: success()
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const env = '${{ needs.detect.outputs.environment }}';
-            const title = `Deploy failure: ${env}`;
-            const { data: issues } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'deploy-failure' });
-            const existing = issues.find((i) => i.title === title);
-            if (existing) {
-              await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, state: 'closed' });
-            }
+      checks: read
+    with:
+      operation: upgrade
+      runtime_sha: ${{ needs.detect.outputs.runtime_sha }}
+      image: ${{ needs.build.outputs.image }}
+    secrets: inherit

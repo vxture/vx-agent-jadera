@@ -1,0 +1,125 @@
+name: application-release
+
+# Internal implementation; callers own deploy-production serialization.
+on:
+  workflow_call:
+    inputs:
+      operation:
+        required: true
+        type: string
+      runtime_sha:
+        required: true
+        type: string
+      image:
+        required: true
+        type: string
+    secrets:
+      DEPLOY_HOST:
+        required: true
+      DEPLOY_USER:
+        required: true
+      DEPLOY_PORT:
+        required: false
+      DEPLOY_SSH_KEY:
+        required: true
+      DEPLOY_SSH_KEY_PASSPHRASE:
+        required: false
+      DEPLOY_KNOWN_HOSTS:
+        required: true
+      TAILSCALE_OAUTH_CLIENT_ID:
+        required: true
+      TAILSCALE_OAUTH_CLIENT_SECRET:
+        required: true
+
+permissions:
+  contents: read
+  checks: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Validate the fixed application operation
+        shell: bash
+        env:
+          RELEASE_OPERATION: ${{ inputs.operation }}
+          RUNTIME_SHA: ${{ inputs.runtime_sha }}
+          IMAGE: ${{ inputs.image }}
+          RELEASE_INPUT_SHA256: ${{ vars.JADERA_RELEASE_INPUT_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$RUNTIME_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$IMAGE" =~ ^ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}$ ]]
+          [[ "$RELEASE_INPUT_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          case "$RELEASE_OPERATION" in
+            upgrade) [[ "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]] ;;
+            rollback) [[ "$GITHUB_REF" == refs/heads/main ]] ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Checkout the reviewed control source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Verify exact source gates and database compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_REVISION: ${{ inputs.runtime_sha }}
+        run: bash deploy/cloud/verify-candidate-source.sh
+
+      - name: Prepare the bounded application request
+        env:
+          RELEASE_OPERATION: ${{ inputs.operation }}
+          RUNTIME_SHA: ${{ inputs.runtime_sha }}
+          IMAGE: ${{ inputs.image }}
+          RELEASE_INPUT_SHA256: ${{ vars.JADERA_RELEASE_INPUT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 -B deploy/cloud/prepare-application-release.py "$RUNNER_TEMP/jadera-release-request.json"
+          tar -czf "$RUNNER_TEMP/jadera-application.tgz" -C deploy/cloud \
+            deploy-jadera-app.py activate-jadera-writer.py active-recovery-baseline.py \
+            refresh-candidate-readonly.py route-candidate-readonly.py prove-final-source.py \
+            stage-candidate-runtime.py prepare-candidate.py stage-candidate-import.py
+
+      - name: Join tailnet and prepare SSH
+        uses: ./.github/actions/tailnet-ssh-connect
+        with:
+          tailscale-oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          tailscale-oauth-secret: ${{ secrets.TAILSCALE_OAUTH_CLIENT_SECRET }}
+          tailscale-tag: ${{ vars.TAILSCALE_OAUTH_CLIENT_TAG }}
+          deploy-host: ${{ secrets.DEPLOY_HOST }}
+          deploy-port: ${{ secrets.DEPLOY_PORT }}
+          deploy-ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
+          deploy-ssh-passphrase: ${{ secrets.DEPLOY_SSH_KEY_PASSPHRASE }}
+          deploy-known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+      - name: Release the application on its existing data services
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          set -euo pipefail
+          port="${DEPLOY_PORT:-22}"
+          host="$DEPLOY_USER@$DEPLOY_HOST"
+          stem="jadera-app-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          opts=(-i ~/.ssh/deploy_key -p "$port" -o ConnectTimeout=30 -o ServerAliveInterval=30)
+          ssh "${opts[@]}" "$host" 'set -eu; test -d ~/.local/share/jadera-release; test -O ~/.local/share/jadera-release; test ! -L ~/.local/share/jadera-release; test "$(stat -c %a ~/.local/share/jadera-release)" = 700'
+          scp -i ~/.ssh/deploy_key -P "$port" "$RUNNER_TEMP/jadera-application.tgz" "$host:~/.local/share/jadera-release/$stem.tgz"
+          scp -i ~/.ssh/deploy_key -P "$port" "$RUNNER_TEMP/jadera-release-request.json" "$host:~/.local/share/jadera-release/$stem.json"
+          printf -v command 'set -euo pipefail; archive="$HOME/.local/share/jadera-release/%s.tgz"; request="$HOME/.local/share/jadera-release/%s.json"; test -f "$archive" && test ! -L "$archive"; test -f "$request" && test ! -L "$request"; chmod 600 "$archive" "$request"; dir=$(mktemp -d /tmp/jadera-application.XXXXXXXX); trap '\''rm -rf -- "$dir"; rm -f -- "$archive" "$request"'\'' EXIT; tar -xzf "$archive" -C "$dir"; sudo -n python3 -B "$dir/deploy-jadera-app.py" --apply "$request"' "$stem" "$stem"
+          printf '%s\n' "$command" | ssh "${opts[@]}" "$host" bash -s | tee "$RUNNER_TEMP/jadera-release-result.log"
+
+      - name: Preserve the application operation result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: application-release-result
+          path: ${{ runner.temp }}/jadera-release-result.log
+          if-no-files-found: ignore
