@@ -186,6 +186,18 @@ class UpgradeTest(unittest.TestCase):
         self.assertEqual((restore.call_count, execute.call_count, stop.call_count, command.call_count), (0, 0, 0, 0))
         self.assertEqual(finish.call_count, 1)
 
+    def test_regular_upgrade_cannot_restart_a_schema_incompatible_previous_writer(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            marker = directory / 'schema-upgrade.json'
+            marker.write_text(json.dumps({'migration': module.INCREMENT, 'sha256': 'a' * 64}))
+            with patch.object(module.runtime, 'private', side_effect=lambda file: file.read_bytes()), \
+                 patch.object(module.base, 'run', return_value='a' * 64 + ':applied'), \
+                 patch.object(module.writer, 'stop') as stop:
+                with self.assertRaisesRegex(ValueError, 'SCHEMA_UPGRADE_REQUIRES_RESUME'):
+                    module.writer.restore_previous_writer({}, {}, {}, {}, directory)
+                self.assertEqual(stop.call_count, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

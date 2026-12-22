@@ -24,7 +24,9 @@ test('Schema17 operator restores a real dump, preserves all old fields, commits 
  const digests=JSON.parse(py('digest',old.tables.map(t=>t.schema+'.'+t.name))),snapshot=async connection=>{const output={};await connection.query("SET TimeZone='UTC'");for(const [name,query]of Object.entries(digests))output[name]=(await connection.query(query)).rows[0].json_build_object;return output;},before=await snapshot(client);
  const bin=process.env.R12_PG_BIN;assert(bin,'Actual PostgreSQL binaries required for backup/restore acceptance');const exe=n=>path.join(bin,n+(process.platform==='win32'?'.exe':'')),u=new URL(url),env={...process.env,PGHOST:u.hostname,PGPORT:u.port,PGUSER:decodeURIComponent(u.username),PGPASSWORD:decodeURIComponent(u.password)};
  const dump=spawnSync(exe('pg_dump'),['-Fc','-d',source],{env,windowsHide:true,maxBuffer:32*1024*1024});assert.equal(dump.status,0,String(dump.stderr));assert(dump.stdout.length>0);
+ await client.query('REVOKE ALL ON DATABASE "'+target+'" FROM PUBLIC,jadera_svc');
  const restore=spawnSync(exe('pg_restore'),['--exit-on-error','-d',target],{input:dump.stdout,env,windowsHide:true});assert.equal(restore.status,0,String(restore.stderr));assert.deepEqual(await snapshot(restored),before);
+ assert.equal((await client.query("SELECT has_database_privilege('jadera_svc',$1,'CONNECT') AS allowed",[target])).rows[0].allowed,false);
  const atomic=py('apply',{increment:plan.at(-1).sql,manifest:{ddl:[plan.at(-1)]},revision:'b'.repeat(40),before});
  await restored.query(atomic);assert.deepEqual(await snapshot(restored),before);await inspectDatabase(restored);
  await restored.query('BEGIN');await restored.query('ALTER TABLE proposal.projects DROP CONSTRAINT chk_projects_0, ADD CONSTRAINT chk_projects_0 CHECK(true)');await assert.rejects(inspectDatabase(restored),/CHECK semantics/);await restored.query('ROLLBACK');

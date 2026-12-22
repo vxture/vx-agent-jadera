@@ -132,6 +132,7 @@ def backup_and_rehearse(directory, revision, manifest, increment, before):
     sql('REVOKE ALL ON DATABASE "' + rehearsal + '" FROM PUBLIC,jadera_svc')
     with dump.open('rb') as stream:
         checked(['docker', 'exec', '-i', CONT, 'pg_restore', '-U', 'postgres', '--exit-on-error', '-d', rehearsal], stdin=stream)
+    require(sql("SELECT has_database_privilege('jadera_svc'," + literal(rehearsal) + ",'CONNECT')") == 'f', 'DB17_REHEARSAL_RUNTIME_ACCESS')
     require(snapshot(list(before), rehearsal) == before, 'DB17_BACKUP_RESTORE_MISMATCH')
     sql(increment, rehearsal)
     valid_catalog(manifest, rehearsal)
@@ -211,6 +212,7 @@ def upgrade(image, revision, input_sha, system_id, old_revision, *, preview=Fals
         writer.create_writer(plan, active, replacement)
         writer.write_intent(release_dir / 'switch.json', {'planHash': plan['planHash'], 'source': source, 'sourcePlanHash': prior['planHash']})
     try:
+        writer.write_intent(release_dir / 'schema-upgrade.json', {'migration': INCREMENT, 'sha256': manifest['ddl'][-1]['sha256']})
         writer.stop(source)
         writer.inventory(original, set())
         idle()
