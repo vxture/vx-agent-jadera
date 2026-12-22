@@ -23,7 +23,7 @@ test('R33 closeout realPG immutable relations lineage handoff and process cuts',
    await seedAll(client,old);
    const before=(await client.query('SELECT count(*)::int AS n FROM proposal.requirement_revisions')).rows[0].n;
    for(const f of ddl.filter(f=>f.name.startsWith('incr/')&&Number(f.name.slice(5,9))>10))await client.query(f.sql);
-   assert.equal((await inspectDatabase(client)).tables,79);
+   assert.equal((await inspectDatabase(client)).tables,readModel().tables.length);
    assert.equal((await client.query('SELECT count(*)::int AS n FROM proposal.requirement_revisions')).rows[0].n,before);
   }finally{await client.end();await dropTestDatabase(upgradeCluster.adminUrl,name);await upgradeCluster.close();}
  });

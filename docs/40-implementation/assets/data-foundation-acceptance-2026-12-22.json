@@ -1,0 +1,278 @@
+{
+  "schema": "jadera-data-foundation-acceptance/1",
+  "recordedAt": "2026-12-22T03:52:37.800Z",
+  "baseRevision": "6602692b9f055709c1526b174a51d7a4c7cbb98b",
+  "status": "local-development-verified-not-deployed",
+  "product": "jadera",
+  "groups": [
+    {
+      "group": "backend_verify",
+      "tests": 171,
+      "passed": 171,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "out/data-foundation-acceptance-unit.log",
+      "sha256": "53d18d55f7e6b83184507bcb0905d2cc13d2465747a285ebe959a852b5d4ee51"
+    },
+    {
+      "group": "database_projects_identity_migration_ddl",
+      "tests": 65,
+      "passed": 65,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "out/data-foundation-acceptance-base.log",
+      "sha256": "ae606c12acbca9fd8452a618cd18c180bdd7aa98182549a4d2500e9b23fbcb2c"
+    },
+    {
+      "group": "tender_writing_delivery_recovery",
+      "tests": 116,
+      "passed": 116,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "out/data-foundation-acceptance-workflow.log",
+      "sha256": "be081f56ea690ff416115e9da96330c6589974bc945847fbbc1d28fd7d5f63ce"
+    },
+    {
+      "group": "content_continuation",
+      "tests": 37,
+      "passed": 37,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "out/data-foundation-acceptance-content.log",
+      "sha256": "93bf2e8460e9a6ac9b995eaa1523daec7dd41f5a2c6a9c84598aafa47c5d5910"
+    },
+    {
+      "group": "files_execution_capabilities_documents",
+      "tests": 119,
+      "passed": 119,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "out/data-foundation-acceptance-services.log",
+      "sha256": "171491b5dab914d1c8dedbe23720629e7b0a921c0248e5795f2269fd062b9de0"
+    },
+    {
+      "group": "final_foundation_tender_read",
+      "tests": 50,
+      "passed": 50,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "out/data-foundation-acceptance-final-verified.log",
+      "sha256": "9e6e0ab5b3b02a2625a60a6c44f5fd45bd2bb4c423f4e1019b6a39325dc3be0e"
+    }
+  ],
+  "note": "Groups overlap; do not sum them as unique tests. Deep regressions preceded the final prepare-head condition refinement; the final build and 50 foundation/tender/read cases rechecked that path. No exact-head CI or production acceptance is claimed.",
+  "physicalModel": {
+    "tables": 80,
+    "columns": 1250,
+    "foreignKeys": 275,
+    "checks": 307,
+    "policies": 240,
+    "forceRlsTables": 80,
+    "legacyOrmModels": 11,
+    "scopeProbes": {
+      "crossScopeReads": 240,
+      "crossScopeInserts": 240,
+      "basisGuardInsertDenials": 3,
+      "missingScopeReads": 80,
+      "unfilteredReads": 80,
+      "unfilteredUpdates": 33,
+      "deniedDeletes": 80
+    }
+  },
+  "preservedDdl": [
+    {
+      "name": "00_baseline.sql",
+      "sha256": "8cda4d440bdaee2b2d375dc1607d0d6d229b8642be9df0b1fd1807f3b5b908d9"
+    },
+    {
+      "name": "97_service_role.sql",
+      "sha256": "caa1c232ac70afc4f74d750cd6a6bc829a2317cc2d338074c7fbbb0f7284823b"
+    },
+    {
+      "name": "98_column_locks.sql",
+      "sha256": "b4ca97fa19f92dc239696e5bc08cda444b3c874c56372c51f474f9b2138b6bc0"
+    },
+    {
+      "name": "incr/0001_bidproposal_game.sql",
+      "sha256": "0866a5e1b45cd014e0cbaf1b8b24440a2ae7428ca96b60fc7991d9a12b882725"
+    },
+    {
+      "name": "incr/0002_unbounded_score.sql",
+      "sha256": "ac2c687f04c7fbc78ff0d1d5eed58c7b41c831b1ebb499ed968b2e8f3e1b1bc4"
+    },
+    {
+      "name": "incr/0003_usage_end_user.sql",
+      "sha256": "7083575a2c4d53fb8b15cbba099d5eeda4d507f648c2292624329b53a0d2a3d8"
+    },
+    {
+      "name": "incr/0004_jadera_data_foundation.sql",
+      "sha256": "95cdb5391e1034b31267f496684ae2fc5859106e67a5e4ab5a1767bf09d087e7"
+    },
+    {
+      "name": "incr/0005_jadera_file_access.sql",
+      "sha256": "af3c46d3355e962b79bf5eebbe0748a80f029b05ff0a5f13eb6ce299b849147a"
+    },
+    {
+      "name": "incr/0006_jadera_durable_execution.sql",
+      "sha256": "602ab390974de55f919c984ba74f9e542aed688b115ceed76f0eb4ada6737ebd"
+    },
+    {
+      "name": "incr/0007_jadera_provider_calls.sql",
+      "sha256": "8589ab17a7cda5af15e4e5c1f92bc28131b11431e776117aec3eb1c0261b00d7"
+    },
+    {
+      "name": "incr/0008_jadera_project_configuration.sql",
+      "sha256": "6b3b891c700980149c4a26af3e876b605efb317f0d4ac69c0980e36f809aaa19"
+    },
+    {
+      "name": "incr/0009_jadera_document_workspace.sql",
+      "sha256": "0aedc0a0d498ffb735ed92b1cad9b8e0b7c0395d955a28adb520f5ea16be2416"
+    },
+    {
+      "name": "incr/0010_jadera_tender_planning.sql",
+      "sha256": "5d7286ada775ca5027c27f8b44191c37546670ab318d5c317e5b5a474b9367fe"
+    },
+    {
+      "name": "incr/0011_jadera_tender_closeout.sql",
+      "sha256": "c7bf42c09a086e31dcfb6560da0ffb16459b78d1d02bbdbcca9293b0d88b9dda"
+    },
+    {
+      "name": "incr/0012_jadera_writing_review.sql",
+      "sha256": "4211681c24b1081ea76aee3965af01e57ac6201d06452658845370eee9ae5713"
+    },
+    {
+      "name": "incr/0013_jadera_runtime_identity.sql",
+      "sha256": "cdb5cc4f1cfcb9aa671dd706a0780d4358c329e5eceeeab96c4632ff42d15c0a"
+    },
+    {
+      "name": "incr/0014_jadera_markdown_delivery.sql",
+      "sha256": "21fd6681a36bbafb3165e5ad305625892630c3b61b81c656750c40e024375e61"
+    },
+    {
+      "name": "incr/0015_jadera_content_target.sql",
+      "sha256": "c174450f3d5fa6101a3a4efd951fe53444b893635497128cf428759b947e1c4a"
+    },
+    {
+      "name": "incr/0016_jadera_canonical_migration.sql",
+      "sha256": "a70fbc534c57377eccdf1e25411398f551d6bf6ba6b12a8ebe8319da72f7a0e4"
+    }
+  ],
+  "increment": {
+    "name": "incr/0017_jadera_content_foundation.sql",
+    "sha256": "2a32663674f45515d030b10f116a7a1f61c275778d5b1345a5b5c71426840b95"
+  },
+  "sourceFiles": [
+    {
+      "file": "agent-server/scripts/check-content-links.mjs",
+      "sha256": "7b01916f79efbb69336e30dc7d501cd90ab51a856ec5d940fde0548f92153823"
+    },
+    {
+      "file": "agent-server/scripts/generate-content-foundation-ddl.mjs",
+      "sha256": "ad85c3064401cdbf4e91b11ba2d0b11f97011f8c66e6948fd1be284f4991376c"
+    },
+    {
+      "file": "agent-server/src/persistence/schema.ts",
+      "sha256": "b0ded6ec03206d89f90d4bfa75e6e1bd34ec32a857bd47ecd7e08213cb63e5c4"
+    },
+    {
+      "file": "agent-server/src/proposals/chapter-resources.ts",
+      "sha256": "35b71c986084d7c4f701f31291092a64a1eff20e5927ce1d08d8849503d1e43e"
+    },
+    {
+      "file": "agent-server/test-support/content-foundation.test.mjs",
+      "sha256": "f9157559c0e9ba08894698bbc3da4e7ea2743f09dadd979dac7b06df0b07c56b"
+    },
+    {
+      "file": "agent-server/test/content-foundation.test.mjs",
+      "sha256": "cb505f854c3ca8fc6b52b548c674cb74ea6bc20ec6352f7452ce326fe929c031"
+    },
+    {
+      "file": "deploy/database/ddl/incr/0017_jadera_content_foundation.sql",
+      "sha256": "2a32663674f45515d030b10f116a7a1f61c275778d5b1345a5b5c71426840b95"
+    },
+    {
+      "file": "agent-server/scripts/check-database.mjs",
+      "sha256": "8f3759f0cf7e79386c034820e88ed54347d83bd84d1072ff1fd7f3e9cfa3de9c"
+    },
+    {
+      "file": "agent-server/scripts/data-model.mjs",
+      "sha256": "a610b8364bb6027d543b55680e87b1dc2fc38be6294041ba6415ed788089bd68"
+    },
+    {
+      "file": "agent-server/src/persistence/postgres.ts",
+      "sha256": "08aedb2e28b8d2e182bdcf99ad425ac4cc6b6abbd580da9f1522fd6aef20841c"
+    },
+    {
+      "file": "agent-server/src/persistence/projects.ts",
+      "sha256": "08be34327e32514583f0da19d6b7c17a761a5639260a10374276cbd317090c8a"
+    },
+    {
+      "file": "agent-server/src/persistence/session.ts",
+      "sha256": "f0cc294e2809237d4dbf10781aec23ad92a8cf59519fa3cab315b68c36df634e"
+    },
+    {
+      "file": "agent-server/src/proposals/service.ts",
+      "sha256": "70536baade6eaa1f0ea8bd0d45791e770d870231632bcb6e17aefa6d4957d1c0"
+    },
+    {
+      "file": "agent-server/src/proposals/sql.ts",
+      "sha256": "97e615e3e1b0fb0822cb10b9a9c8f9f052b3b8f45bd63a90deec8d44e077857b"
+    },
+    {
+      "file": "agent-server/src/tender/service.ts",
+      "sha256": "9ab5ca7690ce605c2079dd43e439e060c61ec69e2cadccd78c4ef80a8797ca14"
+    },
+    {
+      "file": "agent-server/test-support/database-fixtures.mjs",
+      "sha256": "5a1be6137b4beda572e286146c16a9165f27f8b92321bb5372608ca08fe84d0b"
+    },
+    {
+      "file": "agent-server/test-support/r12-database.test.mjs",
+      "sha256": "d50e82f7d64032094672c2505c9f3cdefa04c9130d4a527ca02e2e5ec847816a"
+    },
+    {
+      "file": "agent-server/test-support/r31-projects.test.mjs",
+      "sha256": "0139b2e066d693fec01fe9b3ab01c7aa73333cbcc5353c58af9183dab71a6244"
+    },
+    {
+      "file": "agent-server/test-support/r33-closeout.test.mjs",
+      "sha256": "508d1f4eb6f16d6964f62b6296a1bdc0c58c88bc8e610ea20c8cbe9b4de8970e"
+    },
+    {
+      "file": "agent-server/test-support/r33-tender.test.mjs",
+      "sha256": "3a266623888a05fe0a4289cc3239705fc3c3b8576e323e1cff15ea127a0dc55b"
+    },
+    {
+      "file": "agent-server/test-support/r4-identity.test.mjs",
+      "sha256": "a61a1b7baf6a59d93701513118a992ff63ac25e36f14a000bade8ee02c0bd3cc"
+    },
+    {
+      "file": "agent-server/test/data-guard.test.mjs",
+      "sha256": "f31a8ba87a9d92e61aa3afa321c79eade083a502ac07783ce3135d7445b6cd2f"
+    },
+    {
+      "file": "agent-server/test/migration.test.mjs",
+      "sha256": "0974ad6abda698be71973c49c2ee4afac64f6eed6b4a4fd6be703a43d5d65af9"
+    },
+    {
+      "file": "agent-server/test/tender-closeout.test.mjs",
+      "sha256": "cc5b9625b37dd69baad9fef115fbd81cd405e761d561ca91f1f84beddae51dab"
+    }
+  ],
+  "paidExternalCalls": 0,
+  "productionOperations": 0,
+  "realOfficeCalls": 0,
+  "modelNetworkCalls": 0,
+  "notDelivered": [
+    "full image editing and export",
+    "project member/private ACL",
+    "complete cross-domain currentness projection",
+    "production migration and online acceptance"
+  ]
+}

@@ -17,7 +17,7 @@ test('R33 real PG domain workflow and bounded model ledger',{timeout:180000},asy
  async function fixture(flags={}){const f=await env.fixture(),value=await f.setup();value.version.requirements.targetPages=4;const result=await f.start(value),services=syntheticServices(flags);
   const workflow=createTenderWorkflow({persistence:f.persistence,files:f.files,getScope:f.getScope,services,endpointCode:'fixture',providerVersion:'fixture-1',purpose:'acceptance',worker:settings,authorizeCost:async()=>{}});return {...f,...result,workflow,services};}
  const run=async(title,fn)=>t.test(title,async()=>{await fn();cases.push(title);await env.closeFixtures();});
- await run('J33-32 0010 physical catalog preserves inherited privileges and deferred scope FKs',async()=>{const x=await inspectDatabase(env.admin);assert.equal(x.tables,79);assert.equal(x.columns,1225);});
+ await run('J33-32 current physical catalog preserves inherited privileges and deferred scope FKs',async()=>{const x=await inspectDatabase(env.admin);assert.equal(x.tables,80);assert.equal(x.columns,1250);});
  await run('Binary tender within the published limit reaches the parser and retains its exact receipt',async()=>{
   const f=await env.fixture(),config=await f.setup();
   const bytes=Buffer.alloc(1024*1024,65),mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';

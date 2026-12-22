@@ -2,6 +2,8 @@
 
 日期：2026-12-19。性质：现状核对与待评审的数据纠偏设计；未执行DDL或业务数据迁移。
 
+后续实施：2026-12-22已在本地落实项目归属、版本/章节/成果约束、两条目录失效写路径与只读关联预检，见[设计340](340-proposal-data-foundation-hardening.md)和[开发验收370](../40-implementation/370-proposal-data-foundation.md)。下文79表为原盘点快照；本地新模型为80表/1250列，生产未应用0017，本文完整统一投影等目标并未全部交付。
+
 [业务架构310](310-business-data-architecture-correction.md) · [分页面阅读](assets/jadera-architecture-correction-2026-12-19/data.html) · [完整结构快照](assets/jadera-architecture-correction-2026-12-19/catalog.json)
 
 业务阅读先看[数据存放与项目权限简图330](330-data-map-and-project-access.md)。用户已收窄范围：项目级权限暂不深入开发，只准备创建人、所有人、开放等级和变更登记等必要字段合同。当前继续按工作区角色授权；租户隔离不等于项目级授权已经完备，复杂成员/邀请/细分策略不作为本期MVP门槛。

@@ -10,7 +10,7 @@ import {scope} from '../test-support/database-fixtures.mjs';
 import {readModel,repositoryRoot} from '../scripts/data-model.mjs';
 
 test('M41 additive physical model preserves the complete pre-migration catalog',()=>{
- const previous=JSON.parse(fs.readFileSync(repositoryRoot+'/docs/30-design/assets/content-physical-model-2026-12-10.json')),current=readModel();
+ const previous=JSON.parse(fs.readFileSync(repositoryRoot+'/docs/30-design/assets/content-physical-model-2026-12-10.json')),current=readModel(repositoryRoot+'/docs/30-design/assets/migration-physical-model-2026-12-13.json');
  assert.deepEqual(current.tables.slice(0,77),previous.tables);assert.equal(current.tables.length,79);assert.equal(current.tables.reduce((n,t)=>n+t.columns.length,0),1225);
 });
 test('M41 canonical planning requires explicit original ownership and retains every container',()=>{

@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import pg from 'pg';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {randomUUID} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {startTestCluster,createTestDatabase,dropTestDatabase} from './pg-cluster.mjs';
+import {readDdlPlan,readModel,repositoryRoot} from '../scripts/data-model.mjs';
+import {seedAll} from './database-fixtures.mjs';
+import {inspectDatabase} from '../scripts/check-database.mjs';
+
+test('Schema17 operator restores a real dump, preserves all old fields, commits its exact journal atomically',{timeout:180000},async t=>{
+ const cluster=await startTestCluster(),suffix=randomUUID().replaceAll('-','').slice(0,8),source='jadera_r12_test_release_'+suffix,target='jadera_r12_test_restore_'+suffix;
+ const url=await createTestDatabase(cluster.adminUrl,source),restoreUrl=await createTestDatabase(cluster.adminUrl,target),client=new pg.Client({connectionString:url}),restored=new pg.Client({connectionString:restoreUrl});await client.connect();await restored.connect();
+ t.after(async()=>{await client.end();await restored.end();await dropTestDatabase(cluster.adminUrl,target);await dropTestDatabase(cluster.adminUrl,source);await cluster.close();});
+ const plan=readDdlPlan(),old=readModel(path.join(repositoryRoot,'docs/30-design/assets/migration-physical-model-2026-12-13.json'));
+ for(const d of plan.slice(0,-1))await client.query(d.sql);await seedAll(client,old);
+ await client.query('CREATE SCHEMA jadera_migration;CREATE TABLE jadera_migration.ddl_journal(file_name text PRIMARY KEY,sha256 text,source_revision text,status text,applied_at timestamptz)');
+ for(const d of plan.slice(0,-1))await client.query("INSERT INTO jadera_migration.ddl_journal VALUES($1,$2,$3,'applied',now())",[d.name,d.sha256,'a'.repeat(40)]);
+ const python=process.env.JADERA_TEST_PYTHON??'python3',testModule=path.join(repositoryRoot,'deploy/cloud/upgrade-content-foundation.test.py');
+ const py=(operation,payload)=>{const code="import runpy,sys,json; m=runpy.run_path(sys.argv[1],run_name='operator_fixture')['module']; p=json.load(sys.stdin); print(json.dumps({n:m.row_digest(n) for n in p}) if sys.argv[2]=='digest' else m.apply_sql(p['increment'],p['manifest'],p['revision'],p['before']))";const p=spawnSync(python,['-B','-c',code,testModule,operation],{input:JSON.stringify(payload),encoding:'utf8',windowsHide:true});assert.equal(p.status,0,p.stderr);return p.stdout.replaceAll('\r\n','\n');};
+ const digests=JSON.parse(py('digest',old.tables.map(t=>t.schema+'.'+t.name))),snapshot=async connection=>{const output={};await connection.query("SET TimeZone='UTC'");for(const [name,query]of Object.entries(digests))output[name]=(await connection.query(query)).rows[0].json_build_object;return output;},before=await snapshot(client);
+ const bin=process.env.R12_PG_BIN;assert(bin,'Actual PostgreSQL binaries required for backup/restore acceptance');const exe=n=>path.join(bin,n+(process.platform==='win32'?'.exe':'')),u=new URL(url),env={...process.env,PGHOST:u.hostname,PGPORT:u.port,PGUSER:decodeURIComponent(u.username),PGPASSWORD:decodeURIComponent(u.password)};
+ const dump=spawnSync(exe('pg_dump'),['-Fc','-d',source],{env,windowsHide:true,maxBuffer:32*1024*1024});assert.equal(dump.status,0,String(dump.stderr));assert(dump.stdout.length>0);
+ const restore=spawnSync(exe('pg_restore'),['--exit-on-error','-d',target],{input:dump.stdout,env,windowsHide:true});assert.equal(restore.status,0,String(restore.stderr));assert.deepEqual(await snapshot(restored),before);
+ const atomic=py('apply',{increment:plan.at(-1).sql,manifest:{ddl:[plan.at(-1)]},revision:'b'.repeat(40),before});
+ await restored.query(atomic);assert.deepEqual(await snapshot(restored),before);await inspectDatabase(restored);
+ await restored.query('BEGIN');await restored.query('ALTER TABLE proposal.projects DROP CONSTRAINT chk_projects_0, ADD CONSTRAINT chk_projects_0 CHECK(true)');await assert.rejects(inspectDatabase(restored),/CHECK semantics/);await restored.query('ROLLBACK');
+ assert.deepEqual((await restored.query('SELECT sha256,status FROM jadera_migration.ddl_journal WHERE file_name=$1',[plan.at(-1).name])).rows[0],{sha256:plan.at(-1).sha256,status:'applied'});
+ const wrong=structuredClone(before);wrong['proposal.projects'].sha256='f'.repeat(64);
+ const refusal=py('apply',{increment:plan.at(-1).sql,manifest:{ddl:[plan.at(-1)]},revision:'b'.repeat(40),before:wrong});
+ await assert.rejects(client.query(refusal),/DB17_DATA_CHANGED/);await client.query('ROLLBACK');
+ assert.equal((await client.query("SELECT to_regclass('proposal.chapter_resources') AS name")).rows[0].name,null);assert.equal((await client.query('SELECT count(*)::int n FROM jadera_migration.ddl_journal WHERE file_name=$1',[plan.at(-1).name])).rows[0].n,0);assert.deepEqual(await snapshot(client),before);
+});
