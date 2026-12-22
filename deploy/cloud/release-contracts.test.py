@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 def load(name, file):
@@ -99,6 +100,54 @@ class RegistryTest(unittest.TestCase):
 
 
 class SourceTest(unittest.TestCase):
+    def source_sequence(self, sequence, budget='120'):
+        state = {'calls': 0, 'clock': 0, 'sleeps': []}
+        def command(args):
+            if args == ['git', 'rev-parse', 'HEAD']:
+                return SHA
+            if args[:2] == ['git', 'rev-parse']:
+                return 'd' * 40
+            if args[0] == 'git':
+                return ''
+            value = sequence[min(state['calls'], len(sequence) - 1)]
+            state['calls'] += 1
+            return json.dumps(value)
+        def sleep(seconds):
+            state['clock'] += seconds
+            state['sleeps'].append(seconds)
+        env = {'GITHUB_SHA': SHA, 'CANDIDATE_REVISION': SHA, 'GITHUB_REPOSITORY': 'vxture/vx-agent-jadera',
+               'RELEASE_CHECK_WAIT_SECONDS': budget}
+        return state, command, sleep, env
+
+    def latest_scan(self, status, conclusion):
+        return checks() + [{'check_runs': [{'id': 999, 'name': 'gitleaks', 'status': status, 'conclusion': conclusion}]}]
+
+    def test_tag_scan_can_finish_before_release_without_using_the_old_success(self):
+        state, command, sleep, env = self.source_sequence([
+            self.latest_scan('in_progress', None), self.latest_scan('completed', 'success')])
+        with patch('time.monotonic', side_effect=lambda: state['clock']), patch('time.sleep', side_effect=sleep):
+            sources.verify(env, command)
+        self.assertEqual(state['calls'], 2)
+        self.assertEqual(state['sleeps'], [5])
+
+    def test_a_failed_tag_scan_stops_immediately_instead_of_spending_the_wait_budget(self):
+        for sequence, calls, sleeps in [([self.latest_scan('queued', None), self.latest_scan('completed', 'failure')], 2, [5]),
+                                        ([self.latest_scan('completed', 'failure')], 1, [])]:
+            state, command, sleep, env = self.source_sequence(sequence)
+            with patch('time.monotonic', side_effect=lambda: state['clock']), patch('time.sleep', side_effect=sleep):
+                with self.assertRaisesRegex(ValueError, 'RELEASE_SOURCE_CHECKS_NOT_SUCCESSFUL'):
+                    sources.verify(env, command)
+            self.assertEqual(state['calls'], calls)
+            self.assertEqual(state['sleeps'], sleeps)
+
+    def test_tag_scan_pending_past_the_total_budget_still_refuses_release(self):
+        state, command, sleep, env = self.source_sequence([self.latest_scan('queued', None)], '15')
+        with patch('time.monotonic', side_effect=lambda: state['clock']), patch('time.sleep', side_effect=sleep):
+            with self.assertRaisesRegex(ValueError, 'RELEASE_SOURCE_CHECKS_NOT_SUCCESSFUL'):
+                sources.verify(env, command)
+        self.assertEqual(state['clock'], 15)
+        self.assertEqual(state['calls'], 4)
+
     def test_latest_failed_or_pending_check_cannot_be_hidden_by_an_old_success(self):
         for status, conclusion in [('completed', 'failure'), ('in_progress', None), ('queued', None)]:
             pages = checks() + [{'check_runs': [{'id': 999, 'name': 'build', 'status': status, 'conclusion': conclusion}]}]

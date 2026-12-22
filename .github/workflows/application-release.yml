@@ -69,6 +69,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_REVISION: ${{ inputs.runtime_sha }}
+          RELEASE_CHECK_WAIT_SECONDS: '120'
         run: bash deploy/cloud/verify-candidate-source.sh
 
       - name: Prepare the bounded application request
