@@ -138,27 +138,29 @@ class ApplicationReleaseTest(unittest.TestCase):
         self.release()
         self.release(LATER)
         calls = self.h.calls[:]
+        operation = self.operation(BASE, 'rollback')
         with self.assertRaisesRegex(ValueError, 'APP_RELEASE_PREDECESSOR_MISMATCH'):
-            app.perform(self.operation(BASE, 'rollback'), preview=False)
+            app.perform(operation, preview=False)
         self.assertEqual(calls, self.h.calls)
 
     def test_rollback_health_failure_restores_the_source_and_keeps_failure_evidence(self):
         self.release()
         self.h.rows.append('must survive failed rollback')
         original_verify = self.h.verify_active
+        operation = self.operation(BASE, 'rollback')
         def verify(plan, original, active, name=app.core.WRITER):
             if name == app.core.WRITER:
                 raise ValueError('ACTIVATION_PUBLIC_READINESS_UNCONFIRMED')
             return original_verify(plan, original, active, name)
         with patch.object(app.core, 'verify_active', side_effect=verify):
             with self.assertRaisesRegex(ValueError, 'ACTIVATION_PUBLIC_READINESS_UNCONFIRMED'):
-                app.perform(self.operation(BASE, 'rollback'), preview=False)
+                app.perform(operation, preview=False)
         self.assertTrue(self.h.apps[app.core.WRITER + '-' + NEXT['revision']]['State']['Running'])
         self.assertFalse(self.h.apps[app.core.WRITER]['State']['Running'])
         self.assertIn('must survive failed rollback', self.h.rows)
         calls = self.h.calls[:]
         with self.assertRaisesRegex(ValueError, 'APP_RELEASE_PREVIOUS_ATTEMPT_RESTORED'):
-            app.perform(self.operation(BASE, 'rollback'), preview=False)
+            app.perform(operation, preview=False)
         self.assertEqual(calls, self.h.calls)
 
     def test_rollback_interruption_after_stop_resumes_without_double_writer(self):
@@ -191,7 +193,7 @@ class ApplicationReleaseTest(unittest.TestCase):
 
     def test_request_shape_and_path_components_are_strict(self):
         operation = self.operation()
-        for key, value in [('operationId', '../outside'), ('image', 'latest'), ('controlRevision', 'main'),
+        for key, value in [('operationId', '../outside'), ('operationId', '1١'), ('image', 'latest'), ('controlRevision', 'main'),
                            ('allowedSourceRevisions', [BASE['revision']] * 2), ('script', 'unexpected')]:
             with self.assertRaises(ValueError):
                 app.request({**operation, key: value})
@@ -202,8 +204,9 @@ class ApplicationReleaseTest(unittest.TestCase):
         self.h.apps[app.core.WRITER]['State']['Running'] = True
         self.h.apps[app.core.WRITER]['HostConfig']['RestartPolicy']['Name'] = 'unless-stopped'
         calls = self.h.calls[:]
+        operation = self.operation(BASE, 'rollback')
         with self.assertRaisesRegex(ValueError, 'ACTIVATION_WRITER_STATE_UNCONFIRMED'):
-            app.perform(self.operation(BASE, 'rollback'), preview=False)
+            app.perform(operation, preview=False)
         self.assertEqual(calls, self.h.calls)
 
     def test_interrupted_rollback_refuses_changed_request_on_the_same_operation(self):

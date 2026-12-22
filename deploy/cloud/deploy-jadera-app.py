@@ -25,7 +25,7 @@ def request(value):
             and isinstance(value['inputSha256'], str) and HEX.fullmatch(value['inputSha256'])
             and isinstance(value['image'], str)
             and re.fullmatch(r'ghcr\.io/vxture/jadera-app@sha256:[a-f0-9]{64}', value['image'])
-            and isinstance(value['operationId'], str) and re.fullmatch(r'[1-9][0-9]{0,19}', value['operationId']),
+            and isinstance(value['operationId'], str) and re.fullmatch(r'[1-9]\d{0,19}', value['operationId'], re.ASCII),
             'APP_RELEASE_REQUEST_INVALID')
     revisions = value['allowedSourceRevisions']
     require(isinstance(revisions, list) and 0 < len(revisions) <= 50000

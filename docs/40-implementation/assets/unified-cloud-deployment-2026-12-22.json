@@ -1,14 +1,15 @@
 {
   "schema": "jadera-unified-deployment-development/1",
-  "observedAtUtc": "2026-12-22T12:19:26.5260004Z",
+  "observedAtUtc": "2026-12-22T12:27:52.927Z",
   "repository": "vxture/vx-agent-jadera",
-  "codeCommit": "c36c74c966613fa064f7722889f05a46ecd52c02",
+  "codeCommit": "538ad4d268aa600568c94b4918aa8e1a9148fb58",
   "tests": {
     "gitRegistryWorkflow": 8,
     "realDockerMutationInTests": false,
     "priorActivation": 12,
     "applicationSupervisor": 15,
-    "failed": 0
+    "failed": 0,
+    "priorCandidatePreparation": 19
   },
   "actionlint": {
     "publisherArchiveChecksumVerified": true,
@@ -17,7 +18,7 @@
   },
   "preview": {
     "schema": "jadera-unified-deployment-preview/1",
-    "controlRevision": "c36c74c966613fa064f7722889f05a46ecd52c02",
+    "controlRevision": "538ad4d268aa600568c94b4918aa8e1a9148fb58",
     "readOnly": true,
     "preview": {
       "schema": "jadera-application-release-preview/1",
@@ -88,16 +89,19 @@
   "productionApplicationRestarted": false,
   "firstUnifiedDeployExecuted": false,
   "sourceHashes": {
-    "deploy/cloud/application-release.test.py": "c9713744016d9d005b7fce05a53a5e0ffd739633ae3ae28d9ba0c932e99486ea",
+    "deploy/cloud/application-release.test.py": "07838d2ce934a926f9e38c19cd5c0bbf53de49ff91f62972552179cdc5857a66",
     "deploy/cloud/verify-release-source.py": "4c20fe4d55370f773de59738152841c8b2f6d15e7740c028bf381615ad4ed88d",
     ".github/workflows/activate-writer.yml": "9b4f6b1e834a3186d3059e3bec9421fb9e3e882ddae415b28dc7db04aaa973fa",
     ".github/workflows/build.yml": "f4cbe937a3c5e63ac0758ec91919225bce8ebfa3ced659540e8aa761980e8698",
     "deploy/cloud/resolve-release-image.py": "b479de9b37a3e89a3e9e87e0087b9aceac5b4bd54250602e357bb0d985a25f5f",
-    ".github/workflows/application-release.yml": "76843394d6af6e1f4a04e1b6a8741297d1d54b8196e7ea9b1545164949e4c317",
-    "deploy/cloud/release-contracts.test.py": "5cccb49f23cacb6cb24de3bf4aac6d9288d1d692333f76217ed3bd84ae09ec8c",
-    "deploy/cloud/prepare-application-release.py": "65638040cc829d0625f758013c986eabdd6dbd64eebd2f1e33ef4f9267ad39b7",
+    ".github/workflows/application-release.yml": "f3cd8dfb7db42d1ba7b12650a23d26ad1d962a59560d21312963703cc1695617",
+    "deploy/cloud/release-contracts.test.py": "75b2221e4b83857f7c6359c20486bcfe017b08f07ae7598ae04c171e70f0474c",
+    "deploy/cloud/prepare-application-release.py": "d67beb36f47bc2cc91143897bd1a45db8affa3e051982a572f83c198d5ca619d",
     ".github/workflows/deploy.yml": "44f89c4a6100c2fc86b10dfecb890007724e5d03eeea291121b3c9cd1601bca0",
-    "deploy/cloud/deploy-jadera-app.py": "3a9922b9e32aa980d5ef3e9df8104226436e3fb5221758872f71a0c78d830178",
-    ".github/workflows/rollback.yml": "3a4004bb7f3267d0c3bf447b4c8840d7187202a739c71ab55f0efc73222d3bdf"
-  }
+    "deploy/cloud/deploy-jadera-app.py": "cc74023736a59edf8647bfcf17494e4bbb44823956aa8461c879307e79d2dd97",
+    ".github/workflows/rollback.yml": "3a4004bb7f3267d0c3bf447b4c8840d7187202a739c71ab55f0efc73222d3bdf",
+    "deploy/cloud/prepare-candidate.test.py": "5aea7fd2f2a753efc358e3a56589f5f6f61d00df21a5c92e6f777c98b7e14cd2"
+  },
+  "requestArtifact": "Fixed filename inside trusted RUNNER_TEMP; arbitrary CLI destination and overwrite rejected",
+  "sourceGateFixture": "Paginated JSON protocol, preserving all original negative checks"
 }

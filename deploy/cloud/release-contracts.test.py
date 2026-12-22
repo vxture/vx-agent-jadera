@@ -3,9 +3,11 @@ from copy import deepcopy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -134,6 +136,20 @@ class SourceTest(unittest.TestCase):
                 sources.verify({**env, 'GITHUB_SHA': third}, command)
             with self.assertRaisesRegex(ValueError, 'APP_RELEASE_CONTROL_CHANGED'):
                 requests.prepare(operation_env, git)
+            # The real CLI writes one fixed runner artifact and refuses both
+            # overwriting it and accepting an arbitrary destination argument.
+            runner = root / 'runner-temp';runner.mkdir()
+            cli_env = {**os.environ, **operation_env, 'GITHUB_SHA': third, 'RUNTIME_SHA': third, 'RUNNER_TEMP': str(runner)}
+            cli = [sys.executable, '-B', str(Path(__file__).with_name('prepare-application-release.py'))]
+            result = subprocess.run(cli, cwd=root, env=cli_env, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            saved = runner / 'jadera-release-request.json';before = saved.read_bytes()
+            self.assertEqual(saved.stat().st_mode & 0o777, 0o600)
+            self.assertNotEqual(subprocess.run(cli, cwd=root, env=cli_env, capture_output=True).returncode, 0)
+            self.assertEqual(saved.read_bytes(), before)
+            outside = root / 'unexpected-output.json'
+            self.assertNotEqual(subprocess.run([*cli, str(outside)], cwd=root, env=cli_env, capture_output=True).returncode, 0)
+            self.assertFalse(outside.exists())
 
 
 class WorkflowBoundaryTest(unittest.TestCase):

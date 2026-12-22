@@ -230,14 +230,16 @@ class CandidateBoundary(unittest.TestCase):
         binary.mkdir()
         gh = binary / 'gh'
         gh.write_text("""#!/usr/bin/env python3
-import os,sys
+import json,os,sys
 from pathlib import Path
-request=sys.argv[3]
+request=sys.argv[-1]
 with open(os.environ['TEST_REQUESTS'],'a') as log:
     log.write(request+'\\n')
-for check in ['quality-gate','build','test-coverage','audit','gitleaks','independent-cloud-image']:
+checks=[]
+for index,check in enumerate(['quality-gate','build','test-coverage','audit','gitleaks','independent-cloud-image','browser-delivery','SonarCloud Code Analysis']):
     status='failure' if os.environ.get('TEST_FAILED_REVISION','missing') in request and check=='build' else 'success'
-    print(check+'\\t'+status)
+    checks.append({'id':index+1,'name':check,'status':'completed','conclusion':status})
+print(json.dumps([{'check_runs':checks}]))
 """)
         gh.chmod(0o700)
         requests = Path(self.directory.name) / 'requests.txt'

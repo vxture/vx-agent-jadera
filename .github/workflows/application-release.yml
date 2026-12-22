@@ -80,7 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          python3 -B deploy/cloud/prepare-application-release.py "$RUNNER_TEMP/jadera-release-request.json"
+          python3 -B deploy/cloud/prepare-application-release.py
           tar -czf "$RUNNER_TEMP/jadera-application.tgz" -C deploy/cloud \
             deploy-jadera-app.py activate-jadera-writer.py active-recovery-baseline.py \
             refresh-candidate-readonly.py route-candidate-readonly.py prove-final-source.py \
