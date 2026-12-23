@@ -1,0 +1,322 @@
+{
+  "schema": "jadera-web-ui-production-release/1",
+  "repository": "vxture/vx-agent-jadera",
+  "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+  "releaseTag": "v0.3.39",
+  "image": "ghcr.io/vxture/jadera-app@sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+  "pullRequest": 148,
+  "testedTree": "49c334ccf56976437a955dcc6674e4009e1d908b",
+  "prCi": "51231838516",
+  "mainCi": "51234736072",
+  "exactChecks": "success including full browser-delivery, PostgreSQL isolation, standalone artifact, image, Sonar, audit and secret scan",
+  "workflow": "deploy",
+  "protectedDeploy": 51262008801,
+  "releaseUrl": "https://github.com/vxture/vx-agent-jadera/actions/runs/51262008801",
+  "approvedBy": "stonesmoker",
+  "productionEnvironment": "production",
+  "completedAtUtc": "2026-12-23T06:09:36Z",
+  "scope": "Web presentation and interactions only; existing optimized cloud business workflow and backend retained",
+  "unchangedPaths": [
+    "agent-server",
+    "portals/cloud/server",
+    "portals/cloud/app/api",
+    "deploy/database",
+    "portals/cloud/pnpm-lock.yaml"
+  ],
+  "unchangedExistingBusinessOperations": 14,
+  "tag": {
+    "tag": "v0.3.39",
+    "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+    "tagObject": "c67378949437dfdb48f32840c259c9de760584b7",
+    "createdAtUtc": "2026-12-23T06:03:42.690Z",
+    "sourceChecks": [
+      "quality-gate",
+      "build",
+      "test-coverage",
+      "audit",
+      "gitleaks",
+      "independent-cloud-image",
+      "browser-delivery",
+      "SonarCloud Code Analysis"
+    ],
+    "tagReadbackVerified": true
+  },
+  "buildRegistry": {
+    "image": "ghcr.io/vxture/jadera-app@sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+    "digest": "sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+    "configDigest": "sha256:1995229415a31a9df9284b14121c4608f52c624a8c6798039fd77e8ffcb7c4c9",
+    "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a"
+  },
+  "preflight": {
+    "schema": "jadera-formal-release-preflight/1",
+    "observedAtUtc": "2026-12-23T06:07:21.690351+00:00",
+    "releaseTag": "v0.3.39",
+    "runId": "51262008801",
+    "readOnly": true,
+    "preview": {
+      "schema": "jadera-application-release-preview/1",
+      "readOnly": true,
+      "operation": "upgrade",
+      "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+      "image": "ghcr.io/vxture/jadera-app@sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+      "sourceRevision": "97ce9fdd6a588b4a6b414220312a0c650307c504",
+      "databaseSystemId": "7719417287626121251",
+      "sameDatabaseReused": true,
+      "alreadyTarget": false,
+      "idle": {
+        "runnableRuns": 0,
+        "runningSteps": 0,
+        "liveLeases": 0,
+        "unknownCalls": 0,
+        "inflightCalls": 0
+      }
+    },
+    "idle": {
+      "runnableRuns": 0,
+      "runningSteps": 0,
+      "liveLeases": 0,
+      "unknownCalls": 0,
+      "inflightCalls": 0
+    },
+    "before": {
+      "data": {
+        "systemId": "7719417287626121251",
+        "projects": 2,
+        "versions": 3,
+        "artifacts": 55,
+        "providerCalls": 17
+      },
+      "appId": "78f369582b9fc7b3fd6529f3f939000584cbc2bab32fe3c7ee8e619e91e14b23",
+      "startedAt": "2026-12-22T14:01:28.661207499Z",
+      "running": true
+    },
+    "after": {
+      "data": {
+        "systemId": "7719417287626121251",
+        "projects": 2,
+        "versions": 3,
+        "artifacts": 55,
+        "providerCalls": 17
+      },
+      "appId": "78f369582b9fc7b3fd6529f3f939000584cbc2bab32fe3c7ee8e619e91e14b23",
+      "startedAt": "2026-12-22T14:01:28.661207499Z",
+      "running": true
+    },
+    "applicationAndDataUnchanged": true,
+    "processOperationsReadOnly": true,
+    "observedProcessReads": 38,
+    "registry": {
+      "image": "ghcr.io/vxture/jadera-app@sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+      "digest": "sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+      "configDigest": "sha256:1995229415a31a9df9284b14121c4608f52c624a8c6798039fd77e8ffcb7c4c9",
+      "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a"
+    },
+    "expectedAppVersionVerified": "v0.3.39",
+    "newModelCalls": 0,
+    "newOfficeCalls": 0,
+    "firstUnifiedDeployExecuted": false
+  },
+  "protectedReleaseReceipt": {
+    "schema": "jadera-application-release-receipt/1",
+    "operation": "upgrade",
+    "controlRevision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+    "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+    "image": "ghcr.io/vxture/jadera-app@sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+    "sourceRevision": "97ce9fdd6a588b4a6b414220312a0c650307c504",
+    "appId": "4cbc70a0e62669894b4a30f1a31960375d3f300ab42f58c1b15d135932154a7d",
+    "databaseSystemId": "7719417287626121251",
+    "currentWriterCount": 1,
+    "sameDatabaseReused": true,
+    "onlineBusinessVerified": false
+  },
+  "independentReadback": {
+    "runtimeVersion": "v0.3.39",
+    "runtimeContainer": {
+      "id": "4cbc70a0e62669894b4a30f1a31960375d3f300ab42f58c1b15d135932154a7d",
+      "startedAt": "2026-12-23T06:09:26.77224887Z"
+    },
+    "releaseReceiptVerified": true,
+    "registeredPredecessor": "jadera-cloud-app-97ce9fdd6a588b4a6b414220312a0c650307c504",
+    "originalWriterFenced": true,
+    "networkPeers": [
+      "jadera-candidate-db",
+      "jadera-candidate-redis",
+      "jadera-cloud-app-bafbec078061a7fdcdce24f0466b6686fa727c4a"
+    ],
+    "idle": {
+      "runnableRuns": 0,
+      "runningSteps": 0,
+      "unknownCalls": 0,
+      "inflightCalls": 0
+    },
+    "schema": "jadera-unified-deploy-independent-readback/1",
+    "checkedAtUtc": "2026-12-23T06:10:24.395704+00:00",
+    "readOnly": true,
+    "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+    "imageDigest": "sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+    "catalog": {
+      "systemId": "7719417287626121251",
+      "tables": 80,
+      "forceRlsTables": 80,
+      "columns": 1250
+    },
+    "counts": {
+      "projects": 2,
+      "versions": 3,
+      "artifacts": 55,
+      "providerCalls": 17,
+      "unknownCalls": 0,
+      "liveLeases": 0
+    },
+    "missingScopeVisibleRows": {
+      "projects": 0,
+      "versions": 0,
+      "artifacts": 0
+    },
+    "activeWriter": {
+      "name": "jadera-cloud-app-bafbec078061a7fdcdce24f0466b6686fa727c4a",
+      "running": true,
+      "restart": "unless-stopped",
+      "image": "crpi-xhjfv6mu59629oau.cn-beijing.personal.cr.aliyuncs.com/vx-agentstudio/jadera-app@sha256:1a6a7385af081b1988ded56434ad82ea3193710641cac845c718f8c0e7a17864",
+      "user": "nextjs",
+      "readOnlyRoot": true,
+      "mountCount": 0,
+      "networks": [
+        "jadera-candidate-net"
+      ]
+    },
+    "currentWriterCount": 1,
+    "fencedPriorWriterCount": 21,
+    "historicalCallsUnchanged": true,
+    "localReadiness": {
+      "health": {
+        "status": "ok",
+        "product": "jadera",
+        "runtime": "independent-cloud",
+        "version": "v0.3.39",
+        "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+        "buildTime": "2026-12-23T06:04:16Z"
+      },
+      "ready": {
+        "status": "ready",
+        "product": "jadera",
+        "runtime": "independent-cloud",
+        "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+        "releaseMode": "active",
+        "dependencies": {
+          "configuration": "ready",
+          "postgres": "ready",
+          "redis": "ready",
+          "objects": "ready"
+        },
+        "capabilities": {
+          "office": "configured_not_attested",
+          "ai": "configured_not_attested",
+          "conversion": "not_configured"
+        }
+      }
+    },
+    "onlineUiVisuallyVerified": false,
+    "newCapabilityCalls": 0
+  },
+  "publicReadback": {
+    "schema": "jadera-web-ui-public-readback/1",
+    "checkedAtUtc": "2026-12-23T06:11:05.4840221Z",
+    "readOnly": true,
+    "health": {
+      "status": "ok",
+      "product": "jadera",
+      "runtime": "independent-cloud",
+      "version": "v0.3.39",
+      "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+      "buildTime": "2026-12-23T06:04:16Z"
+    },
+    "ready": {
+      "status": "ready",
+      "product": "jadera",
+      "runtime": "independent-cloud",
+      "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+      "releaseMode": "active",
+      "dependencies": {
+        "configuration": "ready",
+        "postgres": "ready",
+        "redis": "ready",
+        "objects": "ready"
+      },
+      "capabilities": {
+        "office": "configured_not_attested",
+        "ai": "configured_not_attested",
+        "conversion": "not_configured"
+      }
+    },
+    "pages": [
+      {
+        "path": "/projects",
+        "status": 200,
+        "newWebShellDelivered": true,
+        "newHeaderDelivered": true,
+        "cacheControl": "no-store, must-revalidate, no-cache, max-age=0, private"
+      },
+      {
+        "path": "/projects/new/project",
+        "status": 200,
+        "newWebShellDelivered": true,
+        "newHeaderDelivered": true,
+        "cacheControl": "no-store, must-revalidate, no-cache, max-age=0, private"
+      },
+      {
+        "path": "/projects/history",
+        "status": 200,
+        "newWebShellDelivered": true,
+        "newHeaderDelivered": true,
+        "cacheControl": "no-store, must-revalidate, no-cache, max-age=0, private"
+      }
+    ],
+    "styles": [
+      {
+        "path": "/_next/static/css/e369b10685afbb68.css",
+        "status": 200,
+        "containsRestoredPresentation": false
+      },
+      {
+        "path": "/_next/static/css/f0d54d4821a1f67a.css",
+        "status": 200,
+        "containsRestoredPresentation": true
+      }
+    ],
+    "unauthenticatedAccess": [
+      {
+        "path": "/api/jadera/bootstrap",
+        "status": 401,
+        "code": "AUTH_EXPIRED",
+        "cacheControl": "no-store, private"
+      },
+      {
+        "path": "/api/jadera/projects",
+        "status": 401,
+        "code": "AUTH_EXPIRED",
+        "cacheControl": "no-store, private"
+      },
+      {
+        "path": "/api/jadera/history",
+        "status": 401,
+        "code": "AUTH_EXPIRED",
+        "cacheControl": "no-store, private"
+      }
+    ],
+    "restorationAssetsConfirmed": true,
+    "onlineUiVisuallyVerified": false,
+    "normalUserBusinessVerified": false,
+    "newModelCalls": 0,
+    "newOfficeCalls": 0
+  },
+  "newDdl": false,
+  "privateConfigurationChanged": false,
+  "newModelCalls": 0,
+  "newOfficeCalls": 0,
+  "newPaidConversions": 0,
+  "productionVisualAccepted": false,
+  "productionBusinessAccepted": false,
+  "ownerUiAccepted": false,
+  "browserLimitation": "Local browser access is unavailable for this chat. Public HTML/CSS and host evidence verify deployment only; they do not replace signed-in visual or business acceptance."
+}
