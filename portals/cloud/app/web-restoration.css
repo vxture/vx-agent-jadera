@@ -26,7 +26,7 @@
 .jadera-web-tools button{flex:none}
 .jadera-web-shell .cloud-avatar{width:28px;height:28px;background:var(--accent);color:var(--foreground);font-family:var(--font-sans)}
 .jadera-account-name{padding:8px 12px;font-size:14px;color:var(--muted-foreground)}
-.jadera-web-shell .cloud-main{height:100dvh;min-height:0;padding-top:48px;overflow:auto;container:proposal-page/inline-size}
+.jadera-web-shell .cloud-main{height:100dvh;min-height:0;padding-top:48px;overflow:auto;container:collaboration/inline-size}
 .jadera-web-shell.workflow-shell .cloud-main{overflow:hidden}
 .jadera-web-shell .cloud-nav.workflow-sidebar{top:48px;bottom:0;height:calc(100dvh - 48px);border:0;background:var(--background)}
 .jadera-web-shell .jadera-flow-entry{min-height:36px}
@@ -36,7 +36,7 @@
 .jadera-web-shell .cloud-page-heading h1{font-size:var(--heading-2-font-size);margin:0;font-weight:600}
 .jadera-web-shell .cloud-eyebrow{display:none}
 .jadera-page-heading{margin-bottom:24px}
-@container proposal-page (max-width:620px){.jadera-page-heading{gap:12px}.jadera-page-heading>div:first-of-type{flex-basis:calc(100% - 64px)}.jadera-page-heading>div:last-of-type{margin-left:auto}.jadera-page-heading h1{font-size:20px}}
+@container collaboration (max-width:620px){.jadera-page-heading{gap:12px}.jadera-page-heading>div:first-of-type{flex-basis:calc(100% - 64px)}.jadera-page-heading>div:last-of-type{margin-left:auto}.jadera-page-heading h1{font-size:20px}}
 .jadera-web-shell .cloud-section{margin-top:24px}
 .jadera-web-shell .cloud-section-heading{min-height:32px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px dashed var(--border);align-items:center}
 .jadera-web-shell .cloud-section-heading h2{font-size:16px;font-weight:600;line-height:24px}

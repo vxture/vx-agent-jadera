@@ -1,6 +1,6 @@
 {
   "schema": "jadera-web-presentation-restoration/1",
-  "checkedAtUtc": "2026-12-23T02:30:26.259Z",
+  "checkedAtUtc": "2026-12-23T02:49:18.425Z",
   "baseRevision": "4957cc372530bfb3b0bdd8cdd2a4813c59989c82",
   "scope": "Web presentation and interactions only; optimized current cloud business and backend retained",
   "referenceSources": [
@@ -13,7 +13,7 @@
   "businessPreservation": {
     "schema": "jadera-web-presentation-preservation/1",
     "baseRevision": "4957cc372530bfb3b0bdd8cdd2a4813c59989c82",
-    "checkedAtUtc": "2026-12-23T02:30:26.131Z",
+    "checkedAtUtc": "2026-12-23T02:49:18.290Z",
     "unchangedBackendAndContracts": [
       "agent-server",
       "portals/cloud/server",
@@ -106,6 +106,7 @@
       "Web collection restores top navigation, search, real dates and card/list interaction without a product sidebar"
     ],
     "viewports": [
+      363,
       614,
       1046,
       1655
@@ -113,10 +114,10 @@
     "normalOidc": true,
     "productionBuild": true,
     "standalone": false,
-    "hiddenNavigationSkipped": true,
-    "expandedNavigationKeyboardReachable": true,
+    "collectionUsesTopNavigation": true,
+    "narrowLauncherKeyboardReachable": true,
     "originalSha256": "dbcb9c4cfd60c757c902b49ba8eb2091ac85a88f9d344c15f3e14ba8166026d6",
-    "additionalSource": "c2721c7c-21f3-4ba7-b1fc-398c699d3d9f",
+    "additionalSource": "f8d6ce65-1a79-43c1-a946-2a265adcb865",
     "consoleErrors": [],
     "paidCalls": 0,
     "productionOperations": 0
@@ -168,9 +169,10 @@
     "portals/cloud/ui/workspace.tsx": "f76c8502e66251b1621f7953c393eed32569a162cff184e88ee4e9faf00c0e19",
     "portals/cloud/ui/web-header.tsx": "7dc93bfdc09832f37058816475ce0ef9e3a26b7be5ccc9d63e796b3dd3905cc0",
     "portals/cloud/ui/project-collection.tsx": "3d97ea554eda9e232b9f297523ae886e7f6d7d4b058243938a17f5495b6376dc",
-    "portals/cloud/app/web-restoration.css": "4e12a4ae8ca417f074e44df2fc9d7d958fab655d15845f0c8cc5fbf81d25d6c4",
+    "portals/cloud/app/web-restoration.css": "3c110a211a6293628893c174439abbe56a0445f17ee95ab985b6069f73ae3c17",
     "portals/cloud/app/layout.tsx": "bf32cf481f116cd931876e679edb65fa25bb7649c3541967b12a09a213ddec93",
-    "portals/cloud/test-support/browser.ts": "d0f977c44a391d55a972c0c4075caf0026bb7d6534795da0227087a97a9d0fd4"
+    "portals/cloud/test-support/browser.ts": "d0f977c44a391d55a972c0c4075caf0026bb7d6534795da0227087a97a9d0fd4",
+    "portals/cloud/test-support/r41-browser.ts": "3082e6cee485b37d2a6eedc92b2376f3dd51741f8848e62045d243a903f87b68"
   },
   "evidenceScreens": [
     "web-presentation-projects-2026-12-23.png",
@@ -185,9 +187,54 @@
   "productionUiAccepted": false,
   "ownerVisualAcceptance": "pending",
   "changedTrackedPaths": [
-    "docs/30-design/350-cloud-workflow-ui-restoration.md",
-    "portals/cloud/app/layout.tsx",
-    "portals/cloud/test-support/browser.ts",
-    "portals/cloud/ui/workspace.tsx"
-  ]
+    "docs/40-implementation/380-cloud-workflow-ui-restoration.md",
+    "docs/40-implementation/assets/web-presentation-overview-2026-12-23.png",
+    "docs/40-implementation/assets/web-presentation-projects-2026-12-23.png",
+    "docs/40-implementation/assets/web-presentation-setup-2026-12-23.png",
+    "docs/40-implementation/assets/web-presentation-workflow-2026-12-23.png",
+    "portals/cloud/app/web-restoration.css",
+    "portals/cloud/test-support/r41-browser.ts"
+  ],
+  "contentInteractions": {
+    "schema": "jadera-content-browser/1",
+    "cases": [
+      "One action starts the durable goal and opens Xiaoyu with real stream counters",
+      "Leaving and closing the execution page does not stop the server workflow or duplicate calls",
+      "A Jadera subscription parses the binary tender through Runos without a local pricing field",
+      "Reload displays the same goal and the reviewed Markdown matches its immutable manifest",
+      "Reading the generated file returns to its originating version stage",
+      "Six business stages retain one navigation and a single parent control surface",
+      "Writing evidence opens next to the manuscript and returns keyboard focus without losing the page",
+      "Narrow navigation and Xiaoyu use accessible drawers with Escape, focus return and real route selection",
+      "A failed poll retains the previous nonzero snapshot and clearly marks it stale",
+      "Wide and narrow layout preserve the shared header and show both panels without horizontal overflow",
+      "One draft action recovers a stale snapshot, downloads the updated adopted text and keeps the same waiting goal",
+      "Losing the authenticated session preserves progress and signing in returns to the same goal and draft",
+      "A delivery link restores sign-in and downloads the exact previously selected Markdown",
+      "Missing proof groups one human request, keeps technical output and opens the exact chapter and version material upload",
+      "Uploading and saving material returns to the same fact task and does not pretend evidence is confirmed",
+      "Exact fact confirmation automatically continues the original authorized goal, keeps technical work and delivers MD",
+      "Signing back in renews both expired grants, wakes the original goal and downloads a new verified Markdown",
+      "Three explicitly scoped materials unlock only their dependent units and keep all remaining human requests visible",
+      "Multiple explicit choices retain per-form unsaved input and automatically continue the original goal after all choices are saved"
+    ],
+    "fixtureModelRequests": 37,
+    "realModelRequests": 0,
+    "sourceUnchanged": true,
+    "errors": []
+  },
+  "historyRead": {
+    "passed": true,
+    "cases": [
+      "M41-normal-login-history-discovery-and-contextual-assistant",
+      "M41-bounded-history-excludes-private-and-internal-runtime",
+      "M41-readonly-business-body-four-responsive-widths",
+      "M41-original-existing-reader-download-hash-readonly",
+      "M41-canonical-overview-version-basis-and-contextual-history",
+      "M41-no-http-import-invalid-pagination-and-auth-boundary"
+    ],
+    "screens": 5,
+    "realAiCalls": 0,
+    "errors": []
+  }
 }
