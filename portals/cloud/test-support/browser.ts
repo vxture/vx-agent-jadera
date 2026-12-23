@@ -12,7 +12,7 @@ import {oidcFixture} from './oidc.mjs';
 import {r31Environment} from '../../../agent-server/test-support/r31-fixtures.mjs';
 import {createVault} from '../server/vault';
 
-const evidence=path.resolve('../../out/r31-evidence');fs.mkdirSync(evidence,{recursive:true});
+const evidence=path.resolve(process.env.JADERA_TEST_R31_EVIDENCE??'../../out/r31-evidence');fs.mkdirSync(evidence,{recursive:true});
 const env=await r31Environment(),fixture=await env.fixture();
 const auth=await oidcFixture(fixture.binding),resp=process.env.R31_REDIS_URL?null:await localResp();
 const redisUrl=process.env.R31_REDIS_URL??resp!.url,redis=new Redis(redisUrl),sessionKey=randomBytes(32);
@@ -41,7 +41,7 @@ const json=async(resource:string,method='GET',body?:unknown,ctx=context,extra:Re
 const command=(payload:unknown,expectedRevision='0',key=randomUUID())=>({schemaVersion:1,requestId:randomUUID(),idempotencyKey:key,expectedRevision,payload});
 async function login(ctx:BrowserContext=context,target:Page=page){await target.goto(origin+'/projects');await target.getByRole('link',{name:'登录工作空间',exact:true}).click();await expect(target.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();}
 async function rotate(){const sid=(await context.cookies()).find(c=>c.name==='jadera_cloud_session')!.value;const saved=await vault.read<Record<string,unknown>>('session',sid);await vault.put('session',sid,{...saved,expires:Date.now()+15000},3600);}
-async function screenshot(name:string){await page.screenshot({path:path.join(evidence,name+'.png'),fullPage:true,animations:'disabled'});}
+async function screenshot(name:string){await page.locator('.cloud-main').evaluate((main:HTMLElement)=>main.scrollTo({top:0}));await page.screenshot({path:path.join(evidence,name+'.png'),fullPage:true,animations:'disabled'});}
 try{
  await expect.poll(async()=>{try{return (await fetch(origin+'/projects')).status;}catch{return 0;}},{timeout:60000}).toBe(200);
  assert.equal((await json('projects')).status,401);
@@ -88,17 +88,21 @@ try{
   const layout=await page.evaluate(()=>({width:innerWidth,body:document.documentElement.scrollWidth,headers:[...document.querySelectorAll('.cloud-header,.cloud-assistant>header')].map(e=>e.getBoundingClientRect().height),underlines:[...document.querySelectorAll('a')].filter(e=>getComputedStyle(e).textDecorationLine.includes('underline')).length}));assert(layout.body<=layout.width);assert(layout.headers.every(h=>h===48));assert.equal(layout.underlines,0);
   if(width===614){await expect(page.locator('.cloud-nav')).toHaveCount(0);await page.getByRole('button',{name:'收起小瑜'}).click();await screenshot('overview-614-content');await page.getByRole('button',{name:'小瑜',exact:true}).click();}
  }
- await page.getByRole('button',{name:'收起小瑜'}).click();await page.setViewportSize({width:1655,height:881});await page.getByRole('button',{name:'收起导航'}).click();await page.reload();await expect(page.getByRole('button',{name:'展开导航'})).toBeVisible();
- await page.goBack();await expect(page.getByRole('button',{name:'展开导航'})).toBeVisible();await page.goForward();await expect(page.getByRole('main')).toHaveAttribute('aria-busy','false');await expect(page.getByRole('button',{name:'展开导航'})).toBeVisible();
+ await page.getByRole('button',{name:'收起小瑜'}).click();await page.setViewportSize({width:1655,height:881});await page.reload();await expect(page.locator('.cloud-nav')).toHaveCount(0);
+ await page.goBack();await expect(page.locator('.cloud-nav')).toHaveCount(0);await page.goForward();await expect(page.getByRole('main')).toHaveAttribute('aria-busy','false');await expect(page.locator('.cloud-nav')).toHaveCount(0);
  const focusFirst=async()=>{await page.locator('body').evaluate((body:HTMLElement)=>{body.tabIndex=-1;body.focus();body.removeAttribute('tabindex');});await page.keyboard.press('Tab');};
- await focusFirst();await expect(page.getByRole('button',{name:'展开导航'})).toBeFocused();await page.getByRole('button',{name:'展开导航'}).click();await expect(page.getByRole('button',{name:'收起导航'})).toBeVisible();await focusFirst();await expect(page.locator('.cloud-brand')).toBeFocused();
- await page.setViewportSize({width:614,height:881});await focusFirst();await expect(page.getByRole('button',{name:'展开导航'})).toBeFocused();await page.getByRole('button',{name:'展开导航'}).click();await expect(page.getByRole('dialog',{name:'工作空间导航'})).toBeVisible();await page.getByRole('button',{name:'关闭导航'}).click();await page.setViewportSize({width:1655,height:881});await page.getByRole('button',{name:'收起导航'}).click();cases.push('J31-27');
+ await focusFirst();await expect(page.locator('.cloud-brand')).toBeFocused();
+ await page.getByRole('navigation',{name:'产品导航'}).getByRole('link',{name:'标书项目',exact:true}).click();await expect(page.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();await expect(page.locator('.cloud-project-card')).toHaveCount(1);
+ await page.getByRole('textbox',{name:'搜索标书项目'}).fill('不匹配的项目名称');await expect(page.getByText('没有匹配的项目',{exact:true})).toBeVisible();await page.getByRole('textbox',{name:'搜索标书项目'}).fill('R3.1 验收');await expect(page.locator('.cloud-project-card')).toHaveCount(1);
+ await page.getByLabel('列表视图',{exact:true}).click();await expect(page.locator('.jadera-project-rows.list')).toBeVisible();await screenshot('project-list-1655');await page.getByLabel('卡片视图',{exact:true}).click();await screenshot('project-cards-1655');
+ for(const width of [1046,614,363]){await page.setViewportSize({width,height:881});await expect(page.locator('.cloud-nav')).toHaveCount(0);await focusFirst();if(width>860)await expect(page.locator('.cloud-brand')).toBeFocused();else{await expect(page.getByRole('button',{name:'功能板块',exact:true})).toBeFocused();await page.getByRole('button',{name:'功能板块',exact:true}).click();await expect(page.getByRole('menuitem',{name:'历史项目与资料',exact:true})).toBeVisible();await page.keyboard.press('Escape');}assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Restored collection must fit');await screenshot('project-cards-'+width);}
+ await page.setViewportSize({width:1655,height:881});cases.push('J31-27');cases.push('Web collection restores top navigation, search, real dates and card/list interaction without a product sidebar');
  // Same RP cookie: refresh/logout crosses an actual held HTTP response.
  await page.waitForLoadState('networkidle');
  await rotate();let reached!:()=>void,release!:()=>void;const started=new Promise<void>(r=>reached=r),hold=new Promise<void>(r=>release=r);auth.flags.refreshHold={started:reached,release:hold};const pending=json('bootstrap');await started;
  assert.equal((await context.request.post(origin+'/auth/logout',{headers:{origin}})).status(),200);release();const afterLogout=await pending;assert.equal(afterLogout.status,401,JSON.stringify(afterLogout.body));assert.equal((await json('projects')).status,401);
  assert.equal(errors.length,0,errors.join('\n'));
- fs.writeFileSync(path.join(evidence,'browser-results.json'),JSON.stringify({schema:'jadera-r31-browser-acceptance/1',status:'passed',cases,viewports:[614,1046,1655],normalOidc:true,productionBuild:true,standalone:process.platform!=='win32',hiddenNavigationSkipped:true,expandedNavigationKeyboardReachable:true,originalSha256:createHash('sha256').update(original).digest('hex'),additionalSource:added.source_version_id,consoleErrors:errors,paidCalls:0,productionOperations:0},null,2)+'\n');
+ fs.writeFileSync(path.join(evidence,'browser-results.json'),JSON.stringify({schema:'jadera-r31-browser-acceptance/1',status:'passed',cases,viewports:[363,614,1046,1655],normalOidc:true,productionBuild:true,standalone:process.platform!=='win32',collectionUsesTopNavigation:true,narrowLauncherKeyboardReachable:true,originalSha256:createHash('sha256').update(original).digest('hex'),additionalSource:added.source_version_id,consoleErrors:errors,paidCalls:0,productionOperations:0},null,2)+'\n');
  console.log(JSON.stringify({status:'passed',cases,errors}));
 }catch(e){await screenshot('failure').catch(()=>{});console.error(JSON.stringify({path:new URL(page.url()).pathname,counts:auth.counts,cookieNames:(await context.cookies()).map(c=>c.name),errors}));throw e;}
 finally{await browser.close();if(child.exitCode===null){child.kill();await once(child,'exit').catch(()=>{});}logs.end();await redis.quit();await resp?.close();await auth.close();await env.close();}
