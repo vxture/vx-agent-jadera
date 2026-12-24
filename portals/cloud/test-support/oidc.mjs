@@ -4,7 +4,7 @@ import {generateKeyPairSync,sign,randomBytes,randomUUID,createHash} from 'node:c
 export async function oidcFixture(binding,options={}){
  const clientId=options.clientId??'jadera';
  const pair=generateKeyPairSync('rsa',{modulusLength:2048}),kid=randomUUID(),codes=new Map(),refreshes=new Map();let origin;
- const flags={productCode:'jadera',loginSid:randomUUID(),valid:true,sessionStatus:200,refreshStatus:200,entitled:true,roles:['workspace:owner'],loginSubject:options.subject??'usr_fixture',account:'active',nonceWrong:false,subjectWrong:false,refreshHold:/** @type {null|{started:()=>void,release:Promise<void>}} */(null)};
+ const flags={productCode:'jadera',loginSid:randomUUID(),valid:true,sessionStatus:200,refreshStatus:200,entitled:true,entitlementStatus:'active',currentPeriodEnd:/** @type {string|null} */(null),roles:['workspace:owner'],loginSubject:options.subject??'usr_fixture',account:'active',nonceWrong:false,subjectWrong:false,refreshHold:/** @type {null|{started:()=>void,release:Promise<void>}} */(null)};
  const counts={codes:0,refresh:0,refreshAttempts:0,exchanges:0,rejectedClient:0,rejectedCode:0},secret=randomBytes(24).toString('hex');
  const jwt=(claims={},aud=clientId)=>{const h=Buffer.from(JSON.stringify({alg:'RS256',kid})).toString('base64url'),p=Buffer.from(JSON.stringify({iss:origin,aud,iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600,sub:options.subject??'usr_fixture',sid:flags.loginSid,active_workspace:binding.workspaceId,active_org:null,roles:flags.roles,account_status:flags.account,...claims})).toString('base64url');return h+'.'+p+'.'+sign('RSA-SHA256',Buffer.from(h+'.'+p),pair.privateKey).toString('base64url');};
  const tokens=(nonce,subject=flags.loginSubject,sid=flags.loginSid)=>{const refresh=randomUUID();refreshes.set(refresh,{subject,sid});return {access_token:jwt({sub:subject,sid}),id_token:jwt({sub:subject,sid,nonce:flags.nonceWrong?'wrong':nonce,name:'开发验收用户',...(flags.subjectWrong?{sub:'usr_other'}:{})}),refresh_token:refresh,expires_in:3600};};
@@ -16,7 +16,7 @@ export async function oidcFixture(binding,options={}){
    const code=randomUUID();codes.set(code,{redirect:redirect.href,challenge:u.searchParams.get('code_challenge'),nonce:u.searchParams.get('nonce'),subject:flags.loginSubject,sid:flags.loginSid});redirect.searchParams.set('state',u.searchParams.get('state'));redirect.searchParams.set('code',code);res.writeHead(302,{location:redirect.href});res.end();return;
   }
   if(u.pathname==='/oidc/session/status')return json(flags.valid?{valid:true,next_check_at:Math.floor(Date.now()/1000)+60}:{valid:false},flags.sessionStatus);
-  if(u.pathname==='/platform/entitlements')return json({workspace_id:binding.workspaceId,product:'jadera',status:flags.entitled?'active':'expired',tier:'starter',bundled:false});
+  if(u.pathname==='/platform/entitlements')return json({workspace_id:binding.workspaceId,product:'jadera',status:flags.entitled?flags.entitlementStatus:'expired',tier:'starter',bundled:false,current_period_end:flags.currentPeriodEnd});
   if(u.pathname==='/oidc/token'){
    if(req.headers.authorization!=='Basic '+Buffer.from(clientId+':'+secret).toString('base64')){counts.rejectedClient++;return json({},401);}
    const f=new URLSearchParams(raw),grant=f.get('grant_type');
