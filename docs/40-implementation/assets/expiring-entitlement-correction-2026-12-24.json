@@ -1,0 +1,123 @@
+{
+  "schema": "jadera-expiring-entitlement-correction/1",
+  "recordedAt": "2026-12-24T02:43:02.209Z",
+  "liveRuntime": {
+    "version": "v0.3.39",
+    "revision": "bafbec078061a7fdcdce24f0466b6686fa727c4a",
+    "changed": false
+  },
+  "platformSource": {
+    "repository": "vxture-platform/vxture-platform",
+    "revision": "869baa9a992a8f2ac7890dc59500251a60f55758",
+    "files": [
+      "bff/platform-api/src/platform/entitlement-view.ts",
+      "services/commerce/subscription/src/repository/workspace-entitlement.read.ts"
+    ]
+  },
+  "productionReadOnly": {
+    "readOnlyBusinessData": true,
+    "userAuthorizationVerified": false,
+    "results": [
+      {
+        "workspaceId": "00000000-0000-4000-a000-000000000210",
+        "mode": "service",
+        "stages": [
+          {
+            "stage": "product-service-exchange",
+            "status": 200
+          },
+          {
+            "stage": "verified-own-product-workspace-binding",
+            "valid": true
+          },
+          {
+            "stage": "current-entitlement",
+            "status": 200
+          }
+        ],
+        "requestId": "f0d258fa-0fcd-4804-95e7-e2c8da1d52f0",
+        "entitlement": {
+          "workspaceMatches": true,
+          "productMatches": true,
+          "status": "expiring",
+          "tier": "starter",
+          "bundled": false,
+          "currentPeriodEnd": "2026-12-24T14:09:12.057Z",
+          "periodStillCurrent": true
+        }
+      }
+    ]
+  },
+  "reproduction": {
+    "oldImplementation": "FORBIDDEN for future expiring period",
+    "newImplementation": "accepted only before valid period end",
+    "issuedScopeBoundedByPeriodEnd": true,
+    "elapsedScopeRejected": true
+  },
+  "localVerification": {
+    "backendUnits": 177,
+    "cloudUnits": 35,
+    "capabilitiesPostgresHttp": 18,
+    "types": true,
+    "productionBuild": true,
+    "browser": {
+      "schema": "jadera-r31-browser-acceptance/1",
+      "status": "passed",
+      "cases": [
+        "J31-23",
+        "J31-26",
+        "J31-25",
+        "J31-27",
+        "Web collection restores top navigation, search, real dates and card/list interaction without a product sidebar"
+      ],
+      "viewports": [
+        363,
+        614,
+        1046,
+        1655
+      ],
+      "normalOidc": true,
+      "productionBuild": true,
+      "standalone": false,
+      "collectionUsesTopNavigation": true,
+      "narrowLauncherKeyboardReachable": true,
+      "originalSha256": "dbcb9c4cfd60c757c902b49ba8eb2091ac85a88f9d344c15f3e14ba8166026d6",
+      "additionalSource": "c93b7281-8e13-43bb-af4d-af60dfcf02b5",
+      "consoleErrors": [],
+      "paidCalls": 0,
+      "productionOperations": 0
+    },
+    "expiryCases": [
+      "future",
+      "exact deadline",
+      "elapsed",
+      "missing",
+      "malformed",
+      "suspended/canceled/expired",
+      "independent bundle"
+    ],
+    "originalSecurityCases": [
+      "workspace/product binding",
+      "tenant scope",
+      "revoked session",
+      "missing membership",
+      "account status",
+      "cross-origin write"
+    ]
+  },
+  "scope": {
+    "ddlChanges": false,
+    "privateConfigurationChanges": false,
+    "businessDataWrites": false,
+    "newAiCalls": 0,
+    "newOfficeCalls": 0,
+    "newPaidConversionCalls": 0,
+    "userSessionImpersonation": false,
+    "productionNormalUserVerified": false,
+    "productionUiVerified": false
+  },
+  "release": {
+    "status": "local-verified-awaiting-exact-remote-checks",
+    "protectedProductionReviewRequired": true
+  }
+}

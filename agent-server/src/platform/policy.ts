@@ -24,6 +24,14 @@ export function createSessionPolicy(http:HttpPort,client:{id:string;secret:strin
     return result;
   }};
 }
+/** Natural access deadline from current C2 facts; independent bundled coverage
+ * remains valid even when the representative primary subscription has elapsed. */
+export function entitlementDeadline(body:Readonly<Record<string,unknown>>):number{
+  if(body.status==="active"||body.status==="trialing"||body.bundled===true)return Infinity;
+  const periodEnd=typeof body.current_period_end==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(body.current_period_end)?Date.parse(body.current_period_end):NaN;
+  if(body.status==="expiring"&&Number.isFinite(periodEnd)&&periodEnd>Date.now())return periodEnd;
+  throw new CloudError("FORBIDDEN");
+}
 /** Current C2 envelope. Product/workspace are bound to a verified ticket by the caller. */
 export async function readEntitlement(http:HttpPort,token:string,workspaceId:string,productCode:string):Promise<Readonly<Record<string,unknown>>>{
   const response=await http.send("/platform/entitlements?workspace_id="+encodeURIComponent(workspaceId)+"&product="+encodeURIComponent(productCode),{headers:{authorization:"Bearer "+token,accept:"application/json"}});
@@ -32,6 +40,6 @@ export async function readEntitlement(http:HttpPort,token:string,workspaceId:str
   if(body.workspace_id!==workspaceId||body.product!==productCode)throw new CloudError("SCOPE_MISMATCH");
   if(typeof body.bundled!=="boolean"||(body.tier!==null&&(typeof body.tier!=="string"||!body.tier))
     ||(body.status!==null&&typeof body.status!=="string"))throw new CloudError("CAPABILITY_PROTOCOL");
-  if(body.status!=="active"&&body.status!=="trialing"&&body.bundled!==true)throw new CloudError("FORBIDDEN");
+  entitlementDeadline(body);
   return Object.freeze(object(body));
 }

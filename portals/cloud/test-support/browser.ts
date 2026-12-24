@@ -53,6 +53,12 @@ try{
  auth.flags.sessionStatus=503;assert.equal((await json('projects')).status,503);assert((await context.cookies()).some(c=>c.name==='jadera_cloud_session'));auth.flags.sessionStatus=200;
  auth.flags.valid=false;assert.equal((await json('projects')).status,403);auth.flags.valid=true;
  auth.flags.entitled=false;assert.equal((await json('projects')).status,403);auth.flags.entitled=true;
+ auth.flags.entitlementStatus='expiring';auth.flags.currentPeriodEnd=new Date(Date.now()+60000).toISOString();
+ await page.reload();await expect(page.getByRole('heading',{name:'标书项目',exact:true})).toBeVisible();
+ assert.equal((await json('bootstrap')).status,200);assert.equal((await json('projects')).status,200);
+ auth.flags.currentPeriodEnd=new Date(Date.now()-1000).toISOString();assert.equal((await json('projects')).status,403);
+ auth.flags.currentPeriodEnd=null;assert.equal((await json('bootstrap')).status,403);
+ auth.flags.entitlementStatus='active';assert.equal((await json('projects')).status,200);
  auth.flags.roles=[];await rotate();assert.equal((await json('projects')).status,403);auth.flags.roles=['workspace:owner'];await rotate();assert.equal((await json('projects')).status,200);
  const invalid=await browser.newContext();const invalidPage=await invalid.newPage();auth.flags.nonceWrong=true;await invalidPage.goto(origin+'/auth/login');await expect(invalidPage.locator('body')).toContainText('SCOPE_INVALID');auth.flags.nonceWrong=false;assert(!(await invalid.cookies()).some(c=>c.name==='jadera_cloud_session'));await invalid.close();cases.push('J31-23');
 
